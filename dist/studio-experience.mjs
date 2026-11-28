@@ -167,7 +167,7 @@ export function mountStudioExperience({ editor, openTab, renderOptions }) {
   }
   function saveState(state) {
     const node = $('studioSaveState'); node.dataset.state = state;
-    node.textContent = state === 'saving' ? 'جارٍ الحفظ محليًا…' : state === 'error' ? 'تعذّر الحفظ المحلي؛ نزّل نسخة' : 'محفوظ في هذا المتصفح';
+    node.textContent = state === 'practice' ? 'لوحة تمرين: لا تُحفظ' : state === 'saving' ? 'جارٍ الحفظ محليًا…' : state === 'error' ? 'تعذّر الحفظ المحلي؛ نزّل نسخة' : 'محفوظ في هذا المتصفح';
   }
   function responsive() { panel(!media.matches); requestAnimationFrame(() => { editor.resize(); editor.fit(); }); }
   media.addEventListener('change', responsive);

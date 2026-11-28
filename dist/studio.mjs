@@ -11,6 +11,7 @@ import { computeStructure, DEFAULT_ASSUMPTIONS } from './draw/structure.mjs';
 import { structureSheetSvg } from './draw/structure-sheet.mjs';
 import { applyCommand } from './draw/doc.mjs';
 import { mountStudioExperience } from './studio-experience.mjs';
+import { mountTutorial } from './studio-tutorial.mjs';
 import { Editor } from './draw/editor/editor.mjs';
 import { docBounds } from './draw/editor/render2d.mjs';
 import { reviewDoc } from './draw/review.mjs';
@@ -32,7 +33,7 @@ let initial = null, homeHandoff = null;
 try { homeHandoff = consumeHandoff(sessionStorage, localStorage); if (homeHandoff) initial = homeHandoff.doc; } catch { homeHandoff = null; }
 try { if (!initial) { const saved = store.get(KEY); if (saved) initial = parseDoc(saved); } } catch { initial = null; }
 const startedEmpty = !initial;
-let studioExperience = null;
+let studioExperience = null, tutorial = null;
 const editor = new Editor($('planCanvas'), { doc: initial || createDoc({ title: 'مشروع جديد' }), onEvent: onEditorEvent });
 // ترميز الفراغات: الفراغ الضيق الذي لا تتسع تسميته بلا تراكب يظهر برقم في المسقط، وتُسرد الأرقام وأسماؤها تحت التصميم
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -86,9 +87,10 @@ function onEditorEvent(ev) {
     case 'rename-room': roomDialog(null, ev.room); break;
     case 'inspect': setTab('props'); break;
     case 'ask-text': ask('نص على المخطط', [{ key: 'text', label: 'النص', value: '' }]).then(r => { if (r?.text?.trim()) editor.exec({ type: 'add-text', level: editor.levelId, at: ev.at, text: r.text.trim() }, 'نص'); }); break;
-    case 'draft': break;
+    case 'draft': if (editor.tool === 'wall') renderOptbar(); break;
     case 'view': break;
   }
+  tutorial?.check();
 }
 async function roomDialog(label, room = null) {
   const cur = label || room?.label;
@@ -105,8 +107,8 @@ function onDocChanged() {
   renderLevels(); renderRooms(); if ($('tab-finish').classList.contains('on') && !($('tab-finish').contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName))) renderFinish(); updateStats(); autosave(); schedule3D(); scheduleReview(); updateWelcome(); if ($('tab-dna').classList.contains('on')) renderDna(); if ($('tab-qty').classList.contains('on')) scheduleQty(); scheduleStr();
   if (!(document.activeElement && $('side').contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName))) renderProps();
 }
-const autosave = debounce(() => { studioExperience?.saveState(store.set(KEY, serialize(editor.doc)) ? 'saved' : 'error'); }, 500);
-function updateWelcome() { const empty = !editor.doc.walls.length && !editor.doc.fixtures.length; $('welcome').hidden = !(empty && !editor.draft && editor.tool !== 'wall' && editor.tool !== 'rect'); }
+const autosave = debounce(() => { if (tutorial?.isPractice()) { studioExperience?.saveState('practice'); return; } studioExperience?.saveState(store.set(KEY, serialize(editor.doc)) ? 'saved' : 'error'); }, 500);
+function updateWelcome() { if (tutorial?.active) { $('welcome').hidden = true; return; } const empty = !editor.doc.walls.length && !editor.doc.fixtures.length; $('welcome').hidden = !(empty && !editor.draft && editor.tool !== 'wall' && editor.tool !== 'rect'); }
 function updateStats() {
   const s = editor.stats();
   $('stStats').textContent = s.walls ? `${s.rooms} غرفة · المساحة الصافية ${num(s.area, 1)} م²${s.unlabelled ? ` · ${s.unlabelled} بلا اسم` : ''}` : '';
@@ -137,6 +139,7 @@ function renderOptbar() {
   if (t === 'wall' || t === 'rect') {
     bar.append(el('label', {}, 'السماكة'), ...[.1, .12, .15, .2, .25, .3].map(v => chip(Math.round(v * 100) + ' سم', Math.abs(o.thickness - v) < 1e-6, () => { editor.setOpts({ thickness: v }); renderOptbar(); })));
     if (t === 'wall') bar.append(el('label', {}, 'النوع', el('select', { onchange: e => editor.setOpts({ wallKind: e.target.value }) }, ...Object.entries(WALL_KINDS).map(([k, v]) => el('option', { value: k, selected: k === o.wallKind }, v)))));
+    if (t === 'wall' && editor.draft) bar.append(el('button', { class: 'chip finish-walls', title: 'إنهاء سلسلة الجدران (Esc أو Enter)', onclick: () => editor.finishWalls() }, '✓ إنهاء الرسم'));
     bar.append(el('span', { class: 'sp' }), el('span', { class: 'hint' }, 'الخارجي عادةً 25 سم والقاطع 12 سم'));
   } else if (t === 'opening') {
     bar.append(...Object.entries(OPENING_KINDS).map(([k, v]) => chip(v.ar, o.openingKind === k, () => { editor.setOpts({ openingKind: k, openingW: null }); renderOptbar(); })));
@@ -166,7 +169,7 @@ $('zoomFit').addEventListener('click', () => editor.fit());
 $('undo').addEventListener('click', () => editor.undo()); $('redo').addEventListener('click', () => editor.redo());
 document.addEventListener('keydown', e => { if (e.target === document.body && (e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); /^z$/i.test(e.key) && !e.shiftKey ? editor.undo() : editor.redo(); } });
 $('docTitle').addEventListener('change', e => editor.exec({ type: 'set-meta', title: e.target.value.trim() || 'مشروع بلا اسم' }, 'اسم المشروع'));
-document.querySelectorAll('#welcome [data-start]').forEach(b => b.addEventListener('click', () => { const s = b.dataset.start; if (s === 'example') loadExample(); else if (s === 'import') $('fileInput').click(); else editor.setTool(s); }));
+document.querySelectorAll('#welcome [data-start]').forEach(b => b.addEventListener('click', () => { const s = b.dataset.start; if (s === 'learn') tutorial?.open(); else if (s === 'example') loadExample(); else if (s === 'import') $('fileInput').click(); else editor.setTool(s); }));
 
 // ------------------------------------------------------------------------------------------------ levels
 function renderLevels() {
@@ -433,6 +436,7 @@ document.querySelectorAll('#styleSeg [data-style]').forEach(b => b.addEventListe
 $('sunAz').addEventListener('input', e => viewer?.setSun({ azimuthDeg: +e.target.value })); $('sunAlt').addEventListener('input', e => viewer?.setSun({ altitudeDeg: +e.target.value }));
 $('secH').addEventListener('input', e => viewer?.setSectionHeight(+e.target.value)); $('isoLevel').addEventListener('change', sync3DLevel);
 const goFinal = async () => {
+  if (tutorial?.isPractice()) { toast('أنهِ الدرس أولًا (زر × في بطاقة الدرس) ثم ارجع إلى مراجعة المشروع.', true); return; }
   // يحفظ المشروع ولقطة المجسم (إن أمكن) ثم ينتقل لصفحة المخرجات
   try { localStorage.setItem(KEY, serialize(editor.doc)); } catch { /* ... */ }
   try {
@@ -447,7 +451,7 @@ $('shot3d').addEventListener('click', async () => { if (!viewer?.built) return t
 // automatic walkthrough (orbit, approach, rooms) with optional local WebM recording
 let touring = false, rebuildAfterTour = false;
 let viewBeforeTour = null;
-function setView(view) { $('app').dataset.view = view; document.querySelectorAll('.seg [data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === view)); editor.resize(); viewer?.resize(); }
+function setView(view) { $('app').dataset.view = view; document.querySelectorAll('.seg [data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === view)); editor.resize(); viewer?.resize(); tutorial?.check(); }
 async function ensureTourViewer({ record = false } = {}) {
   if (!editor.doc.walls.length) return null;
   // a video takes the shape of the pane: record in the full-width 3D view, not in the narrow half of the split view
@@ -679,3 +683,6 @@ if (homeHandoff) toast('فُتح تصميمك الأولي من شرعاء. عد
 
 studioExperience = mountStudioExperience({ editor, openTab: setTab, renderOptions: renderOptbar });
 globalThis.__mizanStudioExperience = studioExperience;
+tutorial = mountTutorial({ editor, $, store, createDoc, serialize, parseDoc, loadDoc, getView: () => $('app').dataset.view, setView, toast, closePanel: () => studioExperience?.panel(false) });
+globalThis.__mizanTutorial = tutorial;
+$('btnLearn')?.addEventListener('click', () => { $('studioProjectMenu').open = false; tutorial.open(); });

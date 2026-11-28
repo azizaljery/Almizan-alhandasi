@@ -1375,3 +1375,44 @@ body.studio-experience {
     width: max-content;
   }
 }
+
+/* ---------- الدرس التفاعلي ---------- */
+.tut-guides{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.tut-dot{position:absolute;width:0;height:0}
+.tut-ring{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:3px solid #c88a2c;background:#c88a2c33;animation:tutPulse 1.5s ease-out infinite}
+.tut-lab{position:absolute;left:-12px;top:-40px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#1d4a32;color:#fff;font:700 13px/24px inherit;font-family:inherit;text-align:center;white-space:nowrap;transform:translateX(0);box-shadow:0 2px 8px #0003}
+@keyframes tutPulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.tut-card{position:absolute;z-index:8;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));margin-inline:auto;max-width:520px;background:#fff;color:#1d3a2c;border:2px solid #1d4a32;border-radius:14px;box-shadow:0 10px 36px #0004;padding:12px 14px 12px;direction:rtl;text-align:right}
+.tut-card[hidden]{display:none}
+.tut-card h3{margin:2px 0 4px;font-size:18px;line-height:1.5}
+.tut-say{margin:0 0 8px;font-size:16px;line-height:1.85}
+.tut-tip{margin:0 0 8px;padding:8px 10px;background:#f3f6ee;border-radius:8px;font-size:14px;line-height:1.8}
+.tut-top{display:flex;align-items:center;gap:10px}
+.tut-step{font-size:13px;font-weight:700;color:#8a5a12;white-space:nowrap}
+.tut-bar{flex:1;height:6px;border-radius:3px;background:#e4eae7;overflow:hidden}
+.tut-bar i{display:block;height:100%;background:#1d4a32;transition:width .3s}
+.tut-x{width:36px;height:36px;border:0;border-radius:50%;background:#eef1ee;color:#1d3a2c;font-size:20px;line-height:1;cursor:pointer}
+.tut-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tut-actions.col{flex-direction:column}
+.tut-btn{min-height:44px;padding:0 16px;border:1px solid #1d4a32;border-radius:9px;background:#fff;color:#1d4a32;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.tut-btn.primary{background:#1d4a32;color:#fff}
+.tut-btn.ghost{border-color:#b8c4bd;color:#4f6459}
+.tut-card.done{border-color:#1a7049;background:#eaf6ef}
+.tut-ok{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#1a7049}
+.tut-ok b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1a7049;color:#fff}
+.tut-focus{outline:3px solid #c88a2c!important;outline-offset:2px;animation:tutGlow 1.4s ease-in-out infinite}
+@keyframes tutGlow{50%{box-shadow:0 0 0 7px #c88a2c44}}
+.tutorial-on #welcome{display:none!important}
+@media(max-width:640px){.tut-card{inset-inline:8px;padding:10px 12px}.tut-say{font-size:15px;line-height:1.75}.tut-card h3{font-size:16px}.tut-btn{padding:0 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.tut-ring,.tut-focus{animation:none}}
+
+.tut-short{display:none;margin:0;font-size:14px;font-weight:600}
+@media(max-width:860px){
+  .studio-experience .app[data-panel-open=true] .tut-card{position:fixed;bottom:calc(65dvh + 8px);inset-inline:8px;z-index:60;padding:8px 12px}
+  .studio-experience .app[data-panel-open=true] .tut-card .tut-say,.studio-experience .app[data-panel-open=true] .tut-card .tut-tip,.studio-experience .app[data-panel-open=true] .tut-card .tut-actions,.studio-experience .app[data-panel-open=true] .tut-card h3{display:none}
+  .studio-experience .app[data-panel-open=true] .tut-card .tut-short{display:block}
+  .studio-experience .app[data-panel-open=true] .tut-card .tut-top{margin-bottom:4px}
+}
+
+.finish-walls{background:#1d4a32!important;color:#fff!important;font-weight:700}
+@media(max-width:640px){.tut-card.lesson h3{display:none}}
