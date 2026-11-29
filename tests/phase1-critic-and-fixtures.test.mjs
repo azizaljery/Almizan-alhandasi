@@ -55,3 +55,17 @@ test('انحدار: أدوات الحمام والثلاجة داخل صافي �
   }
   assert.equal(total, 0, 'تجاوز أدوات صحية أو ثلاجة لصافي الجدار');
 });
+
+test('تثبيت الأدوات لا يمس أبعاد القطع إطلاقًا: الطول والعرض والعمق كما في الكتالوج', async () => {
+  const real = { wc: [0.4, 0.7], basin: [0.6, 0.45], shower: [0.9, 0.9], fridge: [0.75, 0.7] };
+  let total = 0;
+  for (const id of ['r20x30-f1-b4m', 'r25x30-f2-b5m', 'l30x30-f1-b5', 'c20x25-f1-b3', 's22x24-f1-b3']) {
+    const out = await gen(pick(id));
+    for (const a of [out, ...out.alternatives]) for (const f of a.doc.fixtures || []) {
+      const r = real[f.kind]; if (!r) continue;
+      total++;
+      assert.ok(Math.abs(f.w - r[0]) < 1e-6 && Math.abs(f.d - r[1]) < 1e-6, `${f.kind}: الأبعاد تغيّرت ${f.w}×${f.d}`);
+    }
+  }
+  assert.ok(total > 100);
+});
