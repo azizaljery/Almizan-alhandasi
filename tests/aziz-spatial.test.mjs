@@ -1,8 +1,10 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {buildBrief} from '../dist/shara/brief-engine.mjs';
 import assert from 'node:assert/strict';
 import { inspectFootprint } from '../dist/aziz-spatial/footprint.mjs';
 import { searchSpatial } from '../dist/aziz-spatial/search.mjs';
-import { buildProgram,spatialKit,generateVillaDesigns } from '../dist/villa-layout.mjs';
+import { buildProgram,spatialKit,generateVillaDesigns,spatialStudyForLand } from '../dist/villa-layout.mjs';
 const rect=(x0,y0,x1,y1)=>({x0,y0,x1,y1});
 test('Measured occupied geometry distinguishes a notch, an open court, a closed court, and invalid geometry',()=>{
  const a=rect(0,0,12,4),b=rect(0,4,3,10),c=rect(9,4,12,10),d=rect(3,8,9,10);
@@ -55,4 +57,30 @@ test('A two-storey spatial alternative uses a real stair and an upper floor abov
  assert.equal(design.doc.levels.length,2);
  assert.ok(design.doc.stairs.some(s=>s.level===design.doc.levels[0].id));
  assert.equal(checkDoc(design.doc).ok,true);
+});
+
+
+test('A narrow 12.5 × 30 m plot produces a checked L with a furnished hall of usable proportions',()=>{
+  const cases=JSON.parse(readFileSync(new URL('./fixtures/qa-cases.json',import.meta.url),'utf8')).cases;
+  const {land,text}=cases.find(c=>c.id==='n12.5x30-f1-b3');
+  const {counts,requirements}=buildBrief(text,{land});
+  const result=generateVillaDesigns({land,counts,keep:2,requirements:{
+    ...requirements,prefs:{...requirements.prefs,shape:'L'},tweaks:{...requirements.tweaks,engine:'legacy',spatial:true},
+  }});
+  const design=result.designs.find(d=>d.spatialConcept==='L');
+  assert.ok(design);
+  assert.equal(design.fails,0);
+  assert.ok(design.experience.hallRatio<1.6);
+  assert.ok(design.doc.fixtures.some(f=>f.kind.startsWith('sofa')));
+  assert.ok(result.search.spatial.materialization.attempts>0);
+});
+
+
+test('The pre-design study uses oriented site dimensions and respects an explicit concept',()=>{
+  const land={width:21,length:39,entries:['s'],streets:['s']};
+  assert.equal(spatialStudyForLand(land,{},counts),null);
+  const request={tweaks:{spatial:true}};
+  assert.equal(spatialStudyForLand(land,request,counts).shape,'courtyard');
+  assert.equal(spatialStudyForLand({...land,entries:['w'],streets:['w']},request,counts).shape,'L');
+  assert.equal(spatialStudyForLand(land,{...request,prefs:{shape:'U'}},counts).shape,'U');
 });

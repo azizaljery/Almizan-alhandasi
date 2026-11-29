@@ -4,7 +4,9 @@ import { impactReport } from './design-impact.mjs';
 import { planSheet } from './draw/plan-sheet.mjs';
 import { reviewDoc } from './draw/review.mjs';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
-const locked=doc=>doc.settings?.studioRoomLocks || [];
+const localLocks=doc=>Array.isArray(doc.settings?.studioRoomLocks)?doc.settings.studioRoomLocks:[];
+const sourceLocks=doc=>Array.isArray(doc.settings?.studioDesignLocks)?doc.settings.studioDesignLocks:[];
+const locked=doc=>[...localLocks(doc),...sourceLocks(doc)];
 const existingGeometryEdits=new Set(['update','delete','translate','move-node','flip-opening']);
 const blockingIssues=new Set(['GAP','ORPHAN_LABEL','NO_ENTRY','UNREACHABLE_ROOM','SWING_BLOCKED','FIXTURE_OVERLAP','FIXTURE_OUTSIDE']);
 export function guardStudioChange(before,after,command=null) {
@@ -26,7 +28,11 @@ export function guardStudioChange(before,after,command=null) {
 }
 export function roomEditActions(editor,{ask,context,hint}){
   function toggleLock(room){
-    const locks=locked(editor.doc), on=locks.some(l=>l.labelId===room.id);
+    if(sourceLocks(editor.doc).some(l=>l.labelId===room.id)){
+      hint('هذه الغرفة مثبّتة في صفحة التصميم. يمكنك تغيير التثبيت من المشروع الأصلي.');
+      return;
+    }
+    const locks=localLocks(editor.doc), on=locks.some(l=>l.labelId===room.id);
     const next=on?locks.filter(l=>l.labelId!==room.id):[...locks,snapshotPart(editor.doc,room.id)];
     editor.exec({type:'set-meta',settings:{studioRoomLocks:next}},on?'إلغاء تثبيت الغرفة':'تثبيت الغرفة');
   }
@@ -74,5 +80,8 @@ export function roomEditActions(editor,{ask,context,hint}){
     }
     hint(firstReason || 'تأثّر شرط معتمد في هذا التعديل. بقي المخطط على نسخته السابقة.');
   }
-  return {toggleLock,propose,isLocked:room=>locked(editor.doc).some(l=>l.labelId===room.id)};
+  return {toggleLock,propose,
+    isLocked:room=>locked(editor.doc).some(l=>l.labelId===room.id),
+    isSourceLocked:room=>sourceLocks(editor.doc).some(l=>l.labelId===room.id),
+  };
 }

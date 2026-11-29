@@ -17,7 +17,8 @@ export function installStudioContext(editor,{properties,rename,rooms}){
       if(room?.label){
         add('توسيع الغرفة',()=>rooms.propose(room,false));
         add('اقتطاع غرفة نوم',()=>rooms.propose(room,true));
-        add(rooms.isLocked(room)?'إلغاء تثبيت الغرفة':'تثبيت الغرفة',()=>rooms.toggleLock(room));
+        const lockLabel=rooms.isSourceLocked(room)?'مصدر تثبيت الغرفة':rooms.isLocked(room)?'إلغاء تثبيت الغرفة':'تثبيت الغرفة';
+        add(lockLabel,()=>rooms.toggleLock(room));
       }
       add('إضافة باب أو نافذة',()=>editor.setTool('opening'));
       add('تأثيث الغرفة',()=>editor.setTool('fixture'));

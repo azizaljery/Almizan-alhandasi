@@ -1,3 +1,4 @@
+import {sha256} from './integration/browser-crypto.mjs';
 // مرسم الميزان: واجهة الاستوديو (أدوات، خصائص، أدوار، عرض ثلاثي الأبعاد حيّ، مراجعة، مساعد).
 import './visit-touch.mjs';
 import { createDoc, parseDoc, serialize, getById, SCHEMA } from './draw/doc.mjs';
@@ -358,8 +359,10 @@ let mzToken = 0, mzMemo = null, mzFocus = null;
 function studioCtx() {
   try {
     const s=JSON.parse(store.get('mizan.design.session.v1') || 'null'), origin=editor.doc.settings?.studioSource;
-    if(s?.v!==1 || !origin || s.createdAt!==origin.sessionAt || s.current!==origin.index) return {};
-    return {requirements:s.input?.requirements || null,land:s.input?.land || null,locks:s.locks || [],lockedDoc:null};
+    const original=s?.designs?.[origin?.index]?.doc;
+    if(s?.v!==1 || !origin || s.createdAt!==origin.sessionAt || typeof original!=='string') return {};
+    if(origin.revision?sha256(original)!==origin.revision:s.current!==origin.index) return {};
+    return {requirements:s.input?.requirements || null,land:s.input?.land || null,locks:editor.doc.settings?.studioDesignLocks || [],lockedDoc:null};
   } catch { return {}; }
 }
 async function mizanReviewSection(box) {

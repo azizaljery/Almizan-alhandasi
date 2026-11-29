@@ -30,7 +30,8 @@ function place(wing,x,y,vertical,door) {
   });
 }
 export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2}={}) {
-  const diag={available:{width:W,depth:D},shape,attempts:0,scored:0,passed:0,returned:0,rejections:{},limits:{max,orders,frontDepth:L_PARAMS.frontDepth,armDepth:L_PARAMS.armDepth,minVoidWidth:3.6,orientations:[0,90],maxRoomTransfers:3}, program:program.blocks.map(({id,kind,area,fixedArea})=>({id,kind,target:area,fixedArea:!!fixedArea}))};
+  const minVoid=3.6;
+  const diag={available:{width:W,depth:D},shape,attempts:0,scored:0,passed:0,returned:0,rejections:{},limits:{max,orders,frontDepth:L_PARAMS.frontDepth,armDepth:L_PARAMS.armDepth,minVoidWidth:minVoid,orientations:[0,90],maxRoomTransfers:3}, program:program.blocks.map(({id,kind,area,fixedArea})=>({id,kind,target:area,fixedArea:!!fixedArea}))};
   const reject=(category,reason,example={})=>{
     const key=category+'/'+reason, row=diag.rejections[key] ??= {count:0,example};
     row.count++;
@@ -52,6 +53,7 @@ export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2}={}) {
   const frontRooms=program.blocks.filter(b=>!privateRooms.includes(b)).sort(kit.byRank);
   if(!privateRooms.length || !frontRooms.length){reject('IMPLEMENTATION_LIMITATION','missing-wing-program');return finish();}
   const g=L_PARAMS.gallery;
+  const rect=(id,x0,y0,x1,y1)=>({id,r:{x0,y0,x1,y1}});
   function attempt(front,back,hw,layout,rotated,bridge=null) {
     diag.attempts++;
     const y=front.depth+g, w=kit.snap(hw+front.length);
@@ -59,9 +61,8 @@ export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2}={}) {
     const h=kit.snap(y+(layout==='column'?back.length:back.depth));
     const width=rotated?h:w, depth=rotated?w:h;
     if(width>W+.001 || depth>D+.001){reject('GEOMETRY_CONSTRAINT','envelope',{width,depth});return;}
-    if(w-rear<3.6-.001){reject('GEOMETRY_CONSTRAINT','open-width',{required:3.6,available:w-rear});return;}
+    if(w-rear<minVoid-.001){reject('GEOMETRY_CONSTRAINT','open-width',{required:minVoid,available:w-rear});return;}
     const placed=place(front,hw,0,false,'y1');
-    const rect=(id,x0,y0,x1,y1)=>({id,r:{x0,y0,x1,y1}});
     const circ=[rect('foyer',0,0,hw,L_PARAMS.foyer),rect('hall',0,L_PARAMS.foyer,hw,front.depth),rect('gallery',0,front.depth,w,y)];
     if(layout==='column'){
       circ.push(rect('gallery-arm',0,y,g,h)); placed.push(...place(back,g,y,true,'x0'));
@@ -89,6 +90,9 @@ export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2}={}) {
         if(item.door) item.door=doorSide[item.door];
       }
     }
+    admit(placed,circ,width,depth,hw,rear,'transverse');
+  }
+  function admit(placed,circ,width,depth,hw,armW,axis){
     if(program.twoFloor){
       const hall=circ.find(c=>c.id==='hall').r;
       if(hall.x1-hall.x0<3.9 || hall.y1-hall.y0<4.2){
@@ -117,7 +121,7 @@ export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2}={}) {
     }
     const closed=shape==='courtyard';
     if(closed) circ.push({id:'court',r:footprint.void});
-    found.push({mode,focusCost,placed,circ,...(closed?{court:footprint.void,courtClosed:true}:{}),raw,rp,pen:raw+rp.base+Math.min(...rp.p),wh:hw,wl:0,wr:w-hw,armW:rear,spatial:true,footprint,voids:closed?[]:voids,env:{w:width,d:depth,ox:kit.snap((W-width)/2)},pat,sig:pat});
+    found.push({mode,focusCost,placed,circ,...(closed?{court:footprint.void,courtClosed:true}:{}),raw,rp,pen:raw+rp.base+Math.min(...rp.p),wh:hw,wl:0,wr:width-hw,armW,spatial:true,axis,footprint,voids:closed?[]:voids,env:{w:width,d:depth,ox:kit.snap((W-width)/2)},pat,sig:pat});
     diag.passed++;
   }
   for(let moved=0;moved<=Math.min(3,privateRooms.length-1);moved++){
@@ -149,6 +153,45 @@ export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2}={}) {
       }
     }
   }
+  if(shape==='L' && W<13 && D>W) searchLongitudinal();
+  function searchLongitudinal(){
+    const minRoomWidth=3.1;
+    if(W+.001<minVoid+g+minRoomWidth){
+      reject('GEOMETRY_CONSTRAINT','longitudinal-arm-width',{available:W,required:minVoid+g+minRoomWidth});
+      return;
+    }
+    const [men]=frontRooms.filter(b=>b.men);
+    const services=frontRooms.filter(b=>b!==men);
+    const lists=[[],...services.map(b=>[b])];
+    for(const reserve of [0,.2,.45,.7]){
+      const width=kit.snap(Math.floor(W*20)/20-reserve);
+      for(const sideWidth of [3.6,3.8,4,4.2,4.5]){
+        const arm=kit.snap(width-sideWidth);
+        // The arm must hold both a clear room and a separate gallery.
+        if(arm-g<minRoomWidth-.001) continue;
+        for(const transfer of lists){
+          const side=[...(men?[men]:[]),...services.filter(b=>!transfer.includes(b))];
+          const sideWing=wing(side,sideWidth,kit.snap);
+          for(const groundPrivate of [privateRooms,[...privateRooms].reverse()]){
+            if(!side.length) continue;
+            const privateWing=wing([...transfer,...groundPrivate],arm-g,kit.snap);
+            for(const hallLength of [3.9,4.2,4.5,4.9,5.3]){
+              diag.attempts++;
+              const y=kit.snap(L_PARAMS.foyer+hallLength);
+              const depth=kit.snap(y+privateWing.length);
+              if(depth>D+.001){reject('GEOMETRY_CONSTRAINT','longitudinal-envelope',{width,depth});continue;}
+              if(sideWing.length<y+g || depth-sideWing.length<minVoid-.001){
+                reject('GEOMETRY_CONSTRAINT','longitudinal-opening',{required:minVoid,available:depth-sideWing.length});continue;
+              }
+              const placed=[...place(sideWing,arm,0,true,'x0'),...place(privateWing,0,y,true,'x1')];
+              const circ=[rect('foyer',0,0,arm,L_PARAMS.foyer),rect('hall',0,L_PARAMS.foyer,arm,y),rect('gallery',arm-g,y,arm,depth)];
+              admit(placed,circ,width,depth,arm,arm,'longitudinal');
+            }
+          }
+        }
+      }
+    }
+  }
   if(!diag.attempts) reject('IMPLEMENTATION_LIMITATION','insufficient-wing-partitions');
   return finish();
 }
@@ -160,6 +203,23 @@ export function upperWings(program,ground,kit,stairRect,max=4){
   const notch=ground.footprint.void, gallery=L_PARAMS.gallery;
   if(Math.abs(hall.x0)>.001 || !stairRect) return [];
   const blocks=[...program.blocks].sort(kit.byRank), options=[];
+  if(ground.axis==='longitudinal'){
+    const arm=notch.x0;
+    const landingStart=kit.snap(stairRect.y0-.1);
+    const landingEnd=kit.snap(stairRect.y1+.2);
+    const upperHall={id:'hall',r:{x0:0,y0:landingStart,x1:arm,y1:landingEnd}};
+    for(const order of [blocks,[...blocks].reverse()]) for(let n=0;n<=order.length;n++){
+      const side=wing(order.slice(0,n),envelope.w-arm,kit.snap);
+      const rear=wing(order.slice(n),arm-gallery,kit.snap);
+      const end=kit.snap(landingEnd+rear.length);
+      if(landingStart+side.length>notch.y0+.001 || end>envelope.d+.001) continue;
+      const placed=[...place(side,arm,landingStart,true,'x0'),...place(rear,0,landingEnd,true,'x1')];
+      const circ=[upperHall];
+      if(rear.length) circ.push({id:'gallery',r:{x0:arm-gallery,y0:landingEnd,x1:arm,y1:end}});
+      admitUpper(placed,circ,side.length?envelope.w:arm,Math.max(landingStart+side.length,end));
+    }
+    return options.sort((a,b)=>a.pen-b.pen).slice(0,max);
+  }
   for(const order of [blocks,[...blocks].reverse()]) for(let n=1;n<=order.length;n++){
     for(const depth of L_PARAMS.frontDepth){
       if(depth<stairRect.y1+.1) continue;
@@ -173,19 +233,23 @@ export function upperWings(program,ground,kit,stairRect,max=4){
         if(rear) placed.push(...place(rear,0,depth+gallery,false,'y0'));
         const circ=[{id:'hall',r:{x0:0,y0:0,x1:hall.x1,y1:depth}},
                     {id:'gallery',r:{x0:0,y0:depth,x1:width,y1:depth+gallery}}];
-        const rects=[...placed,...circ].map(i=>i.r);
-        if(rects.some(r=>Math.min(r.x1,notch.x1)-Math.max(r.x0,notch.x0)>.001 &&
-                         Math.min(r.y1,notch.y1)-Math.max(r.y0,notch.y0)>.001)) continue;
-        const footprint=inspectFootprint(rects);
-        if(!footprint.valid || !['L','compact'].includes(footprint.shape)) continue;
-        const voids=footprint.void?[footprint.void]:[];
-        const raw=kit.score(placed,circ,width,length,program,undefined,voids);
-        if(raw===null) continue;
-        const rp=kit.rulePenalty(placed,circ,width,length,program.rules,program.entry);
-        options.push({mode:'side',upper:true,spatial:true,placed,circ,raw,rp,footprint,voids,
-          stairRect,spatialEnvelope:{w:width,d:length},pen:raw+rp.base+Math.min(...rp.p)});
+        admitUpper(placed,circ,width,length);
       }
     }
   }
   return options.sort((a,b)=>a.pen-b.pen).slice(0,max);
+
+  function admitUpper(placed,circ,width,length){
+    const rects=[...placed,...circ].map(i=>i.r);
+    if(rects.some(r=>Math.min(r.x1,notch.x1)-Math.max(r.x0,notch.x0)>.001 &&
+                     Math.min(r.y1,notch.y1)-Math.max(r.y0,notch.y0)>.001)) return;
+    const footprint=inspectFootprint(rects);
+    if(!footprint.valid || !['L','compact'].includes(footprint.shape)) return;
+    const voids=footprint.void?[footprint.void]:[];
+    const raw=kit.score(placed,circ,width,length,program,undefined,voids);
+    if(raw===null) return;
+    const rp=kit.rulePenalty(placed,circ,width,length,program.rules,program.entry);
+    options.push({mode:'side',upper:true,spatial:true,placed,circ,raw,rp,footprint,voids,
+      stairRect,spatialEnvelope:{w:width,d:length},pen:raw+rp.base+Math.min(...rp.p)});
+  }
 }

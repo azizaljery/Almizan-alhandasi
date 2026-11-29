@@ -10,6 +10,8 @@ import { analyzeDoc } from './draw/digest.mjs';
 import { reviewDesign, planVersion as reviewPlanVersion, ctxOfSession as reviewCtx, reviewEnforced } from './design-review.mjs';
 import { reviewCard, drawFindingOverlay } from './design-review-ui.mjs';
 import { lockCard, impactCard } from './design-lock-ui.mjs';
+import {verifyLocks} from './design-lock.mjs';
+import {sha256} from './integration/browser-crypto.mjs';
 import { lockParts, unlockPart, proposeChange, approveProposal } from './design-lock-edit.mjs';
 import { impactReport } from './design-impact.mjs';
 import { renderPlan, fitView, docBounds, toScreen } from './draw/editor/render2d.mjs';
@@ -164,7 +166,10 @@ function show(index) {
   // بيان ما تغيّر عن الطلب (أرض لم تتسع للبرنامج كاملًا): ما استُبعد وما دُمج وما صُغّر وسببه بالأرقام، وقرارات يضغطها العميل.
   // كله مقيس من المخطط المعروض وطلب العميل الأصلي؛ لا يُعرض إن طابق التصميم الطلب.
   const fitCard = renderFit(fitFor(session, doc));
-  const notes = el('div', { class: 'card' }, el('h2', {}, 'ملاحظات التصميم'), el('ul', { class: 'notes' }, [d.summary, ...(d.notes || [])].filter(Boolean).map(t => el('li', {}, t))),
+  const concept=d.search?.conceptStudy;
+  const conceptNote=concept?el('p',{class:'sub'},(concept.result==='matched'?'الفكرة المعمارية · ':'الفكرة التي دُرست · ')+concept.label+'. '+concept.reason+
+    (concept.result==='fallback'?' البديل المعروض من مسار عزيز الحالي.':'')):null;
+  const notes = el('div', { class: 'card' }, el('h2', {}, 'ملاحظات التصميم'),conceptNote, el('ul', { class: 'notes' }, [d.summary, ...(d.notes || [])].filter(Boolean).map(t => el('li', {}, t))),
     d.feedback?.changes?.length ? el('p', { class: 'sub' }, (d.feedback.merge ? '' : 'عدّلتُ هذا التصميم بناءً على: ') + d.feedback.changes.join('، ')) : null);
   const table = el('table', { class: 'rooms' }, el('thead', {}, el('tr', {}, el('th', {}, 'الفراغ'), doc.levels.length > 1 ? el('th', {}, 'الدور') : null, el('th', {}, 'الأبعاد (م)'), el('th', {}, 'المساحة (م²)'), el('th', {}, 'المنطقة'))),
     el('tbody', {}, S.rooms.filter(r => r.area >= 2).map(r => el('tr', {}, el('td', {}, el('span', { class: 'z', style: `background:${ZONES[r.zone].color}` }), r.name), doc.levels.length > 1 ? el('td', {}, r.level) : null, el('td', { class: 'num' }, `${fmt(r.l)} × ${fmt(r.w)}`), el('td', { class: 'num' }, fmt(r.area)), el('td', {}, ZONES[r.zone].label)))),
@@ -619,7 +624,12 @@ function approveLockEdit() {
 // ------------------------------------------------------------------------------------------ الأفعال
 function boundStudioDoc() {
   const source=northDoc();
-  return {...source,settings:{...source.settings,studioSource:{sessionAt:session.createdAt,index:session.current}}};
+  const locks=session.locks || [];
+  const kept=locks.length?new Set(verifyLocks(source,locks).kept.map(lock=>lock.key)):new Set();
+  return {...source,settings:{...source.settings,
+    studioSource:{sessionAt:session.createdAt,index:session.current,revision:sha256(session.designs[session.current].doc)},
+    studioDesignLocks:locks.filter(lock=>kept.has(lock.key)),
+  }};
 }
 function storeForStudio() { try { localStorage.setItem(STUDIO_KEY, serialize(boundStudioDoc())); } catch { /* التخزين غير متاح */ } }
 // طراز العميل («مودرن»، «نجدي»...) يصل إلى اختيار الواجهة في العرض ثلاثي الأبعاد؛ بلا طراز يُمسح الاختيار السابق حتى لا يرث تصميمًا آخر

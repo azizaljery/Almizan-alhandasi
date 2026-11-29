@@ -31,3 +31,16 @@ test('Plan score responds to progressively removing real windows and access door
   assert.ok(scorePlan(source).total>scorePlan(blind).total);
   assert.ok(scorePlan(blind).total>scorePlan(sealed).total);
 });
+
+test('A room locked in the design stays protected after exporting and reopening it in Studio',async()=>{
+  const {snapshotPart}=await import('../dist/design-lock.mjs');
+  const {guardStudioChange}=await import('../dist/studio-room-edit.mjs');
+  const {applyCommand,parseDoc,serialize}=await import('../dist/draw/doc.mjs');
+  const source=sampleVilla();
+  const room=source.labels.find(l=>l.type==='living');
+  const snap=snapshotPart(source,room.id);
+  source.settings.studioDesignLocks=[snap];
+  const saved=parseDoc(serialize(source));
+  const newName={type:'update',id:room.id,patch:{name:'اسم مختلف'}};
+  assert.match(guardStudioChange(saved,applyCommand(saved,newName).doc,newName),/مثبتة/);
+});

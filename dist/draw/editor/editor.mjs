@@ -229,7 +229,7 @@ export class Editor {
     const { raw, snap } = this.pointerPoint(e, (t === 'wall' || t === 'dimension' || t === 'measure') ? this.draft?.last || this.draft?.a : null);
     this.cursor = raw; this.snap = snap;
     this.emit({ type: 'cursor', p: snap.p, raw });
-    if (this.drag?.type === 'select-move') return this.dragMove(e, raw, snap);
+    if (this.drag?.type === 'select-move') return this.dragMove(e);
     if (this.drag?.type === 'select-box') { const d = this.drag, a = d.a; this.selBox = { x0: Math.min(a.x, raw.x), x1: Math.max(a.x, raw.x), y0: Math.min(a.y, raw.y), y1: Math.max(a.y, raw.y), crossing: raw.x < a.x }; this.markDirty(); return; }
     if (this.drag?.type === 'opening-slide') { const o = this.drag.o, w = this.doc.walls.find(x => x.id === o.wall), c = closestOnSegment(raw, w.a, w.b); this.drag.at = c.t * dist(w.a, w.b); this.ghost = { type: 'opening', wall: w, at: this.drag.at, w: o.w }; this.markDirty(); return; }
     if (this.drag?.type === 'node') { this.drag.to = snap.p; this.ghost = null; this.previewNode(); return; }
@@ -292,7 +292,7 @@ export class Editor {
     const hit = hitItem(this.doc, this.levelId, raw, px);
     if (hit) {
       if (hit.kind === 'openings' && this.selection.has(hit.id) && this.selection.size === 1) { const o = this.doc.openings.find(x => x.id === hit.id); this.drag = { type: 'opening-slide', o }; return; }
-      this.drag = { type: 'select-move', start: raw, startSnap: snap.p, clickId: hit.id, hit, base: this.doc, moved: false };
+      this.drag = { type: 'select-move', start: raw, scale: this.view.scale, clickId: hit.id, hit, base: this.doc, moved: false };
       const sel = this.selection.has(hit.id) ? new Set(this.selection) : (e.shiftKey ? new Set([...this.selection, hit.id]) : new Set([hit.id]));
       this.drag.ids = [...sel].filter(id => getById(this.doc, id)?.collection !== 'openings');
       if (!this.selection.has(hit.id)) { if (e.shiftKey) this.select([hit.id], { add: true }); else this.select([hit.id]); this.drag.selectedNow = true; }
@@ -302,9 +302,12 @@ export class Editor {
     if (room && room.label) { const id = room.label.id; if (e.shiftKey) this.select([id], { add: true }); else this.select([id]); this.drag = { type: 'select-box', a: raw }; this.drag.pending = true; this.selBox = null; this.dragRoom = room; return; }
     this.drag = { type: 'select-box', a: raw };
   }
-  dragMove(e, raw, snap) {
-    const d = this.drag, dx = raw.x - d.start.x, dy = raw.y - d.start.y;
-    if (!d.moved && Math.hypot(dx, dy) * this.view.scale < 4) return;
+  dragMove(e) {
+    const d = this.drag;
+    // Selection and live measurements can reflow the toolbars while the pointer is captured.
+    const dx = (e.clientX - this.down.x) / d.scale;
+    const dy = (this.down.y - e.clientY) / d.scale;
+    if (!d.moved && Math.hypot(dx, dy) * d.scale < 4) return;
     d.moved = true;
     // snap the movement so that the first moved node lands on the grid / other nodes
     const ref = this.refPoint(d), target = this.opts.snap && !e.altKey ? snapPoint(this.doc, this.levelId, { x: ref.x + dx, y: ref.y + dy }, { scale: this.view.scale, ignore: new Set(d.ids) }).p : { x: ref.x + dx, y: ref.y + dy };

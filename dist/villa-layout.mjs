@@ -1,3 +1,4 @@
+import {conceptStudy} from './aziz-spatial/study.mjs';
 // مولّد مخطط الفيلا المهني: يوزّع البرنامج على مناطق كما في ممارسة الفلل الخليجية
 // (عامة قرب المدخل، عائلية في الوسط، خاصة بعيدًا عنه)، ويجعل كل غرفة نوم جناحًا بحمامه الملحق وخزانته،
 // ويرتّب الحمامات ظهرًا لظهر على جدار مشترك، ويجعل الصالة محور الحركة بدل الممرات الطويلة،
@@ -1928,18 +1929,23 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
       for(const ctx of ctxs){
         const {gProg,uProg,split}=ctx;
         const {candidates,diagnostics}=searchSpatial(gProg,W,D,spatialKit(),{shape,max:24});
-        ctx.spatialTrace={ground:diagnostics,upperSearches:0,pairs:0};
+        ctx.spatialTrace={ground:diagnostics,upperSearches:0,pairs:0,upperRejected:{
+          noRegisteredLanding:0,noSupportedLayout:0,landingOutsideUpperHall:0,
+        }};
+        const rejected=ctx.spatialTrace.upperRejected;
         for(const g of candidates){
           const options=verticalOptions(g);
-          if(options.length) options.unshift({...options[0],mode:'wing'});
+          if(!options.length){rejected.noRegisteredLanding++;continue;}
+          options.unshift({...options[0],mode:'wing'});
           for(const opt of options){
             ctx.spatialTrace.upperSearches++;
             const upper=opt.mode==='wing' ? upperWings(uProg,g,spatialKit(),opt.stairRect,UPPER_TRIES) : searchLayouts(uProg,opt.box.w,opt.box.d,{upper:opt,keep:UPPER_TRIES});
+            if(!upper.length){rejected.noSupportedLayout++;continue;}
             const us=upper.filter(c=>{
               const h=c.circ.find(x=>x.id==='hall')?.r, sr=opt.stairRect;
               return h && h.x0<=sr.x0 && h.x1>=sr.x1 && h.y0<=sr.y0 && h.y1>=sr.y1;
             }).map(c=>({...c,spatialEnvelope:c.spatialEnvelope || opt.box}));
-            if(!us.length) continue;
+            if(!us.length){rejected.landingOutsideUpperHall++;continue;}
             const upPat=c=>c.mode+'-'+c.spatialEnvelope.w+'x'+c.spatialEnvelope.d+'-'+c.placed.map(p=>[p.block.id,r2(p.r.x0),r2(p.r.y0),r2(p.r.x1),r2(p.r.y1)].join(':')).join(';');
             const u=us[0],pat=g.pat+'/'+upPat(u);
             if(pairSeen.has(pat)) continue;
@@ -2680,9 +2686,38 @@ function viaReference(args, floors, legacy) {
   return { ...old, designs: [...ref.designs, ...old.designs].slice(0, args.keep ?? old.designs.length), engine: 'hybrid' };
 }
 import { snugResult } from './fixture-snug.mjs';
+export function spatialStudyForLand(land,requirements,counts,floors=land?.floors || 1){
+  if(requirements?.tweaks?.spatial!==true || engineMode(requirements)==='reference') return null;
+  const plot=validatePlot({width:Number(land.width),length:Number(land.length),floors:1,
+    streets:Object.fromEntries((land.streets || []).map(side=>[side,true])),entry:land.entries?.[0] || land.entry});
+  const {w,h}=generatorFootprint(land,plot), fromSide=['e','w'].includes(plot.entry);
+  return conceptStudy({...requirements,counts},fromSide?h:w,fromSide?w:h,floors);
+}
 function generateWithReview(args,floors,legacy) {
+  const study=spatialStudyForLand(args.land,args.requirements,args.counts,floors);
   const generate=input=>snugResult(viaReference(input,floors,legacy));
-  return refineSpatial(generate(args),args,generate);
+  if(!study) return generate(args);
+
+  // Proposed strategies do not become hard requirements. On fallback preserve
+  // the original brief and the existing engine's selection.
+  const trialArgs=study.requested?args:{...args,requirements:{
+    ...args.requirements,prefs:{...args.requirements.prefs,shape:study.shape},
+  }};
+  let trial;
+  try { trial=refineSpatial(snugResult(legacy(trialArgs)),trialArgs,input=>snugResult(legacy(input))); }
+  catch(error){
+    if(study.requested || !['VILLA_NO_FIT','VILLA_BUILD_FAILED','VILLA_EXHAUSTED'].includes(error.code)) throw error;
+    trial={search:{spatial:error.spatial},designs:[]};
+  }
+  const matched=trial.designs[0]?.spatialConcept===study.shape;
+  let chosen=trial;
+  if(!matched && (!study.requested || engineMode(args.requirements)!=='legacy')){
+    try { chosen=generate(args); }
+    catch(error){if(trial.search?.spatial) error.spatial=trial.search.spatial;throw error;}
+  }
+  return {...chosen,search:{...chosen.search,spatial:trial.search?.spatial,
+    conceptStudy:{...study,result:matched?'matched':'fallback'},
+  }};
 }
 export function generateVillaDesigns(args) { return generateWithReview(args,1,generateVillaDesignsLegacy); }
 export function generateVillaTwoFloors(args) { return generateWithReview(args,2,generateVillaTwoFloorsLegacy); }

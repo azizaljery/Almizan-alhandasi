@@ -1,3 +1,4 @@
+import {spatialStudyForLand} from './villa-layout.mjs';
 // واجهة الصفحة الرئيسية: استقبال ← الأرض ← شرعاء ← توليد ← المرسم. المنطق كله في home-flow.mjs.
 import { AdaptiveSharaSession as SharaSession } from './sharaa-v3/session.mjs';
 import { renderAdaptiveTurn } from './sharaa-v3/ui.mjs';
@@ -555,7 +556,10 @@ async function build() {
   const generationLand = session.adaptive ? session.projection.land : confirmedLand;
   const input = { land: generationLand, rooms: session.rooms(), discovery: session.discovery(), idea: session.idea, counts: session.counts, requirements: session.requirements, ...(session.adaptive ? { keep: session.adaptive.facts['budget.count']?.value || 3 } : {}) };
   const prev = regen ? designSession() : null;
+  const concept=$('buildConcept');concept.hidden=true;
   try {
+    const study=spatialStudyForLand(generationLand,session.requirements,session.counts);
+    if(study){concept.textContent='الفكرة قيد الدراسة · '+study.label+'. '+study.reason;concept.hidden=false;}
     const out = await generateInWorker(input, { land: generationLand, counts: session.counts, requirements: session.requirements, discovery: input.discovery, idea: input.idea });
     // التصميم الأولي يُعرض على العميل أولًا (اعتماد / تصميم آخر / تعديل في المرسم)؛ عند «عدّل طلبي» تبقى تصاميمه السابقة بعد الجديدة
     const ds = carryOver(out.session, prev).session;
