@@ -929,6 +929,7 @@ function shared(a, b) {
 }
 
 /** يحوّل الترتيب إلى غرف وأبواب. */
+export const spatialKit = () => ({ score, rulePenalty, snap, byRank });
 export function realizeLayout(cand, program0, W, D, { secondEntry = null } = {}) {
   let program = program0;
   const T = DESIGN_TARGETS, rooms = [], doors = [], notes = [];
