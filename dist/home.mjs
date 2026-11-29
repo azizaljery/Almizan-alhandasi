@@ -1,3 +1,4 @@
+import {describeSpatialFailure} from './aziz-spatial/study.mjs';
 import {spatialStudyForLand} from './villa-layout.mjs';
 // واجهة الصفحة الرئيسية: استقبال ← الأرض ← شرعاء ← توليد ← المرسم. المنطق كله في home-flow.mjs.
 import { AdaptiveSharaSession as SharaSession } from './sharaa-v3/session.mjs';
@@ -571,6 +572,8 @@ async function build() {
     location.href = './design.html';
   } catch (err) {
     stop(); setError($('buildError'), friendlyBuildError(err)); $('buildRetry').hidden = false;
+    const reason=describeSpatialFailure(err.spatial);
+    if(reason){concept.textContent=reason;concept.hidden=false;}
     if (String(err.code || '').startsWith('SHARAA_V3_')) {
       $('buildBusy').hidden = true; $('buildText').textContent = '';
       const report = $('buildReport'); report.replaceChildren(); report.hidden = false;

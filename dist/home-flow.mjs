@@ -317,7 +317,7 @@ export async function generateInitialDesign(args) {
     if (fitHint) return generateInitialDesign({ ...a, strict: false });
     let f = null; try { f = fitFacts(a.land); } catch { /* بلا حقائق */ }
     const err = Error(`لم أستطع توليد تصميم سليم لهذه الأرض حتى بأصغر برنامج (غرفة نوم ومطبخ وصالة)${f ? `: المسطح القابل للبناء بعد الارتدادات ${f.W} × ${f.D} م، وأصغر ما يدعمه المولّد حاليًا عرض ${NARROW.trainMinW} م وعمق ${NARROW.slimMinD} م` : ''}. هذا حدّ في المولّد لا حكم على أرضك؛ يمكنك الرسم يدويًا في المرسم.`);
-    err.code = 'FIT_IMPOSSIBLE'; err.cause = last; throw err;
+    err.code = 'FIT_IMPOSSIBLE'; err.cause = last; if(first?.spatial) err.spatial=first.spatial; throw err;
   }
   const out = got.out, f = (() => { try { return fitFacts(a.land); } catch { return null; } })();
   out.fit = { applied: got.applied, trace: got.trace || [], floors: got.floors, floorsAsked: got.asked, facts: f, need: programNeed(req0), firstError: String(first?.message || '').slice(0, 300) };
@@ -339,14 +339,14 @@ async function generateExact({ land, rooms, discovery, idea = '', seed = 1, coun
     const c2 = counts && Object.values(counts).some(v => Number.isInteger(v) && v > 0) ? counts : countsFromRooms(rooms);
     const req2 = requirements || extractRequirements(idea || '', { counts: c2, discovery: disc });
     try { return villaTwoFloors({ land: normLand, counts: c2, requirements: req2, exclude, prefer, shown, shownMacro, blend, keep, light, maxFails, maxSim }); }
-    catch (err) { if (engine === 'villa') throw err; if (!['VILLA_NO_FIT', 'VILLA_BUILD_FAILED', 'VILLA_NO_UPPER', 'VILLA_NO_GROUND'].includes(err.code)) throw err; if (exclude.length || shown.length || blend) throw err; const out = await generateMultiFloorDesign({ plot, land: normLand, rooms, discovery: disc, idea, seed }); out.notes.unshift('المولّد المهني لم يجد توزيعًا لدورين (' + err.message + ')؛ استُخدم المحرك السابق.'); return out; }
+    catch (err) { if (engine === 'villa') throw err; if (!['VILLA_NO_FIT', 'VILLA_BUILD_FAILED', 'VILLA_NO_UPPER', 'VILLA_NO_GROUND'].includes(err.code)) throw err; if (exclude.length || shown.length || blend) throw err; const out = await generateMultiFloorDesign({ plot, land: normLand, rooms, discovery: disc, idea, seed }); out.notes.unshift('المولّد المهني لم يجد توزيعًا لدورين (' + err.message + ')؛ استُخدم المحرك السابق.'); if(err.spatial) out.search={spatial:err.spatial}; return out; }
   }
   // المولّد المهني أولًا (أجنحة نوم بحماماتها، صالة محورية، مجلس بممر ضيوف ودورة مياه)؛ المحرك السابق احتياط فقط
   const villaCounts = counts && Object.values(counts).some(v => Number.isInteger(v) && v > 0) ? counts : countsFromRooms(rooms);
-  let villaFail = null;
+  let villaFail = null, spatial = null;
   const req = requirements || extractRequirements(idea || '', { counts: villaCounts, discovery: disc });
   if (engine !== 'legacy') try { return villaDesign({ plot, land: normLand, rooms, discovery: disc, idea, counts: villaCounts, requirements: req, exclude, prefer, shown, shownMacro, blend, keep, light, maxFails, maxSim }); }
-  catch (err) { if (engine === 'villa') throw err; if (!['VILLA_NO_FIT', 'VILLA_BUILD_FAILED'].includes(err.code) || exclude.length || shown.length || blend) throw err; villaFail = err.message; }
+  catch (err) { if (engine === 'villa') throw err; if (!['VILLA_NO_FIT', 'VILLA_BUILD_FAILED'].includes(err.code) || exclude.length || shown.length || blend) throw err; villaFail = err.message; spatial = err.spatial; }
   const result = await runMultiEngineDesign({ plot, rooms, idea, discovery: disc, seed });
   const { doc, report } = modelToStudioDoc(result.selectedModel, land);
   const notes = [];
@@ -365,7 +365,7 @@ async function generateExact({ land, rooms, discovery, idea = '', seed = 1, coun
     // مقارنة ثانوية تراعي الفتحات (AZ-06): للعرض فقط، لا تغيّر selectedIndex ولا ترتيب البدائل.
     try { dna.openingAware = compareOpeningAware({ models: result.models, selectedIndex: result.selectedIndex }); } catch { dna.openingAware = null; }
   } catch (err) { notes.push('تعذّر حساب بصمة التصميم: ' + (err.message || err)); }
-  return { doc, report, notes, dna, alternatives, alternativesCount: result.models.length, selectedIndex: result.selectedIndex, strategy: result.selectedModel.strategy };
+  return { doc, report, notes, dna, alternatives, alternativesCount: result.models.length, selectedIndex: result.selectedIndex, strategy: result.selectedModel.strategy, ...(spatial?{search:{spatial}}:{}) };
 }
 
 /** المولّد المهني لدور واحد: البدائل مستندات مرسم مباشرة؛ بصمة التصميم تُحسب من نماذجها المصدّرة. */
