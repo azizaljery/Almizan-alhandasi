@@ -44,15 +44,15 @@ export class Editor {
   exec(command, label = '', { key = null, silent = false } = {}) {
     try {
       const r = applyCommand(this.doc, command);
-      if(!this.commitReviewed(r.doc,label || command.type,{key})) return null;
+      if(!this.commitReviewed(r.doc,label || command.type,{key},command)) return null;
       return r;
     } catch (e) {
       if (e instanceof DrawError) { if (!silent) this.emit({ type: 'error', message: e.message, code: e.code }); return null; }
       throw e;
     }
   }
-  commitReviewed(doc,label,options={}) {
-    const reason=this.opts.guardChange?.(this.doc,doc);
+  commitReviewed(doc,label,options={},command=null) {
+    const reason=this.opts.guardChange?.(this.doc,doc,command);
     if(reason){this.emit({type:'error',message:reason});return false;}
     this.history.commit(doc,label,options);this.afterChange();return true;
   }

@@ -18,3 +18,12 @@ test('A relocated opening retains its source ID in the sheet, CAD and the geomet
     assert.ok(cad.text.replaceAll('\r','').includes('1000\n'+opening.wall+'\n'));
   }
 });
+
+test('Plan score responds to progressively removing real windows and access doors',async()=>{
+  const {scorePlan}=await import('../dist/plan-score.mjs');
+  const source=sampleVilla();
+  const blind={...source,openings:source.openings.filter(o=>o.kind!=='window')};
+  const sealed={...blind,openings:[]};
+  assert.ok(scorePlan(source).total>scorePlan(blind).total);
+  assert.ok(scorePlan(blind).total>scorePlan(sealed).total);
+});

@@ -1631,6 +1631,13 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   // بحث التوسيع (ext): تباديل ترتيب الغرف في الجناحين ومواضع محور أبعد؛ لا يجري إلا حين لا يبقى من البحث المعتاد ما يختلف عمّا عُرض
   const collectExt = env => searchLayouts(program, env.w, env.d, { keep: Math.max(keep * 3, POOL_KEEP), perMode: 2, only: env.only || null, bands: W <= BANDS_MAX_W, ext: true }).map(c => wrapCand(env, c));
   let spatialTrace=pool?.spatialTrace;
+  // Build diagnostics belong to a request, even if candidates came from the shared pool.
+  const materialization={attempts:0,cacheHits:0,rejections:{}};
+  function traceRejection(cand,stage,details){
+    if(!cand.spatial) return;
+    const entry=materialization.rejections[stage] ??= {count:0,example:details};
+    entry.count++;
+  }
   if (!pool) {
   if (spatialShape) {
     const spatial = searchSpatial(program,W,D,spatialKit(),{shape:spatialShape});
@@ -1688,10 +1695,10 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   };
   // كل ما بقي سبق عرضه (أو بلغت أفكاره حدّها): نفاد لا «الأرض لا تتسع»
   while (!cands.length && exclude.length && addExt());
-  if (!cands.length && exclude.length && everHad) { const err = Error(`عرضت عليك ${designsAr(exclude.length)} ولم يبقَ لهذا البرنامج وهذه الأرض فكرة تنظيم سليمة لم تُعرض؛ لن أكرر الفكرة نفسها بأسماء مختلفة. غيّر طلبًا (شكلًا مثل L أو U، أو عددًا، أو مقاسًا) أو اطلب دمج تصميمين.`); err.code = 'VILLA_EXHAUSTED'; err.stats = { stage: 'ideas', ideas: ideaSeen.size, layouts: sigSeen.size, shown: exclude.length, W: r2(W), D: r2(D), floors: 1, gate: { ...gate } }; if(spatialTrace) err.spatial=spatialTrace; throw err; }
+  if (!cands.length && exclude.length && everHad) { const err = Error(`عرضت عليك ${designsAr(exclude.length)} ولم يبقَ لهذا البرنامج وهذه الأرض فكرة تنظيم سليمة لم تُعرض؛ لن أكرر الفكرة نفسها بأسماء مختلفة. غيّر طلبًا (شكلًا مثل L أو U، أو عددًا، أو مقاسًا) أو اطلب دمج تصميمين.`); err.code = 'VILLA_EXHAUSTED'; err.stats = { stage: 'ideas', ideas: ideaSeen.size, layouts: sigSeen.size, shown: exclude.length, W: r2(W), D: r2(D), floors: 1, gate: { ...gate } }; if(spatialTrace) err.spatial={...spatialTrace,materialization}; throw err; }
   if (!cands.length) {
     const err = Error(`لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (${r2(W)} × ${r2(D)} م = ${Math.round(W * D)} م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو ${Math.round(need)} م².`);
-    err.code = 'VILLA_NO_FIT'; err.need = need; err.available = W * D; if(spatialTrace) err.spatial=spatialTrace; throw err;
+    err.code = 'VILLA_NO_FIT'; err.need = need; err.available = W * D; if(spatialTrace) err.spatial={...spatialTrace,materialization}; throw err;
   }
   if (globalThis.__villaDebug) globalThis.__villaDebug.cands = cands;
   const hasRules = program.rules.length > 0;
@@ -1710,6 +1717,7 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
         const getBase = mirror => {
           const ck = cand.pat + '@' + cand.env.w + 'x' + cand.env.d + 'o' + (cand.env.ox || 0) + (cand.extra ? 'x' : '') + '|' + (mirror ? 1 : 0);
           let base = builtCache ? builtCache.get(ck) : undefined;
+          if(cand.spatial){materialization.attempts++;if(base!==undefined) materialization.cacheHits++;}
           if (base === undefined) {
             base = (() => {
               const layout = realizeLayout(cand, program, cand.env.w, cand.env.d, { secondEntry: canonicalSide(entry, land?.entries?.[1], mirror) });
@@ -1717,10 +1725,10 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
               const built = cand.footprint ? cand.footprint.builtArea + (cand.court ? A_(cand.court) : 0) : cand.env.w * cand.env.d;
               layout.notes.push(`مسطح الدور ${Math.round(built - (cand.court ? A_(cand.court) : 0))} م²${cand.court ? ` مع حديقة داخلية ${Math.round(A_(cand.court))} م²` : ''} (${r2(cand.env.w)} × ${r2(cand.env.d)} م) من مساحة قابلة للبناء ${Math.round(W * D)} م²؛ الباقي ساحات.`);
               const check = checkDoc(doc);
-              if (!check.ok) { dg('b.checkDoc'); if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: cand.pat, why: check.problems }); return null; }
+              if (!check.ok) { traceRejection(cand,'document',check.problems); dg('b.checkDoc'); if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: cand.pat, why: check.problems }); return null; }
               const relaxed = relaxFixtures(doc);
               const q = quality(relaxed, { bedrooms: program.counts.bedrooms });
-              if (q.reject) { dg('b.qualityReject'); if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: cand.pat, why: q.issues, doc: relaxed }); return null; }
+              if (q.reject) { traceRejection(cand,'geometry',q.issues); dg('b.qualityReject'); if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: cand.pat, why: q.issues, doc: relaxed }); return null; }
               const ledger = verifyRequest(relaxed, requirements, { entry });
               return { layout, relaxed, q, vsig: visualSig(relaxed), ledger };
             })();
@@ -1758,7 +1766,10 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
       const matching=cands.filter(c=>c.spatial && c.footprint.shape===spatialShape);
       if(matching.length){
         diff=differentFrom(matching,exclude);
-        ds=build(diff.list).filter(d=>!d.fails);
+        ds=build(diff.list).filter(d=>{
+          if(d.fails) traceRejection({spatial:true},'brief',d.ledger.filter(r=>!r.ok).map(r=>r.id));
+          return !d.fails;
+        });
       }
     }
     const fallback = spatialShape ? cands.filter(c => !c.spatial) : cands;
@@ -1770,9 +1781,9 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   // لم يبقَ ما يختلف ≥ 40٪ بالبحث المعتاد: يُوسَّع البحث (تباديل ترتيب الغرف) قبل أي تخفيف، ثم يُقبل ما يختلف ≥ 32٪ ثم ≥ 25٪ مع إعلانه، ولا يُعرض ما فوق ذلك
   while (!designs.length && shown.length && addExt()) designs = runAll();
   for (const lim of [VISUAL_LIMIT.mid, VISUAL_LIMIT.relaxed].filter(x => x <= maxSim + 1e-9)) if (!designs.length && shown.length) { visLimit = lim; visRelaxed = true; designs = runAll(); }
-  if (!designs.length && shown.length) { const err = Error(`عرضت عليك ${designsAr(shown.length)} ولم يبقَ لهذا البرنامج وهذه الأرض توزيع سليم يختلف عنها بوضوح؛ لن أكرر تصميمًا سبق. غيّر طلبًا (شكلًا مثل L أو U، أو عددًا، أو مقاسًا) أو اطلب دمج تصميمين.`); err.code = 'VILLA_EXHAUSTED'; err.maxSim = maxSim; err.stats = { stage: 'gates', ideas: ideaSeen.size, layouts: sigSeen.size, shown: shown.length, W: r2(W), D: r2(D), floors: 1, gate: { ...gate } }; if(spatialTrace) err.spatial=spatialTrace; throw err; }
-  if (!designs.length) { const err = Error(exclude.length ? 'لم يبقَ توزيع مختلف عمّا عُرض عليك لهذا البرنامج والأرض؛ غيّر طلبًا (مقاسًا أو عددًا) لأجد توزيعًا جديدًا.' : 'تعذّر بناء أي بديل سليم من التوزيعات المرشحة.'); err.code = exclude.length ? 'VILLA_EXHAUSTED' : 'VILLA_BUILD_FAILED'; if(spatialTrace) err.spatial=spatialTrace; throw err; }
-  if (!designs.length && blend) { const err = Error('لم أجد توزيعًا سليمًا يجمع بين التصميمين دون أن يكون نسخة من أحدهما؛ جرّب تصميمين آخرين.'); err.code = 'VILLA_NO_BLEND'; if(spatialTrace) err.spatial=spatialTrace; throw err; }
+  if (!designs.length && shown.length) { const err = Error(`عرضت عليك ${designsAr(shown.length)} ولم يبقَ لهذا البرنامج وهذه الأرض توزيع سليم يختلف عنها بوضوح؛ لن أكرر تصميمًا سبق. غيّر طلبًا (شكلًا مثل L أو U، أو عددًا، أو مقاسًا) أو اطلب دمج تصميمين.`); err.code = 'VILLA_EXHAUSTED'; err.maxSim = maxSim; err.stats = { stage: 'gates', ideas: ideaSeen.size, layouts: sigSeen.size, shown: shown.length, W: r2(W), D: r2(D), floors: 1, gate: { ...gate } }; if(spatialTrace) err.spatial={...spatialTrace,materialization}; throw err; }
+  if (!designs.length) { const err = Error(exclude.length ? 'لم يبقَ توزيع مختلف عمّا عُرض عليك لهذا البرنامج والأرض؛ غيّر طلبًا (مقاسًا أو عددًا) لأجد توزيعًا جديدًا.' : 'تعذّر بناء أي بديل سليم من التوزيعات المرشحة.'); err.code = exclude.length ? 'VILLA_EXHAUSTED' : 'VILLA_BUILD_FAILED'; if(spatialTrace) err.spatial={...spatialTrace,materialization}; throw err; }
+  if (!designs.length && blend) { const err = Error('لم أجد توزيعًا سليمًا يجمع بين التصميمين دون أن يكون نسخة من أحدهما؛ جرّب تصميمين آخرين.'); err.code = 'VILLA_NO_BLEND'; if(spatialTrace) err.spatial={...spatialTrace,materialization}; throw err; }
   // تنفيذ طلب العميل أولًا، ثم (عند الدمج) الأكثر جمعًا للتصميمين، ثم الجودة
   // عند التساوي في عدد البنود غير المنفّذة: يُقدَّم ما يحفظ أحدث طلبات العميل (يتعارض طلبان فيُضحّى بالأقدم لا بما طلبه الآن)
   designs.sort((a, b) => a.fails - b.fails || (a.newestFail || 0) - (b.newestFail || 0) || (blend ? b.blend - a.blend : 0) || a.quality - b.quality);
@@ -1789,7 +1800,7 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   for (const d of picked) d.doc = settleDoors(d.doc);
   applyElevators(picked, requirements);
   applyGardens(picked, requirements);
-  return { designs: picked, program, W: r2(W), D: r2(D), engine: VILLA_ENGINE_VERSION, search: { ...searchStats(designs, picked, visSkips), ...(spatialTrace ? {spatial:spatialTrace} : {}) } };
+  return { designs: picked, program, W: r2(W), D: r2(D), engine: VILLA_ENGINE_VERSION, search: { ...searchStats(designs, picked, visSkips), ...(spatialTrace ? {spatial:{...spatialTrace,materialization}} : {}) } };
 }
 /**
  * ترتيب البناء بالتناوب بين الأنماط (الأفضل من كل نمط أولًا، مع بقاء ترتيب الكلفة داخل النمط): حتى لا تمتلئ حصة البناء
@@ -1943,6 +1954,8 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
     pairs.sort((a, b) => a.pen - b.pen);
     if (pairKey) { pairPool = { spatial:ctxs.map(c=>c.spatialTrace).filter(Boolean), pairs: pairs.map(x => ({ ...x })), built: new Map(), stage: 0, at: 0 }; poolPut(pairKey, pairPool); }
   }
+  const pairDiagnostics=()=>pairPool?.spatial ?? ctxs.map(c=>c.spatialTrace).filter(Boolean);
+  const pairError=e=>{if(tw.spatial===true)e.spatial=pairDiagnostics();return e;};
   const builtCache2 = pairPool ? pairPool.built : null;
   // مراحل التوسيع: (1) أرضيات أكثر لكل غلاف، (2) بحث التوسيع بتباديل الغرف؛ كل استدعاء يبحث غلافين من مرحلته
   const STAGES2 = [{ keepN: 14, ext: false }, { keepN: 14, ext: true }];
@@ -1967,7 +1980,7 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
   if (globalThis.__villaDebug) globalThis.__villaDebug.searchMs = Date.now() - __t0;
   if (globalThis.__villaDebug) { const st = {}; for (const p of pairs) st[p.idea] = (st[p.idea] || 0) + 1; globalThis.__villaDebug.stats = { splits: dbgStats, pairs: st }; }
   let diff2 = differentFrom(usableP.map(x => ({ ...x })), exclude), pairs2 = diff2.list;
-  if (!usableP.length) { const e = Error(exclude.length ? 'لم يبقَ توزيع مختلف عمّا عُرض عليك؛ غيّر طلبًا (مقاسًا أو عددًا) لأجد توزيعًا جديدًا.' : `لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (${r2(W)} × ${r2(D)} م).`); e.code = exclude.length && pairs.length ? 'VILLA_EXHAUSTED' : 'VILLA_NO_FIT'; if (e.code === 'VILLA_EXHAUSTED') e.stats = { stage: 'ideas', ideas: new Set(pairs.map(x => x.idea)).size, layouts: pairs.length, shown: exclude.length, W: r2(W), D: r2(D), floors: 2, gate: {} }; throw e; }
+  if (!usableP.length) { const e = Error(exclude.length ? 'لم يبقَ توزيع مختلف عمّا عُرض عليك؛ غيّر طلبًا (مقاسًا أو عددًا) لأجد توزيعًا جديدًا.' : `لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (${r2(W)} × ${r2(D)} م).`); e.code = exclude.length && pairs.length ? 'VILLA_EXHAUSTED' : 'VILLA_NO_FIT'; if (e.code === 'VILLA_EXHAUSTED') e.stats = { stage: 'ideas', ideas: new Set(pairs.map(x => x.idea)).size, layouts: pairs.length, shown: exclude.length, W: r2(W), D: r2(D), floors: 2, gate: {} }; throw pairError(e); }
   let visLimit = shown.length ? VISUAL_LIMIT.strict : 1, visRelaxed = false;
   const gate = {}, gs = k => { gate[k] = (gate[k] || 0) + 1; dg('b.' + k); };
   const buildPairs = () => {
@@ -2013,6 +2026,7 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
       if (maxFails !== null && splitFails(ledger.filter(x => !/^G-/.test(x.id)), requirements).hard > maxFails) { gs('maxFails'); if (dbg) dbg.failSkip = (dbg.failSkip || 0) + 1; continue; }
       const notes = [...new Set([ideaNote(pr.idea), ...(again ? ['تنويع على فكرة سبق عرضها: التنظيم نفسه بتوزيع مختلف للغرف (لم يبقَ لهذا البرنامج والأرض فكرة تنظيم لم تُعرض).'] : []), ...(pr.split.moved ? [`«${pr.split.moved.name}» في الدور الأرضي (لم تطلب ذلك): برنامج الدور العلوي أكبر من الأرضي، فنقلُ غرفة إلى الأرضي يوازن الدورين ويغني عن فراغات لم تُطلب؛ إن أردت كل غرف النوم فوق فاختر بديلًا آخر.`] : []), ...program.notes, ...gl.notes, ...ul.notes, pr.g.spatial ? `المسطح الأرضي ${r2(pr.g.footprint.builtArea)} م²، والعلوي ${r2(ul.W*ul.D)} م².` : `مسطح كل دور ${Math.round(env.w * env.d - (pr.g.court ? A_(pr.g.court) : 0))} م²${pr.g.court ? ` مع حديقة داخلية ${Math.round(A_(pr.g.court))} م²` : ''} (${r2(env.w)} × ${r2(env.d)} م) من مساحة قابلة للبناء ${Math.round(W * D)} م²؛ الباقي ساحات.`, 'السلم في نهاية الصالة ويصل إلى الصالة العلوية في الموضع نفسه.'])];
       notes.push(...hallNotes(q.metrics, W, D));
+      if(pr.g.spatial && splitFails(ledger,requirements).hard) continue;
       const pen = pr.pen + (ui ? uCand.pen - pr.u.pen : 0);
       designs.push({ ...(pr.g.spatial?{spatialConcept:pr.g.footprint.shape}:{}), fill: [pr.g, uCand].map(c => c.placed.filter(x => x.block.filler).length), maxBed: maxBedOf(q.metrics), area: pr.g.footprint?.builtArea ?? (env.w * env.d - (pr.g.court ? A_(pr.g.court) : 0)), doc: relaxed, vsig, visual: r2(vis), macro: r2(mac), blend: bl, penalty: r2(pen), architecturalCost: q.architecturalCost, quality: r2(pen + q.cost + MACRO_COST * mac + SOFT_FAIL_COST * splitFails(ledger, requirements).soft), same: !!prefPat && uPat === prefPat, mirror, issues: q.issues, mode: pr.g.mode, idea: pr.idea, env, notes: notes.filter(Boolean), pat: withIdea(uPat, pr.idea), summary: describe(pr.g) + ideaSuffix(pr.idea) + ' (دوران)', ledger, fails: splitFails(ledger, requirements).hard, softFails: splitFails(ledger, requirements).soft, newestFail: Math.max(0, ...ledger.filter(x => !x.ok && /^R\d+$/.test(x.id) && !softIds(requirements).has(x.id)).map(x => +x.id.slice(1))) });
       break;
@@ -2023,9 +2037,9 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
   let designs = buildPairs();
   while (!designs.length && shown.length && addExt2()) { usableP = usable(pairs); diff2 = differentFrom(usableP.map(x => ({ ...x })), exclude); pairs2 = diff2.list; designs = buildPairs(); }
   for (const lim of [VISUAL_LIMIT.mid, VISUAL_LIMIT.relaxed].filter(x => x <= maxSim + 1e-9)) if (!designs.length && shown.length) { visLimit = lim; visRelaxed = true; designs = buildPairs(); }
-  if (!designs.length && shown.length) { const e = Error(`عرضت عليك ${designsAr(shown.length)} ولم يبقَ لهذا البرنامج وهذه الأرض توزيع سليم لدورين يختلف عنها بوضوح؛ لن أكرر تصميمًا سبق. غيّر طلبًا (شكلًا أو عددًا أو مقاسًا) أو اطلب دمج تصميمين.`); e.code = 'VILLA_EXHAUSTED'; e.maxSim = maxSim; e.stats = { stage: 'gates', ideas: new Set(pairs.map(x => x.idea)).size, layouts: pairs.length, shown: shown.length, W: r2(W), D: r2(D), floors: 2, gate: { ...gate } }; throw e; }
-  if (!designs.length && blend) { const e = Error('لم أجد توزيعًا سليمًا لدورين يجمع بين التصميمين دون أن يكون نسخة من أحدهما؛ جرّب تصميمين آخرين.'); e.code = 'VILLA_NO_BLEND'; throw e; }
-  if (!designs.length) { const e = Error('تعذّر بناء أي بديل سليم لدورين.'); e.code = 'VILLA_BUILD_FAILED'; throw e; }
+  if (!designs.length && shown.length) { const e = Error(`عرضت عليك ${designsAr(shown.length)} ولم يبقَ لهذا البرنامج وهذه الأرض توزيع سليم لدورين يختلف عنها بوضوح؛ لن أكرر تصميمًا سبق. غيّر طلبًا (شكلًا أو عددًا أو مقاسًا) أو اطلب دمج تصميمين.`); e.code = 'VILLA_EXHAUSTED'; e.maxSim = maxSim; e.stats = { stage: 'gates', ideas: new Set(pairs.map(x => x.idea)).size, layouts: pairs.length, shown: shown.length, W: r2(W), D: r2(D), floors: 2, gate: { ...gate } }; throw pairError(e); }
+  if (!designs.length && blend) { const e = Error('لم أجد توزيعًا سليمًا لدورين يجمع بين التصميمين دون أن يكون نسخة من أحدهما؛ جرّب تصميمين آخرين.'); e.code = 'VILLA_NO_BLEND'; throw pairError(e); }
+  if (!designs.length) { const e = Error('تعذّر بناء أي بديل سليم لدورين.'); e.code = 'VILLA_BUILD_FAILED'; throw pairError(e); }
   // عند التساوي في عدد البنود غير المنفّذة: يُقدَّم ما يحفظ أحدث طلبات العميل (يتعارض طلبان فيُضحّى بالأقدم لا بما طلبه الآن)
   designs.sort((a, b) => a.fails - b.fails || (a.newestFail || 0) - (b.newestFail || 0) || (blend ? b.blend - a.blend : 0) || a.quality - b.quality);
   // «غرفة نوم أرضية» تغيّر ما يتوقعه العميل دون طلبه: لا تتصدّر متى وُجد بديل بتوزيع الدورين المعتاد ينفّذ الطلب مثلها

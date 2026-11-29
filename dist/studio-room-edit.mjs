@@ -5,7 +5,9 @@ import { planSheet } from './draw/plan-sheet.mjs';
 import { reviewDoc } from './draw/review.mjs';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
 const locked=doc=>doc.settings?.studioRoomLocks || [];
-export function guardStudioChange(before,after) {
+const existingGeometryEdits=new Set(['update','delete','translate','move-node','flip-opening']);
+const blockingIssues=new Set(['GAP','ORPHAN_LABEL','NO_ENTRY','UNREACHABLE_ROOM','SWING_BLOCKED','FIXTURE_OVERLAP','FIXTURE_OUTSIDE']);
+export function guardStudioChange(before,after,command=null) {
   const locks=locked(before);
   if(locks.length && !verifyLocks(after,locks).ok)
     return 'يمس التعديل غرفة مثبتة. راجع أثره أو ألغِ تثبيت الغرفة أولًا.';
@@ -14,6 +16,11 @@ export function guardStudioChange(before,after) {
     const current=after.columns.find(i=>i.id===old.id) || after.walls.find(i=>i.id===old.id);
     if(!current || JSON.stringify(old)!==JSON.stringify(current))
       return 'يمس التعديل عنصرًا إنشائيًا. يلزم أن يراجعه مهندس إنشائي.';
+  }
+  if(before.labels.length && existingGeometryEdits.has(command?.type)){
+    const previous=new Set(reviewDoc(before).map(issue=>issue.id));
+    const regression=reviewDoc(after).find(issue=>blockingIssues.has(issue.code) && !previous.has(issue.id));
+    if(regression) return 'تعذّر اعتماد التعديل. '+regression.message;
   }
   return null;
 }
