@@ -1,0 +1,49 @@
+// Context actions delegate to the same inspector and document commands as the toolbar.
+export function installStudioContext(editor,{properties,rename,rooms}){
+  let menu;
+  const close=()=>{if(menu){menu.remove();menu=null;}};
+  function show({hit,room,clientX,clientY}){
+    close();
+    editor.select(hit?[hit.id]:room?.label?[room.label.id]:[]);
+    menu=document.createElement('div');menu.className='studio-context';
+    menu.setAttribute('role','dialog');menu.setAttribute('aria-label','تعديل المخطط');
+    const add=(text,fn)=>{
+      const button=document.createElement('button');button.type='button';button.textContent=text;
+      button.onclick=()=>{close();editor.canvas.focus({preventScroll:true});fn();};
+      menu.append(button);
+    };
+    if(hit?.kind==='labels' || (!hit && room)) {
+      add('اسم الغرفة واستخدامها',()=>rename(editor.doc.labels.find(l=>l.id===hit?.id),room));
+      if(room?.label){
+        add('توسيع الغرفة',()=>rooms.propose(room,false));
+        add('اقتطاع غرفة نوم',()=>rooms.propose(room,true));
+        add(rooms.isLocked(room)?'إلغاء تثبيت الغرفة':'تثبيت الغرفة',()=>rooms.toggleLock(room));
+      }
+      add('إضافة باب أو نافذة',()=>editor.setTool('opening'));
+      add('تأثيث الغرفة',()=>editor.setTool('fixture'));
+    } else if(!hit) {
+      add('رسم غرفة',()=>editor.setTool('rect'));
+      add('رسم جدار',()=>editor.setTool('wall'));
+      add('قياس المساحة المتاحة',()=>editor.setTool('measure'));
+    } else {
+      add(hit.kind==='walls'?'أبعاد الجدار وسماكته':hit.kind==='openings'?'موضع الفتحة وعرضها':'خصائص العنصر',properties);
+      if(hit.kind==='walls') add('إضافة باب أو نافذة',()=>editor.setTool('opening'));
+      if(hit.kind==='openings' && ['door','door2'].includes(editor.doc.openings.find(o=>o.id===hit.id)?.kind))
+        add('عكس اتجاه الفتح',()=>editor.exec({type:'flip-opening',id:hit.id,what:'swing'},'اتجاه الباب'));
+      if(hit.kind==='fixtures'){
+        add('تدوير القطعة',()=>editor.rotateSelection(Math.PI/2));
+        add('تكرار القطعة',()=>editor.duplicateSelection());
+      }
+    }
+    add('إغلاق',()=>{});
+    document.body.append(menu);
+    const size=menu.getBoundingClientRect();
+    menu.style.left=Math.max(8,Math.min(clientX,document.documentElement.clientWidth-size.width-8))+'px';
+    menu.style.top=Math.max(8,Math.min(clientY,innerHeight-size.height-8))+'px';
+    menu.firstElementChild.focus({preventScroll:true});
+  }
+  document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target)) close();},true);
+  document.addEventListener('keydown',e=>{if(menu&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close();editor.canvas.focus();}},true);
+  window.addEventListener('resize',close);
+  editor.opts.contextMenu=show;
+}

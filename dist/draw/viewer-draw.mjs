@@ -305,6 +305,21 @@ export class DrawViewer {
   }
   // three.js r160: with shadowMap.autoUpdate=false the renderer-level flag gates every light; the light flag alone never redraws the map
   markShadowDirty() { this.renderer.shadowMap.needsUpdate = true; this.sun.shadow.needsUpdate = true; }
+  setLayer(name,visible) {
+    if(!['walls','roof','fixtures'].includes(name)) return;
+    this.layers ??= {};
+    this.layers[name]=!!visible;
+    this.applyVisibility(); this.requestRender();
+  }
+  projectionCamera() {
+    if(this.mode!=='isometric') return this.camera;
+    const c=this.orthoCamera ??= new this.THREE.OrthographicCamera();
+    const half=this.orbit.dist*Math.tan(this.camera.fov*DEG/2);
+    c.left=-half*this.camera.aspect; c.right=-c.left; c.top=half; c.bottom=-half;
+    c.near=this.camera.near; c.far=this.camera.far;
+    c.position.copy(this.camera.position); c.quaternion.copy(this.camera.quaternion);
+    c.updateProjectionMatrix(); c.updateMatrixWorld(); return c;
+  }
   applyVisibility() {
     if (!this.built) return;
     this.markShadowDirty();
@@ -313,8 +328,12 @@ export class DrawViewer {
     for (const lv of this.built.levels) {
       const on = !this.visibleLevels || this.visibleLevels.has(lv.id);
       lv.group.visible = on;
+      lv.group.position.y=this.mode==='exploded'?lv.index*3:0;
+      lv.parts.walls.visible=this.layers?.walls!==false;
+      lv.parts.fixtures.visible=this.layers?.fixtures!==false;
       const open = cut && lv.index === topShown;
-      lv.parts.ceilings.visible = !open; lv.parts.roof.visible = !open;
+      lv.parts.ceilings.visible = !open && this.layers?.roof!==false;
+      lv.parts.roof.visible = !open && this.layers?.roof!==false;
       // when only lower levels are shown, the topmost shown level is open from above
       if (!cut && this.visibleLevels && lv.index === topShown && lv.index < this.built.levels.length - 1) { lv.parts.ceilings.visible = false; }
     }
@@ -324,7 +343,7 @@ export class DrawViewer {
   // ---------------------------------------------------------------------------------------------------------- modes & camera
   setMode(mode, { animate = true, duration = 700 } = {}) {
     this.stopEasing?.();
-    if (!this.built || !['orbit', 'dollhouse', 'top', 'walk', 'section'].includes(mode)) { this.mode = mode; return; }
+    if (!this.built || !['orbit', 'dollhouse', 'top', 'walk', 'section','exploded','isometric'].includes(mode)) { this.mode = mode; return; }
     const prev = this.mode, from = this.currentPose();
     if (prev === 'walk') this.leaveWalk();
     this.mode = mode;
@@ -333,8 +352,15 @@ export class DrawViewer {
     if (mode === 'orbit') Object.assign(this.orbit, { az: this.orbit.az, el: clamp(this.orbit.el, 8 * DEG, 40 * DEG), dist: Math.max(this.orbit.dist, base * .6) });
     if (mode === 'dollhouse') { this.fixOrbitForBuilding(); Object.assign(this.orbit, { el: 52 * DEG, dist: clamp(R * 2.15 / Math.sin(fov / 2) * .68, 7, 120) }); this.orbit.target.copy(this.center()); this.orbit.target.y = this.built.levels[0].elevation + 1.2; }
     if (mode === 'top') { this.fixOrbitForBuilding(); Object.assign(this.orbit, { az: 0, el: 89.8 * DEG, dist: clamp(R * 1.5 / Math.sin(fov / 2) * .9, 7, 150) }); this.orbit.target.copy(this.center()); this.orbit.target.y = 0; }
+    if(mode==='isometric' || mode==='exploded'){
+      this.orbit.target.copy(this.center());
+      const lift=mode==='exploded'?3*(this.built.levels.length-1):0;
+      this.orbit.target.y+=lift/2;
+      Object.assign(this.orbit,{az:45*DEG,el:Math.atan(1/Math.sqrt(2)),dist:base+lift});
+    }
     if (mode === 'section') { this.fixOrbitForBuilding(); Object.assign(this.orbit, { el: 50 * DEG, dist: clamp(R * 1.5 / Math.sin(fov / 2) * .8, 7, 120) }); this.orbit.target.copy(this.center()); this.orbit.target.y = 1.0; this.enableSection(this.sectionHeight); }
     this.applyVisibility();
+    if(this.selected) this.highlightRoom(this.selected);
     // a tight near plane is only needed indoors; outdoors a far one keeps the depth buffer precise (no z-fighting on the paving)
     if (mode === 'walk') { this.camera.fov = 72; this.camera.near = .06; this.camera.updateProjectionMatrix(); this.enterWalk(); } else { this.camera.fov = 42; this.camera.near = .6; this.camera.updateProjectionMatrix(); }
     const to = mode === 'walk' ? this.walkPose() : this.orbitPose();
@@ -425,7 +451,7 @@ export class DrawViewer {
     fill.position.y = room.elevation + .012; fill.renderOrder = 4;
     const pts = room.polygon.map(p => new T.Vector3(p.x, room.elevation + .02, -p.y)); pts.push(pts[0].clone());
     const line = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: '#ff9a00' })); line.renderOrder = 5;
-    const g = new T.Group(); g.add(fill, line); this.highlight = g; this.scene.add(g);
+    const g = new T.Group(); g.add(fill, line); g.position.y=this.built.levels[room.levelIndex].group.position.y; this.highlight = g; this.scene.add(g);
     this.selected = room.key; this.emit('select'); this.requestRender();
     return room;
   }
@@ -435,7 +461,7 @@ export class DrawViewer {
     if (!this.built) return null;
     const T = this.THREE, rect = this.canvas.getBoundingClientRect();
     const ndc = new T.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    const ray = new T.Raycaster(); ray.setFromCamera(ndc, this.camera);
+    const ray = new T.Raycaster(); ray.setFromCamera(ndc, this.projectionCamera());
     const cands = this.pickables.filter(o => { let p = o; while (p) { if (p.visible === false) return false; p = p.parent; } return true; });
     const hits = ray.intersectObjects(cands, false);
     const clip = this.renderer.clippingPlanes?.[0];
@@ -660,7 +686,7 @@ export class DrawViewer {
     if (this.pointers.size > 2) return;
     const panning = p.button === 2 || p.button === 1 || p.shift;
     if (panning) this.pan(dx, dy);
-    else if (this.mode !== 'top') {
+    else if (this.mode !== 'top' && this.mode !== 'isometric') {
       const g = this.goalOrbit(), r = this.rotRates(p.type), dAz = -dx * r.az, dEl = dy * r.el;
       g.az += dAz; g.el = clamp(g.el + dEl, 2 * DEG, 89.5 * DEG);
       const t = performance.now(); (this.samples ||= []).push({ t, dAz, dEl }); while (this.samples.length && t - this.samples[0].t > 90) this.samples.shift();
@@ -678,7 +704,7 @@ export class DrawViewer {
       const hit = this.pick(e.clientX, e.clientY);
       if (this.autoSelect) { if (hit?.room) this.highlightRoom(hit.room.key); else if (!hit) this.highlightRoom(null); }
       this.emit('pick', hit);
-    } else if (this.mode !== 'walk' && this.mode !== 'top' && this.pointers.size === 0) {
+    } else if (this.mode !== 'walk' && this.mode !== 'top' && this.mode !== 'isometric' && this.pointers.size === 0) {
       // استمرار الدوران بعد رفع الإصبع: من متوسط السرعة في آخر 90 مللي ثانية (لا من آخر حركة وحدها)
       const t = performance.now(), rec = (this.samples || []).filter(s => t - s.t < 90);
       if (rec.length > 1) {
@@ -768,7 +794,7 @@ export class DrawViewer {
     this.sky.position.copy(this.camera.position);
     if (this.mode === 'walk') { const lv = this.built?.levels[this.walk.level]; this.lamp.position.set(this.camera.position.x, (lv ? lv.elevation + lv.height - .55 : this.camera.position.y + 1), this.camera.position.z); }
     const t0 = performance.now();
-    this.renderer.render(this.scene, this.camera);
+    this.renderer.render(this.scene, this.projectionCamera());
     this.frameMs = performance.now() - t0;
   }
 
@@ -790,7 +816,7 @@ export class DrawViewer {
         const max = r.capabilities.maxTextureSize || 4096, s = Math.min(scale, max / Math.max(w, h));
         r.setPixelRatio(s); r.setSize(w, h, false);
         this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-        r.render(this.scene, this.camera);
+        r.render(this.scene, this.projectionCamera());
         c.toBlob(blob => { r.setPixelRatio(pr); r.setSize(w, h, false); this.requestRender(); blob ? resolve(blob) : reject(new Error('capture failed')); }, 'image/png');
       } catch (err) { r.setPixelRatio(pr); r.setSize(w, h, false); reject(err); }
     });
@@ -815,7 +841,7 @@ export class DrawViewer {
       this.markShadowDirty();
       r.setPixelRatio(k); r.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
       this.sky.position.copy(this.camera.position);
-      r.render(this.scene, this.camera);
+      r.render(this.scene, this.projectionCamera());
       const out = document.createElement('canvas'); out.width = Math.round(w * outK); out.height = Math.round(h * outK);
       const ctx = out.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       // halve in steps (each step a 2×2 box filter) so the downsample really averages every rendered pixel

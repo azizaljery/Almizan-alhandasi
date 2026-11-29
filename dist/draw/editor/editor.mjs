@@ -44,13 +44,17 @@ export class Editor {
   exec(command, label = '', { key = null, silent = false } = {}) {
     try {
       const r = applyCommand(this.doc, command);
-      this.history.commit(r.doc, label || command.type, { key });
-      this.afterChange();
+      if(!this.commitReviewed(r.doc,label || command.type,{key})) return null;
       return r;
     } catch (e) {
       if (e instanceof DrawError) { if (!silent) this.emit({ type: 'error', message: e.message, code: e.code }); return null; }
       throw e;
     }
+  }
+  commitReviewed(doc,label,options={}) {
+    const reason=this.opts.guardChange?.(this.doc,doc);
+    if(reason){this.emit({type:'error',message:reason});return false;}
+    this.history.commit(doc,label,options);this.afterChange();return true;
   }
   /** Replace the whole document (open a file / example); clears history. */
   load(doc, { keepView = false } = {}) {
@@ -148,7 +152,7 @@ export class Editor {
     this.canvas.setPointerCapture?.(e.pointerId);
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.pointers.size === 2) { // two fingers: pinch / pan, cancel whatever was started
-      this.drag = null; this.selBox = null; const [a, b] = [...this.pointers.values()];
+      this.lastTap=null; this.down=null; this.drag = null; this.selBox = null; const [a, b] = [...this.pointers.values()];
       this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return;
     }
     if (this.pointers.size > 2) return;
@@ -176,13 +180,25 @@ export class Editor {
     if (!had) return;
     if (this.drag?.type === 'pan') { this.drag = null; this.updateCursor(); return; }
     if (cancelled) { this.drag = null; this.selBox = null; this.markDirty(); return; }
+    const tap = this.opts.contextMenu && e.pointerType === 'touch' && this.tool === 'select' && this.down &&
+      performance.now()-this.down.t < 350 && Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y)<8;
     this.toolUp(e);
+    if (tap) {
+      const last=this.lastTap, now=performance.now();
+      if(last && now-last.t<350 && Math.hypot(e.clientX-last.x,e.clientY-last.y)<18){
+        this.onDouble(e); this.touchContextAt=now; this.lastTap=null;
+      } else this.lastTap={t:now,x:e.clientX,y:e.clientY};
+    } else this.lastTap=null;
   }
   onDouble(e) {
     const p = this.world(e);
     if (this.tool === 'wall' && this.draft) { this.finishWalls(); return; }
     if (this.tool === 'select') {
       const hit = hitItem(this.doc, this.levelId, p, this.px);
+      if(this.opts.contextMenu){
+        if(e.type==='dblclick' && performance.now()-(this.touchContextAt ?? -Infinity)<500) return;
+        this.opts.contextMenu({hit,room:this.roomAt(p),clientX:e.clientX,clientY:e.clientY}); return;
+      }
       if (hit?.kind === 'labels') { this.emit({ type: 'rename', id: hit.id }); return; }
       if (!hit) { const room = this.roomAt(p); if (room) { this.emit({ type: 'rename-room', room }); return; } }
       if (hit) this.emit({ type: 'inspect', id: hit.id });
@@ -413,7 +429,7 @@ export class Editor {
   closeGaps() {
     const gaps = this.lv?.analysis.gaps || []; if (!gaps.length) return 0; let n = 0;
     const cmds = gaps.map(g => ({ type: 'close-gap', level: this.levelId, from: g.at, to: g.point }));
-    try { let d = this.doc; for (const c of cmds) { try { d = applyCommand(d, c).doc; n++; } catch { /* skip */ } } if (n) { this.history.commit(d, 'إغلاق فجوات'); this.afterChange(); } } catch { /* nothing */ }
+    try { let d = this.doc; for (const c of cmds) { try { d = applyCommand(d, c).doc; n++; } catch { /* skip */ } } if (n && !this.commitReviewed(d,'إغلاق فجوات')) return 0; } catch { /* nothing */ }
     return n;
   }
 }

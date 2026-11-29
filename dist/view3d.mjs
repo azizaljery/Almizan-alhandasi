@@ -162,6 +162,7 @@ async function init() {
   addEventListener('resize', () => viewer?.resize());
 }
 
+document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>viewer?.setLayer(input.dataset.layer,input.checked)));
 document.querySelectorAll('#modeSeg [data-mode]').forEach(b => b.addEventListener('click', () => { if (viewer?.built) viewer.setMode(b.dataset.mode); syncMode(); }));
 document.querySelectorAll('#styleSeg [data-style]').forEach(b => b.addEventListener('click', () => { viewer?.setStyle(b.dataset.style); applySun(); document.querySelectorAll('#styleSeg [data-style]').forEach(x => x.classList.toggle('on', x === b)); }));
 for (const id of ['city', 'day', 'hour']) $(id).addEventListener('input', applySun);

@@ -10,6 +10,8 @@ import { computeDocQuantities, GRADES } from './draw/quantities-doc.mjs';
 import { computeStructure, DEFAULT_ASSUMPTIONS } from './draw/structure.mjs';
 import { structureSheetSvg } from './draw/structure-sheet.mjs';
 import { applyCommand } from './draw/doc.mjs';
+import {roomEditActions,guardStudioChange} from './studio-room-edit.mjs';
+import {installStudioContext} from './studio-context.mjs';
 import { mountStudioExperience } from './studio-experience.mjs';
 import { mountTutorial } from './studio-tutorial.mjs';
 import { Editor } from './draw/editor/editor.mjs';
@@ -77,7 +79,7 @@ function onEditorEvent(ev) {
     case 'error': toast(ev.message, true); break;
     case 'hint': toast(ev.message); break;
     case 'doc': onDocChanged(); break;
-    case 'selection': renderProps(); updateOptbarActions(); studioExperience?.selectionChanged(); break;
+    case 'selection': syncSelectedRoom(); renderProps(); updateOptbarActions(); studioExperience?.selectionChanged(); break;
     case 'tool': syncTool(); break;
     case 'level': renderLevels(); renderRooms(); renderProps(); sync3DLevel(); scheduleReview(); updateStats(); break;
     case 'cursor': $('stCoord').textContent = `x ${ev.p.x.toFixed(2)}  y ${ev.p.y.toFixed(2)}`; $('stSnap').textContent = { node: 'نقطة', inter: 'تقاطع', mid: 'منتصف', edge: 'على الجدار', align: 'محاذاة', ortho: 'زاوية', grid: 'شبكة', free: '' }[editor.snap?.kind] || ''; break;
@@ -102,6 +104,8 @@ async function roomDialog(label, room = null) {
 }
 function onDocChanged() {
   studioExperience?.saveState('saving');
+  $('threeHost').style.visibility='hidden';
+  $('studioSync').textContent='تغيّر المخطط · بانتظار تحديث المجسّم';
   $('undo').disabled = !editor.history.canUndo; $('redo').disabled = !editor.history.canRedo;
   if (document.activeElement !== $('docTitle')) $('docTitle').value = editor.doc.title;
   renderLevels(); renderRooms(); if ($('tab-finish').classList.contains('on') && !($('tab-finish').contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName))) renderFinish(); updateStats(); autosave(); schedule3D(); scheduleReview(); updateWelcome(); if ($('tab-dna').classList.contains('on')) renderDna(); if ($('tab-qty').classList.contains('on')) scheduleQty(); scheduleStr();
@@ -406,6 +410,13 @@ $('askText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shif
 
 // ------------------------------------------------------------------------------------------------ 3D
 let viewer = null, viewerLoading = null, built3D = false, userOrbited = false;
+function syncSelectedRoom(){
+  const v=globalThis.__mizanViewer;
+  if(!v?.built || !threeVisible() || v.doc!==editor.doc) return;
+  const label=editor.selectedItems().find(x=>x.collection==='labels')?.item;
+  const room=label && [...v.built.rooms.values()].find(r=>r.label?.id===label.id);
+  v.highlightRoom(room?.key || null);
+}
 function threeVisible() { const v = $('app').dataset.view; return v === 'split' || v === '3d'; }
 async function ensureViewer() {
   if (viewer) return viewer; if (viewerLoading) return viewerLoading;
@@ -424,30 +435,41 @@ async function rebuild3D() {
   if (!threeVisible()) { built3D = false; return; }
   const v = await ensureViewer(); if (!v) return;
   const msg = $('threeMsg');
-  if (!editor.doc.walls.length) { msg.hidden = false; msg.textContent = 'ارسم جدرانًا في المخطط لتظهر هنا ثلاثية الأبعاد فورًا.'; built3D = false; return; }
+  if (!editor.doc.walls.length) { $('threeHost').style.visibility='hidden'; $('studioSync').textContent='بانتظار رسم الجدران'; msg.hidden = false; msg.textContent = 'ارسم جدرانًا في المخطط لتظهر هنا ثلاثية الأبعاد فورًا.'; built3D = false; return; }
   msg.hidden = true;
-  try { const firstBuild = !built3D; const before = built3D ? v.radius() : 0; v.setDoc(editor.doc, { keepCamera: built3D }); if (before && (v.radius() / before > 1.35 || v.radius() / before < .72) && !userOrbited) v.frameBuilding(); built3D = true; if (firstBuild) { v.setMode('dollhouse', { animate: false }); syncModeSeg(); } v.resize(); sync3DLevel(); } catch (e) { msg.hidden = false; msg.textContent = 'تعذّر بناء المجسم: ' + (e.message || 'خطأ'); }
+  try { const firstBuild = !built3D; const before = built3D ? v.radius() : 0; v.setDoc(editor.doc, { keepCamera: built3D }); if (before && (v.radius() / before > 1.35 || v.radius() / before < .72) && !userOrbited) v.frameBuilding(); built3D = true; if (firstBuild) { v.setMode('dollhouse', { animate: false }); syncModeSeg(); } v.resize(); sync3DLevel(); syncSelectedRoom(); $('threeHost').style.visibility='visible'; $('studioSync').textContent='المجسّم مطابق لآخر تعديل'; } catch (e) { built3D=false; $('threeHost').style.visibility='hidden'; $('studioSync').textContent='تعذّرت المزامنة'; msg.hidden = false; msg.textContent = 'تعذّر بناء المجسم: ' + (e.message || 'خطأ'); }
 }
 const schedule3D = debounce(rebuild3D, 380);
 function sync3DLevel() { if (!viewer?.built) return; if ($('isoLevel').checked) viewer.isolateLevel(editor.levelId); else viewer.showLevel('all'); }
 function syncModeSeg() { document.querySelectorAll('#modeSeg [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === viewer?.mode)); $('secWrap').hidden = viewer?.mode !== 'section'; }
+document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>viewer?.setLayer(input.dataset.layer,input.checked)));
 document.querySelectorAll('#modeSeg [data-mode]').forEach(b => b.addEventListener('click', async () => { const v = await ensureViewer(); if (!v?.built) return; v.setMode(b.dataset.mode); if (b.dataset.mode === 'section') v.setSectionHeight(parseFloat($('secH').value)); if (b.dataset.mode === 'walk') toast('تجوّل: أسهم لوحة المفاتيح أو WASD، واسحب للالتفات'); syncModeSeg(); }));
 document.querySelectorAll('#styleSeg [data-style]').forEach(b => b.addEventListener('click', () => { viewer?.setStyle(b.dataset.style); document.querySelectorAll('#styleSeg [data-style]').forEach(x => x.classList.toggle('on', x === b)); }));
 $('sunAz').addEventListener('input', e => viewer?.setSun({ azimuthDeg: +e.target.value })); $('sunAlt').addEventListener('input', e => viewer?.setSun({ altitudeDeg: +e.target.value }));
 $('secH').addEventListener('input', e => viewer?.setSectionHeight(+e.target.value)); $('isoLevel').addEventListener('change', sync3DLevel);
+function modelIsCurrent(){
+  return !!(viewer?.built && built3D && viewer.doc===editor.doc && editor.doc.walls.length);
+}
+async function captureCurrentModel(scale){
+  const source=editor.doc;
+  if(!modelIsCurrent()) throw Error('اعرض المجسّم بعد تحديثه');
+  const blob=await viewer.capturePNG(scale);
+  if(source!==editor.doc || !modelIsCurrent()) throw Error('تغيّر المخطط أثناء الالتقاط');
+  return blob;
+}
 const goFinal = async () => {
   if (tutorial?.isPractice()) { toast('أنهِ الدرس أولًا (زر × في بطاقة الدرس) ثم ارجع إلى مراجعة المشروع.', true); return; }
   // يحفظ المشروع ولقطة المجسم (إن أمكن) ثم ينتقل لصفحة المخرجات
   try { localStorage.setItem(KEY, serialize(editor.doc)); } catch { /* ... */ }
   try {
     localStorage.removeItem('mizan.studio.snap3d.v1');
-    const v = await ensureViewer(); if (v && !v.built) await rebuild3D();
-    if (viewer?.built) { const b = await viewer.capturePNG(1); const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); }); if (url && url.length < 3e6) localStorage.setItem('mizan.studio.snap3d.v1', url); }
+    const v = await ensureViewer(); if (v && !modelIsCurrent()) await rebuild3D();
+    if (modelIsCurrent()) { const b = await captureCurrentModel(1); const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); }); if (url && url.length < 3e6) localStorage.setItem('mizan.studio.snap3d.v1', url); }
   } catch { /* اللقطة اختيارية */ }
   location.href = './view3d.html';
 };
 $('btnFinal').addEventListener('click', goFinal); $('finalCta').addEventListener('click', goFinal);
-$('shot3d').addEventListener('click', async () => { if (!viewer?.built) return toast('لا يوجد مجسم بعد'); try { exportWithManifest((editor.doc.title || 'mizan') + '-3d.png', await viewer.capturePNG(2), 'studio-3d-png'); } catch { toast('تعذّر التقاط الصورة', true); } });
+$('shot3d').addEventListener('click', async () => { if (!modelIsCurrent()) return toast('بانتظار تحديث المجسّم'); try { exportWithManifest((editor.doc.title || 'mizan') + '-3d.png', await captureCurrentModel(2), 'studio-3d-png'); } catch { toast('تعذّر التقاط الصورة', true); } });
 // automatic walkthrough (orbit, approach, rooms) with optional local WebM recording
 let touring = false, rebuildAfterTour = false;
 let viewBeforeTour = null;
@@ -513,7 +535,7 @@ $('exportMenu').addEventListener('click', async e => {
   const kind = e.target.dataset.export; if (!kind) return;
   if (kind === 'json') saveJson();
   else if (kind === 'png') { editor.canvas.toBlob(b => b && exportWithManifest((editor.doc.title || 'mizan') + '-plan.png', b, 'studio-plan-png')); }
-  else if (kind === 'png3d') { const v = await ensureViewer(); if (!v?.built) await rebuild3D(); try { exportWithManifest((editor.doc.title || 'mizan') + '-3d.png', await viewer.capturePNG(2), 'studio-3d-png'); } catch { toast('اعرض المجسم أولًا ثم أعد المحاولة', true); } }
+  else if (kind === 'png3d') { const v = await ensureViewer(); if (!modelIsCurrent()) await rebuild3D(); if(!modelIsCurrent()){toast('اعرض المجسّم المحدّث أولًا ثم أعد المحاولة',true);return;} try { exportWithManifest((editor.doc.title || 'mizan') + '-3d.png', await captureCurrentModel(2), 'studio-3d-png'); } catch { toast('اعرض المجسم أولًا ثم أعد المحاولة', true); } }
   else if (kind === 'bundle') openExportStudio({ doc: editor.doc, download });
   else if (kind === 'dxf') exportWithManifest((editor.doc.title || 'mizan') + '.dxf', new Blob([toDxf(editor.doc)], { type: 'application/dxf' }), 'studio-dxf');
 });
@@ -564,7 +586,7 @@ function applyProposedColumns() {
   const L = strResult?.levels.find(l => l.id === editor.levelId); const list = (L?.columns || []).filter(c => c.source === 'proposed'); if (!list.length) return;
   if (!confirm(`ستُضاف ${list.length} عمودًا مقترحًا إلى هذا الدور كعناصر في الرسم بمقاساتها المحسوبة. يمكنك التراجع بخطوة واحدة. هل تتابع؟`)) return;
   let d = editor.doc; for (const c of list) d = applyCommand(d, { type: 'add-column', level: editor.levelId, x: c.x, y: c.y, size: c.size }).doc;
-  editor.history.commit(d, 'أعمدة مقترحة'); editor.afterChange();
+  editor.commitReviewed(d,'أعمدة مقترحة');
 }
 function sheetSvgFor(levelId) { return structureSheetSvg(editor.doc, strResult, { levelId, fingerprint: geometryFingerprint(editor.doc), date: new Date().toISOString().slice(0, 10), sheetNo: 'S-' + String(editor.doc.levels.findIndex(l => l.id === levelId) + 1).padStart(2, '0') }); }
 let strModalLevel = null;
@@ -681,6 +703,26 @@ if (threeVisible()) rebuild3D();
 if (startedEmpty) $('welcome').hidden = false;
 if (homeHandoff) toast('فُتح تصميمك الأولي من شرعاء. عدّل عليه كما تشاء.' + (homeHandoff.backedUp ? ' نُسخ مشروعك السابق احتياطيًا.' : '') + (homeHandoff.meta?.note ? ' ' + homeHandoff.meta.note : ''));
 
+editor.opts.guardChange=guardStudioChange;
+installStudioContext(editor,{properties:()=>setTab('props'),rename:roomDialog,rooms:roomEditActions(editor,{ask,context:studioCtx,hint:message=>toast(message,true)})});
+const exitPresentation=()=>{
+  $('app').classList.remove('studio-presentation');
+  $('exitPresentation').hidden=true;
+  requestAnimationFrame(()=>{editor.resize();viewer?.resize();});
+};
+$('cleanPresentation').onclick=()=>{
+  $('studioProjectMenu').open=false;
+  $('app').classList.add('studio-presentation');
+  $('exitPresentation').hidden=false; $('exitPresentation').focus();
+  requestAnimationFrame(()=>{editor.resize();viewer?.resize();});
+};
+$('exitPresentation').onclick=exitPresentation;
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && !$('exitPresentation').hidden)exitPresentation();});
+$('studioFullscreen').onclick=async()=>{
+  $('studioProjectMenu').open=false;
+  try{if(document.fullscreenElement) await document.exitFullscreen(); else await $('app').requestFullscreen();}
+  catch{toast('تعذّر ملء الشاشة على هذا الجهاز. يمكنك اختيار عرض المخطط فقط.');}
+};
 studioExperience = mountStudioExperience({ editor, openTab: setTab, renderOptions: renderOptbar });
 globalThis.__mizanStudioExperience = studioExperience;
 tutorial = mountTutorial({ editor, $, store, createDoc, serialize, parseDoc, loadDoc, getView: () => $('app').dataset.view, setView, toast, closePanel: () => studioExperience?.panel(false) });

@@ -95,7 +95,7 @@ table.rooms td .z{display:inline-block;width:10px;height:10px;border-radius:3px;
 .v3 .stage .host{position:absolute;inset:0}
 .v3 .stage .msg{position:absolute;inset:auto 16px 16px 16px;background:#fff;border-radius:12px;padding:10px 14px}
 .v3 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.v3 .seg button{border:1px solid var(--mz-line);background:#fff;border-radius:9px;padding:7px 8px;cursor:pointer;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3 .seg button{color:#203c32;border:1px solid var(--mz-line);background:#fff;border-radius:9px;padding:7px 8px;cursor:pointer;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v3 .seg button:last-child:nth-child(odd){grid-column:1/-1}
 .v3 .seg:empty{display:none}
 .v3 .seg button.on{background:var(--mz-green-deep);color:#fff;border-color:var(--mz-green-deep)}
