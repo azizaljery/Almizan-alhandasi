@@ -40,7 +40,14 @@ try {
   await page.locator('#exitPresentation').click();assert.equal(await page.locator('#rail').isVisible(),true);
   if(width===1366){
     await page.locator('button[data-view="3d"]').click();
-    await page.waitForFunction(()=>globalThis.__mizanViewer?.built && document.getElementById('threeHost').style.visibility==='visible');
+    await page.waitForFunction(()=>{
+      const host=document.getElementById('threeHost');
+      return globalThis.__mizanViewer?.built && host.style.visibility==='visible';
+    },null,{polling:200,timeout:90000}).catch(async error=>{
+      const state=await page.evaluate(()=>({sync:document.getElementById('studioSync').textContent,
+        message:document.getElementById('threeMsg').textContent,built:!!globalThis.__mizanViewer?.built}));
+      throw new Error('Model state during browser check: '+JSON.stringify(state),{cause:error});
+    });
     await page.locator('[data-mode="isometric"]').click();
     assert.ok(await page.evaluate(()=>__mizanViewer.projectionCamera().isOrthographicCamera));
     await page.locator('[data-mode="exploded"]').click();

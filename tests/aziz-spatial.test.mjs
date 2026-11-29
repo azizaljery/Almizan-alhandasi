@@ -2,6 +2,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {buildBrief} from '../dist/shara/brief-engine.mjs';
 import assert from 'node:assert/strict';
+import {inspectDrawingFootprint} from '../dist/aziz-spatial/drawing-footprint.mjs';
 import { inspectFootprint } from '../dist/aziz-spatial/footprint.mjs';
 import { searchSpatial } from '../dist/aziz-spatial/search.mjs';
 import { buildProgram,spatialKit,generateVillaDesigns,spatialStudyForLand } from '../dist/villa-layout.mjs';
@@ -70,6 +71,7 @@ test('A narrow 12.5 × 30 m plot produces a checked L with a furnished hall of u
   const design=result.designs.find(d=>d.spatialConcept==='L');
   assert.ok(design);
   assert.equal(design.fails,0);
+  assert.equal(inspectDrawingFootprint(design.doc).shape,'L');
   assert.ok(design.experience.hallRatio<1.6);
   assert.ok(design.doc.fixtures.some(f=>f.kind.startsWith('sofa')));
   assert.ok(result.search.spatial.materialization.attempts>0);

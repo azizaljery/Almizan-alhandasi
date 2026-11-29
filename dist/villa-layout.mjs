@@ -1,3 +1,4 @@
+import {inspectDrawingFootprint} from './aziz-spatial/drawing-footprint.mjs';
 import {conceptStudy} from './aziz-spatial/study.mjs';
 // مولّد مخطط الفيلا المهني: يوزّع البرنامج على مناطق كما في ممارسة الفلل الخليجية
 // (عامة قرب المدخل، عائلية في الوسط، خاصة بعيدًا عنه)، ويجعل كل غرفة نوم جناحًا بحمامه الملحق وخزانته،
@@ -1730,6 +1731,10 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
               const relaxed = relaxFixtures(doc);
               const q = quality(relaxed, { bedrooms: program.counts.bedrooms });
               if (q.reject) { traceRejection(cand,'geometry',q.issues); dg('b.qualityReject'); if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: cand.pat, why: q.issues, doc: relaxed }); return null; }
+              if(cand.spatial){
+                const observed=inspectDrawingFootprint(relaxed);
+                if(observed.shape!==cand.footprint.shape){traceRejection(cand,'footprint',observed);return null;}
+              }
               const ledger = verifyRequest(relaxed, requirements, { entry });
               return { layout, relaxed, q, vsig: visualSig(relaxed), ledger };
             })();
@@ -2015,6 +2020,9 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
       { const sr = pr.g.stairRect, c = T((sr.x0 + sr.x1) / 2, (sr.y0 + sr.y1) / 2); try { doc = applyCommand(doc, { type: 'add-text', level: L2, at: c, text: 'فتحة السلم', size: .35 }).doc; } catch { /* نص اختياري */ } }
       const check = checkDoc(doc); if (!check.ok) { dg('b.checkDoc'); if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: uPat, why: check.problems }); return null; }
       const relaxed = relaxFixtures(doc), q = quality(relaxed, { bedrooms: program.counts.bedrooms }); if (q.reject) { dg('b.qualityReject'); if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: uPat, why: q.issues, doc: relaxed }); return null; }
+      if(pr.g.spatial && inspectDrawingFootprint(relaxed).shape!==pr.g.footprint.shape){
+        gs('spatialFootprint');return null;
+      }
         return { gl, ul, relaxed, q, ledger: verifyRequest(relaxed, requirements, { entry }), vsig: visualSig(relaxed) };
         })();
         if (builtCache2) builtCache2.set(ck, base);
