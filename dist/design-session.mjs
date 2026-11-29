@@ -220,7 +220,10 @@ async function hallFallback(session, generate, { levels = HALL_RELAX.length - 1,
       finally { setHallRelax(0); }
       const d = out.session.designs[out.session.designs.length - 1], m = mandatoryCount(out.session, d);
       tried.push({ level: lv, mandatory: m, best, pat: d.pat });
-      if (m !== null && m <= best) { d.fallback = fallbackLabel(out.session, d, lv); d.fallback.mandatory = m; d.notes = [d.fallback.text, ...(d.notes || [])]; out.session.current = keepCurrent; out.session.fallbackMode = true; return { out, tried }; }
+      const label=fallbackLabel(out.session,d,lv);
+      const measuredFit=label.halls.length>0 && label.halls.every(h=>
+        h.ratio<=label.applied.ratio+.01 && h.w>=label.applied.minNetW-.02);
+      if (m !== null && m <= best && measuredFit) { d.fallback = label; d.fallback.mandatory = m; d.notes = [d.fallback.text, ...(d.notes || [])]; out.session.current = keepCurrent; out.session.fallbackMode = true; return { out, tried }; }
       // لم يجتز البوابة: يُستبعد نمطه ويُجرَّب غيره في المستوى نفسه
       base = clone(session); base.seenPats = [...new Set([...(base.seenPats || []), ...tried.filter(x => x.level === lv).map(x => x.pat).filter(Boolean)])];
     }

@@ -47,12 +47,24 @@ test('n12.5x25-f2-b3w: الاحتياطي يأتي بعد العادية، مو�
 
 test('البوابات تُطبَّق على الاحتياطي: لا مخالفات إلزامية أكثر من أفضل معروض، ولا تكرار بصري/هيكلي، ولا نمط مكرر', { timeout: 300000 }, async () => {
   for (const id of ['n12.5x25-f2-b4m', 'n12.5x30-f2-b4m', 'n12.5x25-f2-b3w']) {
-    const s = await exhaust(await start(id)), i = s.designs.findIndex(d => d.fallback); assert.ok(i >= 1, id + ': يوجد احتياطي');
-    const best = Math.min(...s.designs.slice(0, i).map(d => mand(s, d))); assert.ok(mand(s, s.designs[i]) <= best, id + ': مخالفات إلزامية أكثر من أفضل معروض');
+    const s = await exhaust(await start(id)), i = s.designs.findIndex(d => d.fallback);
+    if (i < 0) {
+      assert.ok(s.exhausted, id + ': نفاد معلن عندما لا يحقق أي احتياطي الحدود');
+      assert.notEqual(id, 'n12.5x25-f2-b3w', 'تبقى الحالة ذات الاحتياطي الصالح قابلة للعرض');
+    } else {
+      assert.ok(i >= 1, id + ': يأتي الاحتياطي بعد العادية');
+      const best = Math.min(...s.designs.slice(0, i).map(d => mand(s, d)));
+      assert.ok(mand(s, s.designs[i]) <= best, id + ': مخالفات إلزامية أكثر من أفضل معروض');
+      const f=s.designs[i].fallback;
+      for(const hall of f.halls){
+        assert.ok(hall.ratio<=f.applied.ratio+.01, id+': النسبة المقيسة ضمن الحد المطبق');
+        assert.ok(hall.w>=f.applied.minNetW-.02, id+': العرض المقيس ضمن الحد المطبق');
+      }
+    }
     const sig = s.designs.map(d => visualSig(parseDoc(d.doc))), mac = s.designs.map(d => macroSig(parseDoc(d.doc)));
     for (let a = 0; a < sig.length; a++) for (let b = 0; b < a; b++) { assert.ok(visualSim(sig[a], sig[b]) <= VISUAL_LIMIT.relaxed + 1e-9, `${id} بصري ${a}-${b}`); assert.ok(macroSim(mac[a], mac[b]) <= MACRO_LIMIT.relaxed + 1e-9, `${id} هيكلي ${a}-${b}`); }
     assert.equal(new Set(s.designs.map(d => d.pat)).size, s.designs.length, id + ': لا نمط مكرر');
-    assert.ok(s.designs[i].score && s.designs[i].score.total > 0, 'الدرجة مسجَّلة');
+    if(i>=0) assert.ok(s.designs[i].score && s.designs[i].score.total > 0, 'الدرجة مسجَّلة');
   }
 });
 
