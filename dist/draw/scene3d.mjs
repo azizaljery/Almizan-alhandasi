@@ -1,3 +1,4 @@
+import {drawingRevision} from './doc.mjs';
 // Builds a complete, good looking 3D building from a `mizan-draw/1` document.
 //
 //   const built = buildBuildingScene(doc, THREE, options);
@@ -84,7 +85,7 @@ export function buildBuildingScene(doc, THREE, options = {}) {
   const hexKey = h => String(h).replace('#', '').toLowerCase();
   // interior light is generous (walk-mode hemisphere + fill): paint is stored a little darker so rooms keep their colour instead of washing out to white
   const IV_GAIN = .74, paintLin = hx => hexLinear(hx).map(v => v * IV_GAIN);
-  const result = { group, rooms: new Map(), levels: [], site: null, stats: {}, lib, options: opt, doc, interior: IV ? { theme: IV.id, source: IV.source, reason: IV.reason, palette: IV.pal ? { id: IV.pal.id, ar: IV.pal.ar, why: IV.pal.why } : null, rooms: IV.rooms, dressed: IV.dressed } : null };
+  const result = { revision:drawingRevision(doc), group, rooms: new Map(), levels: [], site: null, stats: {}, lib, options: opt, doc, interior: IV ? { theme: IV.id, source: IV.source, reason: IV.reason, palette: IV.pal ? { id: IV.pal.id, ar: IV.pal.ar, why: IV.pal.why } : null, rooms: IV.rooms, dressed: IV.dressed } : null };
   const lvData=levelGeometry(doc);
   const top = lvData.length - 1;
 

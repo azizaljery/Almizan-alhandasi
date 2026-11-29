@@ -7,10 +7,14 @@ import {planSheet} from '../dist/draw/plan-sheet.mjs';
 
 test('A relocated opening retains its source ID in the sheet, CAD and the geometry consumed by the viewer',()=>{
   const doc=sampleVilla(), opening=doc.openings[0], id=opening.id;
+  let previous;
   for(const delta of [0,.08]){
     opening.at+=delta;
     const level=levelGeometry(doc).find(l=>l.walls.some(w=>w.id===opening.wall));
     const sheet=planSheet(doc,{levelId:level.id}), cad=planDxf(doc,{levelId:level.id});
+    assert.equal(sheet.meta.revision,cad.meta.revision);
+    assert.ok(cad.text.includes('MIZAN-REVISION '+cad.meta.revision));
+    assert.notEqual(sheet.meta.revision,previous);previous=sheet.meta.revision;
     assert.equal(level.openings.find(o=>o.id===id).at,opening.at);
     assert.ok(sheet.svg.includes('data-opening-id="'+id+'"'));
     assert.ok(cad.text.replaceAll('\r','').includes('1000\n'+id+'\n'));

@@ -1,3 +1,4 @@
+import {sha256} from '../integration/browser-crypto.mjs';
 // The drawing document and every way of changing it.
 // The UI, the AI assistant and the importers all go through applyCommand(), so an
 // edit means the same thing (and is undone the same way) wherever it came from.
@@ -455,6 +456,8 @@ export function createHistory(initial, { limit: max = 200 } = {}) {
 }
 
 export const serialize = doc => JSON.stringify(doc);
+/** Revision of the complete saved drawing, including fixture dimensions and floor heights. */
+export const drawingRevision = doc => sha256(serialize(doc));
 export function parseDoc(text) {
   let raw; try { raw = typeof text === 'string' ? JSON.parse(text) : text; } catch { fail('BAD_JSON', 'الملف ليس JSON صالحًا.'); }
   if (raw?.schema !== SCHEMA) fail('BAD_SCHEMA', 'هذا الملف ليس مشروع رسم من الميزان.');

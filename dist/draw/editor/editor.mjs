@@ -309,7 +309,21 @@ export class Editor {
     // snap the movement so that the first moved node lands on the grid / other nodes
     const ref = this.refPoint(d), target = this.opts.snap && !e.altKey ? snapPoint(this.doc, this.levelId, { x: ref.x + dx, y: ref.y + dy }, { scale: this.view.scale, ignore: new Set(d.ids) }).p : { x: ref.x + dx, y: ref.y + dy };
     d.dx = r3(target.x - ref.x); d.dy = r3(target.y - ref.y);
-    try { const r = applyCommand(d.base, { type: 'translate', ids: d.ids, dx: d.dx, dy: d.dy }); this.setPreview(r.doc); } catch { this.setPreview(null); }
+    try {
+      const command={type:'translate',ids:d.ids,dx:d.dx,dy:d.dy};
+      let preview=applyCommand(d.base,command).doc;
+      // Magnetic alignment can pull a sofa back into a door swing at low zoom.
+      // Keep the actual pointer displacement when it is the admissible placement.
+      if(this.opts.guardChange && (Math.abs(d.dx-dx)>.001 || Math.abs(d.dy-dy)>.001)
+          && d.ids.every(id=>getById(d.base,id)?.collection==='fixtures')
+          && this.opts.guardChange(d.base,preview,command)){
+        const free={...command,dx:r3(dx),dy:r3(dy)}, candidate=applyCommand(d.base,free).doc;
+        if(!this.opts.guardChange(d.base,candidate,free)){
+          d.dx=free.dx;d.dy=free.dy;preview=candidate;
+        }
+      }
+      this.setPreview(preview);
+    } catch { this.setPreview(null); }
     this.markDirty();
     this.emit({ type: 'moving', dx: d.dx, dy: d.dy });
   }
