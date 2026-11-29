@@ -50,6 +50,14 @@ test('majlis bath asked only when men majlis is confirmed', () => {
   b=answer(b,'hospitality.men',true,{revise:true});
   assert.equal(gateMatches(q.gate,b),true);
 });
+test('women majlis asks once for its entry relationship; family entry is asked when no women majlis is requested', () => {
+  const withWomen = run({ ...PROFILES.smallNoKids, 'hospitality.women': true }).asked;
+  assert.ok(withWomen.includes('hospitality.femaleEntry'));
+  assert.ok(!withWomen.includes('privacy.familyEntry'));
+  const familyOnly = run(PROFILES.smallNoKids).asked;
+  assert.ok(familyOnly.includes('privacy.familyEntry'));
+  assert.ok(!familyOnly.includes('hospitality.femaleEntry'));
+});
 test('qibla question only under prayer confirmation', () => {
   const q=bank.find(x=>x.id==='daily.qibla');
   let b=answer(createBrief(LAND),'daily.prayer',false);

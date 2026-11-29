@@ -318,7 +318,7 @@ export const records = [
   {
     "id": "hospitality.femaleEntry",
     "domain": "hospitality",
-    "text": "هل تريد مدخل نساء مستقلًا؟",
+    "text": "هل تريد وصولًا مستقلًا لمجلس النساء عن مجلس الرجال؟ يمكن أن يكون عبر مدخل الأسرة.",
     "type": "b",
     "gate": "hospitality.women=true",
     "tier": 2,
@@ -525,9 +525,9 @@ export const records = [
   {
     "id": "privacy.familyEntry",
     "domain": "privacy",
-    "text": "هل تحتاج مدخل عائلة مستقلًا؟",
+    "text": "هل تحتاج مدخلًا مستقلًا للأسرة؟",
     "type": "b",
-    "gate": "",
+    "gate": "hospitality.women=false",
     "tier": 2,
     "consumer": "architectural.privacy.familyEntry"
   },
