@@ -249,6 +249,7 @@ export class DrawViewer {
 
   // ---------------------------------------------------------------------------------------------------------- document
   setDoc(doc, options = {}) {
+    this.clearInspectionMaterials();
     if (this.built) { this.scene.remove(this.built.group); this.built.dispose(); this.built = null; }
     this.clearHighlight(); this.clearSection();
     this.doc = doc;
@@ -262,6 +263,7 @@ export class DrawViewer {
     this.applyStyle();
     this.fitShadow();
     if (options.keepCamera && this.built.bounds) { if (this.mode !== 'walk') this.applyOrbitCamera(); } else this.frameBuilding();
+    this.refreshInspectionMaterials();
     this.applyVisibility();
     this.emit('doc');
     this.requestRender();
@@ -320,6 +322,29 @@ export class DrawViewer {
     c.position.copy(this.camera.position); c.quaternion.copy(this.camera.quaternion);
     c.updateProjectionMatrix(); c.updateMatrixWorld(); return c;
   }
+  clearInspectionMaterials(){
+    if(!this.inspectionMeshes) return;
+    for(const [mesh,material] of this.inspectionMeshes) mesh.material=material;
+    this.inspectionMeshes=null;
+    this.inspectionMaterial?.dispose();this.inspectionMaterial=null;
+  }
+  setRepresentation(kind){
+    if(!['finished','transparent','massing'].includes(kind)) return;
+    this.representation=kind;
+    this.refreshInspectionMaterials();this.applyVisibility();this.requestRender();
+  }
+  refreshInspectionMaterials(){
+    this.clearInspectionMaterials();
+    if(!this.built || !this.representation || this.representation==='finished') return;
+    const transparent=this.representation==='transparent';
+    const material=new this.THREE.MeshStandardMaterial({color:transparent?0xb3c7c4:0xe6e0d3,
+      roughness:.9,transparent,opacity:transparent?.23:1,depthWrite:!transparent});
+    this.inspectionMaterial=material;this.inspectionMeshes=new Map();
+    const parts=transparent?['walls','parapet']:['walls','ceilings','roof','floors','parapet','stairs','openings'];
+    for(const level of this.built.levels) for(const part of parts) level.parts[part].traverse(o=>{
+      if(o.isMesh){this.inspectionMeshes.set(o,o.material);o.material=material;}
+    });
+  }
   applyVisibility() {
     if (!this.built) return;
     this.markShadowDirty();
@@ -330,7 +355,8 @@ export class DrawViewer {
       lv.group.visible = on;
       lv.group.position.y=this.mode==='exploded'?lv.index*3:0;
       lv.parts.walls.visible=this.layers?.walls!==false;
-      lv.parts.fixtures.visible=this.layers?.fixtures!==false;
+      lv.parts.fixtures.visible=this.layers?.fixtures!==false && this.representation!=='massing';
+      lv.parts.decals.visible=this.representation!=='massing';
       const open = cut && lv.index === topShown;
       lv.parts.ceilings.visible = !open && this.layers?.roof!==false;
       lv.parts.roof.visible = !open && this.layers?.roof!==false;
@@ -881,6 +907,7 @@ export class DrawViewer {
     this.disposed = true; cancelAnimationFrame(this.rafId);
     this.removeKeys(); (this._unbind || []).forEach(f => f()); this.ro?.disconnect(); if (this._rs) globalThis.removeEventListener('resize', this._rs);
     this.clearHighlight(); this.clearSection();
+    this.clearInspectionMaterials();
     if (this.built) { this.scene.remove(this.built.group); this.built.dispose(); this.built = null; }
     this.envTarget?.dispose(); this.pmrem.dispose(); this.sky.geometry.dispose(); this.sky.material.dispose();
     this.renderer.dispose(); this.renderer.forceContextLoss?.(); this.canvas.remove();

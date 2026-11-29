@@ -47,6 +47,12 @@ try {
     await page.locator('.model-layers summary').click();await page.locator('[data-layer="walls"]').uncheck();
     assert.ok(await page.evaluate(()=>__mizanViewer.built.levels.every(l=>!l.parts.walls.visible)));
     await page.locator('[data-layer="walls"]').check();
+    await page.locator('#modelRepresentation').selectOption('transparent');
+    assert.ok(await page.evaluate(()=>__mizanViewer.inspectionMeshes.size>0 && __mizanViewer.inspectionMaterial.transparent));
+    await page.locator('#modelRepresentation').selectOption('massing');
+    assert.ok(await page.evaluate(()=>__mizanViewer.built.levels.every(l=>!l.parts.fixtures.visible)));
+    await page.locator('#modelRepresentation').selectOption('finished');
+    assert.ok(await page.evaluate(()=>!__mizanViewer.inspectionMeshes));
     await page.screenshot({path:join(output,'model.png')});
     await page.evaluate(async()=>{
       const {createDoc}=await import('./draw/doc.mjs');

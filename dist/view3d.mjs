@@ -255,3 +255,5 @@ $('toFinal').addEventListener('click', async () => {
   location.href = './final.html';
 });
 init();
+
+document.getElementById('modelRepresentation')?.addEventListener('change',e=>viewer?.setRepresentation(e.target.value));

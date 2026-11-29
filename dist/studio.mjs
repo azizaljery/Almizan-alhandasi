@@ -736,3 +736,5 @@ globalThis.__mizanStudioExperience = studioExperience;
 tutorial = mountTutorial({ editor, $, store, createDoc, serialize, parseDoc, loadDoc, getView: () => $('app').dataset.view, setView, toast, closePanel: () => studioExperience?.panel(false) });
 globalThis.__mizanTutorial = tutorial;
 $('btnLearn')?.addEventListener('click', () => { $('studioProjectMenu').open = false; tutorial.open(); });
+
+document.getElementById('modelRepresentation')?.addEventListener('change',e=>viewer?.setRepresentation(e.target.value));
