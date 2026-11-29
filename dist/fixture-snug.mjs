@@ -9,11 +9,15 @@ import { reviewDoc } from './draw/review.mjs';
 
 // بتوجيه صاحب المشروع: أبعاد القطعة تُعدَّل بحسب المساحة ولا تُقيَّد بأطوال كتالوجية ثابتة؛ لذلك يشمل التثبيت كل أثاث صلب عدا وحدات المطبخ (طولها يتبع الجدار) والسجاد (طبقة أرضية).
 export const SNUG_KINDS = Object.freeze(new Set(['wc', 'basin', 'shower', 'fridge']));
-const SKIP_KINDS = new Set(['kitchen-run', 'rug']);
+const CUSTOM_FIT_KINDS = new Set(['kitchen-run', 'rug']);
 export const SNUG_MAX_M = 0.15; // أكبر تجاوز يُعالَج؛ ما فوقه ليس خطأ تثبيت وإنما موضع خاطئ فيُترك للناقد
 const TOL = 0.03;
 export const MIN_DEPTH_RATIO = 0.85; // آخر ملاذ: لا يقل العمق عن 85٪ من الأصل
-const issueCount = doc => { try { return reviewDoc(doc).length; } catch { return null; } };
+const issueIds = doc => { try { return new Set(reviewDoc(doc).map(issue=>issue.id)); } catch { return null; } };
+const preservesReview = (base,doc) => {
+  const after=issueIds(doc);
+  return !!base && !!after && [...after].every(id=>base.has(id));
+};
 const corners = (f, d = f.d, x = f.x, y = f.y) => { const c = Math.cos(f.rot || 0), s = Math.sin(f.rot || 0), hw = f.w / 2, hd = d / 2; return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([a, b]) => ({ x: x + a * c - b * s, y: y + a * s + b * c })); };
 
 /** يعدّل fixtures المستند في مكانه ويعيد عدد القطع المعدّلة. لا يلمس غير الأدوات المعرّفة ولا ما تجاوز SNUG_MAX_M. */
@@ -28,12 +32,27 @@ function snugPass(doc) {
   let model; try { model = analyzeDesign(doc); } catch { return 0; }
   let n = 0;
   for (const f of doc.fixtures) {
-    if (SKIP_KINDS.has(f.kind)) continue;
     const room = model.rooms.find(r => r.level === f.level && pointInPolygon({ x: f.x, y: f.y }, r.net));
     if (!room) continue;
     const out = c => c.filter(p => !pointInPolygon(p, room.net, TOL)).length;
     if (!out(corners(f))) continue;
-    const c = Math.cos(f.rot || 0), s = Math.sin(f.rot || 0), x0 = f.x, y0 = f.y, d0 = f.d, base = issueCount(doc);
+    const c = Math.cos(f.rot || 0), s = Math.sin(f.rot || 0), x0 = f.x, y0 = f.y, d0 = f.d, base = issueIds(doc);
+    if(CUSTOM_FIT_KINDS.has(f.kind)){
+      // Fitted runs keep the cabinet depth. Rugs keep their aspect ratio.
+      const w0=f.w;
+      for(const factor of [1,.98,.95,.9,MIN_DEPTH_RATIO]){
+        f.w=w0*factor;
+        f.d=f.kind==='rug'?d0*factor:d0;
+        let accepted=false;
+        for(const shift of [0,.025,-.025,.05,-.05,.10,-.10,.15,-.15]){
+          f.x=x0-s*shift; f.y=y0+c*shift;
+          if(!out(corners(f)) && preservesReview(base,doc)){accepted=true;n++;break;}
+        }
+        if(accepted) break;
+        Object.assign(f,{w:w0,d:d0,x:x0,y:y0});
+      }
+      continue;
+    }
     let fixed = false;
     // (1) إزاحة بالأبعاد الحقيقية
     for (const p of [0.02, 0.04, 0.06, 0.08, 0.10, 0.12, SNUG_MAX_M]) {
@@ -41,8 +60,7 @@ function snugPass(doc) {
         const x2 = x0 + sign * (-s) * p, y2 = y0 + sign * c * p;
         if (out(corners(f, d0, x2, y2))) continue;
         f.x = Math.round(x2 * 1000) / 1000; f.y = Math.round(y2 * 1000) / 1000;
-        const after = issueCount(doc);
-        if (base !== null && after !== null && after <= base) { fixed = true; n++; break; }
+        if (preservesReview(base,doc)) { fixed = true; n++; break; }
         f.x = x0; f.y = y0;
       }
       if (fixed) break;
@@ -55,8 +73,7 @@ function snugPass(doc) {
         const x2 = x0 + sign * (-s) * p + lat * c, y2 = y0 + sign * c * p + lat * s;
         if (out(corners(f, d0, x2, y2))) continue;
         f.x = Math.round(x2 * 1000) / 1000; f.y = Math.round(y2 * 1000) / 1000;
-        const after = issueCount(doc);
-        if (base !== null && after !== null && after <= base) { fixed = true; n++; break; }
+        if (preservesReview(base,doc)) { fixed = true; n++; break; }
         f.x = x0; f.y = y0;
       }
       if (fixed) break;
@@ -69,7 +86,9 @@ function snugPass(doc) {
       for (const sign of [1, -1]) {
         const d2 = d0 - p, x2 = x0 + sign * (-s) * p / 2, y2 = y0 + sign * c * p / 2;
         if (out(corners(f, d2, x2, y2))) continue;
-        f.d = Math.round(d2 * 1000) / 1000; f.x = Math.round(x2 * 1000) / 1000; f.y = Math.round(y2 * 1000) / 1000; n++; done = true; break;
+        f.d = Math.round(d2 * 1000) / 1000; f.x = Math.round(x2 * 1000) / 1000; f.y = Math.round(y2 * 1000) / 1000;
+        if(preservesReview(base,doc)){n++; done = true; break;}
+        Object.assign(f,{d:d0,x:x0,y:y0});
       }
       if (done) break;
     }

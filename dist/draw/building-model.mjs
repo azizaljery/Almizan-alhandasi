@@ -32,20 +32,24 @@ export function facadeSides(doc) {
   return [mk('front', f, 'الأمامية'), mk('back', OPP[f], 'الخلفية'), mk('right', right, 'اليمنى'), mk('left', left, 'اليسرى')];
 }
 
-/** النموذج الرأسي: الأدوار ومقاطعها وفراغاتها. */
-export function buildingModel(doc, opts = {}) {
-  const slab = opts.slab ?? VERTICAL_DEFAULTS.slab, plinth = opts.plinth ?? VERTICAL_DEFAULTS.plinth;
-  const parapet = doc.roof?.parapet ?? .9;
+export function levelGeometry(doc) {
   const levelsDoc = doc.levels?.length ? doc.levels : [{ id: 'L1', name: 'الدور الأرضي', elevation: 0, height: 3.2 }];
   let acc = 0;
-  const levels = levelsDoc.map((lv, i) => {
+  return levelsDoc.map((lv, i) => {
     const E = Number.isFinite(lv.elevation) && (i === 0 || lv.elevation > 0) ? lv.elevation : acc, H = lv.height || 3.2; acc = E + H;
     const walls = doc.walls.filter(w => w.level === lv.id);
     const openings = doc.openings.filter(o => o.level === lv.id || walls.some(w => w.id === o.wall));
     const solids = buildWallSolids(walls, openings, { levelHeight: H, defaultThickness: doc.settings?.defaultThickness });
     const analysis = analyzeWalls(walls);
-    return { i, id: lv.id, name: lv.name, E, H, walls, openings, solids, analysis };
+    return { i, lv, id: lv.id, name: lv.name, E, H, walls, openings, solids, analysis };
   });
+}
+
+/** النموذج الرأسي: الأدوار ومقاطعها وفراغاتها. */
+export function buildingModel(doc, opts = {}) {
+  const slab = opts.slab ?? VERTICAL_DEFAULTS.slab, plinth = opts.plinth ?? VERTICAL_DEFAULTS.plinth;
+  const parapet = doc.roof?.parapet ?? .9;
+  const levels=levelGeometry(doc);
   const inSpace = (p, s) => s.polygon && pointInPolygon(p, s.polygon, 1e-9) && !s.holes.some(h => pointInPolygon(p, h, 1e-9));
   for (const L of levels) {
     const labels = doc.labels.filter(l => l.level === L.id);

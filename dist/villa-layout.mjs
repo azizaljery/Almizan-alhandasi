@@ -1761,8 +1761,9 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
         ds=build(diff.list).filter(d=>!d.fails);
       }
     }
-    if (wantMode && !ds.length) { const before = visSkips; ds = build((diff = differentFrom(cands.filter(c => c.mode === wantMode), exclude)).list); if (!ds.length && visSkips > before) shapeExhausted = true; }
-    if (!ds.length) { if (wantMode) shapeFallback = true; ds = build((diff = differentFrom(cands, exclude)).list); }
+    const fallback = spatialShape ? cands.filter(c => !c.spatial) : cands;
+    if (wantMode && !ds.length) { const before = visSkips; ds = build((diff = differentFrom(fallback.filter(c => c.mode === wantMode), exclude)).list); if (!ds.length && visSkips > before) shapeExhausted = true; }
+    if (!ds.length) { if (wantMode) shapeFallback = true; ds = build((diff = differentFrom(fallback, exclude)).list); }
     return ds;
   };
   designs = runAll();

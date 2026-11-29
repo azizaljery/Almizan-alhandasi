@@ -14,14 +14,23 @@ try {
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'/studio.html');await page.waitForFunction(()=>globalThis.__mizanStudioExperience);
-  await page.locator('#studioProjectMenu summary').click();await page.locator('#btnExample').click();
+  await page.locator('#studioProjectMenu summary').click();await page.locator('#btnExample').click();await page.waitForFunction(()=>__mizanStudio.doc.fixtures.length===19 && !document.querySelector('#welcome:not([hidden])'));
   const target=await page.evaluate(async()=>{
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    await document.fonts.ready;
+    await new Promise(r=>setTimeout(r,400));
     const e=__mizanStudio,f=e.doc.fixtures.find(f=>f.level===e.levelId),p=e.screen(f),r=e.canvas.getBoundingClientRect();
     const x=r.left+p.x,y=r.top+p.y; if(document.elementFromPoint(x,y)!==e.canvas)throw Error('Example fixture obscured at '+x+','+y); return {x,y};
   });
   if(width===1366) await page.mouse.dblclick(target.x,target.y);
-  else {await page.touchscreen.tap(target.x,target.y);await page.touchscreen.tap(target.x,target.y);}
+  else {
+    // Timestamp real Chromium touch events at the cadence of a human double tap.
+    // A loaded CI worker may otherwise pause arbitrarily between protocol calls.
+    const input=await ctx.newCDPSession(page),start=Date.now()/1000;
+    for(const offset of [0,0.16]){
+      await input.send('Input.dispatchTouchEvent',{type:'touchStart',timestamp:start+offset,touchPoints:[target]});
+      await input.send('Input.dispatchTouchEvent',{type:'touchEnd',timestamp:start+offset+0.05,touchPoints:[]});
+    }
+  }
   await page.locator('.studio-context').waitFor();
   assert.ok(await page.locator('.studio-context button').count()>=2);
   await page.screenshot({path:join(output,'context-'+width+'.png')});

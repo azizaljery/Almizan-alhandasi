@@ -16,6 +16,19 @@ export function inspectFootprint(rectangles) {
     if (cover.length) builtArea += (x1-x0)*(y1-y0);
     else gaps.push({x0,x1,y0,y1});
   }
+  // Edge-connected cells form one building. Contact at a corner is insufficient.
+  const seen=new Set([0]), queue=[0];
+  while(queue.length){
+    const a=rs[queue.pop()];
+    for(let i=0;i<rs.length;i++){
+      if(seen.has(i)) continue;
+      const b=rs[i];
+      const vertical=(a.x1===b.x0 || b.x1===a.x0) && Math.min(a.y1,b.y1)>Math.max(a.y0,b.y0);
+      const horizontal=(a.y1===b.y0 || b.y1===a.y0) && Math.min(a.x1,b.x1)>Math.max(a.x0,b.x0);
+      if(vertical || horizontal){ seen.add(i); queue.push(i); }
+    }
+  }
+  if(seen.size!==rs.length) return {valid:false,reason:'disconnected'};
   if (!gaps.length) return { valid:true, shape:'compact', builtArea };
   const v={x0:Math.min(...gaps.map(r=>r.x0)), x1:Math.max(...gaps.map(r=>r.x1)),
            y0:Math.min(...gaps.map(r=>r.y0)), y1:Math.max(...gaps.map(r=>r.y1))};

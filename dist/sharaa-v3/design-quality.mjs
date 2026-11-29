@@ -81,13 +81,24 @@ export function furnitureFit(doc, model, { overlapTolM = 0.05 } = {}) {
   if (!fx.length) return [{ id: 'furniture', status: 'NOT_EVALUATED', reason: 'لا أثاث في المستند' }];
   const byRoom = new Map();
   for (const f of fx) {
-    if (FLOOR_LAYER.has(f.kind)) continue; // السجاد طبقة أرضية لا جسم صلب
     const room = model.rooms.find(r => r.level === f.level && pointInPolygon({ x: f.x, y: f.y }, r.net));
     if (!room) { findings.push({ id: 'furniture-outside:' + f.id, status: 'REVIEW_REQUIRED', measured: { x: f.x, y: f.y }, reason: `قطعة ${f.kind} مركزها خارج أي فراغ` }); continue; }
     const outside = corners(f).filter(c => !pointInPolygon(c, room.net, 0.03));
     if (outside.length) {
       const depth = Math.max(...outside.map(c => Math.min(...room.net.map((a, i) => closestOnSegment(c, a, room.net[(i + 1) % room.net.length]).dist))));
       findings.push({ id: 'furniture-spill:' + f.id, room: room.id, status: 'REVIEW_REQUIRED', measured: { cornersOutside: outside.length, protrusionM: r2(depth) }, reason: `قطعة ${f.kind} تتجاوز صافي ${room.name || room.type} بعمق ${r2(depth)} م (${outside.length} من 4 زوايا)` });
+    }
+    // A rug may lie under chairs, but its footprint still has to fit the room.
+    if (FLOOR_LAYER.has(f.kind)) continue;
+    if(f.kind==='kitchen-run'){
+      const pts=corners(f);
+      // Match one complete longitudinal edge. A unit touching an unrelated
+      // wall only at its corner cannot count as a fitted run.
+      const gap=Math.min(...room.net.flatMap((a,i)=>{
+        const b=room.net[(i+1)%room.net.length];
+        return [[0,1],[2,3]].map(([j,k])=>Math.max(closestOnSegment(pts[j],a,b).dist,closestOnSegment(pts[k],a,b).dist));
+      }));
+      if(gap>.15) findings.push({id:'kitchen-run-wall:'+f.id,room:room.id,status:'REVIEW_REQUIRED',measured:{gapM:r2(gap)},reason:'وحدة المطبخ الخطية لا تتبع جدارًا بطولها؛ راجع الموضع أو اختَر جزيرة مستقلة.'});
     }
     if (!byRoom.has(room.id)) byRoom.set(room.id, []); byRoom.get(room.id).push(f);
   }

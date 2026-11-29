@@ -617,7 +617,11 @@ function approveLockEdit() {
 }
 
 // ------------------------------------------------------------------------------------------ الأفعال
-function storeForStudio() { try { localStorage.setItem(STUDIO_KEY, serialize(northDoc())); } catch { /* التخزين غير متاح */ } }
+function boundStudioDoc() {
+  const source=northDoc();
+  return {...source,settings:{...source.settings,studioSource:{sessionAt:session.createdAt,index:session.current}}};
+}
+function storeForStudio() { try { localStorage.setItem(STUDIO_KEY, serialize(boundStudioDoc())); } catch { /* التخزين غير متاح */ } }
 // طراز العميل («مودرن»، «نجدي»...) يصل إلى اختيار الواجهة في العرض ثلاثي الأبعاد؛ بلا طراز يُمسح الاختيار السابق حتى لا يرث تصميمًا آخر
 function storeFacadeWish() { try { const w = session.input.requirements?.prefs?.styleWish; if (w) localStorage.setItem('mizan.facade.wish', w); else localStorage.removeItem('mizan.facade.wish'); } catch { /* التخزين غير متاح: يبقى اقتراح الميزان */ } }
 // مرحلة «الشكل الخارجي»: بعد اعتماد المخطط تحاور شرعاء العميل بأسئلة موجّهة (كل سؤال يتبع ما سبقه)، ثم تولّد الواجهة وتعرضها ثلاثية الأبعاد.
@@ -690,7 +694,7 @@ $('extRestart').addEventListener('click', () => { extAns = {}; extDone = new Set
 $('extClose').addEventListener('click', () => { if (extPushed) { extPushed = false; history.back(); return; } $('extShara').hidden = true; history.replaceState(null, '', location.pathname + location.search); });
 function onStudio() {
   const alternatives = (session.alternatives || []).map(a => { try { return { index: a.index, strategy: a.strategy, doc: JSON.parse(a.doc) }; } catch { return null; } }).filter(Boolean);
-  try { writeHandoff(sessionStorage, northDoc(), { source: 'design-page', note: 'التصميم ' + (session.current + 1) + ' من صفحة العرض؛ عدّل عليه ثم اعتمده.', dna: session.dna, alternatives }); } catch { storeForStudio(); }
+  try { writeHandoff(sessionStorage, boundStudioDoc(), { source: 'design-page', note: 'التصميم ' + (session.current + 1) + ' من صفحة العرض؛ عدّل عليه ثم اعتمده.', dna: session.dna, alternatives }); } catch { storeForStudio(); }
   location.href = './studio.html';
 }
 function openShara() {

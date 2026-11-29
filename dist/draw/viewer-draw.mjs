@@ -468,6 +468,11 @@ export class DrawViewer {
     for (const h of hits) {
       if (clip && clip.distanceToPoint(h.point) < 0) continue;
       const o = h.object, parentName = o.parent?.name, point = { x: h.point.x, y: -h.point.z, z: h.point.y };
+      if(this.mode==='exploded'){
+        let group=o;
+        while(group && group.userData?.index===undefined) group=group.parent;
+        if(group?.name?.startsWith('level:')) point.z-=group.position.y;
+      }
       if (o.userData.kind === 'room') { const room = this.built.rooms.get(o.userData.room); return { kind: 'room', room, key: room.key, spaceId: room.spaceId, levelId: room.levelId, point, distance: h.distance }; }
       if (parentName === 'walls') {
         const tag = tagAt(o.userData.tags, h.faceIndex);

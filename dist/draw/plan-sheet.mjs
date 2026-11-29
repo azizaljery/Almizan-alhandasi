@@ -62,7 +62,7 @@ export function planSheet(doc, opts = {}) {
   // ------------------------------------------------------------------ ظل الكتلة وأرضيات الفراغات (تظليل هادئ حسب النوع؛ إخراج فقط)
   const floorG = [];
   for (const o of analysis?.outlines || []) if (o.polygon?.length >= 3) floorG.push(poly(o.polygon, `fill="${PAPER}" stroke="none" filter="url(#${id}-shadow)"`));
-  for (const r of rooms) if (r.net?.length >= 3) floorG.push(poly(r.net, `fill="${roomTint(r.type)}" stroke="none" data-room-type="${esc(r.type || '')}"`));
+  for (const r of rooms) if (r.net?.length >= 3) floorG.push(poly(r.net, `fill="${roomTint(r.type)}" stroke="none" data-room-id="${esc(r.id)}" data-room-type="${esc(r.type || '')}"`));
   // نقش أرضية خافت فوق اللون: بلاط للمطابخ ودورات المياه، ألواح خشب لغرف النوم، رخام بفواصل واسعة للمجالس والصالات
   for (const r of rooms) { const fl = (ROOM_TYPES[r.type] || {}).floor, pat = FLOOR_PAT[fl]; if (pat && r.net?.length >= 3 && !r.unlabelled) floorG.push(poly(r.net, `fill="url(#${id}-fl-${pat})" stroke="none" class="floor-pattern"`)); }
   if (floorG.length) out.push(`<g class="floors">${floorG.join('')}</g>`);
@@ -76,7 +76,7 @@ export function planSheet(doc, opts = {}) {
   for (const w of levelWalls) {
     const cls = classes.byId.get(w.id);
     const fill = cls === 'exterior' ? '#000' : cls === 'interior' ? `url(#${id}-hatch)` : '#777';
-    wallG.push(poly(wallPoly(w), `fill="${fill}" stroke="#000" stroke-width="${cls === 'interior' ? LW.thick : LW.heavy}" stroke-linejoin="miter"`));
+    wallG.push(poly(wallPoly(w), `data-wall-id="${esc(w.id)}" fill="${fill}" stroke="#000" stroke-width="${cls === 'interior' ? LW.thick : LW.heavy}" stroke-linejoin="miter"`));
   }
   out.push(`<g class="walls">${wallG.join('')}</g>`);
   // ------------------------------------------------------------------ الفتحات: قطع الجدار، باب بقوس، نافذة بخط مزدوج
@@ -85,7 +85,7 @@ export function planSheet(doc, opts = {}) {
   for (const o of doc.openings) {
     if (o.level !== levelId) continue; const w = wallById.get(o.wall); if (!w) continue;
     const u = norm(sub(w.b, w.a)), n = perp(u), p0 = add(w.a, mul(u, o.at - o.w / 2)), p1 = add(w.a, mul(u, o.at + o.w / 2)), hw = w.t / 2;
-    openG.push(poly([add(p0, mul(n, hw + .004)), add(p1, mul(n, hw + .004)), sub(p1, mul(n, hw + .004)), sub(p0, mul(n, hw + .004))], 'fill="#fff" stroke="none"'));
+    openG.push(poly([add(p0, mul(n, hw + .004)), add(p1, mul(n, hw + .004)), sub(p1, mul(n, hw + .004)), sub(p0, mul(n, hw + .004))], `data-opening-id="${esc(o.id)}" fill="#fff" stroke="none"`));
     const jamb = `stroke="#000" stroke-width="${LW.medium}"`;
     for (const p of [p0, p1]) openG.push(line({ x: X(add(p, mul(n, hw)).x), y: Y(add(p, mul(n, hw)).y) }, { x: X(sub(p, mul(n, hw)).x), y: Y(sub(p, mul(n, hw)).y) }, jamb));
     const isWin = o.kind === 'window' || o.kind === 'window2';

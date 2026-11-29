@@ -7,7 +7,7 @@
 // villa costs well under a hundred draw calls.  The returned object also carries the data the viewer
 // needs: rooms, levels (with their own groups and wall solids for collisions), the site and statistics.
 import { buildWallSolids, blockingPolygons } from './wall-geometry.mjs';
-import { analyzeWalls } from './topology.mjs';
+import { levelGeometry } from './building-model.mjs';
 import { ROOM_TYPES, roomTypeName, FIXTURES, isDoorKind } from './catalog.mjs';
 import { pointInPolygon, bounds as boundsOf, ccw, dist, sub, add, mul, dot, norm, centroid, insetPolygon } from './geom.mjs';
 import { MeshBuilder, P3 } from './meshbuilder.mjs';
@@ -85,15 +85,7 @@ export function buildBuildingScene(doc, THREE, options = {}) {
   // interior light is generous (walk-mode hemisphere + fill): paint is stored a little darker so rooms keep their colour instead of washing out to white
   const IV_GAIN = .74, paintLin = hx => hexLinear(hx).map(v => v * IV_GAIN);
   const result = { group, rooms: new Map(), levels: [], site: null, stats: {}, lib, options: opt, doc, interior: IV ? { theme: IV.id, source: IV.source, reason: IV.reason, palette: IV.pal ? { id: IV.pal.id, ar: IV.pal.ar, why: IV.pal.why } : null, rooms: IV.rooms, dressed: IV.dressed } : null };
-  const levelsDoc = doc.levels?.length ? doc.levels : [{ id: 'L1', name: 'الدور الأرضي', elevation: 0, height: 3.2 }];
-  let acc = 0;
-  const lvData = levelsDoc.map((lv, i) => {
-    const E = Number.isFinite(lv.elevation) && (i === 0 || lv.elevation > 0) ? lv.elevation : acc, H = lv.height || 3.2; acc = E + H;
-    const walls = doc.walls.filter(w => w.level === lv.id), openings = doc.openings.filter(o => o.level === lv.id || walls.some(w => w.id === o.wall));
-    const solids = buildWallSolids(walls, openings, { levelHeight: H, defaultThickness: doc.settings?.defaultThickness });
-    const analysis = analyzeWalls(walls);
-    return { i, lv, id: lv.id, name: lv.name, E, H, walls, openings, solids, analysis };
-  });
+  const lvData=levelGeometry(doc);
   const top = lvData.length - 1;
 
   // ---- spaces: labels, types, tints, coverage -------------------------------------------------------------------

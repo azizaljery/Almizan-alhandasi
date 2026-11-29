@@ -109,6 +109,10 @@ class Dxf {
     const x = this.X(p.x), y = this.Y(p.y), w = String(str).length * h * .6; this.grow(x - (align === 'l' ? 0 : align === 'c' ? w / 2 : w), y - h); this.grow(x + (align === 'r' ? 0 : align === 'c' ? w / 2 : w), y + h);
     this.ent('TEXT', layer, 'AcDbText', ['10', f(x), '20', f(y), '30', '0', '40', f(h), '1', s, '50', f(rot), '7', 'ARABIC', '72', align === 'l' ? '0' : align === 'c' ? '1' : '2', '11', f(x), '21', f(y), '31', '0', '100', 'AcDbText', '73', '2']);
   }
+  sourceIds(ids) {
+    this.e.push('1001','MIZAN');
+    for(const id of ids)this.e.push('1000',dxfText(String(id)).replace(/[\r\n]/g,' ').slice(0,200));
+  }
   toString() {
     const b = this.box || { x0: 0, y0: 0, x1: 10, y1: 10 }, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, vh = Math.max(1, (b.y1 - b.y0) * 1.05), asp = Math.max(1, (b.x1 - b.x0) / (b.y1 - b.y0 || 1));
     const out = ['999', 'Al-Mizan Al-Handasi engineer pack - units: metres - preliminary design, not for construction'];
@@ -140,7 +144,7 @@ class Dxf {
     rec('STYLE', '13', '3', 'AcDbTextStyleTableRecord', ['2', 'ARABIC', '70', 0, '40', 0, '41', 1, '50', 0, '71', 0, '42', .2, '3', 'arial.ttf', '4', '']);
     out.push('0', 'ENDTAB');
     table('VIEW', '6', 0); out.push('0', 'ENDTAB'); table('UCS', '7', 0); out.push('0', 'ENDTAB');
-    table('APPID', '9', 1); rec('APPID', '12', '9', 'AcDbRegAppTableRecord', ['2', 'ACAD', '70', 0]); out.push('0', 'ENDTAB');
+    table('APPID', '9', 2); rec('APPID', '12', '9', 'AcDbRegAppTableRecord', ['2', 'ACAD', '70', 0]); rec('APPID','2A','9','AcDbRegAppTableRecord',['2','MIZAN','70',0]); out.push('0', 'ENDTAB');
     table('DIMSTYLE', 'A', 1, ['100', 'AcDbDimStyleTable']); rec('DIMSTYLE', '27', 'A', 'AcDbDimStyleTableRecord', ['2', 'Standard', '70', 0], '105'); out.push('0', 'ENDTAB');
     table('BLOCK_RECORD', '1', 2);
     rec('BLOCK_RECORD', '1F', '1', 'AcDbBlockTableRecord', ['2', '*Model_Space']); rec('BLOCK_RECORD', '1B', '1', 'AcDbBlockTableRecord', ['2', '*Paper_Space']);
@@ -148,7 +152,9 @@ class Dxf {
     const block = (name, hb, he, owner, paper) => out.push('0', 'BLOCK', '5', hb, '330', owner, '100', 'AcDbEntity', ...(paper ? ['67', '1'] : []), '8', '0', '100', 'AcDbBlockBegin', '2', name, '70', '0', '10', '0', '20', '0', '30', '0', '3', name, '1', '',
       '0', 'ENDBLK', '5', he, '330', owner, '100', 'AcDbEntity', ...(paper ? ['67', '1'] : []), '8', '0', '100', 'AcDbBlockEnd');
     block('*Model_Space', '20', '21', '1F', false); block('*Paper_Space', '1C', '1D', '1B', true);
-    out.push('0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', ...this.e, '0', 'ENDSEC', '0', 'SECTION', '2', 'OBJECTS',
+    out.push('0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES');
+    for(const token of this.e)out.push(token);
+    out.push('0', 'ENDSEC', '0', 'SECTION', '2', 'OBJECTS',
       '0', 'DICTIONARY', '5', 'C', '330', '0', '100', 'AcDbDictionary', '281', '1', '3', 'ACAD_GROUP', '350', 'D',
       '0', 'DICTIONARY', '5', 'D', '330', 'C', '100', 'AcDbDictionary', '281', '1', '0', 'ENDSEC', '0', 'EOF');
     return out.join('\r\n') + '\r\n';
@@ -212,12 +218,12 @@ export function planDxf(doc, opts = {}) {
   const li = Math.max(0, doc.levels.findIndex(l => l.id === (opts.levelId || doc.levels[0].id))), lvl = doc.levels[li], L = model.levels.find(x => x.id === lvl.id), lv = A.levelById.get(lvl.id);
   const D = new Dxf(dxfOrigin(doc)), codes = opts.codes || roomCodes(A), meta = { level: lvl.id, levelName: lvl.name, doors: 0, windows: 0, rooms: 0, roomArea: 0, wallPolys: 0, arcs: 0, dims: 0, columns: 0, stairs: 0, furniture: 0 };
   // الجدران
-  for (const seg of L.solids.segments) for (const p of wallRuns(seg)) { D.poly(wallLayer(seg, li), p, true); meta.wallPolys++; }
+  for (const seg of L.solids.segments) for (const p of wallRuns(seg)) { D.poly(wallLayer(seg, li), p, true); D.sourceIds(seg.wallIds); meta.wallPolys++; }
   for (const j of L.solids.joints || []) { D.poly('A-WALL-EXT', j.poly, true); meta.wallPolys++; }
   // حدود الفراغات وأسماؤها
   for (const r of lv?.rooms || []) {
     if (!r.net || r.net.length < 3) continue;
-    D.poly('A-AREA', r.net, true); meta.rooms++; meta.roomArea += r.area;
+    D.poly('A-AREA', r.net, true); D.sourceIds([r.id]); meta.rooms++; meta.roomArea += r.area;
     if (r.unlabelled && r.area < 2) continue;
     const c = r.label?.seed || r.inside || r.centroid, k = r.area < 4 ? .62 : r.area < 9 ? .8 : 1, code = codes.get(lvl.id + '/' + r.id) || 'SPACE';
     D.text('A-AREA-IDEN', { x: c.x, y: c.y + .36 * k }, .26 * k, r.name);
@@ -229,7 +235,7 @@ export function planDxf(doc, opts = {}) {
   for (const seg of L.solids.segments) for (const o of seg.openings) {
     const P = (s, off) => add(add(seg.a, mul(seg.dir, s)), mul(seg.left, off)), hw = seg.t / 2;
     if (isWindowKind(o.kind)) {
-      D.poly('A-GLAZ', [P(o.x0, -hw), P(o.x1, -hw), P(o.x1, hw), P(o.x0, hw)], true);
+      D.poly('A-GLAZ', [P(o.x0, -hw), P(o.x1, -hw), P(o.x1, hw), P(o.x0, hw)], true); D.sourceIds([o.id]);
       for (const q of [-.35, .35]) D.line('A-GLAZ', P(o.x0, hw * q), P(o.x1, hw * q));
       D.text('A-GLAZ-IDEN', P(o.c, hw + .22), .14, 'W' + String(++wn).padStart(2, '0')); meta.windows++;
       continue;
@@ -248,7 +254,7 @@ export function planDxf(doc, opts = {}) {
       else D.line('A-DOOR', P(o.x0, 0), P(o.x1, 0));
     }
     const side = swing === 'out' ? -1 : 1;
-    D.text('A-DOOR-IDEN', P(o.c, -side * (hw + .22)), .14, 'D' + String(++dn).padStart(2, '0')); meta.doors++;
+    D.text('A-DOOR-IDEN', P(o.c, -side * (hw + .22)), .14, 'D' + String(++dn).padStart(2, '0')); D.sourceIds([o.id]); meta.doors++;
     if (o.entry && !entry) entry = { p: P(o.c, 0), out: mul(seg.left, -side), hw };
   }
   // الأعمدة المبدئية والمرسومة

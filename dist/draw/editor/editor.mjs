@@ -159,10 +159,11 @@ export class Editor {
     const panning = e.button === 1 || e.button === 2 || this.space || this.tool === 'pan';
     if (panning) { this.drag = { type: 'pan', lx: e.clientX, ly: e.clientY }; this.canvas.style.cursor = 'grabbing'; return; }
     if (e.button !== 0) return;
-    this.down = { x: e.clientX, y: e.clientY, t: performance.now(), shift: e.shiftKey };
+    this.down = { x: e.clientX, y: e.clientY, t: performance.now(), inputAt:e.timeStamp, shift: e.shiftKey };
     this.toolDown(e);
   }
   onMove(e) {
+    if(this.down && e.pointerType==='touch' && Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y)>=8)this.down.moved=true;
     const rec = this.pointers.get(e.pointerId);
     if (rec) { const dx = e.clientX - rec.x, dy = e.clientY - rec.y; rec.x = e.clientX; rec.y = e.clientY;
       if (this.pinch && this.pointers.size === 2) {
@@ -181,12 +182,12 @@ export class Editor {
     if (this.drag?.type === 'pan') { this.drag = null; this.updateCursor(); return; }
     if (cancelled) { this.drag = null; this.selBox = null; this.markDirty(); return; }
     const tap = this.opts.contextMenu && e.pointerType === 'touch' && this.tool === 'select' && this.down &&
-      performance.now()-this.down.t < 350 && Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y)<8;
+      !this.down.moved && e.timeStamp-this.down.inputAt < 500 && Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y)<8;
     this.toolUp(e);
     if (tap) {
-      const last=this.lastTap, now=performance.now();
-      if(last && now-last.t<350 && Math.hypot(e.clientX-last.x,e.clientY-last.y)<18){
-        this.onDouble(e); this.touchContextAt=now; this.lastTap=null;
+      const last=this.lastTap, now=e.timeStamp;
+      if(last && this.down.inputAt-last.t<450 && Math.hypot(e.clientX-last.x,e.clientY-last.y)<18){
+        this.onDouble(e); this.touchContextAt=performance.now(); this.lastTap=null;
       } else this.lastTap={t:now,x:e.clientX,y:e.clientY};
     } else this.lastTap=null;
   }

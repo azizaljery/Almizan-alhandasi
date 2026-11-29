@@ -7,7 +7,7 @@ function assessment(d,args){
   const issues=critic.notes.filter(n=>n.status==='REVIEW_REQUIRED');
   const mandatory=reviewDesign(d.doc,{requirements:args.requirements,land:args.land,entry:args.land.entries?.[0]}).findings
     .filter(f=>f.severity==='mandatory' && f.state!=='verified');
-  return {issues,weights:scorePlan(d.doc,{ledger:d.ledger}).total,mandatory:new Set(mandatory.map(f=>f.id+'|'+f.state))};
+  return {issues,score:scorePlan(d.doc,{ledger:d.ledger}).total,mandatory:new Set(mandatory.map(f=>f.id+'|'+f.state))};
 }
 // Re-run the same search with a targeted candidate order. Never change requested
 // room counts, score weights, exclusions, or acceptance gates to obtain a retry.
@@ -21,14 +21,19 @@ export function refineSpatial(result,args,generate) {
     const targets=[...new Set(current.issues.map(i=>i.area))].filter(t=>t==='proportion'||t==='hospitality').slice(0,2);
     for(const focus of targets){
       const requirements={...args.requirements,tweaks:{...args.requirements.tweaks,spatialFocus:focus}};
-      const trial=generate({...args,requirements});
+      let trial;
+      try { trial=generate({...args,requirements}); }
+      catch(error){
+        if(!['VILLA_NO_FIT','VILLA_EXHAUSTED','VILLA_BUILD_FAILED'].includes(error.code)) throw error;
+        attempts.push({focus,accepted:false,reason:error.code}); continue;
+      }
       const d=trial.designs[0];
       if(!d || d.spatialConcept!==lead.spatialConcept || d.pat===chosen.designs[0].pat){attempts.push({focus,accepted:false,reason:'no-distinct-concept'});continue;}
       const next=assessment(d,args);
       const improved=next.issues.filter(i=>i.area===focus).length<current.issues.filter(i=>i.area===focus).length;
-      const accepted=improved && next.issues.length<current.issues.length && next.weights>=current.weights &&
+      const accepted=improved && next.issues.length<current.issues.length && next.score>=current.score &&
         [...next.mandatory].every(key=>current.mandatory.has(key));
-      attempts.push({focus,accepted,criticBefore:current.issues.length,criticAfter:next.issues.length,scoreBefore:current.weights,scoreAfter:next.weights});
+      attempts.push({focus,accepted,criticBefore:current.issues.length,criticAfter:next.issues.length,scoreBefore:current.score,scoreAfter:next.score});
       if(accepted){current=next;chosen=trial;}
     }
   }

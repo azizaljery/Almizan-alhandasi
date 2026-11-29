@@ -355,7 +355,13 @@ function runReview() {
 }
 // مراجعة الميزان الموحّدة (مسار «يدوي»): كل تعديل على المرسم يمرّ بالبوابة نفسها، والتقرير يخص نسخة المخطط المعروضة فقط.
 let mzToken = 0, mzMemo = null, mzFocus = null;
-function studioCtx() { try { const s = JSON.parse(localStorage.getItem('mizan.design.session.v1') || 'null'); return s && s.v === 1 ? { requirements: s.input?.requirements || null, land: s.input?.land || null, locks: s.locks || [], lockedDoc: null } : {}; } catch { return {}; } }
+function studioCtx() {
+  try {
+    const s=JSON.parse(store.get('mizan.design.session.v1') || 'null'), origin=editor.doc.settings?.studioSource;
+    if(s?.v!==1 || !origin || s.createdAt!==origin.sessionAt || s.current!==origin.index) return {};
+    return {requirements:s.input?.requirements || null,land:s.input?.land || null,locks:s.locks || [],lockedDoc:null};
+  } catch { return {}; }
+}
 async function mizanReviewSection(box) {
   const token = ++mzToken, docNow = editor.doc;
   const host = el('div', { id: 'mzReviewHost' }); box.append(host);
@@ -460,12 +466,14 @@ async function captureCurrentModel(scale){
 const goFinal = async () => {
   if (tutorial?.isPractice()) { toast('أنهِ الدرس أولًا (زر × في بطاقة الدرس) ثم ارجع إلى مراجعة المشروع.', true); return; }
   // يحفظ المشروع ولقطة المجسم (إن أمكن) ثم ينتقل لصفحة المخرجات
-  try { localStorage.setItem(KEY, serialize(editor.doc)); } catch { /* ... */ }
+  const source=editor.doc;
+  try { localStorage.setItem(KEY, serialize(source)); } catch { /* ... */ }
   try {
     localStorage.removeItem('mizan.studio.snap3d.v1');
     const v = await ensureViewer(); if (v && !modelIsCurrent()) await rebuild3D();
-    if (modelIsCurrent()) { const b = await captureCurrentModel(1); const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); }); if (url && url.length < 3e6) localStorage.setItem('mizan.studio.snap3d.v1', url); }
+    if (modelIsCurrent()) { const b = await captureCurrentModel(1); const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); }); if (source===editor.doc && modelIsCurrent() && url && url.length < 3e6) localStorage.setItem('mizan.studio.snap3d.v1', url); }
   } catch { /* اللقطة اختيارية */ }
+  if(source!==editor.doc){toast('تغيّر المخطط. راجع نسخته الحالية قبل فتح المخرجات.',true);return;}
   location.href = './view3d.html';
 };
 $('btnFinal').addEventListener('click', goFinal); $('finalCta').addEventListener('click', goFinal);
