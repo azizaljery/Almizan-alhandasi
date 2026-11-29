@@ -7,6 +7,9 @@
 // فراغ ميت. ثم يُبنى مستند المرسم بالجدران والفتحات والأثاث، ويُفحص كل بديل ويُرفض المعيب.
 // المقاسات المستهدفة افتراضات تصميمية من التطبيق قابلة للضبط، وليست اشتراطات نظامية.
 // نقي: لا DOM ولا تخزين ولا شبكة.
+import {refineSpatial} from './aziz-spatial/refine.mjs';
+import { verticalOptions } from './aziz-spatial/vertical.mjs';
+import { searchSpatial,upperWings } from './aziz-spatial/search.mjs';
 import { createDoc, applyCommand, applyCommandInPlace, validateDoc } from './draw/doc.mjs';
 import { analyzeWalls } from './draw/topology.mjs';
 import { validatePlot } from './planner.mjs';
@@ -121,7 +124,7 @@ export function buildProgram(counts = {}, req = {}) {
   if (pr.elderlyRoom) { const e = blocks.find(b => b.kind === 'suite' && !b.master) || blocks.find(b => b.master); if (e) { e.rank = 1.95; e.elderly = true; e.name = e.master ? e.name : 'غرفة كبار السن'; } }
   // ممر الضيوف ودورة مياههم يُقتطعان من كتلة المجلس: نضيف مساحتهما حتى يبقى المجلس بمقاسه
   for (const b of blocks) if (b.guestWc) b.area += 7;
-  return { blocks, rules: Array.isArray(req.rules) ? req.rules : [], entry: req.entry || 's', hall: H > 0, hallArea, hallFixed: !!ar.hall, extraBaths: extraBathsLeft, guestWc, attached, notes, prefs: pr, kitchenStrip, counts: { bedrooms: N, majlis: M, baths: B, kitchens: K, halls: H, dining: Dn } };
+  return { ...(tw.spatial===true?{strictSpatialCaps:true,spatialFocus:tw.spatialFocus}:{}), blocks, rules: Array.isArray(req.rules) ? req.rules : [], entry: req.entry || 's', hall: H > 0, hallArea, hallFixed: !!ar.hall, extraBaths: extraBathsLeft, guestWc, attached, notes, prefs: pr, kitchenStrip, counts: { bedrooms: N, majlis: M, baths: B, kitchens: K, halls: H, dining: Dn } };
 }
 
 /** أعداد من قائمة غرف المحرك القديم (normalizeRooms/defaultRooms). */
@@ -265,8 +268,8 @@ const touch = (a, b) => {
 };
 
 /** تقييم ترتيب كامل (كتل + فراغات حركة). أقل = أفضل. null = مرفوض. */
-function score(placed, circ, W, D, program = {}) {
-  const dbg = globalThis.__villaDebug, no = why => { if (dbg) dbg[why] = (dbg[why] || 0) + 1; return null; };
+function score(placed, circ, W, D, program = {}, onReject, voids = []) {
+  const dbg = globalThis.__villaDebug, no = why => { onReject?.(why); if (dbg) dbg[why] = (dbg[why] || 0) + 1; return null; };
   // الفناء الداخلي (U): فراغ خارجي مفتوح، لا حركة؛ ملامسته تُحسب واجهة خارجية
   const court = circ.find(c => c.id === 'court'); if (court) circ = circ.filter(c => c !== court);
   let pen = 0;
@@ -333,7 +336,7 @@ function score(placed, circ, W, D, program = {}) {
     // غرفة النوم تفتح على مدخل العائلة مباشرة: يضعف الخصوصية
     if (b.kind === 'suite' && !b.guest && Math.max(0, ...circ.filter(c => c.id !== 'foyer').map(c => touch(r, c.r))) < 1.3) pen += 35;
     // واجهة خارجية للفراغات المعيشية
-    const ext = (r.x0 < EPS ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0) + (court ? touch(r, court.r) : 0) + opens.reduce((t, o) => t + touch(r, o), 0);
+    const ext = voids.reduce((sum, v) => sum + touch(r, v), 0) + (r.x0 < EPS ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0) + (court ? touch(r, court.r) : 0) + opens.reduce((t, o) => t + touch(r, o), 0);
     // غرفة نوم بلا جدار خارجي لا نافذة لها: مرفوضة من التوليد (لا تحذير فقط)
     if (b.kind === 'suite' && ext < 1.6) return no('bed-no-ext');
     if (ext < 1.5) pen += b.kind === 'family' ? 15 : 60;
@@ -450,7 +453,7 @@ export function searchLayouts(program, W, D, { keep = 8, stair = null, upper = n
   // only: نمط واحد أو قائمة أنماط يُقتصر البحث عليها (غلاف خُصّص لنمط بعينه)
   const allow = m => !only || (Array.isArray(only) ? only.includes(m) : only === m);
   // الشكل الذي طلبه العميل صراحةً يتقدم على سقوف التضخم الافتراضية (طلب العميل فوق افتراض الميزان): يُعاد تقييمه بلا رفض التضخم
-  const progFree = { ...program, caps: false };
+  const progFree = program.strictSpatialCaps ? program : { ...program, caps: false };
   const push = (mode, placed, circ, meta) => { if (!allow(mode)) return; dg('s.try.' + mode); const s = score(placed, circ, W, D, wantShape && mode === wantShape ? progFree : program); if (s === null) { dg('s.rej.' + mode); return; } dg('s.ok.' + mode); const rp = rulePenalty(placed, circ, W, D, program.rules, program.entry); out.push({ mode, placed, circ, raw: s + bias(mode), rp, pen: s + bias(mode) + rp.base + Math.min(...rp.p), ...meta }); };
   // المحور الأعرض يعطي صالة بصافي ≥ 4.5 م؛ الأضيق يبقى للأراضي التي لا تتسع لغيره
   // العميل حدّد موضع الصالة (مثلًا «على الحوش الخلفي»): لا يُقسم المحور؛ طلبه يتقدم على التناسب الافتراضي، ويُعلن قصور الصالة بالأرقام
@@ -778,7 +781,7 @@ function searchUpper(program, W, D, up, keep) {
   const variants = [filled, ...(filled.filter(b => b.filler).length > 1 ? [filled.filter(b => b.id !== 'fillerU2')] : []), ...(filled !== program.blocks ? [program.blocks] : [])];
   // فوق الفناء (U) كغيره: بسقوف المقاسات، والفائض جلسة مطلة على فراغ الحديقة؛ ما لا يتسع مسقوفًا لا يُعرض متضخمًا
   // الشكل الذي طلبه العميل صراحةً (فناء داخلي) يتقدم على سقوف الميزان الافتراضية كما في الأرضي: يُقيَّم علويّه بلا رفض التضخم
-  const all = up.free ? searchUpper0({ ...program, caps: false }, W, D, up, keep, program.blocks) : variants.flatMap(v => searchUpper0(program, W, D, up, keep, v));
+  const all = up.free && !program.strictSpatialCaps ? searchUpper0({ ...program, caps: false }, W, D, up, keep, program.blocks) : variants.flatMap(v => searchUpper0(program, W, D, up, keep, v));
   return all.sort((a, b) => a.pen - b.pen).slice(0, keep);
 }
 function searchUpper0(program, W, D, up, keep, blocks) {
@@ -945,6 +948,16 @@ export function realizeLayout(cand, program0, W, D, { secondEntry = null } = {})
   if (realFoyer) for (const c of circRooms) if (c !== foyer) { const e = shared(foyer, c); if (e) doors.push({ a: 'foyer', b: c.id, edge: e, kind: 'arch', w: Math.min(2.4, e.to - e.from - .4) }); }
   const hall = circRooms.find(c => c.id === 'hall');
   for (const gal of circRooms.filter(c => c.id.startsWith('gallery'))) if (hall) { const e = shared(hall, gal); if (e) doors.push({ a: 'hall', b: gal.id, edge: e, kind: 'arch', w: Math.min(3.2, e.to - e.from - .4) }); }
+  if (cand.spatial) {
+    const gallery = circRooms.find(c => c.id === 'gallery');
+    const arm = circRooms.find(c => c.id === 'gallery-arm');
+    const e = gallery && arm && shared(gallery, arm);
+    if (courtRoom && gallery) {
+      const edge = shared(gallery,courtRoom);
+      if (edge && edge.to-edge.from >= 1.6) doors.push({a:gallery.id,b:courtRoom.id,edge,kind:'door2',w:1.2});
+    }
+    if (e && e.to - e.from >= 1.2) doors.push({ a: gallery.id, b: arm.id, edge:e, kind:'arch', w:Math.min(1.4,e.to-e.from-.3) });
+  }
   // ممر المحور بعد الصالة: فتحة من الصالة، وأخرى إلى الممر العرضي إن وُجد
   for (const sp of circRooms.filter(c => c.id === 'spine')) for (const o of circRooms.filter(c => c.id === 'hall' || c.id.startsWith('gallery'))) { const e = shared(sp, o); if (e && e.to - e.from >= 1.2) doors.push({ a: 'spine', b: o.id, edge: e, kind: 'arch', w: Math.min(1.4, e.to - e.from - .3) }); }
   if (hall && courtRoom) { const e = shared(hall, courtRoom); if (e) { doors.push({ a: 'hall', b: 'court', edge: e, kind: 'door2', w: Math.min(2.4, e.to - e.from - .6) }); if (!cand.courtClosed) notes.push('مبنى على شكل U: حديقة داخلية في المنتصف مفتوحة على الحوش الخلفي بسور، تطل عليها الصالة بباب زجاجي مزدوج وغرف الجناحين بنوافذها، وممرا الحديقة يصلان الغرف الخلفية.'); } }
@@ -1608,7 +1621,8 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   // الأرض الضيقة أو القليلة العمق: أغلفة بكامل البعد الضيق (العرض أو العمق) بخطوات على البعد الآخر، فالمقاسات المشتقة من المساحة وحدها لا تكفيها
   if (W < ENV_MIN.w || D < ENV_MIN.d) { const narrowW = W < ENV_MIN.w; for (const k of [1, .88, .76, .64, .52]) narrowW ? addEnv(W, D * k) : addEnv(W * k, D); }
   let cands = [];
-  const wantMode = program.prefs?.shape ? wantedShape(program) : null;
+  const spatialShape = tw.spatial === true ? (program.prefs?.shape || (program.prefs?.courtyard ? 'courtyard' : null)) : null;
+  const wantMode = ['U','courtyard'].includes(spatialShape) ? 'court' : program.prefs?.shape ? wantedShape(program) : null;
   const askedMode = wantMode || (program.prefs?.courtyard === true ? 'court' : null);
   const poolKey = blend ? null : poolKeyOf('v1', land, counts, requirements, prefPat), pool = poolKey ? poolGet(poolKey) : null;
   const wrapCand = (env, c) => ({ ...c, env, ...(env.only ? { extra: true } : {}), pen: c.pen + 6 * Math.max(0, (env.w * env.d - (c.court ? A_(c.court) : 0)) / target - 1.25) * 10 - (prefPat && c.pat === prefPat ? 60 : 0) - (preferModes.includes(c.mode) ? PREFER_MODE_BONUS : 0) });
@@ -1616,7 +1630,13 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   const __t0 = Date.now();
   // بحث التوسيع (ext): تباديل ترتيب الغرف في الجناحين ومواضع محور أبعد؛ لا يجري إلا حين لا يبقى من البحث المعتاد ما يختلف عمّا عُرض
   const collectExt = env => searchLayouts(program, env.w, env.d, { keep: Math.max(keep * 3, POOL_KEEP), perMode: 2, only: env.only || null, bands: W <= BANDS_MAX_W, ext: true }).map(c => wrapCand(env, c));
+  let spatialTrace=pool?.spatialTrace;
   if (!pool) {
+  if (spatialShape) {
+    const spatial = searchSpatial(program,W,D,spatialKit(),{shape:spatialShape});
+    spatialTrace=spatial.diagnostics;
+    cands.push(...spatial.candidates);
+  }
   for (const env of envelopes) for (const c of searchLayouts(program, env.w, env.d, { keep: Math.max(keep * 3, POOL_KEEP), perMode: 2, only: env.only || null, bands: W <= BANDS_MAX_W })) cands.push(wrapCand(env, c));
   // فكرة «الجلسة الخارجية المحفورة في الكتلة» (دور واحد): ركن خارجي في طرف أحد الجناحين تفتح عليه الصالة بباب زجاجي منزلق
   // وتطل عليه الغرف المجاورة، فتنكسر الكتلة الصندوقية. فراغ خارجي لم يطلبه العميل ولا يُحسب من المسطح المبني؛ يُعلن في الملاحظات.
@@ -1635,7 +1655,7 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   // الشكل الذي طلبه العميل: كل مرشحاته أصلية (لا تُؤجَّل إلى مرحلة التكميل)
   if (wantMode) for (const c of cands) if (c.mode === wantMode) delete c.extra;
   cands.sort((a, b) => a.pen - b.pen);
-  if (poolKey) poolPut(poolKey, { cands: cands.map(c => structuredClone(c)), built: new Map(), ext: null });
+  if (poolKey) poolPut(poolKey, { spatialTrace, cands: cands.map(c => structuredClone(c)), built: new Map(), ext: null });
   } else cands = pool.cands.map(c => structuredClone(c));
   const poolObj = pool || (poolKey ? poolGet(poolKey) : null), builtCache = poolObj ? poolObj.built : null;
   const seenSig = new Set(), ex = new Set(exclude.map(patCore)), avoid = new Set([...(tw.avoidModes || []), ...(program.prefs?.noCorridors && !program.prefs?.courtyard ? ['tee', 'rows', 'court'] : []), ...(program.prefs?.courtyard === false ? ['court'] : [])]);
@@ -1668,10 +1688,10 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   };
   // كل ما بقي سبق عرضه (أو بلغت أفكاره حدّها): نفاد لا «الأرض لا تتسع»
   while (!cands.length && exclude.length && addExt());
-  if (!cands.length && exclude.length && everHad) { const err = Error(`عرضت عليك ${designsAr(exclude.length)} ولم يبقَ لهذا البرنامج وهذه الأرض فكرة تنظيم سليمة لم تُعرض؛ لن أكرر الفكرة نفسها بأسماء مختلفة. غيّر طلبًا (شكلًا مثل L أو U، أو عددًا، أو مقاسًا) أو اطلب دمج تصميمين.`); err.code = 'VILLA_EXHAUSTED'; err.stats = { stage: 'ideas', ideas: ideaSeen.size, layouts: sigSeen.size, shown: exclude.length, W: r2(W), D: r2(D), floors: 1, gate: { ...gate } }; throw err; }
+  if (!cands.length && exclude.length && everHad) { const err = Error(`عرضت عليك ${designsAr(exclude.length)} ولم يبقَ لهذا البرنامج وهذه الأرض فكرة تنظيم سليمة لم تُعرض؛ لن أكرر الفكرة نفسها بأسماء مختلفة. غيّر طلبًا (شكلًا مثل L أو U، أو عددًا، أو مقاسًا) أو اطلب دمج تصميمين.`); err.code = 'VILLA_EXHAUSTED'; err.stats = { stage: 'ideas', ideas: ideaSeen.size, layouts: sigSeen.size, shown: exclude.length, W: r2(W), D: r2(D), floors: 1, gate: { ...gate } }; if(spatialTrace) err.spatial=spatialTrace; throw err; }
   if (!cands.length) {
     const err = Error(`لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (${r2(W)} × ${r2(D)} م = ${Math.round(W * D)} م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو ${Math.round(need)} م².`);
-    err.code = 'VILLA_NO_FIT'; err.need = need; err.available = W * D; throw err;
+    err.code = 'VILLA_NO_FIT'; err.need = need; err.available = W * D; if(spatialTrace) err.spatial=spatialTrace; throw err;
   }
   if (globalThis.__villaDebug) globalThis.__villaDebug.cands = cands;
   const hasRules = program.rules.length > 0;
@@ -1694,7 +1714,7 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
             base = (() => {
               const layout = realizeLayout(cand, program, cand.env.w, cand.env.d, { secondEntry: canonicalSide(entry, land?.entries?.[1], mirror) });
               const doc = layoutToDoc(layout, { land, plot, fp, entry, mirror, title, ox: cand.env.ox, Wfull: W });
-              const built = cand.env.w * cand.env.d;
+              const built = cand.footprint ? cand.footprint.builtArea + (cand.court ? A_(cand.court) : 0) : cand.env.w * cand.env.d;
               layout.notes.push(`مسطح الدور ${Math.round(built - (cand.court ? A_(cand.court) : 0))} م²${cand.court ? ` مع حديقة داخلية ${Math.round(A_(cand.court))} م²` : ''} (${r2(cand.env.w)} × ${r2(cand.env.d)} م) من مساحة قابلة للبناء ${Math.round(W * D)} م²؛ الباقي ساحات.`);
               const check = checkDoc(doc);
               if (!check.ok) { dg('b.checkDoc'); if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: cand.pat, why: check.problems }); return null; }
@@ -1724,7 +1744,7 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
         if (maxFails !== null && splitFails(ledger.filter(x => !/^G-/.test(x.id)), requirements).hard > maxFails) { visSkips++; gs('maxFails'); continue; } // بنود الحديقة تُستكمل بعد الاختيار (applyGardens)
         // مجلس الرجال بلا دورة مياه خاصة: عيب ضيافة يُؤخّر البديل خلف كل بديل سليم
         const wcMissing = layout.notes.some(n => /دورة مياه (?:الضيوف|الرجال) لم تتسع/.test(n)) ? 1 : 0;
-        designs.push({ maxBed: maxBedOf(q.metrics), area: cand.env.w * cand.env.d - (cand.court ? A_(cand.court) : 0), doc: relaxed, vsig, visual: r2(vis), macro: r2(mac), blend: bl, penalty: r2(cand.pen), architecturalCost: q.architecturalCost, quality: r2(cand.pen + q.cost + MACRO_COST * mac + SOFT_FAIL_COST * splitFails(ledger, requirements).soft), same: !!prefPat && cand.pat === prefPat, mirror, issues: q.issues, mode: cand.mode, idea: cand.idea, env: cand.env, pat: withIdea(cand.pat, cand.idea), notes: [ideaNote(cand.idea), ...(again ? ['تنويع على فكرة سبق عرضها: التنظيم نفسه بتوزيع مختلف للغرف (لم يبقَ لهذا البرنامج والأرض فكرة تنظيم لم تُعرض).'] : []), ...program.notes, ...layout.notes, ...hallNotes(q.metrics, W, D)].filter(Boolean), summary: describe(cand) + ideaSuffix(cand.idea), rooms: layout.rooms, ledger, fails: splitFails(ledger, requirements).hard, softFails: splitFails(ledger, requirements).soft, newestFail: Math.max(0, ...ledger.filter(x => !x.ok && /^R\d+$/.test(x.id) && !softIds(requirements).has(x.id)).map(x => +x.id.slice(1))) + wcMissing, newestFail: Math.max(0, ...ledger.filter(x => !x.ok && /^R\d+$/.test(x.id) && !softIds(requirements).has(x.id)).map(x => +x.id.slice(1))) });
+        designs.push({ ...(cand.spatial ? {spatialConcept:cand.footprint.shape} : {}), maxBed: maxBedOf(q.metrics), area: cand.footprint?.builtArea ?? (cand.env.w * cand.env.d - (cand.court ? A_(cand.court) : 0)), doc: relaxed, vsig, visual: r2(vis), macro: r2(mac), blend: bl, penalty: r2(cand.pen), architecturalCost: q.architecturalCost, quality: r2(cand.pen + q.cost + MACRO_COST * mac + SOFT_FAIL_COST * splitFails(ledger, requirements).soft), same: !!prefPat && cand.pat === prefPat, mirror, issues: q.issues, mode: cand.mode, idea: cand.idea, env: cand.env, pat: withIdea(cand.pat, cand.idea), notes: [ideaNote(cand.idea), ...(again ? ['تنويع على فكرة سبق عرضها: التنظيم نفسه بتوزيع مختلف للغرف (لم يبقَ لهذا البرنامج والأرض فكرة تنظيم لم تُعرض).'] : []), ...program.notes, ...layout.notes, ...hallNotes(q.metrics, W, D)].filter(Boolean), summary: describe(cand) + ideaSuffix(cand.idea), rooms: layout.rooms, ledger, fails: splitFails(ledger, requirements).hard, softFails: splitFails(ledger, requirements).soft, newestFail: Math.max(0, ...ledger.filter(x => !x.ok && /^R\d+$/.test(x.id) && !softIds(requirements).has(x.id)).map(x => +x.id.slice(1))) + wcMissing, newestFail: Math.max(0, ...ledger.filter(x => !x.ok && /^R\d+$/.test(x.id) && !softIds(requirements).has(x.id)).map(x => +x.id.slice(1))) });
       } catch (e) { if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: cand.pat, why: e.message }); }
     }
   return designs;
@@ -1734,7 +1754,14 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   let shapeExhausted = false, visRelaxed = false;
   const runAll = () => {
     let ds = []; shapeFallback = false; shapeExhausted = false;
-    if (wantMode) { const before = visSkips; ds = build((diff = differentFrom(cands.filter(c => c.mode === wantMode), exclude)).list); if (!ds.length && visSkips > before) shapeExhausted = true; }
+    if(spatialShape){
+      const matching=cands.filter(c=>c.spatial && c.footprint.shape===spatialShape);
+      if(matching.length){
+        diff=differentFrom(matching,exclude);
+        ds=build(diff.list).filter(d=>!d.fails);
+      }
+    }
+    if (wantMode && !ds.length) { const before = visSkips; ds = build((diff = differentFrom(cands.filter(c => c.mode === wantMode), exclude)).list); if (!ds.length && visSkips > before) shapeExhausted = true; }
     if (!ds.length) { if (wantMode) shapeFallback = true; ds = build((diff = differentFrom(cands, exclude)).list); }
     return ds;
   };
@@ -1742,9 +1769,9 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   // لم يبقَ ما يختلف ≥ 40٪ بالبحث المعتاد: يُوسَّع البحث (تباديل ترتيب الغرف) قبل أي تخفيف، ثم يُقبل ما يختلف ≥ 32٪ ثم ≥ 25٪ مع إعلانه، ولا يُعرض ما فوق ذلك
   while (!designs.length && shown.length && addExt()) designs = runAll();
   for (const lim of [VISUAL_LIMIT.mid, VISUAL_LIMIT.relaxed].filter(x => x <= maxSim + 1e-9)) if (!designs.length && shown.length) { visLimit = lim; visRelaxed = true; designs = runAll(); }
-  if (!designs.length && shown.length) { const err = Error(`عرضت عليك ${designsAr(shown.length)} ولم يبقَ لهذا البرنامج وهذه الأرض توزيع سليم يختلف عنها بوضوح؛ لن أكرر تصميمًا سبق. غيّر طلبًا (شكلًا مثل L أو U، أو عددًا، أو مقاسًا) أو اطلب دمج تصميمين.`); err.code = 'VILLA_EXHAUSTED'; err.maxSim = maxSim; err.stats = { stage: 'gates', ideas: ideaSeen.size, layouts: sigSeen.size, shown: shown.length, W: r2(W), D: r2(D), floors: 1, gate: { ...gate } }; throw err; }
-  if (!designs.length) { const err = Error(exclude.length ? 'لم يبقَ توزيع مختلف عمّا عُرض عليك لهذا البرنامج والأرض؛ غيّر طلبًا (مقاسًا أو عددًا) لأجد توزيعًا جديدًا.' : 'تعذّر بناء أي بديل سليم من التوزيعات المرشحة.'); err.code = exclude.length ? 'VILLA_EXHAUSTED' : 'VILLA_BUILD_FAILED'; throw err; }
-  if (!designs.length && blend) { const err = Error('لم أجد توزيعًا سليمًا يجمع بين التصميمين دون أن يكون نسخة من أحدهما؛ جرّب تصميمين آخرين.'); err.code = 'VILLA_NO_BLEND'; throw err; }
+  if (!designs.length && shown.length) { const err = Error(`عرضت عليك ${designsAr(shown.length)} ولم يبقَ لهذا البرنامج وهذه الأرض توزيع سليم يختلف عنها بوضوح؛ لن أكرر تصميمًا سبق. غيّر طلبًا (شكلًا مثل L أو U، أو عددًا، أو مقاسًا) أو اطلب دمج تصميمين.`); err.code = 'VILLA_EXHAUSTED'; err.maxSim = maxSim; err.stats = { stage: 'gates', ideas: ideaSeen.size, layouts: sigSeen.size, shown: shown.length, W: r2(W), D: r2(D), floors: 1, gate: { ...gate } }; if(spatialTrace) err.spatial=spatialTrace; throw err; }
+  if (!designs.length) { const err = Error(exclude.length ? 'لم يبقَ توزيع مختلف عمّا عُرض عليك لهذا البرنامج والأرض؛ غيّر طلبًا (مقاسًا أو عددًا) لأجد توزيعًا جديدًا.' : 'تعذّر بناء أي بديل سليم من التوزيعات المرشحة.'); err.code = exclude.length ? 'VILLA_EXHAUSTED' : 'VILLA_BUILD_FAILED'; if(spatialTrace) err.spatial=spatialTrace; throw err; }
+  if (!designs.length && blend) { const err = Error('لم أجد توزيعًا سليمًا يجمع بين التصميمين دون أن يكون نسخة من أحدهما؛ جرّب تصميمين آخرين.'); err.code = 'VILLA_NO_BLEND'; if(spatialTrace) err.spatial=spatialTrace; throw err; }
   // تنفيذ طلب العميل أولًا، ثم (عند الدمج) الأكثر جمعًا للتصميمين، ثم الجودة
   // عند التساوي في عدد البنود غير المنفّذة: يُقدَّم ما يحفظ أحدث طلبات العميل (يتعارض طلبان فيُضحّى بالأقدم لا بما طلبه الآن)
   designs.sort((a, b) => a.fails - b.fails || (a.newestFail || 0) - (b.newestFail || 0) || (blend ? b.blend - a.blend : 0) || a.quality - b.quality);
@@ -1754,12 +1781,14 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   if (picked[0]?.macro > MACRO_LIMIT.strict) picked[0].notes.push(macroNote(picked[0].macro));
   if (visRelaxed) picked[0]?.notes.push('لم يبقَ توزيع يختلف عمّا عُرض بأكثر من 40٪؛ هذا أكثر التوزيعات الباقية اختلافًا (يختلف بـ ' + Math.round((1 - (picked[0]?.visual || 0)) * 100) + '٪ على الأقل).');
   if (shapeFallback && shapeExhausted) picked[0]?.notes.push(`عُرضت عليك كل توزيعات «${MODE_AR[wantMode] || wantMode}» المختلفة لهذه الأرض؛ هذا بديل بنمط آخر.`);
-  else if (shapeFallback) picked[0]?.notes.push(wantMode === 'L' ? lShapeNote(program, W, D, plot, entry) : `تعذّر توزيع «${MODE_AR[wantMode] || wantMode}» على هذه الأرض وهذا البرنامج؛ هذه أقرب البدائل الأخرى.`);
+  else if (shapeFallback) picked[0]?.notes.push(spatialShape ? 'لم يعثر البحث المحدود على مخطط مطابق قابل للعرض. هذا بديل من محرك عزيز الحالي.' : wantMode === 'L' ? lShapeNote(program, W, D, plot, entry) : `تعذّر توزيع «${MODE_AR[wantMode] || wantMode}» على هذه الأرض وهذا البرنامج؛ هذه أقرب البدائل الأخرى.`);
+  if(spatialShape && picked[0] && !picked[0].spatialConcept && !shapeFallback)
+    picked[0].notes.push('هذا بديل من مسار عزيز المعتاد بعد البحث عن التكوين المطلوب.');
   if (diff.relaxed) picked[0]?.notes.push('لم يبقَ نمط توزيع مختلف جذريًا لهذا البرنامج والأرض؛ هذا أقرب توزيع غير مطابق لما عُرض.');
   for (const d of picked) d.doc = settleDoors(d.doc);
   applyElevators(picked, requirements);
   applyGardens(picked, requirements);
-  return { designs: picked, program, W: r2(W), D: r2(D), engine: VILLA_ENGINE_VERSION, search: searchStats(designs, picked, visSkips) };
+  return { designs: picked, program, W: r2(W), D: r2(D), engine: VILLA_ENGINE_VERSION, search: { ...searchStats(designs, picked, visSkips), ...(spatialTrace ? {spatial:spatialTrace} : {}) } };
 }
 /**
  * ترتيب البناء بالتناوب بين الأنماط (الأفضل من كل نمط أولًا، مع بقاء ترتيب الكلفة داخل النمط): حتى لا تمتلئ حصة البناء
@@ -1882,10 +1911,36 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
   let pairPool = pairKey ? poolGet(pairKey) : null;
   if (pairPool) { for (const x of pairPool.pairs) { pairSeen.add(x.pat); pairs.push({ ...x }); } }
   else {
+    if(tw.spatial===true && (program.prefs?.shape || program.prefs?.courtyard)){
+      const shape=program.prefs.shape || 'courtyard';
+      for(const ctx of ctxs){
+        const {gProg,uProg,split}=ctx;
+        const {candidates,diagnostics}=searchSpatial(gProg,W,D,spatialKit(),{shape,max:24});
+        ctx.spatialTrace={ground:diagnostics,upperSearches:0,pairs:0};
+        for(const g of candidates){
+          const options=verticalOptions(g);
+          if(options.length) options.unshift({...options[0],mode:'wing'});
+          for(const opt of options){
+            ctx.spatialTrace.upperSearches++;
+            const upper=opt.mode==='wing' ? upperWings(uProg,g,spatialKit(),opt.stairRect,UPPER_TRIES) : searchLayouts(uProg,opt.box.w,opt.box.d,{upper:opt,keep:UPPER_TRIES});
+            const us=upper.filter(c=>{
+              const h=c.circ.find(x=>x.id==='hall')?.r, sr=opt.stairRect;
+              return h && h.x0<=sr.x0 && h.x1>=sr.x1 && h.y0<=sr.y0 && h.y1>=sr.y1;
+            }).map(c=>({...c,spatialEnvelope:c.spatialEnvelope || opt.box}));
+            if(!us.length) continue;
+            const upPat=c=>c.mode+'-'+c.spatialEnvelope.w+'x'+c.spatialEnvelope.d+'-'+c.placed.map(p=>[p.block.id,r2(p.r.x0),r2(p.r.y0),r2(p.r.x1),r2(p.r.y1)].join(':')).join(';');
+            const u=us[0],pat=g.pat+'/'+upPat(u);
+            if(pairSeen.has(pat)) continue;
+            pairSeen.add(pat);ctx.spatialTrace.pairs++;
+            pairs.push({g:{...g,stairRect:opt.stairRect},u,us,upPat,env:g.env,gProg,uProg,split,idea:ideaKey(g,split.id),wantG2:g.mode,pen:g.pen+u.pen,pat});
+          }
+        }
+      }
+    }
     // البداية: ستة أرضيات لكل غلاف (سريعة)؛ ما بعدها يُضاف عند الحاجة فقط
     for (const ctx of ctxs) for (const env of ctx.envs) genPairs(ctx, env, 6, false);
     pairs.sort((a, b) => a.pen - b.pen);
-    if (pairKey) { pairPool = { pairs: pairs.map(x => ({ ...x })), built: new Map(), stage: 0, at: 0 }; poolPut(pairKey, pairPool); }
+    if (pairKey) { pairPool = { spatial:ctxs.map(c=>c.spatialTrace).filter(Boolean), pairs: pairs.map(x => ({ ...x })), built: new Map(), stage: 0, at: 0 }; poolPut(pairKey, pairPool); }
   }
   const builtCache2 = pairPool ? pairPool.built : null;
   // مراحل التوسيع: (1) أرضيات أكثر لكل غلاف، (2) بحث التوسيع بتباديل الغرف؛ كل استدعاء يبحث غلافين من مرحلته
@@ -1931,7 +1986,7 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
       if (base === undefined) {
         base = (() => {
       const gl = realizeLayout(pr.g, gProg, env.w, env.d, { secondEntry: canonicalSide(entry, land?.entries?.[1], mirror) });
-      const ul = realizeLayout(uCand, uProg, env.w, env.d);
+      const ul = realizeLayout(uCand, uProg, uCand.spatialEnvelope?.w ?? env.w, uCand.spatialEnvelope?.d ?? env.d);
       let doc = layoutToDoc(gl, { land, plot, fp, entry, mirror, title, ox: env.ox, Wfull: W });
       const T = frame(fp, entry, mirror, env.w, env.ox, W);
       const r = applyCommand(doc, { type: 'add-level', name: 'الدور الأول' }); doc = r.doc; const L2 = r.ids[0];
@@ -1955,10 +2010,10 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
       const again = !prefPat && !blend && pr.g.mode !== pr.wantG2 && (shownIdeas.get(pr.idea) || 0) > 0; if (again && vis > Math.max(IDEA_VARIANT_VIS, visLimit)) { gs('ideaAgain'); if (dbg) dbg.againSkip = (dbg.againSkip || 0) + 1; continue; }
       const bl = blendScore(vsig, blend); if (bl === null) continue;
       if (maxFails !== null && splitFails(ledger.filter(x => !/^G-/.test(x.id)), requirements).hard > maxFails) { gs('maxFails'); if (dbg) dbg.failSkip = (dbg.failSkip || 0) + 1; continue; }
-      const notes = [...new Set([ideaNote(pr.idea), ...(again ? ['تنويع على فكرة سبق عرضها: التنظيم نفسه بتوزيع مختلف للغرف (لم يبقَ لهذا البرنامج والأرض فكرة تنظيم لم تُعرض).'] : []), ...(pr.split.moved ? [`«${pr.split.moved.name}» في الدور الأرضي (لم تطلب ذلك): برنامج الدور العلوي أكبر من الأرضي، فنقلُ غرفة إلى الأرضي يوازن الدورين ويغني عن فراغات لم تُطلب؛ إن أردت كل غرف النوم فوق فاختر بديلًا آخر.`] : []), ...program.notes, ...gl.notes, ...ul.notes, `مسطح كل دور ${Math.round(env.w * env.d - (pr.g.court ? A_(pr.g.court) : 0))} م²${pr.g.court ? ` مع حديقة داخلية ${Math.round(A_(pr.g.court))} م²` : ''} (${r2(env.w)} × ${r2(env.d)} م) من مساحة قابلة للبناء ${Math.round(W * D)} م²؛ الباقي ساحات.`, 'السلم في نهاية الصالة ويصل إلى الصالة العلوية في الموضع نفسه.'])];
+      const notes = [...new Set([ideaNote(pr.idea), ...(again ? ['تنويع على فكرة سبق عرضها: التنظيم نفسه بتوزيع مختلف للغرف (لم يبقَ لهذا البرنامج والأرض فكرة تنظيم لم تُعرض).'] : []), ...(pr.split.moved ? [`«${pr.split.moved.name}» في الدور الأرضي (لم تطلب ذلك): برنامج الدور العلوي أكبر من الأرضي، فنقلُ غرفة إلى الأرضي يوازن الدورين ويغني عن فراغات لم تُطلب؛ إن أردت كل غرف النوم فوق فاختر بديلًا آخر.`] : []), ...program.notes, ...gl.notes, ...ul.notes, pr.g.spatial ? `المسطح الأرضي ${r2(pr.g.footprint.builtArea)} م²، والعلوي ${r2(ul.W*ul.D)} م².` : `مسطح كل دور ${Math.round(env.w * env.d - (pr.g.court ? A_(pr.g.court) : 0))} م²${pr.g.court ? ` مع حديقة داخلية ${Math.round(A_(pr.g.court))} م²` : ''} (${r2(env.w)} × ${r2(env.d)} م) من مساحة قابلة للبناء ${Math.round(W * D)} م²؛ الباقي ساحات.`, 'السلم في نهاية الصالة ويصل إلى الصالة العلوية في الموضع نفسه.'])];
       notes.push(...hallNotes(q.metrics, W, D));
       const pen = pr.pen + (ui ? uCand.pen - pr.u.pen : 0);
-      designs.push({ fill: [pr.g, uCand].map(c => c.placed.filter(x => x.block.filler).length), maxBed: maxBedOf(q.metrics), area: env.w * env.d - (pr.g.court ? A_(pr.g.court) : 0), doc: relaxed, vsig, visual: r2(vis), macro: r2(mac), blend: bl, penalty: r2(pen), architecturalCost: q.architecturalCost, quality: r2(pen + q.cost + MACRO_COST * mac + SOFT_FAIL_COST * splitFails(ledger, requirements).soft), same: !!prefPat && uPat === prefPat, mirror, issues: q.issues, mode: pr.g.mode, idea: pr.idea, env, notes: notes.filter(Boolean), pat: withIdea(uPat, pr.idea), summary: describe(pr.g) + ideaSuffix(pr.idea) + ' (دوران)', ledger, fails: splitFails(ledger, requirements).hard, softFails: splitFails(ledger, requirements).soft, newestFail: Math.max(0, ...ledger.filter(x => !x.ok && /^R\d+$/.test(x.id) && !softIds(requirements).has(x.id)).map(x => +x.id.slice(1))) });
+      designs.push({ ...(pr.g.spatial?{spatialConcept:pr.g.footprint.shape}:{}), fill: [pr.g, uCand].map(c => c.placed.filter(x => x.block.filler).length), maxBed: maxBedOf(q.metrics), area: pr.g.footprint?.builtArea ?? (env.w * env.d - (pr.g.court ? A_(pr.g.court) : 0)), doc: relaxed, vsig, visual: r2(vis), macro: r2(mac), blend: bl, penalty: r2(pen), architecturalCost: q.architecturalCost, quality: r2(pen + q.cost + MACRO_COST * mac + SOFT_FAIL_COST * splitFails(ledger, requirements).soft), same: !!prefPat && uPat === prefPat, mirror, issues: q.issues, mode: pr.g.mode, idea: pr.idea, env, notes: notes.filter(Boolean), pat: withIdea(uPat, pr.idea), summary: describe(pr.g) + ideaSuffix(pr.idea) + ' (دوران)', ledger, fails: splitFails(ledger, requirements).hard, softFails: splitFails(ledger, requirements).soft, newestFail: Math.max(0, ...ledger.filter(x => !x.ok && /^R\d+$/.test(x.id) && !softIds(requirements).has(x.id)).map(x => +x.id.slice(1))) });
       break;
     } catch (e) { if (globalThis.__villaDebug) (globalThis.__villaDebug.skips ||= []).push({ pat: pr.pat, why: e.message }); }
   }
@@ -1988,7 +2043,7 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
   for (const d of picked2) d.doc = settleDoors(d.doc);
   applyElevators(picked2, requirements);
   applyGardens(picked2, requirements);
-  return { designs: picked2, program, W: r2(W), D: r2(D), engine: VILLA_ENGINE_VERSION, floors: 2, search: searchStats(designs, picked2, null) };
+  return { designs: picked2, program, W: r2(W), D: r2(D), engine: VILLA_ENGINE_VERSION, floors: 2, search: {...searchStats(designs,picked2,null),...(tw.spatial===true?{spatial:pairPool?.spatial ?? ctxs.map(c=>c.spatialTrace).filter(Boolean)}:{})} };
 }
 /**
  * المصعد (requirements.prefs.elevator): بئر متراصّ في الصالة على الدورين بعد اختيار البدائل (فلا يؤثر في ترتيبها).
@@ -2053,7 +2108,7 @@ export function wantedShape(program) {
   return null;
 }
 const ideaSuffix = idea => { const plus = String(idea || '').split('+').filter(x => IDEA_PLUS[x]).map(x => IDEA_PLUS[x][0]); return plus.length ? '، مع ' + plus.join(' و') : ''; };
-function describe(c) { return c.serviceBack ? 'صالة مركزية بين جناحي الضيافة، وخلفها ممر خدمة وصف المطبخ والطعام على الحوش الخلفي' : MODE_AR[c.mode] || c.mode; }
+function describe(c) { if(c.footprint?.shape==='courtyard') return 'أجنحة حول فناء داخلي مفتوح للسماء'; return c.serviceBack ? 'صالة مركزية بين جناحي الضيافة، وخلفها ممر خدمة وصف المطبخ والطعام على الحوش الخلفي' : MODE_AR[c.mode] || c.mode; }
 /** رموز النمط: نوع الفراغ + الجهة + حزام العمق؛ منها تُقاس المسافة بين توزيعين. */
 const patTokens = pat => (String(pat || '').split('|')[1] || '').match(/[a-z][LR]\d+/g) || [];
 const patMode = pat => String(pat || '').split('|')[0];
@@ -2610,5 +2665,9 @@ function viaReference(args, floors, legacy) {
   return { ...old, designs: [...ref.designs, ...old.designs].slice(0, args.keep ?? old.designs.length), engine: 'hybrid' };
 }
 import { snugResult } from './fixture-snug.mjs';
-export function generateVillaDesigns(args) { return snugResult(viaReference(args, 1, generateVillaDesignsLegacy)); }
-export function generateVillaTwoFloors(args) { return snugResult(viaReference(args, 2, generateVillaTwoFloorsLegacy)); }
+function generateWithReview(args,floors,legacy) {
+  const generate=input=>snugResult(viaReference(input,floors,legacy));
+  return refineSpatial(generate(args),args,generate);
+}
+export function generateVillaDesigns(args) { return generateWithReview(args,1,generateVillaDesignsLegacy); }
+export function generateVillaTwoFloors(args) { return generateWithReview(args,2,generateVillaTwoFloorsLegacy); }

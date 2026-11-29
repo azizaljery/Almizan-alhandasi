@@ -1,0 +1,40 @@
+import {architecturalCritic} from '../sharaa-v3/design-quality.mjs';
+import {reviewDesign} from '../design-review.mjs';
+import {scorePlan} from '../plan-score.mjs';
+import {spatialExperience} from './experience.mjs';
+function assessment(d,args){
+  const critic=architecturalCritic(d.doc);
+  const issues=critic.notes.filter(n=>n.status==='REVIEW_REQUIRED');
+  const mandatory=reviewDesign(d.doc,{requirements:args.requirements,land:args.land,entry:args.land.entries?.[0]}).findings
+    .filter(f=>f.severity==='mandatory' && f.state!=='verified');
+  return {issues,weights:scorePlan(d.doc,{ledger:d.ledger}).total,mandatory:new Set(mandatory.map(f=>f.id+'|'+f.state))};
+}
+// Re-run the same search with a targeted candidate order. Never change requested
+// room counts, score weights, exclusions, or acceptance gates to obtain a retry.
+export function refineSpatial(result,args,generate) {
+  const lead=result.designs[0];
+  if(args.requirements?.tweaks?.spatial!==true || !lead?.spatialConcept) return result;
+  let chosen=result;
+  const attempts=[];
+  if(!args.blend && !args.prefer && !args.exclude?.length){
+    let current=assessment(lead,args);
+    const targets=[...new Set(current.issues.map(i=>i.area))].filter(t=>t==='proportion'||t==='hospitality').slice(0,2);
+    for(const focus of targets){
+      const requirements={...args.requirements,tweaks:{...args.requirements.tweaks,spatialFocus:focus}};
+      const trial=generate({...args,requirements});
+      const d=trial.designs[0];
+      if(!d || d.spatialConcept!==lead.spatialConcept || d.pat===chosen.designs[0].pat){attempts.push({focus,accepted:false,reason:'no-distinct-concept'});continue;}
+      const next=assessment(d,args);
+      const improved=next.issues.filter(i=>i.area===focus).length<current.issues.filter(i=>i.area===focus).length;
+      const accepted=improved && next.issues.length<current.issues.length && next.weights>=current.weights &&
+        [...next.mandatory].every(key=>current.mandatory.has(key));
+      attempts.push({focus,accepted,criticBefore:current.issues.length,criticAfter:next.issues.length,scoreBefore:current.weights,scoreAfter:next.weights});
+      if(accepted){current=next;chosen=trial;}
+    }
+  }
+  for(const d of chosen.designs.filter(d=>d.spatialConcept)){
+    d.experience=spatialExperience(d.doc);
+    if(d.experience.note)d.notes.push(d.experience.note);
+  }
+  return {...chosen,search:{...chosen.search,improvementAttempts:attempts}};
+}
