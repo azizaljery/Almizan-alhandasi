@@ -44,3 +44,14 @@ test('A room locked in the design stays protected after exporting and reopening 
   const newName={type:'update',id:room.id,patch:{name:'اسم مختلف'}};
   assert.match(guardStudioChange(saved,applyCommand(saved,newName).doc,newName),/مثبتة/);
 });
+
+test('Renaming living rooms preserves their measured score and verified use',async()=>{
+  const {scoreDesign}=await import('../dist/design-session.mjs');
+  const doc=sampleVilla(), renamed=structuredClone(doc);
+  for(const room of renamed.labels) if(room.type==='living') room.name='جلسة الأسرة';
+  const context={input:{land:{entries:['s']},requirements:{counts:{halls:1},prefs:{bathsOffHall:true}}}};
+  const before=scoreDesign(context,{doc:JSON.stringify(doc)});
+  const after=scoreDesign(context,{doc:JSON.stringify(renamed)});
+  assert.equal(after.total,before.total);
+  assert.deepEqual(after.parts.map(p=>[p.id,p.score]),before.parts.map(p=>[p.id,p.score]));
+});

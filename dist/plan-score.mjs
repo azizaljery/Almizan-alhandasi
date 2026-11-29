@@ -20,7 +20,7 @@ const WET = new Set(['bath', 'kitchen', 'laundry']);
 const num = v => new Intl.NumberFormat('ar-SA-u-nu-latn', { maximumFractionDigits: 1 }).format(v);
 
 function roomsOf(dg) { return dg.levels.flatMap((lv, li) => lv.rooms.filter(r => !r.unlabelled).map(r => ({ ...r, li, lname: lv.name }))); }
-const isCirc = r => r.type === 'corridor' || r.type === 'entrance' || r.type === 'stairs' || (r.type === 'living' && /^(الصالة|الردهة|صالة الحركة|الصالة العلوية)$/.test(r.name));
+const isCirc = r => r.type === 'corridor' || r.type === 'entrance' || r.type === 'stairs' || r.type === 'living';
 
 // ------------------------------------------------------------------------------------------ المؤشرات
 function eff(rooms) {
@@ -99,7 +99,7 @@ function shape(dg) {
   let worstWalk = 0, walkFrom = '';
   dg.levels.forEach((lv, li) => {
     const rs = lv.rooms.filter(r => !r.unlabelled), net = rs.reduce((s, r) => s + r.area, 0) || 1, byId = new Map(rs.map(r => [r.id, r]));
-    for (const h of rs.filter(r => r.type === 'living' && /^(الصالة|الردهة|صالة الحركة|الصالة العلوية)$/.test(r.name))) {
+    for (const h of rs.filter(r => r.type === 'living')) {
       const cap = Math.max(L.hallAbs, L.hallShare * net), over = h.area - cap, rat = h.size[1] / Math.max(.1, h.size[0]);
       if (over > 2) { score -= Math.min(30, over * 1.2); bad.push(`«${h.name}» ${num(h.area)} م² (${pct(h.area / net)}٪ من صافي ${lv.name}) فوق السقف المستهدف ${num(cap)} م²`); }
       if (rat > L.hallStrip) { score -= Math.min(25, 12 * (rat - L.hallStrip)); bad.push(`«${h.name}» شريط ${num(h.size[0])}×${num(h.size[1])} م (نسبة 1:${num(rat)}) أقرب إلى ممر منه إلى صالة`); }

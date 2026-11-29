@@ -1,3 +1,4 @@
+import {verticalOptions} from './vertical.mjs';
 // Shared wing allocation, topology verification and search accounting.
 // Each occupied wing uses actual target areas. Unallocated land stays open.
 import {inspectFootprint} from './footprint.mjs';
@@ -29,7 +30,7 @@ function place(wing,x,y,vertical,door) {
     return {block,r,door};
   });
 }
-export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2}={}) {
+export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2,upperProgram=null}={}) {
   const minVoid=3.6;
   const diag={available:{width:W,depth:D},shape,attempts:0,scored:0,passed:0,returned:0,rejections:{},limits:{max,orders,frontDepth:L_PARAMS.frontDepth,armDepth:L_PARAMS.armDepth,minVoidWidth:minVoid,orientations:[0,90],maxRoomTransfers:3}, program:program.blocks.map(({id,kind,area,fixedArea})=>({id,kind,target:area,fixedArea:!!fixedArea}))};
   const reject=(category,reason,example={})=>{
@@ -40,7 +41,22 @@ export function searchSpatial(program,W,D,kit,{shape='L',max=12,orders=2}={}) {
   const finish=()=>{
     found.sort((a,b)=>a.focusCost-b.focusCost || a.pen-b.pen);
     const seen=new Set(), candidates=[];
-    for(const c of found) if(!seen.has(c.sig) && candidates.length<max){seen.add(c.sig);candidates.push(c);}
+    for(const c of found){
+      if(seen.has(c.sig) || candidates.length>=max) continue;
+      seen.add(c.sig);
+      if(upperProgram){
+        const cores=new Map(verticalOptions(c).map(o=>[JSON.stringify(o.stairRect),o]));
+        const joints=[];
+        for(const core of cores.values()){
+          const upper=upperWings(upperProgram,c,kit,core.stairRect,4);
+          diag.jointCoreTrials=(diag.jointCoreTrials||0)+1;
+          if(upper.length) joints.push({core,upper});
+        }
+        if(!joints.length){reject('SEARCH_INCOMPLETE','no-supported-upper-in-core-grid',{axis:c.axis});continue;}
+        c.jointOptions=joints;
+      }
+      candidates.push(c);
+    }
     diag.returned=candidates.length;
     if(!candidates.length && diag.attempts) reject('SEARCH_INCOMPLETE','bounded-parameter-grid');
     return {candidates,diagnostics:diag};

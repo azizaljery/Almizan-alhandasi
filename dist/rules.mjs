@@ -276,7 +276,7 @@ export const ROOM_OF = {
   master: r => r.name === 'غرفة النوم الرئيسية', kids: r => r.type === 'bedroom' && r.name !== 'غرفة كبار السن' && r.name !== 'غرفة الضيوف', bedrooms: r => (r.type === 'bedroom' || r.type === 'master') && r.name !== 'غرفة الضيوف',
   elderly: r => r.name === 'غرفة كبار السن', maid: r => r.name === 'غرفة الخادمة', driver: r => r.name === 'غرفة السائق', office: r => r.name === 'المكتب', prayer: r => r.name === 'المصلى',
   laundry: r => r.name === 'غرفة الغسيل', storage: r => r.name === 'المخزن', entrance: r => /^(مدخل العائلة|الردهة|مدخل الرجال)$/.test(r.name),
-  hall: r => /^الصالة( العائلية| العلوية)?$/.test(r.name),
+  hall: r => r.type === 'living',
   onebed: r => (r.type === 'bedroom' || r.type === 'master') && r.name !== 'غرفة الضيوف', guest: r => r.name === 'غرفة الضيوف', guestwc: r => /^دورة مياه (الضيوف|الرجال)$/.test(r.name),
   servicedoor: r => r.name === 'المطبخ',
 };
@@ -485,7 +485,7 @@ function verifyRequestItems(doc, req = {}, { entry = 's' } = {}) {
     const menOwn = D.extDoors('مجلس الرجال') + D.extDoors('مدخل الرجال') > 0;
     out.push({ id: 'P-sep', kind: 'pref', text: 'مجلس الرجال بمدخله المستقل، ومجلس النساء منفصل عنه (لا باب بينهما)', ok: !link && menOwn, why: link ? `«${link}» يتصل بمنطقة النساء بباب.` : menOwn ? '' : 'مجلس الرجال بلا مدخل خارجي مستقل في هذا التصميم.' });
   }
-  if (pr.bathsOffHall) { const D = doorInfo(doc), bad = [...D.names].filter(([id, n]) => /^(حمام|دورة مياه)/.test(n) && [...(D.nb.get(id) || [])].some(x => /^الصالة/.test(D.names.get(x)))).map(([, n]) => n); out.push({ id: 'P-bathhall', kind: 'pref', text: 'دورات المياه لا تفتح على الصالة مباشرة', ok: !bad.length, why: bad.length ? `«${bad[0]}» تفتح على الصالة${bad.length > 1 ? ` (و${bad.length - 1} غيرها)` : ''}؛ لا يوجد ممر بديل في هذا التوزيع.` : '' }); }
+  if (pr.bathsOffHall) { const D = doorInfo(doc), hallNames=new Set(rooms.filter(r=>r.type==='living').map(r=>r.name)), bad = [...D.names].filter(([id, n]) => /^(حمام|دورة مياه)/.test(n) && [...(D.nb.get(id) || [])].some(x => hallNames.has(D.names.get(x)))).map(([, n]) => n); out.push({ id: 'P-bathhall', kind: 'pref', text: 'دورات المياه لا تفتح على الصالة مباشرة', ok: !bad.length, why: bad.length ? `«${bad[0]}» تفتح على الصالة${bad.length > 1 ? ` (و${bad.length - 1} غيرها)` : ''}؛ لا يوجد ممر بديل في هذا التوزيع.` : '' }); }
   for (const [k, ar] of [['office', 'المكتب'], ['maid', 'غرفة الخادمة']]) if (req.extras?.[k]?.ext) { const D = doorInfo(doc), n = D.extDoors(ar); out.push({ id: 'X-' + k + '-ext', kind: 'extra', text: `«${ar}» بباب خارجي`, ok: n > 0, why: n ? '' : 'لم يلامس جدارًا خارجيًا مناسبًا في هذا التصميم.' }); }
   if (req.extras?.guestRoom) { const g = rooms.some(r => r.name === 'غرفة الضيوف'), ok = g && (!req.extras.guestRoom.bath || rooms.some(r => r.name === 'حمام غرفة الضيوف')); out.push({ id: 'X-guest', kind: 'extra', text: 'غرفة نوم للضيوف' + (req.extras.guestRoom.bath ? ' بحمامها' : ''), ok, why: ok ? '' : g ? 'عدد دورات المياه لا يكفي لحمامها؛ زده واحدًا.' : 'لم تتسع غرفة الضيوف في هذا التصميم.' }); }
   if (pr.masterDressing) { const n = rooms.some(r => /^غرفة (ال)?ملابس$/.test(r.name)); out.push({ id: 'P-dress', kind: 'pref', text: 'غرفة ملابس للغرفة الرئيسية', ok: n, why: n ? '' : 'لم تتسع غرفة الملابس في هذا التصميم.' }); }

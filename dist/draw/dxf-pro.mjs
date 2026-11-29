@@ -315,7 +315,7 @@ export function planDxf(doc, opts = {}) {
   const tb = titleBlock(D, { titleEn: LEVEL_EN[li] || `FLOOR ${li + 1} PLAN`, titleAr: 'مسقط ' + lvl.name, project: doc.title, projectLatin: opts.projectLatin, date: opts.date, fingerprint: opts.fingerprint, sheetNo: opts.sheetNo || 'A-' + String(li + 1).padStart(2, '0'), hasPlot: doc.plot?.polygon?.length >= 3 });
   meta.scale = tb.scale; meta.extents = D.box; meta.layers = { ...D.count }; meta.roomArea = Math.round(meta.roomArea * 1000) / 1000;
   meta.revision=drawingRevision(doc);
-  return { text: '999\nMIZAN-REVISION '+meta.revision+'\n'+D.toString(), meta };
+  return { text: '999\r\nMIZAN-REVISION '+meta.revision+'\r\n'+D.toString(), meta };
 }
 
 function drawFixture(D, layer, fx) {

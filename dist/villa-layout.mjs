@@ -1933,18 +1933,19 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
       const shape=program.prefs.shape || 'courtyard';
       for(const ctx of ctxs){
         const {gProg,uProg,split}=ctx;
-        const {candidates,diagnostics}=searchSpatial(gProg,W,D,spatialKit(),{shape,max:24});
+        const {candidates,diagnostics}=searchSpatial(gProg,W,D,spatialKit(),{shape,max:24,upperProgram:shape==='L'?uProg:null});
         ctx.spatialTrace={ground:diagnostics,upperSearches:0,pairs:0,upperRejected:{
           noRegisteredLanding:0,noSupportedLayout:0,landingOutsideUpperHall:0,
         }};
         const rejected=ctx.spatialTrace.upperRejected;
         for(const g of candidates){
-          const options=verticalOptions(g);
+          const options=g.jointOptions?g.jointOptions.map(j=>({...j.core,mode:'joint',preparedUpper:j.upper})):verticalOptions(g);
           if(!options.length){rejected.noRegisteredLanding++;continue;}
-          options.unshift({...options[0],mode:'wing'});
+          const nuclei=new Map(options.map(o=>[JSON.stringify(o.stairRect),o]));
+          if(!g.jointOptions) for(const opt of nuclei.values()) options.unshift({...opt,mode:'wing'});
           for(const opt of options){
             ctx.spatialTrace.upperSearches++;
-            const upper=opt.mode==='wing' ? upperWings(uProg,g,spatialKit(),opt.stairRect,UPPER_TRIES) : searchLayouts(uProg,opt.box.w,opt.box.d,{upper:opt,keep:UPPER_TRIES});
+            const upper=opt.mode==='joint'?opt.preparedUpper:opt.mode==='wing' ? upperWings(uProg,g,spatialKit(),opt.stairRect,UPPER_TRIES) : searchLayouts(uProg,opt.box.w,opt.box.d,{upper:opt,keep:UPPER_TRIES});
             if(!upper.length){rejected.noSupportedLayout++;continue;}
             const us=upper.filter(c=>{
               const h=c.circ.find(x=>x.id==='hall')?.r, sr=opt.stairRect;

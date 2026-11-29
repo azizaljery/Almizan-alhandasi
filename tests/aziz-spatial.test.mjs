@@ -86,3 +86,19 @@ test('The pre-design study uses oriented site dimensions and respects an explici
   assert.equal(spatialStudyForLand({...land,entries:['w'],streets:['w']},request,counts).shape,'L');
   assert.equal(spatialStudyForLand(land,{...request,prefs:{shape:'U'}},counts).shape,'U');
 });
+
+test('The 12.5 × 25 m two-floor case selects a common core with a supported upper floor',async()=>{
+  const {generateVillaTwoFloors,checkDoc}=await import('../dist/villa-layout.mjs');
+  const {land,text}=JSON.parse(readFileSync(new URL('./fixtures/qa-cases.json',import.meta.url))).cases.find(c=>c.id==='n12.5x25-f2-b3w');
+  const {counts,requirements}=buildBrief(text,{land});
+  const result=generateVillaTwoFloors({land,counts,requirements:{
+    ...requirements,prefs:{...requirements.prefs,shape:'L'},tweaks:{spatial:true},
+  },keep:3});
+  const design=result.designs.find(d=>d.spatialConcept==='L');
+  assert.ok(design);
+  assert.equal(design.fails,0);
+  assert.equal(checkDoc(design.doc).ok,true);
+  assert.equal(design.doc.levels.length,2);
+  assert.equal(design.doc.stairs.length,1);
+  assert.ok(result.search.spatial.some(s=>s.ground.jointCoreTrials>0 && s.pairs>0));
+});
