@@ -2608,5 +2608,6 @@ function viaReference(args, floors, legacy) {
   if (!ref) return { ...old, engine: (old.engine || 'legacy') + '+fallback' };
   return { ...old, designs: [...ref.designs, ...old.designs].slice(0, args.keep ?? old.designs.length), engine: 'hybrid' };
 }
-export function generateVillaDesigns(args) { return viaReference(args, 1, generateVillaDesignsLegacy); }
-export function generateVillaTwoFloors(args) { return viaReference(args, 2, generateVillaTwoFloorsLegacy); }
+import { snugResult } from './fixture-snug.mjs';
+export function generateVillaDesigns(args) { return snugResult(viaReference(args, 1, generateVillaDesignsLegacy)); }
+export function generateVillaTwoFloors(args) { return snugResult(viaReference(args, 2, generateVillaTwoFloorsLegacy)); }

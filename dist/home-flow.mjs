@@ -1,5 +1,6 @@
 // منطق الصفحة الرئيسية: الأرض (طول وعرض وشوارع ومداخل) ← شرعاء ← تصميم أولي داخل المرسم.
 // وحدة نقية بلا DOM: كل ما فيها قابل للاختبار بـ node. الواجهة في home.mjs.
+import { critiqueDesigns, critiqueNote } from './design-critic-select.mjs';
 import { enforceV3Result, validateV3Generation } from './sharaa-v3/quality.mjs';
 import { validatePlot, defaultRooms } from './planner.mjs';
 import { footprintDiagnostics } from './claude/planner.mjs';
@@ -371,8 +372,10 @@ async function generateExact({ land, rooms, discovery, idea = '', seed = 1, coun
 function villaDesign({ plot, land, rooms, discovery, idea, counts, requirements, exclude = [], prefer = null, shown = [], shownMacro = [], blend = null, keep = undefined, light = false, maxFails = null, maxSim = undefined }) {
   // حتى خمسة بدائل مختلفة مرئيًا من المرة الأولى
   const out = generateVillaDesigns({ land, counts, requirements, keep: blend ? 1 : keep || (light ? 3 : 5), pick: light ? 1 : undefined, maxFails, maxSim, exclude, prefer, shown, shownMacro, blend });
+  const cr = critiqueDesigns(out.designs, { requirements, land, entry: land?.entries?.[0] }); out.designs = cr.designs;
   const best = out.designs[0], notes = [...new Set(best.notes)];
-  let dna = null; const alternatives = out.designs.map((d, i) => ({ index: i, strategy: 'villa-' + d.mode, doc: d.doc, pat: d.pat, summary: d.summary, notes: d.notes, mirror: d.mirror, same: d.same, fit: d.fit }));
+  { const n = critiqueNote(best.critique); if (n) notes.push(n); }
+  let dna = null; const alternatives = out.designs.map((d, i) => ({ index: i, strategy: 'villa-' + d.mode, doc: d.doc, pat: d.pat, summary: d.summary, notes: d.notes, mirror: d.mirror, same: d.same, fit: d.fit, critique: d.critique }));
   // «تصميم آخر» (light) لا يحتاج بصمة المقارنة: تُحسب للتصميم الأول وحده، فلا تُهدر ثانية على كل بديل
   if (!light) try {
     const models = out.designs.map(d => ({ ...docToLegacy(d.doc).model, strategy: 'villa-' + d.mode }));
@@ -386,8 +389,9 @@ function villaDesign({ plot, land, rooms, discovery, idea, counts, requirements,
 /** المولّد المهني لدورين: البدائل مستندات بمستويين؛ بصمة التصميم المقارنة تُعرض لدور واحد فقط كما سبق. */
 function villaTwoFloors({ land, counts, requirements, exclude = [], prefer = null, shown = [], shownMacro = [], blend = null, keep = undefined, light = false, maxFails = null, maxSim = undefined }) {
   const out = generateVillaTwoFloors({ land, counts, requirements, keep: blend ? 1 : keep || (light ? 3 : 5), pick: light ? 1 : undefined, maxFails, maxSim, exclude, prefer, shown, shownMacro, blend });
+  const cr = critiqueDesigns(out.designs, { requirements, land, entry: land?.entries?.[0] }); out.designs = cr.designs;
   const best = out.designs[0];
-  return { doc: best.doc, report: { areaMismatch: [], unmatched: [] }, notes: [...best.notes, 'بصمة التصميم المقارنة تُحسب لدور واحد؛ البدائل متاحة.'], dna: null, alternatives: out.designs.map((d, i) => ({ index: i, strategy: 'villa2-' + d.mode, doc: d.doc, pat: d.pat, summary: d.summary, notes: d.notes, mirror: d.mirror, same: d.same, fit: d.fit })), alternativesCount: out.designs.length, selectedIndex: 0, strategy: 'villa2-' + best.mode, floors: 2, engine: out.engine, search: out.search || null, summary: best.summary, pat: best.pat, ledger: best.ledger || [], same: !!best.same, mirror: !!best.mirror };
+  return { doc: best.doc, report: { areaMismatch: [], unmatched: [] }, notes: [...best.notes, ...[critiqueNote(best.critique)].filter(Boolean), 'بصمة التصميم المقارنة تُحسب لدور واحد؛ البدائل متاحة.'], dna: null, alternatives: out.designs.map((d, i) => ({ index: i, strategy: 'villa2-' + d.mode, doc: d.doc, pat: d.pat, summary: d.summary, notes: d.notes, mirror: d.mirror, same: d.same, fit: d.fit, critique: d.critique })), alternativesCount: out.designs.length, selectedIndex: 0, strategy: 'villa2-' + best.mode, floors: 2, engine: out.engine, search: out.search || null, summary: best.summary, pat: best.pat, ledger: best.ledger || [], same: !!best.same, mirror: !!best.mirror };
 }
 
 /** دوران: الأرضي والعلوي بسلم متطابق (انظر multi-floor.mjs). بلا بصمة تصميم ولا بدائل: تُقدَّم لدور واحد فقط. */
