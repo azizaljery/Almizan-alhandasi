@@ -1,0 +1,1434 @@
+[
+  {
+    "id": "n10x22-f1-b2",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 2,
+      "majlis": 1,
+      "baths": 3,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "removedRules": [],
+    "inputText": "2 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "success": false,
+    "code": "VILLA_NO_FIT",
+    "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م².",
+    "need": 140.92000000000002,
+    "available": 115.24,
+    "spatial": {
+      "available": {
+        "width": 6.7,
+        "depth": 17.2
+      },
+      "shape": "L",
+      "attempts": 10192,
+      "scored": 0,
+      "passed": 0,
+      "returned": 0,
+      "rejections": {
+        "GEOMETRY_CONSTRAINT/envelope": {
+          "count": 10108,
+          "example": {
+            "width": 17.85,
+            "depth": 9.600000000000001
+          }
+        },
+        "GEOMETRY_CONSTRAINT/open-width": {
+          "count": 84,
+          "example": {
+            "required": 3.6,
+            "available": -21.000000000000004
+          }
+        },
+        "GEOMETRY_CONSTRAINT/longitudinal-arm-width": {
+          "count": 1,
+          "example": {
+            "available": 6.7,
+            "required": 8.3
+          }
+        },
+        "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+          "count": 1,
+          "example": {}
+        }
+      },
+      "limits": {
+        "max": 12,
+        "orders": 2,
+        "frontDepth": [
+          4.4,
+          4.8,
+          5.2,
+          5.8,
+          6.4,
+          7.2,
+          8
+        ],
+        "armDepth": [
+          3.6,
+          4.2,
+          4.6,
+          5.2,
+          5.8,
+          6.4,
+          7
+        ],
+        "minVoidWidth": 3.6,
+        "orientations": [
+          0,
+          90
+        ],
+        "maxRoomTransfers": 3
+      },
+      "program": [
+        {
+          "id": "majlis1",
+          "kind": "majlis",
+          "target": 33,
+          "fixedArea": false
+        },
+        {
+          "id": "dining1",
+          "kind": "dining",
+          "target": 15,
+          "fixedArea": false
+        },
+        {
+          "id": "kitchen1",
+          "kind": "kitchen",
+          "target": 13,
+          "fixedArea": false
+        },
+        {
+          "id": "suite1",
+          "kind": "suite",
+          "target": 30.44,
+          "fixedArea": false
+        },
+        {
+          "id": "suite2",
+          "kind": "suite",
+          "target": 21.48,
+          "fixedArea": false
+        }
+      ],
+      "materialization": {
+        "attempts": 0,
+        "cacheHits": 0,
+        "rejections": {}
+      }
+    },
+    "ms": 21
+  },
+  {
+    "id": "n10x22-f1-b2",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 2,
+      "majlis": 1,
+      "baths": 3,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "removedRules": [
+      {
+        "id": "R2",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "majlis",
+        "text": "«الطعام» بجوار «المجلس»",
+        "custom": true
+      },
+      {
+        "id": "R3",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "kitchen",
+        "text": "«الطعام» بجوار «المطبخ»",
+        "custom": true
+      }
+    ],
+    "inputText": "2 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "success": false,
+    "code": "VILLA_NO_FIT",
+    "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 126 م².",
+    "need": 125.92,
+    "available": 115.24,
+    "spatial": {
+      "available": {
+        "width": 6.7,
+        "depth": 17.2
+      },
+      "shape": "L",
+      "attempts": 5488,
+      "scored": 0,
+      "passed": 0,
+      "returned": 0,
+      "rejections": {
+        "GEOMETRY_CONSTRAINT/envelope": {
+          "count": 5404,
+          "example": {
+            "width": 14.450000000000001,
+            "depth": 9.600000000000001
+          }
+        },
+        "GEOMETRY_CONSTRAINT/open-width": {
+          "count": 84,
+          "example": {
+            "required": 3.6,
+            "available": -16.85
+          }
+        },
+        "GEOMETRY_CONSTRAINT/longitudinal-arm-width": {
+          "count": 1,
+          "example": {
+            "available": 6.7,
+            "required": 8.3
+          }
+        },
+        "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+          "count": 1,
+          "example": {}
+        }
+      },
+      "limits": {
+        "max": 12,
+        "orders": 2,
+        "frontDepth": [
+          4.4,
+          4.8,
+          5.2,
+          5.8,
+          6.4,
+          7.2,
+          8
+        ],
+        "armDepth": [
+          3.6,
+          4.2,
+          4.6,
+          5.2,
+          5.8,
+          6.4,
+          7
+        ],
+        "minVoidWidth": 3.6,
+        "orientations": [
+          0,
+          90
+        ],
+        "maxRoomTransfers": 3
+      },
+      "program": [
+        {
+          "id": "majlis1",
+          "kind": "majlis",
+          "target": 33,
+          "fixedArea": false
+        },
+        {
+          "id": "kitchen1",
+          "kind": "kitchen",
+          "target": 13,
+          "fixedArea": false
+        },
+        {
+          "id": "suite1",
+          "kind": "suite",
+          "target": 30.44,
+          "fixedArea": false
+        },
+        {
+          "id": "suite2",
+          "kind": "suite",
+          "target": 21.48,
+          "fixedArea": false
+        }
+      ],
+      "materialization": {
+        "attempts": 0,
+        "cacheHits": 0,
+        "rejections": {}
+      }
+    },
+    "ms": 5
+  },
+  {
+    "id": "n10x22-f2-b3",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "removedRules": [],
+    "inputText": "3 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "success": false,
+    "code": "VILLA_NO_FIT",
+    "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م).",
+    "spatial": [
+      {
+        "ground": {
+          "available": {
+            "width": 6.7,
+            "depth": 17.2
+          },
+          "shape": "L",
+          "attempts": 2352,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 2352,
+              "example": {
+                "width": 14.9,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-arm-width": {
+              "count": 1,
+              "example": {
+                "available": 6.7,
+                "required": 8.3
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 24,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            }
+          ]
+        },
+        "upperSearches": 0,
+        "pairs": 0,
+        "upperRejected": {
+          "noRegisteredLanding": 0,
+          "noSupportedLayout": 0,
+          "landingOutsideUpperHall": 0
+        }
+      }
+    ],
+    "ms": 12
+  },
+  {
+    "id": "n10x22-f2-b3",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "removedRules": [
+      {
+        "id": "R2",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "majlis",
+        "text": "«الطعام» بجوار «المجلس»",
+        "custom": true
+      },
+      {
+        "id": "R3",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "kitchen",
+        "text": "«الطعام» بجوار «المطبخ»",
+        "custom": true
+      }
+    ],
+    "inputText": "3 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "success": false,
+    "code": "VILLA_NO_FIT",
+    "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م).",
+    "spatial": [
+      {
+        "ground": {
+          "available": {
+            "width": 6.7,
+            "depth": 17.2
+          },
+          "shape": "L",
+          "attempts": 784,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 784,
+              "example": {
+                "width": 11.5,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-arm-width": {
+              "count": 1,
+              "example": {
+                "available": 6.7,
+                "required": 8.3
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 24,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            }
+          ]
+        },
+        "upperSearches": 0,
+        "pairs": 0,
+        "upperRejected": {
+          "noRegisteredLanding": 0,
+          "noSupportedLayout": 0,
+          "landingOutsideUpperHall": 0
+        }
+      }
+    ],
+    "ms": 3
+  },
+  {
+    "id": "n12.5x25-f1-b3",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "removedRules": [],
+    "inputText": "3 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "success": false,
+    "code": "VILLA_NO_FIT",
+    "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م².",
+    "need": 162.4,
+    "available": 185.84000000000006,
+    "spatial": {
+      "available": {
+        "width": 9.200000000000001,
+        "depth": 20.200000000000003
+      },
+      "shape": "L",
+      "attempts": 16100,
+      "scored": 0,
+      "passed": 0,
+      "returned": 0,
+      "rejections": {
+        "GEOMETRY_CONSTRAINT/envelope": {
+          "count": 15274,
+          "example": {
+            "width": 17.85,
+            "depth": 9.600000000000001
+          }
+        },
+        "GEOMETRY_CONSTRAINT/open-width": {
+          "count": 406,
+          "example": {
+            "required": 3.6,
+            "available": -26.7
+          }
+        },
+        "GEOMETRY_CONSTRAINT/longitudinal-envelope": {
+          "count": 420,
+          "example": {
+            "width": 9.200000000000001,
+            "depth": 25
+          }
+        },
+        "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+          "count": 1,
+          "example": {}
+        }
+      },
+      "limits": {
+        "max": 12,
+        "orders": 2,
+        "frontDepth": [
+          4.4,
+          4.8,
+          5.2,
+          5.8,
+          6.4,
+          7.2,
+          8
+        ],
+        "armDepth": [
+          3.6,
+          4.2,
+          4.6,
+          5.2,
+          5.8,
+          6.4,
+          7
+        ],
+        "minVoidWidth": 3.6,
+        "orientations": [
+          0,
+          90
+        ],
+        "maxRoomTransfers": 3
+      },
+      "program": [
+        {
+          "id": "majlis1",
+          "kind": "majlis",
+          "target": 33,
+          "fixedArea": false
+        },
+        {
+          "id": "dining1",
+          "kind": "dining",
+          "target": 15,
+          "fixedArea": false
+        },
+        {
+          "id": "kitchen1",
+          "kind": "kitchen",
+          "target": 13,
+          "fixedArea": false
+        },
+        {
+          "id": "suite1",
+          "kind": "suite",
+          "target": 30.44,
+          "fixedArea": false
+        },
+        {
+          "id": "suite2",
+          "kind": "suite",
+          "target": 21.48,
+          "fixedArea": false
+        },
+        {
+          "id": "suite3",
+          "kind": "suite",
+          "target": 21.48,
+          "fixedArea": false
+        }
+      ],
+      "materialization": {
+        "attempts": 0,
+        "cacheHits": 0,
+        "rejections": {}
+      }
+    },
+    "ms": 22
+  },
+  {
+    "id": "n12.5x25-f1-b3",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "removedRules": [
+      {
+        "id": "R2",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "majlis",
+        "text": "«الطعام» بجوار «المجلس»",
+        "custom": true
+      },
+      {
+        "id": "R3",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "kitchen",
+        "text": "«الطعام» بجوار «المطبخ»",
+        "custom": true
+      }
+    ],
+    "inputText": "3 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "success": false,
+    "code": "VILLA_NO_FIT",
+    "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 147 م².",
+    "need": 147.4,
+    "available": 185.84000000000006,
+    "spatial": {
+      "available": {
+        "width": 9.200000000000001,
+        "depth": 20.200000000000003
+      },
+      "shape": "L",
+      "attempts": 8904,
+      "scored": 0,
+      "passed": 0,
+      "returned": 0,
+      "rejections": {
+        "GEOMETRY_CONSTRAINT/envelope": {
+          "count": 8218,
+          "example": {
+            "width": 14.450000000000001,
+            "depth": 9.600000000000001
+          }
+        },
+        "GEOMETRY_CONSTRAINT/open-width": {
+          "count": 406,
+          "example": {
+            "required": 3.6,
+            "available": -22.55
+          }
+        },
+        "GEOMETRY_CONSTRAINT/longitudinal-envelope": {
+          "count": 280,
+          "example": {
+            "width": 9.200000000000001,
+            "depth": 25
+          }
+        },
+        "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+          "count": 1,
+          "example": {}
+        }
+      },
+      "limits": {
+        "max": 12,
+        "orders": 2,
+        "frontDepth": [
+          4.4,
+          4.8,
+          5.2,
+          5.8,
+          6.4,
+          7.2,
+          8
+        ],
+        "armDepth": [
+          3.6,
+          4.2,
+          4.6,
+          5.2,
+          5.8,
+          6.4,
+          7
+        ],
+        "minVoidWidth": 3.6,
+        "orientations": [
+          0,
+          90
+        ],
+        "maxRoomTransfers": 3
+      },
+      "program": [
+        {
+          "id": "majlis1",
+          "kind": "majlis",
+          "target": 33,
+          "fixedArea": false
+        },
+        {
+          "id": "kitchen1",
+          "kind": "kitchen",
+          "target": 13,
+          "fixedArea": false
+        },
+        {
+          "id": "suite1",
+          "kind": "suite",
+          "target": 30.44,
+          "fixedArea": false
+        },
+        {
+          "id": "suite2",
+          "kind": "suite",
+          "target": 21.48,
+          "fixedArea": false
+        },
+        {
+          "id": "suite3",
+          "kind": "suite",
+          "target": 21.48,
+          "fixedArea": false
+        }
+      ],
+      "materialization": {
+        "attempts": 0,
+        "cacheHits": 0,
+        "rejections": {}
+      }
+    },
+    "ms": 5
+  },
+  {
+    "id": "n12.5x25-f2-b4m",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "removedRules": [],
+    "inputText": "4 غرف نوم ومجلس رجال ومطبخ وصالة وغرفة خادمة",
+    "success": false,
+    "code": "VILLA_NO_FIT",
+    "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م).",
+    "spatial": [
+      {
+        "ground": {
+          "available": {
+            "width": 9.200000000000001,
+            "depth": 20.200000000000003
+          },
+          "shape": "L",
+          "attempts": 5768,
+          "scored": 52,
+          "passed": 4,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 4724,
+              "example": {
+                "width": 14.9,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/open-width": {
+              "count": 722,
+              "example": {
+                "required": 3.6,
+                "available": -8.950000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/stair-and-landing": {
+              "count": 60,
+              "example": {
+                "hall": {
+                  "x0": 0,
+                  "y0": 2.8,
+                  "x1": 4,
+                  "y1": 6.4
+                }
+              }
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-opening": {
+              "count": 180,
+              "example": {
+                "required": 3.6,
+                "available": -0.09999999999999964
+              }
+            },
+            "GEOMETRY_CONSTRAINT/suite-narrow": {
+              "count": 48,
+              "example": {}
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-envelope": {
+              "count": 30,
+              "example": {
+                "width": 9.200000000000001,
+                "depth": 20.25
+              }
+            },
+            "SEARCH_INCOMPLETE/no-supported-upper-in-core-grid": {
+              "count": 4,
+              "example": {
+                "axis": "longitudinal"
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 24,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "maid",
+              "kind": "maid",
+              "target": 13,
+              "fixedArea": false
+            }
+          ],
+          "jointCoreTrials": 8
+        },
+        "upperSearches": 0,
+        "pairs": 0,
+        "upperRejected": {
+          "noRegisteredLanding": 0,
+          "noSupportedLayout": 0,
+          "landingOutsideUpperHall": 0
+        }
+      }
+    ],
+    "ms": 23
+  },
+  {
+    "id": "n12.5x25-f2-b4m",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "removedRules": [
+      {
+        "id": "R2",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "majlis",
+        "text": "«الطعام» بجوار «المجلس»",
+        "custom": true
+      },
+      {
+        "id": "R3",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "kitchen",
+        "text": "«الطعام» بجوار «المطبخ»",
+        "custom": true
+      }
+    ],
+    "inputText": "4 غرف نوم ومجلس رجال ومطبخ وصالة وغرفة خادمة",
+    "success": true,
+    "designCount": 1,
+    "concept": "bands",
+    "score": 77,
+    "area": [
+      {
+        "level": "L1",
+        "rooms": [
+          {
+            "name": "مدخل العائلة",
+            "type": "entrance",
+            "area": 16.645725
+          },
+          {
+            "name": "الصالة",
+            "type": "living",
+            "area": 40.096
+          },
+          {
+            "name": "غرفة نوم 4",
+            "type": "bedroom",
+            "area": 17.257225000000005
+          },
+          {
+            "name": "المجلس",
+            "type": "majlis",
+            "area": 24.133200000000002
+          },
+          {
+            "name": "دورة مياه الرجال",
+            "type": "bath",
+            "area": 2.9303999999999917
+          },
+          {
+            "name": "المطبخ",
+            "type": "kitchen",
+            "area": 18.148724999999985
+          },
+          {
+            "name": "مدخل الجناح",
+            "type": "corridor",
+            "area": 2.2076999999999884
+          },
+          {
+            "name": "غرفة الخادمة",
+            "type": "service",
+            "area": 7.721724999999992
+          },
+          {
+            "name": "مغاسل",
+            "type": "corridor",
+            "area": 2.9303999999999917
+          },
+          {
+            "name": "خزانة ملابس",
+            "type": "storage",
+            "area": 3.2073999999999927
+          },
+          {
+            "name": "حمام غرفة 4",
+            "type": "bath",
+            "area": 3.6576999999999913
+          },
+          {
+            "name": "حمام الخادمة",
+            "type": "bath",
+            "area": 4.019400000000019
+          }
+        ],
+        "net": 142.95559999999995
+      },
+      {
+        "level": "L2",
+        "rooms": [
+          {
+            "name": "غرفة نوم 2",
+            "type": "bedroom",
+            "area": 19.575224999999996
+          },
+          {
+            "name": "مدخل الجناح",
+            "type": "corridor",
+            "area": 2.207699999999999
+          },
+          {
+            "name": "الصالة العلوية",
+            "type": "living",
+            "area": 39.514250000000004
+          },
+          {
+            "name": "غرفة النوم الرئيسية",
+            "type": "master",
+            "area": 26.67472500000001
+          },
+          {
+            "name": "غرفة الملابس",
+            "type": "storage",
+            "area": 4.594200000000001
+          },
+          {
+            "name": "غرفة نوم 3",
+            "type": "bedroom",
+            "area": 15.026000000000025
+          },
+          {
+            "name": "حمام الرئيسية",
+            "type": "bath",
+            "area": 7.022400000000005
+          },
+          {
+            "name": "حمام غرفة 2",
+            "type": "bath",
+            "area": 4.712399999999992
+          },
+          {
+            "name": "خزانة ملابس",
+            "type": "storage",
+            "area": 2.976974999999996
+          },
+          {
+            "name": "حمام غرفة 3",
+            "type": "bath",
+            "area": 3.5072250000000196
+          },
+          {
+            "name": "تراس أمامي",
+            "type": "balcony",
+            "area": 16.261875000000003
+          }
+        ],
+        "net": 142.07297500000004
+      }
+    ],
+    "mandatory": [
+      {
+        "id": "municipal:setback_front",
+        "state": "unverified"
+      },
+      {
+        "id": "municipal:ground_level",
+        "state": "unverified"
+      },
+      {
+        "id": "municipal:parking",
+        "state": "unverified"
+      },
+      {
+        "id": "municipal:entry_car",
+        "state": "unverified"
+      },
+      {
+        "id": "aziz:INVALID_SCHEMA:L1:0",
+        "state": "violated"
+      }
+    ],
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "ms": 580
+  },
+  {
+    "id": "n12.5x30-f2-b4m",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "removedRules": [],
+    "inputText": "4 غرف نوم ومجلس رجال ومطبخ وصالة وغرفة خادمة",
+    "success": false,
+    "code": "VILLA_NO_FIT",
+    "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م).",
+    "spatial": [
+      {
+        "ground": {
+          "available": {
+            "width": 9.200000000000001,
+            "depth": 25.200000000000003
+          },
+          "shape": "L",
+          "attempts": 5768,
+          "scored": 56,
+          "passed": 4,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 4564,
+              "example": {
+                "width": 14.9,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/open-width": {
+              "count": 880,
+              "example": {
+                "required": 3.6,
+                "available": -8.950000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/stair-and-landing": {
+              "count": 60,
+              "example": {
+                "hall": {
+                  "x0": 0,
+                  "y0": 2.8,
+                  "x1": 4,
+                  "y1": 6.4
+                }
+              }
+            },
+            "GEOMETRY_CONSTRAINT/suite-narrow": {
+              "count": 52,
+              "example": {}
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-opening": {
+              "count": 208,
+              "example": {
+                "required": 3.6,
+                "available": -0.09999999999999964
+              }
+            },
+            "SEARCH_INCOMPLETE/no-supported-upper-in-core-grid": {
+              "count": 4,
+              "example": {
+                "axis": "longitudinal"
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 24,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "maid",
+              "kind": "maid",
+              "target": 13,
+              "fixedArea": false
+            }
+          ],
+          "jointCoreTrials": 8
+        },
+        "upperSearches": 0,
+        "pairs": 0,
+        "upperRejected": {
+          "noRegisteredLanding": 0,
+          "noSupportedLayout": 0,
+          "landingOutsideUpperHall": 0
+        }
+      }
+    ],
+    "ms": 20
+  },
+  {
+    "id": "n12.5x30-f2-b4m",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "removedRules": [
+      {
+        "id": "R2",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "majlis",
+        "text": "«الطعام» بجوار «المجلس»",
+        "custom": true
+      },
+      {
+        "id": "R3",
+        "kind": "adjacent",
+        "a": "dining",
+        "b": "kitchen",
+        "text": "«الطعام» بجوار «المطبخ»",
+        "custom": true
+      }
+    ],
+    "inputText": "4 غرف نوم ومجلس رجال ومطبخ وصالة وغرفة خادمة",
+    "success": true,
+    "designCount": 1,
+    "concept": "bands",
+    "score": 77,
+    "area": [
+      {
+        "level": "L1",
+        "rooms": [
+          {
+            "name": "مدخل العائلة",
+            "type": "entrance",
+            "area": 16.645725
+          },
+          {
+            "name": "الصالة",
+            "type": "living",
+            "area": 40.096
+          },
+          {
+            "name": "غرفة نوم 4",
+            "type": "bedroom",
+            "area": 17.257225000000005
+          },
+          {
+            "name": "المجلس",
+            "type": "majlis",
+            "area": 24.133200000000002
+          },
+          {
+            "name": "دورة مياه الرجال",
+            "type": "bath",
+            "area": 2.9303999999999917
+          },
+          {
+            "name": "المطبخ",
+            "type": "kitchen",
+            "area": 18.148724999999985
+          },
+          {
+            "name": "مدخل الجناح",
+            "type": "corridor",
+            "area": 2.2076999999999884
+          },
+          {
+            "name": "غرفة الخادمة",
+            "type": "service",
+            "area": 7.721724999999992
+          },
+          {
+            "name": "مغاسل",
+            "type": "corridor",
+            "area": 2.9303999999999917
+          },
+          {
+            "name": "خزانة ملابس",
+            "type": "storage",
+            "area": 3.2073999999999927
+          },
+          {
+            "name": "حمام غرفة 4",
+            "type": "bath",
+            "area": 3.6576999999999913
+          },
+          {
+            "name": "حمام الخادمة",
+            "type": "bath",
+            "area": 4.019400000000019
+          }
+        ],
+        "net": 142.95559999999995
+      },
+      {
+        "level": "L2",
+        "rooms": [
+          {
+            "name": "غرفة نوم 2",
+            "type": "bedroom",
+            "area": 19.575224999999996
+          },
+          {
+            "name": "مدخل الجناح",
+            "type": "corridor",
+            "area": 2.207699999999999
+          },
+          {
+            "name": "الصالة العلوية",
+            "type": "living",
+            "area": 39.514250000000004
+          },
+          {
+            "name": "غرفة النوم الرئيسية",
+            "type": "master",
+            "area": 26.67472500000001
+          },
+          {
+            "name": "غرفة الملابس",
+            "type": "storage",
+            "area": 4.594200000000001
+          },
+          {
+            "name": "غرفة نوم 3",
+            "type": "bedroom",
+            "area": 15.026000000000025
+          },
+          {
+            "name": "حمام الرئيسية",
+            "type": "bath",
+            "area": 7.022400000000005
+          },
+          {
+            "name": "حمام غرفة 2",
+            "type": "bath",
+            "area": 4.712399999999992
+          },
+          {
+            "name": "خزانة ملابس",
+            "type": "storage",
+            "area": 2.976974999999996
+          },
+          {
+            "name": "حمام غرفة 3",
+            "type": "bath",
+            "area": 3.5072250000000196
+          },
+          {
+            "name": "تراس أمامي",
+            "type": "balcony",
+            "area": 16.261875000000003
+          }
+        ],
+        "net": 142.07297500000004
+      }
+    ],
+    "mandatory": [
+      {
+        "id": "municipal:setback_front",
+        "state": "unverified"
+      },
+      {
+        "id": "municipal:ground_level",
+        "state": "unverified"
+      },
+      {
+        "id": "municipal:parking",
+        "state": "unverified"
+      },
+      {
+        "id": "municipal:entry_car",
+        "state": "unverified"
+      },
+      {
+        "id": "aziz:INVALID_SCHEMA:L1:0",
+        "state": "violated"
+      }
+    ],
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "ms": 362
+  }
+]

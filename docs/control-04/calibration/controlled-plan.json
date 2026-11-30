@@ -66,7 +66,29 @@
       },
       "rooms": 18,
       "fixtures": 33,
-      "openings": 35
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "kitchen-run-wall:f29",
+          "status": "REVIEW_REQUIRED",
+          "reason": "وحدة المطبخ الخطية لا تتبع جدارًا بطولها؛ راجع الموضع أو اختَر جزيرة مستقلة.",
+          "measured": {
+            "gapM": 0.48
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
     },
     {
       "name": "rename_living",
@@ -120,7 +142,29 @@
       },
       "rooms": 18,
       "fixtures": 33,
-      "openings": 35
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "kitchen-run-wall:f29",
+          "status": "REVIEW_REQUIRED",
+          "reason": "وحدة المطبخ الخطية لا تتبع جدارًا بطولها؛ راجع الموضع أو اختَر جزيرة مستقلة.",
+          "measured": {
+            "gapM": 0.48
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
     },
     {
       "name": "remove_windows",
@@ -174,7 +218,29 @@
       },
       "rooms": 18,
       "fixtures": 33,
-      "openings": 20
+      "openings": 20,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "kitchen-run-wall:f29",
+          "status": "REVIEW_REQUIRED",
+          "reason": "وحدة المطبخ الخطية لا تتبع جدارًا بطولها؛ راجع الموضع أو اختَر جزيرة مستقلة.",
+          "measured": {
+            "gapM": 0.48
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
     },
     {
       "name": "remove_furniture",
@@ -228,7 +294,206 @@
       },
       "rooms": 18,
       "fixtures": 0,
-      "openings": 35
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture",
+          "status": "NOT_EVALUATED",
+          "reason": "لا أثاث في المستند",
+          "measured": null
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
+    },
+    {
+      "name": "overlap_furniture",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 2,
+        "notEvaluated": 7,
+        "pass": 9
+      },
+      "rooms": 18,
+      "fixtures": 34,
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture-overlap:f1:calibration-overlap",
+          "status": "REVIEW_REQUIRED",
+          "reason": "تداخل sofa-3 مع sofa-3 بعمق 0.95 م",
+          "measured": {
+            "penetrationM": 0.95
+          }
+        },
+        {
+          "area": "furniture",
+          "id": "kitchen-run-wall:f29",
+          "status": "REVIEW_REQUIRED",
+          "reason": "وحدة المطبخ الخطية لا تتبع جدارًا بطولها؛ راجع الموضع أو اختَر جزيرة مستقلة.",
+          "measured": {
+            "gapM": 0.48
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": [
+        {
+          "code": "FIXTURE_OVERLAP",
+          "message": "القطعتان كنبة ثلاثية (f1) وكنبة ثلاثية (calibration-overlap) متداخلتان. (إرشاد تصميمي من كتالوج التطبيق وليس اشتراطًا نظاميًا)",
+          "targetIds": [
+            "f1",
+            "calibration-overlap"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block_door_swing",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 1,
+        "notEvaluated": 7,
+        "pass": 9
+      },
+      "rooms": 18,
+      "fixtures": 34,
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "kitchen-run-wall:f29",
+          "status": "REVIEW_REQUIRED",
+          "reason": "وحدة المطبخ الخطية لا تتبع جدارًا بطولها؛ راجع الموضع أو اختَر جزيرة مستقلة.",
+          "measured": {
+            "gapM": 0.48
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": [
+        {
+          "code": "SWING_BLOCKED",
+          "message": "مسار فتح الباب o20 تعترضه قطعة كنبة ثلاثية (calibration-door-block). (إرشاد تصميمي من كتالوج التطبيق وليس اشتراطًا نظاميًا)",
+          "targetIds": [
+            "o20",
+            "calibration-door-block"
+          ]
+        }
+      ]
     },
     {
       "name": "remove_entry_o1",
@@ -282,7 +547,29 @@
       },
       "rooms": 18,
       "fixtures": 33,
-      "openings": 34
+      "openings": 34,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "kitchen-run-wall:f29",
+          "status": "REVIEW_REQUIRED",
+          "reason": "وحدة المطبخ الخطية لا تتبع جدارًا بطولها؛ راجع الموضع أو اختَر جزيرة مستقلة.",
+          "measured": {
+            "gapM": 0.48
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
     },
     {
       "name": "remove_entry_o10",
@@ -336,7 +623,29 @@
       },
       "rooms": 18,
       "fixtures": 33,
-      "openings": 34
+      "openings": 34,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "kitchen-run-wall:f29",
+          "status": "REVIEW_REQUIRED",
+          "reason": "وحدة المطبخ الخطية لا تتبع جدارًا بطولها؛ راجع الموضع أو اختَر جزيرة مستقلة.",
+          "measured": {
+            "gapM": 0.48
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
     }
   ]
 }
