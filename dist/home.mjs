@@ -120,7 +120,7 @@ function paintPast() {
 function paintWelcome() {
   paintPast();
   const ds = designSession(), box = $('resumeHome'); if (!box) return;
-  box.hidden = !ds; $('start').textContent = ds ? 'مشروع جديد' : 'ابدأ رحلة منزلك';
+  box.hidden = !ds; $('start').textContent = ds ? 'مشروع جديد' : 'ابدأ بتحديد الأرض';
   if (ds) $('resumeHomeText').textContent = `لديك ${ds.designs.length === 1 ? 'تصميم محفوظ' : ds.designs.length + ' تصاميم محفوظة'} على أرض ${ds.input.land.width} × ${ds.input.land.length} م.`;
 }
 
