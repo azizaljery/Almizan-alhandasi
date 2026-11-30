@@ -93,7 +93,7 @@ test('الدرس يعمل بنقرات حقيقية على الحاسوب وال
       assert.match(await step(), /٧ من ١١/, `${W}: تسمية الغرفة`);
       d = await mid(); await tap(d.x, d.y); await pg.waitForTimeout(1300); assert.match(await step(), /٨ من ١١/, `${W}: أثاث`);
       const [a, b] = await dots(); await tap(a.x, a.y); await tap(b.x, b.y); await tap(b.x, b.y + 40); await pg.waitForTimeout(1300); assert.match(await step(), /٩ من ١١/, `${W}: بعد`);
-      d = await mid(); await pg.mouse.move(d.x, d.y); await pg.mouse.down(); await pg.mouse.move(d.x, d.y + 40, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(1300); assert.match(await step(), /١٠ من ١١/, `${W}: تحريك`);
+      d = await mid(); await pg.mouse.move(d.x, d.y); await pg.mouse.down(); await pg.mouse.move(d.x, d.y + (touch ? 16 : 40), { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(1300); assert.match(await step(), /١٠ من ١١/, `${W}: تحريك`);
       await pg.click('#undo'); await pg.waitForTimeout(1300); assert.match(await step(), /١١ من ١١/, `${W}: تراجع`);
       await pg.click('.studio-view [data-view="3d"]'); await pg.waitForTimeout(2000);
       assert.match(await pg.$eval('.tut-card', n => n.textContent), /أتممت الدرس/, `${W}: ختام`);
