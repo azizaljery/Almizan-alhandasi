@@ -1,3 +1,4 @@
+import { refinementGeometry } from './revision.mjs';
 import {architecturalCritic} from '../sharaa-v3/design-quality.mjs';
 import {reviewDesign} from '../design-review.mjs';
 import {scorePlan} from '../plan-score.mjs';
@@ -20,6 +21,7 @@ export function refineSpatial(result,args,generate) {
   if(args.requirements?.tweaks?.spatial!==true || !lead?.spatialConcept) return result;
   let chosen=result;
   const attempts=[];
+  const seenGeometry = new Set([refinementGeometry(lead.doc)]);
   if(!args.blend && !args.prefer && !args.exclude?.length){
     let current=assessment(lead,args);
     const targets=[...new Set(current.issues.map(i=>i.area))].filter(t=>t==='proportion'||t==='hospitality').slice(0,2);
@@ -33,11 +35,15 @@ export function refineSpatial(result,args,generate) {
       }
       const d=trial.designs[0];
       if(!d || d.spatialConcept!==lead.spatialConcept || d.pat===chosen.designs[0].pat){attempts.push({focus,accepted:false,reason:'no-distinct-concept'});continue;}
+      const geometryBefore=refinementGeometry(chosen.designs[0].doc);
+      const geometryAfter=refinementGeometry(d.doc);
+      if(seenGeometry.has(geometryAfter)){attempts.push({focus,accepted:false,reason:'geometry-already-evaluated',geometryBefore,geometryAfter});continue;}
+      seenGeometry.add(geometryAfter);
       const next=assessment(d,args);
       const improved=next.issues.filter(i=>i.area===focus).length<current.issues.filter(i=>i.area===focus).length;
       const accepted=improved && next.issues.length<current.issues.length && next.score>=current.score &&
         [...next.mandatory].every(key=>current.mandatory.has(key));
-      attempts.push({focus,accepted,criticBefore:current.issues.length,criticAfter:next.issues.length,scoreBefore:current.score,scoreAfter:next.score});
+      attempts.push({focus,accepted,geometryBefore,geometryAfter,mandatoryUnverified:[...next.mandatory],criticBefore:current.issues.length,criticAfter:next.issues.length,scoreBefore:current.score,scoreAfter:next.score});
       if(accepted){current=next;chosen=trial;}
     }
   }

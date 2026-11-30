@@ -8,6 +8,7 @@ import { normalizeDiscovery, AVOIDS } from '../client-brief.mjs';
 import { findSpaces, SPACE, SPACES, toNumber } from './lexicon.mjs';
 import { parseFamily, inferFromFamily } from './family.mjs';
 import { applicableCustoms, CUSTOM } from './customs.mjs';
+import { auditProgram } from './requirement-integrity.mjs';
 
 export const SOURCE_AR = Object.freeze({ said: 'قلتَ', custom: 'افتراض عرفي', family: 'استنتاج من الأسرة', edit: 'عدّلتَه', derived: 'محسوب من البرنامج' });
 export const FLOOR_AR = Object.freeze({ ground: 'الأرضي', upper: 'العلوي', any: 'أيٌّ منهما', both: 'الأرضي والعلوي' });
@@ -273,7 +274,8 @@ export function buildBrief(text, { ai = null, disabledCustoms = [], edits = [], 
 
   const area = rows.reduce((a, r) => a + r.area * r.count, 0);
   const totals = { rooms: rows.reduce((a, r) => a + r.count, 0), area: Math.round(area), builtArea: Math.round(area * 1.3), note: 'المساحات افتراضات تصميمية من المولّد (ليست اشتراطات نظامية)؛ المبنى ≈ المجموع + 30٪ جدرانًا وممرات.' };
-  return { program: rows, customs, counts, requirements: req, discovery, idea, questions, unsupported: req.unsupported, understood, notes, family: fam, floors, totals };
+  const integrity = auditProgram(rows, { protectedRowIds: totalSaid ? rows.filter(r => COUNT_KEY[r.id] === 'bedrooms').map(r => r.id) : [] });
+  return { program: rows, integrity, customs, counts, requirements: req, discovery, idea, questions, unsupported: req.unsupported, understood, notes, family: fam, floors, totals };
 }
 
 /** يحوّل جواب سؤال (اختيار أو كتابة حرة) إلى جملة تُضاف إلى كلام العميل فيُعاد البناء. */

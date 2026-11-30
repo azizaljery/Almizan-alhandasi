@@ -1,9 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import G from '../dist/draw/geom.mjs';
+import {isValidPolygon} from '../dist/integration/aziz/geometry.js';
 
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} != ${b}`);
 const rect = (x0, y0, x1, y1) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+
+test('insetting collinear wall segments preserves the same room and retains different wall thicknesses', () => {
+  const segmented = [{x:0,y:0},{x:4,y:0},{x:4,y:2},{x:4,y:4},{x:0,y:4}];
+  assert.deepEqual(G.insetPolygon(segmented,.1),G.insetPolygon(rect(0,0,4,4),.1));
+  assert.equal(G.insetPolygon(segmented,[.1,.2,.1,.1,.1]).length,5);
+  const room = [{x:10.85,y:17.55},{x:10.85,y:20.1},{x:7.4,y:20.1},{x:7.4,y:17.6},{x:7.4,y:17.55},{x:9.55,y:17.55}];
+  const net = G.insetPolygon(room,[.125,.125,.06,.06,.06,.06]);
+  assert.ok(isValidPolygon({points:net}));
+  near(G.area(net),7.721725,1e-8);
+  assert.equal(isValidPolygon({points:[{x:0,y:0},{x:2,y:2},{x:0,y:2},{x:2,y:0}]}),false);
+});
 
 test('area, orientation, centroid and bounds of a rectangle and an L', () => {
   const r = rect(0, 0, 5, 4);

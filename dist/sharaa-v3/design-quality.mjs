@@ -1,3 +1,5 @@
+import { usability } from '../intelligence/evidence-index.mjs';
+import { reviewDoc } from '../draw/review.mjs';
 // SHARAA V3 — فحوص جودة التصميم المبنية على الدليل الهندسي لمستند مخطط فعلي.
 // ليست حكمًا نهائيًا ولا بديلًا عن Mizan Score: تعيد قياسات وحالات PASS / REVIEW_REQUIRED / NOT_EVALUATED فقط، و verdict دائمًا null.
 // العتبات الافتراضية معايير تصميمية مبدئية قابلة للمعايرة وليست اشتراطات نظامية.
@@ -145,10 +147,32 @@ export function architecturalCritic(doc, { policy = {} } = {}) {
   const push = (area, f) => notes.push({ area, id: f.id, status: f.status, reason: f.reason, measured: f.measured ?? null });
   for (const f of proportionAnalyzer(model, policy)) push('proportion', f);
   for (const f of hospitalityReview(model, policy).review.findings) push('hospitality', f);
-  for (const f of furnitureFit(doc, model)) push('furniture', f);
+  const furniture = furnitureFit(doc, model);
+  for (const f of furniture) push('furniture', f);
   push('environment', { id: 'environment', ...(() => { const e = environmentalPerformance(model, {}); return { status: e.status, reason: e.reason, measured: e.measured }; })() });
   const rank = { REVIEW_REQUIRED: 0, NOT_EVALUATED: 1, PASS: 2 };
   notes.sort((a, b) => rank[a.status] - rank[b.status] || a.id.localeCompare(b.id));
   const count = s => notes.filter(n => n.status === s).length;
-  return { notes, summary: { review: count('REVIEW_REQUIRED'), notEvaluated: count('NOT_EVALUATED'), pass: count('PASS') }, capabilities: CAPABILITIES, verdict: null, finalAuthority: 'Mizan Score', engineeringApproval: false };
+  const functionalUsability = usabilityFromEvidence(doc, furniture);
+  return { functionalUsability, notes, summary: { review: count('REVIEW_REQUIRED'), notEvaluated: count('NOT_EVALUATED'), pass: count('PASS') }, capabilities: CAPABILITIES, verdict: null, finalAuthority: 'Mizan Score', engineeringApproval: false };
+}
+
+/** Independent partial index. Absence of findings is NOT proof of walkability. */
+export function usabilityFromEvidence(doc, furnitureFindings) {
+  const furniture = furnitureFindings || furnitureFit(doc, analyzeDesign(doc));
+  const fields = {};
+  // Existing native polygon/rotation checks supply evidence. This binary field
+  // describes the current check, not completeness or quality of furnishing.
+  if (doc.fixtures?.length && furniture.length && !furniture.some(f => f.status === 'NOT_EVALUATED')) {
+    fields.furnitureFit = { verified: true, value: furniture.some(f => f.status === 'REVIEW_REQUIRED') ? 0 : 1,
+      evidence: furniture.map(f => ({ id: f.id, measured: f.measured, status: f.status })) };
+  }
+  const blocked = reviewDoc(doc, { only: ['SWING_BLOCKED'] });
+  // Failures are conclusive within the checker scope. A pass cannot establish
+  // all required approach spaces, especially with incomplete furniture.
+  if (blocked.length) fields.doorClearance = { verified: true, value: 0,
+    evidence: blocked.map(f => ({ id: f.id, targets: f.targetIds })) };
+  return { ...usability(fields), fields, experimental: true,
+    scope: 'Native furniture geometry and detected door-swing conflicts only',
+    engineeringApproval: false, affectsMizanScore: false };
 }

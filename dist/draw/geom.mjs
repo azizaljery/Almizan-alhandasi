@@ -104,9 +104,21 @@ export function interiorPoint(poly) {
  * Adjacent offset lines are re-intersected (mitre). Returns null when the result collapses.
  */
 export function insetPolygon(poly, dists, { grow = false } = {}) {
+  // Faces can contain several collinear edges from wall junctions. If their
+  // offsets match, merge them before intersecting offset lines; otherwise the
+  // parallel-line fallback may create a zero-width retrace at a junction.
+  poly = [...poly];
+  const d = Array.isArray(dists) ? [...dists] : poly.map(() => dists);
+  for (let i = 0; i < poly.length && poly.length > 3;) {
+    const prev = (i + poly.length - 1) % poly.length;
+    const next = (i + 1) % poly.length;
+    const a = sub(poly[i], poly[prev]), b = sub(poly[next], poly[i]);
+    if (Math.abs(cross(a, b)) < 1e-10 && dot(a, b) > 0 && Math.abs(d[prev] - d[i]) < 1e-10) {
+      poly.splice(i, 1); d.splice(i, 1); i = 0;
+    } else i++;
+  }
   const n = poly.length;
   if (n < 3) return null;
-  const d = Array.isArray(dists) ? dists : poly.map(() => dists);
   const lines = poly.map((p, i) => {
     const q = poly[(i + 1) % n], dir = norm(sub(q, p)), inward = perp(dir); // CCW polygon: interior is to the left
     return { p: add(p, mul(inward, d[i])), dir };
