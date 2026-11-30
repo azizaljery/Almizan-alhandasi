@@ -1,3 +1,4 @@
+import {captureForOutputs} from './view3d-capture.mjs';
 // العرض ثلاثي الأبعاد المستقل بعد اعتماد التصميم: المجسّم من المخطط المعتمد نفسه، والشمس من الوقت والتاريخ.
 import './visit-touch.mjs';
 import { saveBoundSnapshot, SNAPSHOT_KEY } from './bound-snapshot.mjs';
@@ -282,10 +283,8 @@ $('toFinal').addEventListener('click', async () => {
     localStorage.removeItem(SNAP_KEY);
     localStorage.removeItem(SNAPSHOT_KEY);
     const fr = document.getElementById('facadeFrame'), exterior = globalThis.__mizanExterior?.on;
-    if (exterior && fr?.contentWindow?.__facadeHQ) {
-      const shot = await fr.contentWindow.__facadeHQ({ scale: 1.5, samples: 32 });
-      await rememberCapture(shot.blob, 'facade');
-    } else if (viewer?.built) await rememberCapture(await viewer.capturePNG(1.5), 'model');
+    const shot=await captureForOutputs({viewer,frame:fr,exterior});
+    if(shot.blob)await rememberCapture(shot.blob,shot.view);
   } catch { /* اللقطة اختيارية */ }
   location.href = './final.html';
 });
