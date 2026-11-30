@@ -128,7 +128,7 @@ body.mizan-review[data-ambient] #home .mz-eyebrow.foot,body.mizan-review[data-am
 
 /* The itinerary is a reading sequence. Reserve card treatment for actionable projects. */
 body.mizan-review #stageWelcome .journey-list{gap:.35rem 1.25rem;margin-block:.75rem 1rem}
-body.mizan-review #stageWelcome .journey-list li{border:0;background:transparent;box-shadow:none;padding:.3rem 0;gap:.55rem;color:inherit}
+body.mizan-review #stageWelcome .journey-list li{border:0;background:var(--ambient-surface);box-shadow:none;padding:.3rem .55rem;gap:.55rem;color:var(--ambient-ink)}
 body.mizan-review #stageWelcome .journey-list li .n{width:1.3rem;height:auto;background:transparent;color:inherit;font-variant-numeric:tabular-nums;opacity:.8}
 body.mizan-review #stageWelcome .journey-list li b{white-space:normal;text-overflow:clip;line-height:1.55}
 @media(max-width:420px){body.mizan-review #stageWelcome .journey-list{column-gap:.7rem}}
