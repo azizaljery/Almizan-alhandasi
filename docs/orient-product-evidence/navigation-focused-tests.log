@@ -1,0 +1,29 @@
+✔ architectural identity ignores names, ordering, translation, scale, mirror and rotation (26.70044ms)
+✔ preflight does not reserve; delivery reserves globally; a different client gets no private data (93.365078ms)
+✔ same client can retry idempotently and develop a revision; relabelling does not release the first claim (76.99551ms)
+✔ two independent worker isolates racing for the same design cannot both deliver (25.618007ms)
+✔ atomic revision gate also blocks simultaneous near-copies with different exact hashes (76.879879ms)
+✔ registry fails closed without schema, invalid geometry, origin or client key (72.073073ms)
+✔ customer keys remain stable per project, differ across customers and snapshots never cross projects (6.422322ms)
+✔ output navigation requests a single facade sample and leaves HQ photography explicit (1.64647ms)
+✔ a stalled optional renderer cannot prevent outputs or produce a claimed snapshot (15.570528ms)
+✔ renderer errors and missing geometry remain optional without replacing any engineering gate (0.841041ms)
+✔ دخول جديد (لا علامة نشطة): يحفظ السابق في «مشاريعي السابقة» ثم يمسح، ويبقي الإعدادات (4.634031ms)
+✔ نفس التبويب (علامة نشطة): يستعيد مشروعه ولا يمسح شيئًا — رجوع/تحديث/عودة إلى تصميمي (0.284029ms)
+✔ دخول جديد بلا مشروع: لا إدخال في السابقة ولا تلميح (0.272032ms)
+✔ صفحة داخلية أولًا: touchVisit يضع العلامة بلا مسح، ثم الرئيسية في التبويب نفسه تستعيد (0.322086ms)
+✔ sessionStorage غير متاح للكتابة: لا مسح أبدًا (0.244542ms)
+✔ مشروع جديد من داخل التبويب: يحفظ ثم يمسح؛ فشل الحفظ (امتلاء) يُعلن lost ولا يخفي (0.395745ms)
+✔ السابقة محدودة بـ 20 والأحدث أولًا، والاستعادة تحفظ الحالي أولًا، والحذف يعمل (5.107181ms)
+✔ مفاتيح الإعدادات لا تتقاطع مع مفاتيح المشروع، وPAST_KEY ليس منها (0.345009ms)
+✔ تبويب بقي مفتوحًا بعد خمول طويل (جوال): يُعدّ دخولًا جديدًا ويُحفظ مشروعه السابق (0.464356ms)
+✔ تبويب نشط حديثًا: لا يُعدّ دخولًا جديدًا ويتجدّد آخر نشاط (0.416625ms)
+✔ الصفحات الداخلية تجدّد آخر نشاط فلا يضيع عمل طويل في المرسم (0.200866ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2066.253497

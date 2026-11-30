@@ -1,0 +1,11 @@
+✔ output navigation requests a single facade sample and leaves HQ photography explicit (2.502855ms)
+✔ a stalled optional renderer cannot prevent outputs or produce a claimed snapshot (15.020277ms)
+✔ renderer errors and missing geometry remain optional without replacing any engineering gate (0.703138ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.182191

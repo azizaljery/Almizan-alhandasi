@@ -1,0 +1,70 @@
+{
+  "architectural-comparison-mobile.png": {
+    "bytes": 91820,
+    "sha256": "ada60280b34bb08139a2ac13bc333ab334d4a77f0ddc5a26de0200eb2c0a08a6"
+  },
+  "book-readback.json": {
+    "bytes": 140,
+    "sha256": "985754aefc1f7a1be6afa35faabe3849362b2dd58b21f2bf458c73d7d9592e02"
+  },
+  "full-suite-manifest.json": {
+    "bytes": 59435,
+    "sha256": "608e2798d7f104abf7e17e24d55bf98cdbb7c40f4c76d328ebf3236b790c9141"
+  },
+  "full-suite-summary.json": {
+    "bytes": 3911,
+    "sha256": "aca416fe439f1975d231e9f9b6efecd0e8a04c03d03e059031c65aca0612354c"
+  },
+  "home-mobile.png": {
+    "bytes": 194146,
+    "sha256": "ba6b6befed87c0dbfc66bbb3ecb477f7dc2a7756e321a20f52ae08a0d3b7d7c7"
+  },
+  "local-e2e-journey.json": {
+    "bytes": 13309,
+    "sha256": "7f55e11f52086b186506720f5dd670e1614b637b3208f807b7ad17ae36d85c25"
+  },
+  "local-project-book.html": {
+    "bytes": 332313,
+    "sha256": "682d1854abc0ed4f6ffae53f1b9077861067b42923b09b9516262cfe55ce59c6"
+  },
+  "native-3d-day.png": {
+    "bytes": 1022577,
+    "sha256": "ee560f61f115cf701ce457c2896592cc8be1f41e85ff8539ceccd712a3aff9c4"
+  },
+  "native-3d-night.png": {
+    "bytes": 881446,
+    "sha256": "9b3bfb1c88c94cbed68fe0864fd8dd824efe6e76a1c16ba765f3f6bdf93e7507"
+  },
+  "navigation-focused-tests.log": {
+    "bytes": 2733,
+    "sha256": "d8a6aec0717948510963b5c2843b4e6ed2a7216e867a7aae2348861fd2f2d47c"
+  },
+  "optional-capture-tests.log": {
+    "bytes": 424,
+    "sha256": "2a8321baf2fdf1f50b33731971900480be25bd2c8b606b80d8bdda9f0981b18e"
+  },
+  "project-book-cover.png": {
+    "bytes": 105927,
+    "sha256": "bd5ea0da1ff7fc1034f653fdc093a99bfd22dead86021fa009b19362a18e1f00"
+  },
+  "studio-mobile-merge.png": {
+    "bytes": 47916,
+    "sha256": "8facc651b677df4a8e1b4f47bc91794365dc09a3669f5c9b606694cc1e77ecad"
+  },
+  "studio-mobile-split-preview.png": {
+    "bytes": 74541,
+    "sha256": "9a33518b5ae78f5b35c8e0b7fe613e07416d70214e2b3be9fc0d3a8a7788f3ca"
+  },
+  "tests-browser.tap.gz": {
+    "bytes": 4111,
+    "sha256": "0496f8de8951d84c39af7dd462d025ef53f553703c962a2ccf81ca6adfb0f3fc"
+  },
+  "tests-node.tap.gz": {
+    "bytes": 116660,
+    "sha256": "304bea18e32e5fa046bb565d67a57e4988578e87804ff5c7cc7b7d1c2bda56ed"
+  },
+  "upper-L2-before-after.png": {
+    "bytes": 145277,
+    "sha256": "346e27f6817ff8e20e38714af503017086588d071bc06c358085480019267792"
+  }
+}

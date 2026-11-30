@@ -1,0 +1,118 @@
+{
+  "schema": "orient-acceptance/1",
+  "mode": "BUILD_AND_TEST",
+  "scope": "RECURSIVE_FULL_SUITE",
+  "startedAt": "2026-11-30T21:59:10.447Z",
+  "acceptanceEligible": false,
+  "browserLinks": [
+    {
+      "path": "/workspace/verification/pw-browsers/chromium-1148/chrome-linux/chrome",
+      "target": "/usr/bin/chromium"
+    },
+    {
+      "path": "/workspace/verification/pw-browsers/chromium_headless_shell-1148/chrome-linux/headless_shell",
+      "target": "/usr/bin/chromium"
+    }
+  ],
+  "browserPreflight": {
+    "code": 0,
+    "signal": null
+  },
+  "browser": {
+    "installedPlaywright": "1.49.1",
+    "systemExecutable": "/usr/bin/chromium",
+    "browserCache": "/workspace/verification/pw-browsers",
+    "legacyFrameworkAlias": "/opt/npm-tools/node_modules/playwright/index.mjs -> project node_modules/playwright/index.mjs",
+    "launches": [
+      {
+        "mode": "EXPLICIT_SYSTEM_EXECUTABLE",
+        "framework": "playwright",
+        "version": "151.0.7922.173",
+        "launch": "PASS",
+        "defaultExecutablePath": "/workspace/verification/pw-browsers/chromium-1148/chrome-linux/chrome",
+        "webgl": true
+      },
+      {
+        "mode": "DEFAULT_HEADLESS_LAUNCH",
+        "framework": "playwright",
+        "version": "151.0.7922.173",
+        "launch": "PASS",
+        "defaultExecutablePath": "/workspace/verification/pw-browsers/chromium-1148/chrome-linux/chrome",
+        "webgl": true
+      },
+      {
+        "mode": "DEFAULT_CHROMIUM_CHANNEL",
+        "framework": "playwright",
+        "version": "151.0.7922.173",
+        "launch": "PASS",
+        "defaultExecutablePath": "/workspace/verification/pw-browsers/chromium-1148/chrome-linux/chrome",
+        "webgl": true
+      },
+      {
+        "mode": "LEGACY_FRAMEWORK_PATH",
+        "framework": "/opt/npm-tools/node_modules/playwright/index.mjs",
+        "version": "151.0.7922.173",
+        "launch": "PASS",
+        "defaultExecutablePath": "/workspace/verification/pw-browsers/chromium-1148/chrome-linux/chrome",
+        "webgl": true
+      }
+    ]
+  },
+  "build": {
+    "code": 0,
+    "signal": null
+  },
+  "testGroups": {
+    "node": {
+      "code": 1,
+      "signal": null,
+      "fileCount": 238,
+      "counts": {
+        "tests": 2222,
+        "pass": 2198,
+        "fail": 20,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "incompleteTests": [
+        "not ok 1300 - D1 طبقة المحرك تنتج تصميمًا لأرض 12.5×25 بدور واحد و3 غرف نوم # TODO D1: VILLA_NO_FIT في المحركات الثلاثة",
+        "not ok 1302 - D5 تشخيص الحالة المتعارضة يقدّم خيارًا واحدًا على الأقل ينجح فعلًا # TODO D5: كل الخيارات لا تنجح",
+        "not ok 1303 - D8 تصميم مرجعي بدورين: الوصول إلى الدور الأول قابل للقياس (مرتكز الدرج داخل غرفته) # TODO D8: no-seed على الدور الأول",
+        "ok 1304 - D7 تصاميم legacy بلا مخالفة عزيز INVALID_SCHEMA (جدران بفارق 1 سم) # TODO D7: خزانة ملابس بمضلع منحرف"
+      ]
+    },
+    "browser": {
+      "code": 1,
+      "signal": null,
+      "fileCount": 14,
+      "counts": {
+        "tests": 46,
+        "pass": 42,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "incompleteTests": []
+    }
+  },
+  "counts": {
+    "tests": 2268,
+    "pass": 2240,
+    "fail": 24,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 4
+  },
+  "finishedAt": "2026-11-30T22:24:36.448Z",
+  "interrupted": false,
+  "timedOut": false,
+  "sourceAfter": {
+    "head": "46c46d07dd774309b90f6a0fb41ad5be1729d866",
+    "status": "?? docs/ORIENT-RESUME-46c46d0.md",
+    "digest": "8f7c3299bac07ae10fa788d854b84d0f5c676a2f83dd556126e1ae1f1bafaca8"
+  },
+  "sourceStable": true,
+  "suitePassed": false
+}

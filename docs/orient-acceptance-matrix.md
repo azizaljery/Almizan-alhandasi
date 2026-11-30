@@ -62,3 +62,30 @@ Do not start the full run while other agents are editing the tested source.
 Next independent reviewer should check `summary.json`, the exact source digest,
 the baseline failure audit, device screenshots and actual CAD/2D/3D extracts.
 This matrix deliberately leaves acceptance open until those results exist.
+
+## Verified product increments at the continuation checkpoint
+
+- Items 1–4/20: native merge, balanced bedroom split, enlargement, connected numeric
+  wall dimensions, fixture touch drag and undo passed real 390/834/1440 browser
+  scenarios. Oblique/concave boundary transfers use native wall intersections.
+- Items 5–7/9–10: the supported upper L arm produced the saved 61→69 before/after
+  pair with critic notes 2→0, without new mandatory violations. The 4.7 m and
+  narrow four-bedroom-plus-maid cases are still open. See `orient-engineering/`.
+- Item 8: nine known-direction measurement pairs pass; this is geometric sensitivity
+  calibration, not an independently accepted overall luxury score.
+- Items 11–14: native 3D presets/night and device layouts pass. Extraction compares
+  actual emitted CAD/2D polygons and rendered floor triangles; only horizontal
+  room-floor boundaries are covered. Walls/openings/heights/stairs remain open.
+- Items 16–19: the Orient home/land/Sharaa flow and geometry summary run on the
+  native pages. Genuine local Worker/D1 navigation reached reservation (201) and
+  a downloaded standalone project book after the optional-capture fix. The five
+  unverified mandatory checks stayed visible and were explicitly acknowledged.
+- Item 21: the focused native upper-L sweep and holdouts are saved. A new complete
+  matched 30-case/26-L delivery-lab comparison remains required.
+- Item 22: the stable `46c46d0` full run has 2,268 tests: 2,240 pass, 24 fail,
+  four TODO, zero skipped/cancelled. Build passes. Acceptance remains false.
+  Navigation fix `00933d5` subsequently passes 21 focused checks and real local
+  end-to-end execution; it is not represented as a fresh full-suite success.
+
+See `ORIENT-RESUME-46c46d0.md` for exact next work and `orient-product-evidence/`
+for committed screenshots, native output, source/test manifests and full TAP logs.
