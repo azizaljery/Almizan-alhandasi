@@ -537,10 +537,10 @@ function renderReport({ facts: f, options }, err) {
   row(opts, ['التعديل', 'النتيجة', ''], true);
   for (const o of options) {
     const act = el('button', 'cta ghost', 'طبّق هذا الخيار'); act.type = 'button'; act.addEventListener('click', () => applyOption(o));
-    row(opts, [o.label, o.ok ? 'ينجح' : 'لا ينجح وحده', o.ok ? act : '']);
+    row(opts, [o.label, o.ok ? 'وُجد تصميم تجريبي' : 'لم يُعثر على حل في هذه التجربة', o.ok && !session.adaptive ? act : '']);
   }
   box.append(opts);
-  box.append(el('p', 'hint', 'هذه نتائج تجارب على المحرك وليست تفسيرًا: المحرك لا يحدد غرفة بعينها هي السبب. لم أغيّر شيئًا من برنامجك؛ القرار لك، ولا يُطبَّق أي خيار إلا بضغطك. التوليد الحالي دور واحد فقط.'));
+  box.append(el('p', 'hint', 'هذه تجارب محدودة وليست دليلًا على استحالة الحل أو اكتمال التحقق الهندسي. لم أغيّر برنامجك؛ راجع خياراتك في شرعاء، ولا يُطبَّق أي تعديل إلا بقرارك.'));
   if (!options.some(o => o.ok)) box.append(el('p', 'hint', 'لا يكفي أي تعديل بسيط واحد. يمكنك الجمع بين تعديلين بالرجوع إلى شرعاء، أو تكبير الأرض.'));
   console.warn('تفاصيل فشل التوليد:', err);
 }
@@ -581,7 +581,7 @@ async function build() {
       return;
     }
     stop = ticking($('buildText'), 'أحلّل الصعوبات وأجرّب الخيارات على المحرك…');
-    try { renderReport(await diagnoseInWorker({ land: confirmedLand, counts: session.counts, discovery: input.discovery, idea: input.idea }), err); stop(); $('buildText').textContent = ''; }
+    try { renderReport(await diagnoseInWorker({ land: generationLand, counts: session.counts, requirements: session.requirements, discovery: input.discovery, idea: input.idea }), err); stop(); $('buildText').textContent = ''; }
     catch (e2) { stop(); $('buildText').textContent = 'تعذّر التحليل التفصيلي.'; console.warn(e2); }
     $('buildBusy').hidden = true;
   } finally { building = false; }

@@ -14,6 +14,7 @@ import { applyCommand } from './draw/doc.mjs';
 import { generateTwoFloors, MultiFloorError, splitProgram, STAIR_W, STAIR_H } from './multi-floor.mjs';
 import { generateVillaDesigns, generateVillaTwoFloors, countsFromRooms, NARROW, generatorFootprint } from './villa-layout.mjs';
 import { extractRequirements } from './requirements.mjs';
+import { verifyRequest } from './rules.mjs';
 import { buildBrief, answerToText, GUIDED_STEPS, SOURCE_AR, FLOOR_AR, ADDABLE } from './shara/brief-engine.mjs';
 import { SPACE } from './shara/lexicon.mjs';
 import { docToLegacy } from './draw/export-legacy.mjs';
@@ -416,7 +417,7 @@ async function generateMultiFloorDesign({ plot, land, rooms, discovery, idea, se
  * لا يُطبَّق شيء هنا. يعيد حقائق وخيارات، وكل خيار نجح فعلًا أو فشل فعلًا في تجربة؛ والقرار للعميل.
  * المحرك لا يخبرنا أي غرفة بعينها هي المعطِّلة؛ لذلك تظهر النتيجة كتجارب (ينجح/لا ينجح) لا كتفسير مفترض.
  */
-export async function diagnoseFit({ land, counts, discovery, idea = '', maxGrow = 4, engine = 'auto' }) {
+export async function diagnoseFit({ land, counts, discovery, requirements = null, idea = '', maxGrow = 4, engine = 'auto' }) {
   const { plot, land: normLand } = normalizeLand(land);
   land = normLand;
   const floors = land.floors;
@@ -446,7 +447,15 @@ export async function diagnoseFit({ land, counts, discovery, idea = '', maxGrow 
     ];
     facts.stairArea = stair;
   }
-  const works = async (l, c) => { try { await generateInitialDesign({ land: l, rooms: defaultRooms(c), discovery, idea, counts: c, engine, strict: true }); return true; } catch { return false; } };
+  const works = async (l, c) => {
+    try {
+      // Change only the proposed count. Preserve explicit sizes, relations,
+      // privacy and other client decisions for every diagnostic trial.
+      const trialRequirements = requirements ? { ...structuredClone(requirements), counts: { ...c } } : null;
+      const out = await generateInitialDesign({ land: l, rooms: defaultRooms(c), discovery, idea, counts: c, requirements: trialRequirements, engine, strict: true });
+      return !trialRequirements || verifyRequest(out.doc, trialRequirements, {entry:l.entries?.[0] || 's'}).every(item => item.ok !== false);
+    } catch { return false; }
+  };
   const floor = { bedrooms: 1, majlis: 0, baths: 1, kitchens: 1, halls: 0, dining: 0 };
   const options = [];
   for (const f of COUNT_FIELDS) {
