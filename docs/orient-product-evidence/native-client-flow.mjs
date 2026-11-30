@@ -1,0 +1,33 @@
+import fs from 'node:fs';import path from 'node:path';import {chromium} from 'playwright';
+const base=process.env.ORIENT_E2E_BASE||'http://127.0.0.1:8787',dir=process.env.ORIENT_E2E_OUT||'/tmp/almizan-orient-client-flow';const events=[],errors=[],responses=[];let page,browser;
+fs.mkdirSync(dir,{recursive:true});
+const record=(stage,data={})=>{events.push({at:new Date().toISOString(),stage,...data});fs.writeFileSync(dir+'/journey.json',JSON.stringify({base,events,errors,responses},null,2));console.log(stage,JSON.stringify(data));};
+const snap=async stage=>{await page.screenshot({path:dir+'/'+stage+'.png',fullPage:true,timeout:60000,animations:'disabled'});};
+try{
+ browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true,reducedMotion:'reduce'});await context.addInitScript(()=>{sessionStorage.setItem('mz-intro-seen','1');sessionStorage.setItem('mizan.ambient.clock',JSON.stringify({phase:.38,paused:true,at:Date.now()}));});
+ page=await context.newPage();page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))responses.push({path:new URL(r.url()).pathname,status:r.status()});});
+ await page.goto(base+'/home.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>globalThis.__mizanHome?.stage==='welcome');record('welcome');
+ await page.click('#start');await page.fill('#landLength','30');await page.fill('#landWidth','20');await page.check('[data-kind=street][value=s]');await page.check('[data-kind=entry][value=s]');await page.selectOption('#landFloors','1');await snap('01-land');await page.click('#landForm button[type=submit]');await page.getByRole('button',{name:/مقابلة معمارية متكيفة/}).click();record('adaptive-interview-selected');await page.waitForSelector('#sharaaV3');await page.getByLabel('تفاصيل المقابلة',{exact:true}).selectOption('core');
+ const answers={'household.adults':2,'household.children':0,'household.parents':'none','household.bedrooms':2,'hospitality.men':true,'hospitality.women':false,'services.kitchens':1,'living.count':1,'living.diningCount':0,'living.baths':3};
+ for(let i=0;i<30;i++){
+  if(await page.locator('#sv3Generate').isEnabled())break;
+  const q=page.locator('.sv3-question').last(),id=await q.getAttribute('data-question');if(!Object.hasOwn(answers,id)){record('unhandled-question',{id,text:await q.textContent()});throw Error('No invented answer for '+id);}
+  const value=answers[id];record('answer',{id,value});const choice=q.locator('[data-answer="'+value+'"]');if(await choice.count())await choice.click();else{await q.locator('[name=answer]').fill(String(value));await q.locator('button[type=submit]').click();}await page.waitForTimeout(120);
+ }
+ await snap('02-interview-reviewed');record('interview',{generationEnabled:await page.locator('#sv3Generate').isEnabled(),text:await page.locator('#sharaaV3').innerText()});
+ if(!await page.locator('#sv3Generate').isEnabled())throw Error('Interview generation gate is blocked');await page.click('#sv3Generate');record('generation-requested');
+ await page.waitForFunction(()=>/\/design(?:\.html)?$/.test(location.pathname)||(!document.querySelector('#buildError')?.hidden&&document.querySelector('#buildError')?.textContent?.trim()),null,{timeout:300000});
+ if(!/\/design(?:\.html)?$/.test(new URL(page.url()).pathname)){await snap('03-generation-blocked');record('generation-blocked',{error:await page.locator('#buildError').innerText()});throw Error('Native generation did not produce a design');}
+ await page.waitForSelector('[data-review-state="fresh"]',{timeout:120000});await snap('03-design-review');
+ const review={violated:await page.locator('#reviewList li.mandatory.violated').count(),unverified:await page.locator('#reviewList li.mandatory.unverified').count(),text:await page.locator('#reviewCard').innerText()};record('review',review);
+ if(review.violated)throw Error('Mandatory native violations block approval; no bypass attempted');
+ if(await page.locator('#reviewDecide').count()){await page.click('#reviewDecide');record('explicit-review-acknowledgement',{unverified:review.unverified});}
+ await page.click('#btnApprove');await page.waitForSelector('#extShara:not([hidden])',{timeout:120000});record('exterior-opened');
+ for(let i=0;i<12;i++){if(await page.locator('#extGo').isVisible())break;const opts=page.locator('#extOpts button');if(!await opts.count())throw Error('Exterior has no selectable option');const picked=page.locator('#extOpts button.sug').first();const target=await picked.count()?picked:opts.first();record('exterior-answer',{question:await page.locator('#extQ').innerText(),answer:await target.innerText()});await target.click();}
+ await snap('04-exterior');await page.click('#extGo');await page.waitForURL(/\/view3d(?:\.html)?(?:\?.*)?$/,{timeout:120000});await page.waitForFunction(()=>globalThis.__mizanViewer?.built,null,{timeout:120000});record('native-3d',{stats:await page.evaluate(()=>globalThis.__mizanViewer.stats()),parity:await page.evaluate(()=>globalThis.__mizanOutputParity?.status||null)});await snap('05-native-3d');
+ record('outputs-navigation-click');const navigationStarted=Date.now();await page.click('#toFinal');await page.waitForURL(/\/final(?:\.html)?$/,{timeout:120000});record('outputs-navigation-finished',{elapsedMs:Date.now()-navigationStarted});await page.waitForSelector('#deliveryClaim',{timeout:120000});await snap('06-outputs-unclaimed');record('outputs',{status:await page.locator('#deliveryStatus').innerText()});
+ await page.click('#deliveryClaim');await page.waitForFunction(()=>{const b=document.querySelector('#deliveryRecovery'),s=document.querySelector('#deliveryStatus');return (b&&!b.hidden)||/تعذ|غير جاهز|خلل|متعارض|محجوز/.test(s?.textContent||'')},null,{timeout:120000});record('claim-result',{status:await page.locator('#deliveryStatus').innerText(),recoveryVisible:await page.locator('#deliveryRecovery').isVisible()});
+ if(!await page.locator('#deliveryRecovery').isVisible())throw Error('Original delivery reservation gate did not permit export');
+ const downloadEvent=page.waitForEvent('download',{timeout:120000});await page.click('#btnBook');const download=await downloadEvent;const file=path.join(dir,download.suggestedFilename());await download.saveAs(file);record('native-download',{file,bytes:fs.statSync(file).size});await snap('07-complete');record('complete');
+}catch(e){record('blocked',{error:String(e.stack||e)});if(page)await snap('blocked').catch(()=>{});process.exitCode=1;}finally{await browser?.close();record('closed');}

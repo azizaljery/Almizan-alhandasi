@@ -38,3 +38,31 @@ CAD/2D/3D parity still require work. No deployment or production publication occ
 
 `artifact-hashes.json` records hashes of the included artifacts. The underlying
 30-case laboratory and complete 22-item acceptance remain open; see the resume file.
+
+## Reproduce the genuine local flow
+
+Use a fresh isolated D1 directory for the synthetic test client. No API mocks,
+production database or provider secrets are used. Build the original application,
+then in one terminal run from the repository root:
+
+```sh
+npm run build
+export ORIENT_E2E_OUT="$(mktemp -d /tmp/almizan-orient-e2e.XXXXXX)"
+npx --yes wrangler@4.169.1 d1 execute almizan-orient-e2e-fix --local \
+  --config docs/orient-product-evidence/local-worker.toml \
+  --persist-to "$ORIENT_E2E_OUT/state" --file db/delivery-registry.sql
+npx --yes wrangler@4.169.1 dev --local --ip 127.0.0.1 --port 8788 \
+  --config docs/orient-product-evidence/local-worker.toml \
+  --persist-to "$ORIENT_E2E_OUT/state"
+```
+
+In another terminal, set `ORIENT_E2E_OUT` to the same directory and run:
+
+```sh
+ORIENT_E2E_BASE=http://127.0.0.1:8788 timeout 600s \
+  node docs/orient-product-evidence/native-client-flow.mjs
+```
+
+The saved harness clicks actual UI choices and gates. A failure is recorded in
+`journey.json`; it must not be labelled a complete flow. It deliberately stops
+for mandatory native violations and does not invent answers to new questions.

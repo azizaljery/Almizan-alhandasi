@@ -27,6 +27,10 @@
     "bytes": 332313,
     "sha256": "682d1854abc0ed4f6ffae53f1b9077861067b42923b09b9516262cfe55ce59c6"
   },
+  "local-worker.toml": {
+    "bytes": 376,
+    "sha256": "89252d5bca280b3457b653b80fba49c4d2874d222f785c36690e9206f99d0154"
+  },
   "native-3d-day.png": {
     "bytes": 1022577,
     "sha256": "ee560f61f115cf701ce457c2896592cc8be1f41e85ff8539ceccd712a3aff9c4"
@@ -34,6 +38,10 @@
   "native-3d-night.png": {
     "bytes": 881446,
     "sha256": "9b3bfb1c88c94cbed68fe0864fd8dd824efe6e76a1c16ba765f3f6bdf93e7507"
+  },
+  "native-client-flow.mjs": {
+    "bytes": 6806,
+    "sha256": "05c6749cf34559fd993407f5f2f5544e96276774354d7caf94f2f75ffd62d6c2"
   },
   "navigation-focused-tests.log": {
     "bytes": 2733,
