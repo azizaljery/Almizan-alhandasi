@@ -1,0 +1,221 @@
+{
+  "schema": "orient-baseline-audit/1",
+  "source": "/workspace/verification/full-suite.log",
+  "sourceSHA256": "c44544e4f7dcc0dc3423464f7802960b005a63314f72d1ee2062067d9c20f627",
+  "revisionCaveat": "Run started before browser setup, and code changed during the run. Diagnostic evidence only; not certification of the final32dc70c source.",
+  "counts": {
+    "tests": 2236,
+    "pass": 2192,
+    "fail": 26,
+    "skip": 14,
+    "todo": 4
+  },
+  "durationMs": 1255192.444432,
+  "failureEntries": [
+    {
+      "location": "tests/aziz-panel.test.mjs:25:1",
+      "title": "D4: 6 غرف نوم تُخفَّض إلى 2 على 12.5×25: اللوحة تعلن التخفيض بسببه بالأرقام ولا تصمت",
+      "category": "LEGACY_AUTO_REDUCTION_EXPECTATION",
+      "reason": "Fixture generation throws FIT_IMPOSSIBLE before the panel assertions/browser launch. First two tests explicitly expect automatic count reductions, conflicting with current owner constraints.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/aziz-panel.test.mjs:40:1",
+      "title": "D4: أرض 10×22 بغرفتي نوم: دورات المياه 3→2 معلنة بسببها",
+      "category": "LEGACY_AUTO_REDUCTION_EXPECTATION",
+      "reason": "Fixture generation throws FIT_IMPOSSIBLE before the panel assertions/browser launch. First two tests explicitly expect automatic count reductions, conflicting with current owner constraints.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/aziz-panel.test.mjs:54:1",
+      "title": "نسبة المصدر: وصف عزيز بسطرين، المرفوضات بأسبابها، وعزيز غير متاح لا يُنسب إليه شيء",
+      "category": "FIXTURE_GENERATION_PREVENTS_UI_ASSERTIONS",
+      "reason": "Fixture generation throws FIT_IMPOSSIBLE before the panel assertions/browser launch. First two tests explicitly expect automatic count reductions, conflicting with current owner constraints.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/aziz-panel.test.mjs:85:1",
+      "title": "المتصفح: اللوحة يسار المخطط عند 1280 وفوقه عند 390، بلا تمرير أفقي، وتباينها AA فاتحًا وداكنًا",
+      "category": "FIXTURE_GENERATION_PREVENTS_UI_ASSERTIONS",
+      "reason": "Fixture generation throws FIT_IMPOSSIBLE before the panel assertions/browser launch. First two tests explicitly expect automatic count reductions, conflicting with current owner constraints.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/generator-comply.test.mjs:42:46",
+      "title": "مطابقة من الأصل — 30×12.5 شارع 40 م (عمق البناء 4.75 م)، دور",
+      "category": "NATIVE_SHALLOW_ENVELOPE_CAPABILITY",
+      "reason": "Target programme area is smaller than available area, but bounded native search returns no plan; geometry capability needs investigation without relaxed gates.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 26.7 × 4.7 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/generator-comply.test.mjs:42:46",
+      "title": "مطابقة من الأصل — 30×12.5 زاوية 25 م و15 م (عمق البناء 5.75 م)، دور",
+      "category": "NATIVE_SHALLOW_ENVELOPE_CAPABILITY",
+      "reason": "Target programme area is smaller than available area, but bounded native search returns no plan; geometry capability needs investigation without relaxed gates.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 25.2 × 5.7 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/more-alternatives.test.mjs:29:1",
+      "title": "«توزيع مختلف» على جلسة مخفَّفة بالسلّم: تُستعاد درجات السلّم فيأتي نفاد صادق بأرقامه، لا «نفاد» من برنامج لا يتسع أصلًا",
+      "category": "FIXTURE_GENERATION_PREVENTS_ALTERNATIVE_ASSERTIONS",
+      "reason": "Initial full programme fails before exhaustion/diversity/fallback assertions. May be native capacity/search gap; do not assume the assertion itself is obsolete.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/more-alternatives.test.mjs:36:1",
+      "title": "طريق «توزيع مختلف» وطريق زر «تصميم آخر» يعطيان العدد نفسه لجلسة مخفَّفة (x15x25-f1-b6jmp)",
+      "category": "FIXTURE_GENERATION_PREVENTS_ALTERNATIVE_ASSERTIONS",
+      "reason": "Initial full programme fails before exhaustion/diversity/fallback assertions. May be native capacity/search gap; do not assume the assertion itself is obsolete.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 11.7 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/more-alternatives.test.mjs:43:3",
+      "title": "n12.5x25-f1-b3: النفاد المبكر يُعلن بالعدد الفعلي والسبب بالأرقام والخطوات المقيسة، والبوابات كما هي",
+      "category": "FIXTURE_GENERATION_PREVENTS_ALTERNATIVE_ASSERTIONS",
+      "reason": "Initial full programme fails before exhaustion/diversity/fallback assertions. May be native capacity/search gap; do not assume the assertion itself is obsolete.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/more-alternatives.test.mjs:43:3",
+      "title": "n12.5x30-f2-b4m: النفاد المبكر يُعلن بالعدد الفعلي والسبب بالأرقام والخطوات المقيسة، والبوابات كما هي",
+      "category": "FIXTURE_GENERATION_PREVENTS_ALTERNATIVE_ASSERTIONS",
+      "reason": "Initial full programme fails before exhaustion/diversity/fallback assertions. May be native capacity/search gap; do not assume the assertion itself is obsolete.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 25.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/more-alternatives.test.mjs:66:3",
+      "title": "n12.5x25-f1-b3: كل بديل معروض بلا مخالفات إلزامية أكثر من أفضل ما سبقه وبلا تكرار",
+      "category": "FIXTURE_GENERATION_PREVENTS_ALTERNATIVE_ASSERTIONS",
+      "reason": "Initial full programme fails before exhaustion/diversity/fallback assertions. May be native capacity/search gap; do not assume the assertion itself is obsolete.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-fallback.test.mjs:35:1",
+      "title": "n12.5x25-f2-b3w: الاحتياطي يأتي بعد العادية، موسوم بأرقامه الفعلية، ودرجته بجانب الأول",
+      "category": "LEGACY_HALL_RELAXATION_EXPECTATION",
+      "reason": "Test expects HALL_RELAX fallback with hall ratio up to 1:5/min width3.2 instead of native1:1.6/4.5. Do not lower gates to satisfy it.",
+      "firstError": "AssertionError [ERR_ASSERTION]: بديل احتياطي واحد"
+    },
+    {
+      "location": "tests/narrow-fallback.test.mjs:48:1",
+      "title": "البوابات تُطبَّق على الاحتياطي: لا مخالفات إلزامية أكثر من أفضل معروض، ولا تكرار بصري/هيكلي، ولا نمط مكرر",
+      "category": "FIXTURE_GENERATION_PREVENTS_ALTERNATIVE_ASSERTIONS",
+      "reason": "Initial full programme fails before exhaustion/diversity/fallback assertions. May be native capacity/search gap; do not assume the assertion itself is obsolete.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-fallback.test.mjs:76:1",
+      "title": "دور واحد 12.5×25: لا بديل احتياطي، والنفاد صادق ولا يدّعي بديلًا",
+      "category": "FIXTURE_GENERATION_PREVENTS_ALTERNATIVE_ASSERTIONS",
+      "reason": "Initial full programme fails before exhaustion/diversity/fallback assertions. May be native capacity/search gap; do not assume the assertion itself is obsolete.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:123:3",
+      "title": "الأرض 12.5×30 شارع: كل برنامج يُصمَّم (لا رفض) وبيان ما تغيّر يطابق المخطط",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 25.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:123:3",
+      "title": "الأرض 12.5×30 شارعان: كل برنامج يُصمَّم (لا رفض) وبيان ما تغيّر يطابق المخطط",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 8.7 × 25.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:123:3",
+      "title": "الأرض 30×12.5 شارع: كل برنامج يُصمَّم (لا رفض) وبيان ما تغيّر يطابق المخطط",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 26.7 × 7.7 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:123:3",
+      "title": "الأرض 30×12.5 شارعان: كل برنامج يُصمَّم (لا رفض) وبيان ما تغيّر يطابق المخطط",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 26.2 × 7.7 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:123:3",
+      "title": "الأرض 10×25: كل برنامج يُصمَّم (لا رفض) وبيان ما تغيّر يطابق المخطط",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:123:3",
+      "title": "الأرض 15×20: كل برنامج يُصمَّم (لا رفض) وبيان ما تغيّر يطابق المخطط",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 11.7 × 15.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:123:3",
+      "title": "الأرض 12×20: كل برنامج يُصمَّم (لا رفض) وبيان ما تغيّر يطابق المخطط",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 8.7 × 15.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:143:1",
+      "title": "strict يبقي السلوك الدقيق (رفض بلا تخفيف) للتشخيص؛ وبدونه يُصمَّم",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:168:1",
+      "title": "قرار العميل: «أعِد» يعيد البند ويخفّف غيره، و«أضف دورًا» يعيد التصميم بدورين، والبيان يتحدّث",
+      "category": "LEGACY_AUTO_FIT_OR_FIXTURE_FAILURE",
+      "reason": "Old tests expect every programme to be generated via automatic ladder reductions; explicit-decision test also needs a baseline fixture before the decision is applied. Separate valid geometry improvement from prohibited relaxation.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 8.7 × 25.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/narrow-land.test.mjs:201:1",
+      "title": "أرض دون حدّ المولّد: خطأ صريح بالأرقام لا تصميم مزعوم",
+      "category": "DIAGNOSTIC_MESSAGE_CONTRACT",
+      "reason": "Correct FIT_IMPOSSIBLE rejection occurs, but old assertion requires the literal phrase حدّ في المولّد; needs proven message-contract decision, not silent test rewrite.",
+      "firstError": "AssertionError [ERR_ASSERTION]: The validation function is expected to return \"true\". Received false"
+    },
+    {
+      "location": "tests/qa-cases.test.mjs:52:1",
+      "title": "الموقع في الحالة المتعارضة: يعيد بيان ما تغيّر (fit) ولا يخرج تصميم بلا بيان",
+      "category": "LEGACY_CONFLICT_AUTO_FIT_EXPECTATION",
+      "reason": "Conflicting-case fixture expects a generated fit/reduction report; current preserved client programme throws before those assertions. Keep conflict visible until an authorized alternative or native solution exists.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 11.7 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    },
+    {
+      "location": "tests/qa-cases.test.mjs:60:1",
+      "title": "D4 الموقع لا يخفض 6 غرف نوم بصمت: التخفيض يُعلن للعميل بسببه بالأرقام (قرار المالك: شفافية لا موافقة مسبقة)",
+      "category": "LEGACY_CONFLICT_AUTO_FIT_EXPECTATION",
+      "reason": "Conflicting-case fixture expects a generated fit/reduction report; current preserved client programme throws before those assertions. Keep conflict visible until an authorized alternative or native solution exists.",
+      "firstError": "Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء."
+    }
+  ],
+  "skips": [
+    "﹣ نصوص الصفحة الرئيسية والأدوات مقروءة في كل طور من الدورة (خطوة 0.04) (625.196236ms) # تعذّر تشغيل Chromium",
+    "﹣ زر إيقاف الحركة على الجوال زر صغير لا عمود يحجب الصفحة (571.144094ms) # تعذّر تشغيل المتصفح",
+    "﹣ تباين نصوص صفحة التصميم >= AA في النهار والليل (ساعة مثبّتة) (5718.357209ms) # تعذّر تشغيل Chromium",
+    "﹣ تباين النص في صفحة التصميم >= AA بكل مكوناتها، والأزرار العائمة لا تغطي بطاقة المراجعة (1.244717ms) # Playwright غير متاح في هذه البيئة",
+    "﹣ المتصفح (390 و1280): قفل، تعديل يمس مقفلًا، موافقة/رفض صريحان، أهداف 44px، بلا تمرير أفقي (1.291657ms) # Playwright غير متاح",
+    "﹣ متصفح: بطاقة «حزمة المهندس» أعلى المخرجات — الزر ينزّل ZIP صالحًا، وExcel منفردًا، وتعمل على الجوال (1.757895ms) # Playwright غير متاح في هذه البيئة",
+    "﹣ جوال 390×844: صفحة العرض ثلاثي الأبعاد بلا تجاوز أفقي، المحددات ≥44px، الخط ≥16/14، والعرض خفيف افتراضيًا (5.100399ms) # Playwright/Chromium غير متوفر",
+    "﹣ جوال 360×740: صفحة العرض ثلاثي الأبعاد بلا تجاوز أفقي، المحددات ≥44px، الخط ≥16/14، والعرض خفيف افتراضيًا (0.179635ms) # Playwright/Chromium غير متوفر",
+    "﹣ جوال: لوحة المشي تظهر في التجوّل بأزرار ≥48px وتحرّك المشاهد، ولا تظهر في المدار (0.113657ms) # Playwright/Chromium غير متوفر",
+    "﹣ جوال 390×844: المرسم لا يتجاوز عرض الشاشة وأزرار شريطه ≥44px (0.180417ms) # Playwright/Chromium غير متوفر",
+    "﹣ جوال 360×740: المرسم لا يتجاوز عرض الشاشة وأزرار شريطه ≥44px (0.162119ms) # Playwright/Chromium غير متوفر",
+    "﹣ الصفحة الرئيسية والمخرجات على جوال بلا تجاوز أفقي (0.120318ms) # Playwright/Chromium غير متوفر",
+    "﹣ context menu offers wall split and opening delete on a small viewport (812.331188ms) # Chromium unavailable",
+    "﹣ الدرس يعمل بنقرات حقيقية على الحاسوب والجوال ولا يمسّ المشروع المحفوظ (324.599885ms) # تعذّر تشغيل Chromium"
+  ],
+  "todos": [
+    "D1 narrow one-floor native generation",
+    "D5 successful independently validated diagnosis option",
+    "D8 reference upper stair reach seed",
+    "D7 native polygon schema validity; existing inset regression has separate passing evidence"
+  ],
+  "classificationRule": "Historical old contract does not mean safe to delete. No expectations modified. No new regression can be proven without a clean matched baseline replay."
+}
