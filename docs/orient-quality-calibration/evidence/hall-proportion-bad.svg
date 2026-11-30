@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1188" width="420mm" height="297mm" direction="rtl" font-family='IBM Plex Sans Arabic, Tahoma, Noto Sans Arabic, Arial, sans-serif' class="plan-sheet" data-revision="c6e8f6c8a50f6c91cb3775c84d2896a194d0bc9c0841d573986e60aab17f2125" data-level="L1" data-plan-frame="656,934,53.333333333333336" data-sheet="A3" data-scale="75">
+<title>معايرة تناسب الصالة — الدور الأرضي — مسقط معماري 1:75</title>
+<defs><pattern id="ps8-hatch" patternUnits="userSpaceOnUse" width="4.8" height="4.8" patternTransform="rotate(45)"><rect width="4.8" height="4.8" fill="#cbbba6"/><line x1="0" y1="0" x2="0" y2="4.8" stroke="#2b211b" stroke-width="0.7"/></pattern><filter id="ps8-shadow" x="-10%" y="-10%" width="125%" height="125%"><feGaussianBlur in="SourceAlpha" stdDeviation="4.4"/><feOffset dx="5.6" dy="6.4"/><feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="ps8-fl-tile" patternUnits="userSpaceOnUse" width="32" height="32"><path d="M0 0H32M0 0V32" fill="none" stroke="#2b211b" stroke-opacity="0.13" stroke-width="1"/></pattern><pattern id="ps8-fl-wood" patternUnits="userSpaceOnUse" width="128" height="16"><path d="M0 0H128" fill="none" stroke="#2b211b" stroke-opacity="0.09" stroke-width="1"/></pattern><pattern id="ps8-fl-marble" patternUnits="userSpaceOnUse" width="64" height="64"><path d="M0 0H64M0 0V64" fill="none" stroke="#2b211b" stroke-opacity="0.08" stroke-width="1"/></pattern></defs>
+<rect width="1680" height="1188" fill="#fbf8f2"/>
+<rect x="1392" y="40" width="248" height="1108" fill="#f4ede4"/>
+<rect x="40" y="40" width="1600" height="1108" fill="none" stroke="#2b211b" stroke-width="2.8"/>
+<rect x="46" y="46" width="1588" height="1096" fill="none" stroke="#a97142" stroke-width="0.7"/>
+<line x1="1392" y1="40" x2="1392" y2="1148" stroke="#2b211b" stroke-width="2.8"/>
+<path d="M32 40 h-16 M40 32 v-16" stroke="#a97142" stroke-width="0.7" fill="none"/>
+<path d="M1648 40 h16 M1640 32 v-16" stroke="#a97142" stroke-width="0.7" fill="none"/>
+<path d="M32 1148 h-16 M40 1156 v16" stroke="#a97142" stroke-width="0.7" fill="none"/>
+<path d="M1648 1148 h16 M1640 1156 v16" stroke="#a97142" stroke-width="0.7" fill="none"/>
+<g class="corner-star" fill="#fbf8f2" stroke="#a97142" stroke-width="0.7"><rect x="41.2" y="41.2" width="9.6" height="9.6"/><rect x="41.2" y="41.2" width="9.6" height="9.6" transform="rotate(45 46 46)"/><circle cx="46" cy="46" r="1.5" fill="#a97142" stroke="none"/></g>
+<g class="corner-star" fill="#fbf8f2" stroke="#a97142" stroke-width="0.7"><rect x="41.2" y="1137.2" width="9.6" height="9.6"/><rect x="41.2" y="1137.2" width="9.6" height="9.6" transform="rotate(45 46 1142)"/><circle cx="46" cy="1142" r="1.5" fill="#a97142" stroke="none"/></g>
+<g class="corner-star" fill="#fbf8f2" stroke="#a97142" stroke-width="0.7"><rect x="1381.2" y="41.2" width="9.6" height="9.6"/><rect x="1381.2" y="41.2" width="9.6" height="9.6" transform="rotate(45 1386 46)"/><circle cx="1386" cy="46" r="1.5" fill="#a97142" stroke="none"/></g>
+<g class="corner-star" fill="#fbf8f2" stroke="#a97142" stroke-width="0.7"><rect x="1381.2" y="1137.2" width="9.6" height="9.6"/><rect x="1381.2" y="1137.2" width="9.6" height="9.6" transform="rotate(45 1386 1142)"/><circle cx="1386" cy="1142" r="1.5" fill="#a97142" stroke="none"/></g>
+<g class="floors"><polygon points="821.3,288.7 650.7,288.7 650.7,939.3 821.3,939.3" fill="#fbf8f2" stroke="none" filter="url(#ps8-shadow)"/><polygon points="661.3,928.7 810.7,928.7 810.7,299.3 661.3,299.3" fill="#f3ecdf" stroke="none" data-room-id="r1" data-room-type="living"/><polygon points="661.3,928.7 810.7,928.7 810.7,299.3 661.3,299.3" fill="url(#ps8-fl-marble)" stroke="none" class="floor-pattern"/></g>
+<g class="walls"><polygon points="650.7,928.7 821.3,928.7 821.3,939.3 650.7,939.3" data-wall-id="w1" fill="#2b211b" stroke="#2b211b" stroke-width="2.8" stroke-linejoin="miter"/><polygon points="810.7,939.3 810.7,288.7 821.3,288.7 821.3,939.3" data-wall-id="w2" fill="#2b211b" stroke="#2b211b" stroke-width="2.8" stroke-linejoin="miter"/><polygon points="821.3,299.3 650.7,299.3 650.7,288.7 821.3,288.7" data-wall-id="w3" fill="#2b211b" stroke="#2b211b" stroke-width="2.8" stroke-linejoin="miter"/><polygon points="661.3,288.7 661.3,939.3 650.7,939.3 650.7,288.7" data-wall-id="w4" fill="#2b211b" stroke="#2b211b" stroke-width="2.8" stroke-linejoin="miter"/></g>
+<g class="openings"></g>
+<g class="labels"><text x="736" y="604.5" font-size="12.8" font-weight="700" fill="#2b211b" text-anchor="middle" stroke="#fbf8f2" stroke-width="3" paint-order="stroke">صالة المعيشة</text><text x="736" y="620.5" font-size="9.2" font-weight="400" fill="#2b211b" text-anchor="middle" stroke="#fbf8f2" stroke-width="3" paint-order="stroke">11.80 × 2.80</text><text x="736" y="632" font-size="9.2" font-weight="400" fill="#2b211b" text-anchor="middle" stroke="#fbf8f2" stroke-width="3" paint-order="stroke">33.04 م²</text></g>
+<g class="dims"><line x1="656" y1="256.7" x2="816" y2="256.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="656" y1="282.7" x2="656" y2="248.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="651.2" y1="261.5" x2="660.8" y2="251.9" stroke="#6b5c50" stroke-width="1.4"/><line x1="816" y1="282.7" x2="816" y2="248.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="811.2" y1="261.5" x2="820.8" y2="251.9" stroke="#6b5c50" stroke-width="1.4"/><text x="736" y="251.7" font-size="9.2" font-weight="400" fill="#6b5c50" text-anchor="middle">3.00</text><line x1="650.7" y1="228.7" x2="821.3" y2="228.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="650.7" y1="282.7" x2="650.7" y2="220.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="645.9" y1="233.5" x2="655.5" y2="223.9" stroke="#6b5c50" stroke-width="1.4"/><line x1="821.3" y1="282.7" x2="821.3" y2="220.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="816.5" y1="233.5" x2="826.1" y2="223.9" stroke="#6b5c50" stroke-width="1.4"/><text x="736" y="223.7" font-size="9.2" font-weight="400" fill="#6b5c50" text-anchor="middle">3.20</text><line x1="853.3" y1="934" x2="853.3" y2="294" stroke="#6b5c50" stroke-width="0.7"/><line x1="827.3" y1="934" x2="861.3" y2="934" stroke="#6b5c50" stroke-width="0.7"/><line x1="848.5" y1="938.8" x2="858.1" y2="929.2" stroke="#6b5c50" stroke-width="1.4"/><line x1="827.3" y1="294" x2="861.3" y2="294" stroke="#6b5c50" stroke-width="0.7"/><line x1="848.5" y1="298.8" x2="858.1" y2="289.2" stroke="#6b5c50" stroke-width="1.4"/><text x="864.8" y="614" font-size="9.2" font-weight="400" fill="#6b5c50" text-anchor="middle" transform="rotate(-90 864.8 614)">12.00</text><line x1="881.3" y1="939.3" x2="881.3" y2="288.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="656.7" y1="939.3" x2="889.3" y2="939.3" stroke="#6b5c50" stroke-width="0.7"/><line x1="876.5" y1="944.1" x2="886.1" y2="934.5" stroke="#6b5c50" stroke-width="1.4"/><line x1="827.3" y1="288.7" x2="889.3" y2="288.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="876.5" y1="293.5" x2="886.1" y2="283.9" stroke="#6b5c50" stroke-width="1.4"/><text x="892.8" y="614" font-size="9.2" font-weight="400" fill="#6b5c50" text-anchor="middle" transform="rotate(-90 892.8 614)">12.20</text><line x1="656" y1="971.3" x2="816" y2="971.3" stroke="#6b5c50" stroke-width="0.7"/><line x1="656" y1="945.3" x2="656" y2="979.3" stroke="#6b5c50" stroke-width="0.7"/><line x1="651.2" y1="976.1" x2="660.8" y2="966.5" stroke="#6b5c50" stroke-width="1.4"/><line x1="816" y1="945.3" x2="816" y2="979.3" stroke="#6b5c50" stroke-width="0.7"/><line x1="811.2" y1="976.1" x2="820.8" y2="966.5" stroke="#6b5c50" stroke-width="1.4"/><text x="736" y="982.8" font-size="9.2" font-weight="400" fill="#6b5c50" text-anchor="middle">3.00</text><line x1="650.7" y1="999.3" x2="821.3" y2="999.3" stroke="#6b5c50" stroke-width="0.7"/><line x1="650.7" y1="294.7" x2="650.7" y2="1007.3" stroke="#6b5c50" stroke-width="0.7"/><line x1="645.9" y1="1004.1" x2="655.5" y2="994.5" stroke="#6b5c50" stroke-width="1.4"/><line x1="821.3" y1="294.7" x2="821.3" y2="1007.3" stroke="#6b5c50" stroke-width="0.7"/><line x1="816.5" y1="1004.1" x2="826.1" y2="994.5" stroke="#6b5c50" stroke-width="1.4"/><text x="736" y="1010.8" font-size="9.2" font-weight="400" fill="#6b5c50" text-anchor="middle">3.20</text><line x1="618.7" y1="934" x2="618.7" y2="294" stroke="#6b5c50" stroke-width="0.7"/><line x1="644.7" y1="934" x2="610.7" y2="934" stroke="#6b5c50" stroke-width="0.7"/><line x1="613.9" y1="938.8" x2="623.5" y2="929.2" stroke="#6b5c50" stroke-width="1.4"/><line x1="644.7" y1="294" x2="610.7" y2="294" stroke="#6b5c50" stroke-width="0.7"/><line x1="613.9" y1="298.8" x2="623.5" y2="289.2" stroke="#6b5c50" stroke-width="1.4"/><text x="615.1" y="614" font-size="9.2" font-weight="400" fill="#6b5c50" text-anchor="middle" transform="rotate(-90 615.1 614)">12.00</text><line x1="590.7" y1="939.3" x2="590.7" y2="288.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="644.7" y1="939.3" x2="582.7" y2="939.3" stroke="#6b5c50" stroke-width="0.7"/><line x1="585.9" y1="944.1" x2="595.5" y2="934.5" stroke="#6b5c50" stroke-width="1.4"/><line x1="815.3" y1="288.7" x2="582.7" y2="288.7" stroke="#6b5c50" stroke-width="0.7"/><line x1="585.9" y1="293.5" x2="595.5" y2="283.9" stroke="#6b5c50" stroke-width="1.4"/><text x="587.1" y="614" font-size="9.2" font-weight="400" fill="#6b5c50" text-anchor="middle" transform="rotate(-90 587.1 614)">12.20</text></g>
+<g class="axes"><line x1="656" y1="205.5" x2="656" y2="1007.3" stroke="#8a5a33" stroke-width="0.7" stroke-dasharray="16 4 2.4 4"/><circle cx="656" cy="192.7" r="12.8" fill="#fbf8f2" stroke="#8a5a33" stroke-width="1.4"/><text x="656" y="196.7" font-size="11.2" font-weight="700" fill="#8a5a33" text-anchor="middle">1</text><line x1="816" y1="205.5" x2="816" y2="1007.3" stroke="#8a5a33" stroke-width="0.7" stroke-dasharray="16 4 2.4 4"/><circle cx="816" cy="192.7" r="12.8" fill="#fbf8f2" stroke="#8a5a33" stroke-width="1.4"/><text x="816" y="196.7" font-size="11.2" font-weight="700" fill="#8a5a33" text-anchor="middle">2</text><line x1="567.5" y1="934" x2="889.3" y2="934" stroke="#8a5a33" stroke-width="0.7" stroke-dasharray="16 4 2.4 4"/><circle cx="554.7" cy="934" r="12.8" fill="#fbf8f2" stroke="#8a5a33" stroke-width="1.4"/><text x="554.7" y="938" font-size="11.2" font-weight="700" fill="#8a5a33" text-anchor="middle">A</text><line x1="567.5" y1="294" x2="889.3" y2="294" stroke="#8a5a33" stroke-width="0.7" stroke-dasharray="16 4 2.4 4"/><circle cx="554.7" cy="294" r="12.8" fill="#fbf8f2" stroke="#8a5a33" stroke-width="1.4"/><text x="554.7" y="298" font-size="11.2" font-weight="700" fill="#8a5a33" text-anchor="middle">B</text></g>
+<rect x="1392" y="40" width="248" height="76" fill="#2b211b"/>
+<rect x="1392" y="116" width="248" height="2.8" fill="#a97142"/>
+<g class="mizan-mark"><rect x="1584" y="56" width="44" height="44" rx="9.7" fill="none" stroke="#d4a77c" stroke-width="2.6"/><text x="1606" y="86.8" font-size="27.3" font-weight="700" fill="#d4a77c" text-anchor="middle">م</text></g>
+<text x="1572" y="76.8" font-size="18.4" font-weight="700" fill="#fbf8f2" text-anchor="start">الميزان الهندسي</text>
+<text x="1572" y="96" font-size="7.6" font-weight="400" fill="#d4a77c" text-anchor="start">AL MIZAN AL HANDASI · نحو منزلك</text>
+<text x="1628" y="136.4" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">عنوان اللوحة</text>
+<text x="1628" y="158.8" font-size="14.8" font-weight="700" fill="#2b211b" text-anchor="start">مسقط معماري — الدور</text>
+<text x="1628" y="178.8" font-size="14.8" font-weight="700" fill="#2b211b" text-anchor="start">الأرضي</text>
+<rect x="1572" y="185.2" width="56" height="3.2" fill="#a97142"/>
+<text x="1628" y="206.8" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">المشروع</text>
+<text x="1628" y="220.8" font-size="13.2" font-weight="600" fill="#2b211b" text-anchor="start">معايرة تناسب الصالة</text>
+<line x1="1404" y1="228.4" x2="1628" y2="228.4" stroke="#d9cdbb" stroke-width="0.7"/>
+<text x="1628" y="239.2" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">المالك</text>
+<text x="1628" y="253.2" font-size="10.4" font-weight="600" fill="#2b211b" text-anchor="start">غير مُدخل</text>
+<line x1="1404" y1="257.6" x2="1628" y2="257.6" stroke="#d9cdbb" stroke-width="0.7"/>
+<text x="1628" y="268.4" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">الأرض</text>
+<text x="1628" y="282.4" font-size="10.4" font-weight="600" fill="#2b211b" text-anchor="start">غير محددة</text>
+<line x1="1404" y1="286.8" x2="1628" y2="286.8" stroke="#d9cdbb" stroke-width="0.7"/>
+<text x="1628" y="297.6" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">الدور / المنسوب</text>
+<text x="1628" y="311.6" font-size="10.4" font-weight="600" fill="#2b211b" text-anchor="start">الدور الأرضي · +0.00</text>
+<line x1="1404" y1="316" x2="1628" y2="316" stroke="#d9cdbb" stroke-width="0.7"/>
+<text x="1628" y="326.8" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">المقياس عند الطباعة على A3</text>
+<text x="1628" y="340.8" font-size="10.4" font-weight="600" fill="#2b211b" text-anchor="start">1:75</text>
+<line x1="1404" y1="345.2" x2="1628" y2="345.2" stroke="#d9cdbb" stroke-width="0.7"/>
+<text x="1628" y="356" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">رقم اللوحة · التاريخ</text>
+<text x="1628" y="370" font-size="10.4" font-weight="600" fill="#2b211b" text-anchor="start">A-01 · </text>
+<line x1="1404" y1="374.4" x2="1628" y2="374.4" stroke="#d9cdbb" stroke-width="0.7"/>
+<text x="1628" y="385.2" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">بصمة الهندسة</text>
+<text x="1628" y="399.2" font-size="10.4" font-weight="600" fill="#2b211b" text-anchor="start">—</text>
+<line x1="1404" y1="403.6" x2="1628" y2="403.6" stroke="#d9cdbb" stroke-width="0.7"/>
+<text x="1628" y="414.4" font-size="7.2" font-weight="600" fill="#8a5a33" text-anchor="start">إعداد</text>
+<text x="1628" y="428.4" font-size="10.4" font-weight="600" fill="#2b211b" text-anchor="start">الميزان الهندسي — تصميم أولي</text>
+<line x1="1404" y1="432.8" x2="1628" y2="432.8" stroke="#d9cdbb" stroke-width="0.7"/>
+<rect x="1621.6" y="444.4" width="6.4" height="6.4" fill="#a97142"/>
+<text x="1616" y="451.2" font-size="10" font-weight="700" fill="#2b211b" text-anchor="start">مفتاح الرموز</text>
+<g transform="translate(1598 460.8)"><rect x="0" y="0" width="28" height="12" fill="#2b211b"/></g>
+<text x="1588" y="471.2" font-size="7.8" font-weight="400" fill="#2b211b" text-anchor="start">جدار خارجي 20 سم</text>
+<g transform="translate(1598 478.4)"><line x1="4" y1="12" x2="4" y2="-4" stroke="#2b211b" stroke-width="1.4"/><path d="M4 -4 A16 16 0 0 1 20 12" fill="none" stroke="#2b211b" stroke-width="0.7"/></g>
+<text x="1588" y="488.8" font-size="7.8" font-weight="400" fill="#2b211b" text-anchor="start">باب مع قوس الفتح</text>
+<g transform="translate(1598 496)"><line x1="0" y1="4" x2="28" y2="4" stroke="#2b211b" stroke-width="0.7"/><line x1="0" y1="8.8" x2="28" y2="8.8" stroke="#2b211b" stroke-width="0.7"/></g>
+<text x="1588" y="506.4" font-size="7.8" font-weight="400" fill="#2b211b" text-anchor="start">نافذة (خط مزدوج)</text>
+<g transform="translate(1598 513.6)"><circle cx="14" cy="6.4" r="6" fill="#fbf8f2" stroke="#2b211b" stroke-width="1.4"/><text x="14" y="9.2" font-size="7.2" text-anchor="middle" font-weight="700">A</text></g>
+<text x="1588" y="524" font-size="7.8" font-weight="400" fill="#2b211b" text-anchor="start">محور (من محيط المبنى)</text>
+<g transform="translate(1598 531.2)"><line x1="0" y1="6.4" x2="28" y2="6.4" stroke="#2b211b" stroke-width="0.7"/><line x1="2" y1="9.6" x2="6" y2="3.2" stroke="#2b211b" stroke-width="1.4"/><line x1="22" y1="9.6" x2="26" y2="3.2" stroke="#2b211b" stroke-width="1.4"/></g>
+<text x="1588" y="541.6" font-size="7.8" font-weight="400" fill="#2b211b" text-anchor="start">بُعد بالمتر (الفتحات / الجدران / الإجمالي)</text>
+<line x1="1404" y1="554.8" x2="1628" y2="554.8" stroke="#d9cdbb" stroke-width="0.7"/>
+<g class="north" transform="rotate(0 1602 600.8)"><circle cx="1602" cy="600.8" r="24" fill="#fbf8f2" stroke="#2b211b" stroke-width="1.4"/><circle cx="1602" cy="600.8" r="19.2" fill="none" stroke="#a97142" stroke-width="0.7"/><path d="M1602 578.7 L1610.2 612.8 L1602 606.1 Z" fill="#2b211b"/><path d="M1602 578.7 L1593.8 612.8 L1602 606.1 Z" fill="#fbf8f2" stroke="#2b211b" stroke-width="0.7" stroke-linejoin="round"/><text x="1602" y="571.5" font-size="12" font-weight="700" fill="#a97142" text-anchor="middle">ش</text></g>
+<rect x="1404" y="598.8" width="53.3" height="4.4" fill="#2b211b" stroke="#2b211b" stroke-width="0.7"/>
+<rect x="1404" y="603.2" width="53.3" height="4.4" fill="#fbf8f2" stroke="#2b211b" stroke-width="0.7"/>
+<text x="1404" y="594.8" font-size="7.2" font-weight="400" fill="#6b5c50" text-anchor="middle">0</text>
+<rect x="1457.3" y="598.8" width="53.3" height="4.4" fill="#fbf8f2" stroke="#2b211b" stroke-width="0.7"/>
+<rect x="1457.3" y="603.2" width="53.3" height="4.4" fill="#2b211b" stroke="#2b211b" stroke-width="0.7"/>
+<text x="1457.3" y="594.8" font-size="7.2" font-weight="400" fill="#6b5c50" text-anchor="middle">1</text>
+<text x="1510.7" y="594.8" font-size="7.2" font-weight="400" fill="#6b5c50" text-anchor="middle">2 م</text>
+<text x="1404" y="624.8" font-size="6.8" font-weight="400" fill="#6b5c50" text-anchor="end">مقياس خطي بالمتر</text>
+<rect x="1392" y="1052" width="248" height="96" fill="#fbf8f2"/>
+<line x1="1392" y1="1052" x2="1640" y2="1052" stroke="#2b211b" stroke-width="1.4"/>
+<rect x="1532" y="1064" width="96" height="72" rx="4.8" fill="#2b211b"/>
+<text x="1580" y="1081.6" font-size="7.6" font-weight="400" fill="#d4a77c" text-anchor="middle">لوحة</text>
+<text x="1580" y="1116" font-size="24.8" font-weight="700" fill="#fbf8f2" text-anchor="middle" direction="ltr" class="sheet-no">A-01</text>
+<rect x="1404" y="1064" width="116" height="72" rx="4.8" fill="none" stroke="#a97142" stroke-width="1.4" stroke-dasharray="6.4 3.2"/>
+<text x="1462" y="1090.4" font-size="12.8" font-weight="700" fill="#8a5a33" text-anchor="middle">مخطط مبدئي</text>
+<text x="1462" y="1106.4" font-size="8.4" font-weight="400" fill="#8a5a33" text-anchor="middle">ليس للترخيص أو التنفيذ</text>
+<text x="1462" y="1124" font-size="7.6" font-weight="600" fill="#6b5c50" text-anchor="middle">يلزم اعتماد مهندس مرخّص</text>
+<line x1="1404" y1="638.8" x2="1628" y2="638.8" stroke="#d9cdbb" stroke-width="0.7"/>
+<rect x="1621.6" y="648.4" width="6.4" height="6.4" fill="#a97142"/>
+<text x="1616" y="655.2" font-size="10" font-weight="700" fill="#2b211b" text-anchor="start">ملاحظات</text>
+<text x="1628" y="675.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">• الأبعاد بالمتر والمساحات صافية</text>
+<text x="1628" y="687.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">داخل الجدران.</text>
+<text x="1628" y="699.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">• تسلسل الأبعاد: فتحات، ثم محاور</text>
+<text x="1628" y="711.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">الجدران، ثم الإجمالي.</text>
+<text x="1628" y="723.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">• نوع الجدار (حامل/قاطع) افتراض:</text>
+<text x="1628" y="735.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">الجدران بلوك غير حامل.</text>
+<text x="1628" y="747.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">• ألوان الأرضيات للتمييز بين أنواع</text>
+<text x="1628" y="759.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">الفراغات فقط.</text>
+<text x="1628" y="771.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">• مخطط أولي للتصميم والتسعير؛ ليس</text>
+<text x="1628" y="783.2" font-size="7.4" font-weight="400" fill="#6b5c50" text-anchor="start">مخططًا معتمدًا للترخيص أو التنفيذ.</text>
+</svg>

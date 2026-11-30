@@ -1,0 +1,215 @@
+{
+  "schema": "orient-quality-calibration/1",
+  "scope": "CONTROLLED_NATIVE_MEASUREMENT_PAIRS",
+  "independentArchitecturalReview": false,
+  "compositeLuxuryScore": null,
+  "affectsMizanScore": false,
+  "engineeringApproval": false,
+  "counts": {
+    "pairs": 9,
+    "discriminates": 7,
+    "expectedUnknown": 2,
+    "investigate": 0,
+    "unknown": 0
+  },
+  "results": [
+    {
+      "id": "functional-furnishing-removal",
+      "axis": "furnishing",
+      "expected": "higher",
+      "status": "DISCRIMINATES",
+      "good": 100,
+      "bad": 0,
+      "delta": 100,
+      "meaning": "وجود الأثاث الوظيفي الملائم؛ لا يثبت فراغ الحركة الكامل.",
+      "documents": [
+        {
+          "sha256": "1c3ef49eda1560a226771e0fba3f703fb137acb25e3fe454a12783b162c699a3",
+          "geometryId": "15d2aae22f33500b"
+        },
+        {
+          "sha256": "1e9ba02a77035b5acce1a829b241fb992157409177c1765b4b95296833cd14e5",
+          "geometryId": "cee74066c7e255ad"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    },
+    {
+      "id": "furniture-collision",
+      "axis": "furnishing",
+      "expected": "higher",
+      "status": "DISCRIMINATES",
+      "good": 100,
+      "bad": 75,
+      "delta": 25,
+      "meaning": "سريران متطابقان مكانيًا في غرفة واحدة؛ يجب أن يفقد الفراغ أهلية التأثيث.",
+      "documents": [
+        {
+          "sha256": "1c3ef49eda1560a226771e0fba3f703fb137acb25e3fe454a12783b162c699a3",
+          "geometryId": "15d2aae22f33500b"
+        },
+        {
+          "sha256": "84d9184aaf5d643bbef98d02bee85eca911c3032e9132ea83a444c5a24f14db1",
+          "geometryId": "bb0a8229dd4b72ad"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    },
+    {
+      "id": "direct-guest-bedroom-door",
+      "axis": "guest-privacy",
+      "expected": "lower",
+      "status": "DISCRIMINATES",
+      "good": 0,
+      "bad": 1,
+      "delta": -1,
+      "meaning": "عدد الأبواب المباشرة إلى النوم؛ لا يثبت استقلال مسارات الضيافة الكامل.",
+      "documents": [
+        {
+          "sha256": "e96e745906d9f8701d744b9d81c3ddd4c1fa52e5a683543dac460622e4804b88",
+          "geometryId": "ff67d56e7ed7a58f"
+        },
+        {
+          "sha256": "2341244871fd3c19d9bd5ba6d50ee3e1a597b8afc526236c609ff6adc9591236",
+          "geometryId": "530c49234a1c65b2"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    },
+    {
+      "id": "hall-proportion",
+      "axis": "hall-aspect",
+      "expected": "lower",
+      "status": "DISCRIMINATES",
+      "good": 1,
+      "bad": 4.21,
+      "delta": -3.21,
+      "meaning": "صالة مربعة مقابل شريطية بغلاف اسمي متساوي المساحة؛ يعتمد القياس على الصافي.",
+      "documents": [
+        {
+          "sha256": "1eac22626f287256f2b769981639f6d4b9ee51403fcfa04e0d0a4a01683f03b8",
+          "geometryId": "3a69f2ff3831b66a"
+        },
+        {
+          "sha256": "c6e8f6c8a50f6c91cb3775c84d2896a194d0bc9c0841d573986e60aab17f2125",
+          "geometryId": "6ad40c5c0d05f0f2"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    },
+    {
+      "id": "hall-clear-width",
+      "axis": "hall-width",
+      "expected": "higher",
+      "status": "DISCRIMINATES",
+      "good": 5.8,
+      "bad": 2.8,
+      "delta": 3,
+      "meaning": "العرض الصافي الفعلي، وليس المساحة وحدها.",
+      "documents": [
+        {
+          "sha256": "1eac22626f287256f2b769981639f6d4b9ee51403fcfa04e0d0a4a01683f03b8",
+          "geometryId": "3a69f2ff3831b66a"
+        },
+        {
+          "sha256": "c6e8f6c8a50f6c91cb3775c84d2896a194d0bc9c0841d573986e60aab17f2125",
+          "geometryId": "6ad40c5c0d05f0f2"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    },
+    {
+      "id": "food-service-distance",
+      "axis": "service-route",
+      "expected": "lower",
+      "status": "DISCRIMINATES",
+      "good": 4,
+      "bad": 8,
+      "delta": -4,
+      "meaning": "المسار الأصلي عبر الأبواب، بين نقاط داخل الفراغات، دون محاكاة الجسم والأثاث.",
+      "documents": [
+        {
+          "sha256": "741a9c101b0ad28b65fcb6010db007a4271211cbc3447b3f9f156589aee0277b",
+          "geometryId": "3226d7d9e7a294d2"
+        },
+        {
+          "sha256": "ef7b3f8e1ca112f874c65fc5b6d7c59354edf294136e9fc9394a9dfe88d53764",
+          "geometryId": "cf115f52370e4844"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    },
+    {
+      "id": "living-glass-quantity",
+      "axis": "living-glass",
+      "expected": "higher",
+      "status": "DISCRIMINATES",
+      "good": 3.3000000000000003,
+      "bad": 0,
+      "delta": 3.3000000000000003,
+      "meaning": "استجابة حساس مساحة الزجاج فقط؛ ليست أفضلية ضوئية أو حرارية ولا محور Pareto.",
+      "documents": [
+        {
+          "sha256": "1c3ef49eda1560a226771e0fba3f703fb137acb25e3fe454a12783b162c699a3",
+          "geometryId": "15d2aae22f33500b"
+        },
+        {
+          "sha256": "683371643f169fb5c3c0aa6be045c0582e251072e6b096db3ed8f6307c94a43b",
+          "geometryId": "1b258f233436ece5"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    },
+    {
+      "id": "concave-hall-unknown",
+      "axis": "hall-aspect",
+      "expected": "unknown",
+      "status": "EXPECTED_UNKNOWN",
+      "good": null,
+      "bad": null,
+      "delta": null,
+      "meaning": "لا تُمنح نسبة ملاءمة مستطيلة لصالة L غير مستطيلة.",
+      "documents": [
+        {
+          "sha256": "6a0e090b6c8f1a287214aaa4c660cc4b7535af9beaec423993f54fb66db20409",
+          "geometryId": "b51cf30308f4d7c7"
+        },
+        {
+          "sha256": "6a0e090b6c8f1a287214aaa4c660cc4b7535af9beaec423993f54fb66db20409",
+          "geometryId": "b51cf30308f4d7c7"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    },
+    {
+      "id": "missing-service-route-unknown",
+      "axis": "service-route",
+      "expected": "unknown",
+      "status": "EXPECTED_UNKNOWN",
+      "good": null,
+      "bad": null,
+      "delta": null,
+      "meaning": "المثال الأصلي لا يملك غرفة طعام موثقة؛ لا يُخترع مسار.",
+      "documents": [
+        {
+          "sha256": "1c3ef49eda1560a226771e0fba3f703fb137acb25e3fe454a12783b162c699a3",
+          "geometryId": "15d2aae22f33500b"
+        },
+        {
+          "sha256": "1e9ba02a77035b5acce1a829b241fb992157409177c1765b4b95296833cd14e5",
+          "geometryId": "cee74066c7e255ad"
+        }
+      ],
+      "affectsMizanScore": false,
+      "engineeringApproval": false
+    }
+  ]
+}
