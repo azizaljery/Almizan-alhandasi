@@ -18,3 +18,12 @@ test('a measured gain with other checks preserved passes the regression guard',(
   const after=baseline.map(n=>({...n,status:'PASS'}));
   assert.equal(refinementRegression(assessment(baseline),assessment(after),'same-brief').accepted,true);
 });
+test('dropping a mandatory finding or losing its measurement cannot improve coverage',()=>{
+ const before=assessment(baseline),after=assessment(baseline);
+ before.coverage.checks=[{id:'closure',status:'FAIL'}];
+ for(const checks of [[],[{id:'closure',status:'UNKNOWN'}]]) {
+  after.coverage.checks=checks;
+  const result=refinementRegression(before,after,'same-brief');
+  assert.equal(result.accepted,false);assert.deepEqual(result.lostMandatory,['closure']);
+ }
+});

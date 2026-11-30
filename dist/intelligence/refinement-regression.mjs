@@ -15,6 +15,10 @@ export function refinementRegression(before, after, contextId) {
   const next = new Map(after.critic.notes.map(note => [note.area + '|' + note.id, note]));
   const lostChecks = before.critic.notes.filter(note => note.status === 'PASS' &&
     next.get(note.area + '|' + note.id)?.status !== 'PASS').map(note => note.area + '|' + note.id);
-  return { ...regression, lostChecks,
-    accepted: regression.status === 'NO_DETECTED_REGRESSION' && lostChecks.length === 0 };
+  const mandatory = new Map((after.coverage.checks || []).map(check => [check.id, check.status]));
+  const lostMandatory = (before.coverage.checks || []).filter(check => !mandatory.has(check.id) ||
+    (check.status === 'PASS' && mandatory.get(check.id) !== 'PASS') ||
+    (check.status === 'FAIL' && mandatory.get(check.id) === 'UNKNOWN')).map(check => check.id);
+  return { ...regression, lostChecks, lostMandatory,
+    accepted: regression.status === 'NO_DETECTED_REGRESSION' && lostChecks.length === 0 && lostMandatory.length === 0 };
 }
