@@ -107,6 +107,9 @@ test('اعتمد التحسين: يُضاف تصميمًا جديدًا في ا�
   for (const [w, l, f] of CASES) { const s = await sessionOf(w, l, f); for (let i = 0; i < s.designs.length && !found; i++) { const r = refineDesign(s, i); if (r.status === 'improved') found = { s, i, r }; } if (found) break; }
   assert.ok(found, 'لا تصميم محسَّن للاختبار');
   const { s, i, r } = found, before = JSON.stringify(s), n0 = s.designs.length, orig = s.designs[i].doc;
+  const stale = structuredClone(s); stale.input.requirements = { ...stale.input.requirements, changed: true };
+  assert.throws(() => applyRefinement(stale, i, r), /أعد قياس/);
+  assert.throws(() => applyRefinement(s, i, { ...r, doc: orig }), /إعادة التحقق/);
   const s2 = applyRefinement(s, i, r);
   assert.equal(JSON.stringify(s), before, 'الجلسة الممرَّرة لم تُعدَّل');
   assert.equal(s2.designs.length, n0 + 1); assert.equal(s2.current, n0);

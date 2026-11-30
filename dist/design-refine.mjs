@@ -16,6 +16,10 @@ import { scorePlan, SCORE_LIMITS } from './plan-score.mjs';
 import { ensureScores } from './design-session.mjs';
 import { solarSite } from './geo-land.mjs';
 import { stampDesign } from './design-review.mjs';
+import { verifyLocks } from './design-lock.mjs';
+
+const refinementContext = (session, doc) => JSON.stringify([serialize(doc), session.input?.requirements,
+  session.input?.land, session.locks || []]);
 
 /** حدود الاستمثال المعلنة. */
 export const REFINE_LIMITS = Object.freeze({
@@ -237,6 +241,7 @@ export function refineDesign(session, index = session.current, opts = {}) {
   let tried = 0, passed = 0;
   const evalEdits = edits => {
     tried++; const doc = build(ctx.doc, edits); if (!doc) { rej('geometry'); return null; }
+    if (session.locks?.length && !verifyLocks(doc, session.locks).ok) { rej('locks'); return null; }
     const sim = visualSim(visualSig(doc), baseSig), text = serialize(doc);
     if (text === baseText) { rej('same'); return null; }
     if (sim < lim.minSim) { rej('pattern'); return null; }
@@ -263,7 +268,7 @@ export function refineDesign(session, index = session.current, opts = {}) {
   const cost = c => c.edits.reduce((s, e) => s + (e.kind === 'shift' ? Math.abs(e.delta) : lim.widen), 0);
   good.sort((a, b) => b.m.score.total - a.m.score.total || cost(a) - cost(b) || a.edits.length - b.edits.length);
   const weakest = [...base.score.parts].sort((a, b) => b.weight * (100 - b.score) - a.weight * (100 - a.score))[0] || null;
-  const out = { status: 'none', before: base.score, tried, passed, rejected, minGain: lim.minGain, weakest: weakest ? { id: weakest.id, label: weakest.label, score: weakest.score, why: weakest.bad } : null };
+  const out = { status: 'none', sourceContext: refinementContext(session, ctx.doc), before: base.score, tried, passed, rejected, minGain: lim.minGain, weakest: weakest ? { id: weakest.id, label: weakest.label, score: weakest.score, why: weakest.bad } : null };
   if (!good.length) {
     const best = cand.map(c => c.m.score.total - base.score.total).reduce((m, v) => Math.max(m, v), 0);
     const bits = Object.entries(rejected).filter(([k]) => k !== 'same').map(([k, n]) => `${n} ${REJ_AR[k] || k}`);
@@ -290,6 +295,15 @@ export function refineNote(res, fromIndex) {
 export function applyRefinement(session, index, res, { maxDesigns = 30 } = {}) {
   if (!res || res.status !== 'improved') throw Error('لا تحسين لاعتماده.');
   const s = clone(session), src = s.designs[index];
+  if (!src || res.sourceContext !== refinementContext(s, parseDoc(src.doc))) throw Error('تغيّر التصميم أو الطلب أو الأقفال؛ أعد قياس التحسين.');
+  const ctx = contextOf(s, src), proposed = parseDoc(res.doc);
+  const before = measure(ctx.doc, ctx), after = measure(proposed, ctx);
+  if (!before.ok || !after.ok || guard(before, after) || !scoreOk(before, after, REFINE_LIMITS.minGain) ||
+      (s.locks?.length && !verifyLocks(proposed, s.locks).ok) || visualSim(visualSig(proposed), visualSig(ctx.doc)) < REFINE_LIMITS.minSim)
+    throw Error('لم يجتز التحسين إعادة التحقق الهندسي؛ بقي الأصل محفوظًا.');
+  res = { ...res, before: before.score, after: after.score, ledger: after.ledger,
+    table: deltaTable(before.score, after.score), sim: r2(visualSim(visualSig(proposed), visualSig(ctx.doc))),
+    total: { before: before.score.total, after: after.score.total, gain: after.score.total - before.score.total } };
   const e = { doc: res.doc, pat: src.pat || null, summary: (src.summary ? src.summary + ' — ' : '') + `محسَّن (${res.total.before} ← ${res.total.after})`, notes: [...refineNote(res, index), ...(src.notes || [])], floors: src.floors || 1, feedback: { picks: [], text: '', changes: [`تحسين التصميم ${index + 1}: ${res.total.before} ← ${res.total.after}`], reply: { refine: { from: index + 1, total: res.total, table: res.table, changes: res.changes, rooms: res.rooms, sim: res.sim }, done: [], failed: [], picks: [], unclear: [], unsupported: [], kept: false, unchanged: false, otherFails: [] }, refine: index },
     engine: src.engine || '', ledger: res.ledger || null, mirror: src.mirror ?? null, fit: src.fit || null };
   s.designs.push(e);
