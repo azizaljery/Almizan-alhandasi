@@ -1,0 +1,412 @@
+[
+  {
+    "id": "n10x22-f1-b2",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 2,
+      "majlis": 1,
+      "baths": 3,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [],
+    "error": {
+      "code": "VILLA_NO_FIT",
+      "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م²."
+    },
+    "ms": 98
+  },
+  {
+    "id": "n10x22-f1-b2",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 2,
+      "majlis": 1,
+      "baths": 3,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [],
+    "error": {
+      "code": "VILLA_NO_FIT",
+      "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 126 م²."
+    },
+    "ms": 47
+  },
+  {
+    "id": "n10x22-f2-b3",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [],
+    "error": {
+      "code": "VILLA_NO_FIT",
+      "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م)."
+    },
+    "ms": 23
+  },
+  {
+    "id": "n10x22-f2-b3",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [],
+    "error": {
+      "code": "VILLA_NO_FIT",
+      "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م)."
+    },
+    "ms": 1
+  },
+  {
+    "id": "n12.5x25-f1-b3",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [],
+    "error": {
+      "code": "VILLA_NO_FIT",
+      "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م²."
+    },
+    "ms": 84
+  },
+  {
+    "id": "n12.5x25-f1-b3",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [],
+    "error": {
+      "code": "VILLA_NO_FIT",
+      "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 147 م²."
+    },
+    "ms": 88
+  },
+  {
+    "id": "n12.5x25-f2-b4m",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [],
+    "error": {
+      "code": "VILLA_NO_FIT",
+      "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+    },
+    "ms": 93
+  },
+  {
+    "id": "n12.5x25-f2-b4m",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [
+      {
+        "mandatory": [
+          {
+            "id": "geometry:closure",
+            "state": "verified"
+          },
+          {
+            "id": "access:all",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:floors",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_ground",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_first",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:setback_front",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:setback_neighbor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:height",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:ground_level",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:roof_parapet",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:fence",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:parking",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:entry_ped",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:entry_car",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:rooms",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:corridor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:stair",
+            "state": "verified"
+          },
+          {
+            "id": "request:X-maid",
+            "state": "verified"
+          },
+          {
+            "id": "request:X-maid-bath",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-dining",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-bed",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-floors",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-ens",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-bathhall",
+            "state": "verified"
+          },
+          {
+            "id": "request:X-maid-ext",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-guest",
+            "state": "verified"
+          },
+          {
+            "id": "drawing:quality-reject",
+            "state": "verified"
+          }
+        ],
+        "azizInvalid": 0
+      }
+    ],
+    "ms": 2478
+  },
+  {
+    "id": "n12.5x30-f2-b4m",
+    "withDining": true,
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [],
+    "error": {
+      "code": "VILLA_NO_FIT",
+      "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م)."
+    },
+    "ms": 158
+  },
+  {
+    "id": "n12.5x30-f2-b4m",
+    "withDining": false,
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 0
+    },
+    "status": "EXPERIMENT_ONLY",
+    "designs": [
+      {
+        "mandatory": [
+          {
+            "id": "geometry:closure",
+            "state": "verified"
+          },
+          {
+            "id": "access:all",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:floors",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_ground",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_first",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:setback_front",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:setback_neighbor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:height",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:ground_level",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:roof_parapet",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:fence",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:parking",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:entry_ped",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:entry_car",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:rooms",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:corridor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:stair",
+            "state": "verified"
+          },
+          {
+            "id": "request:X-maid",
+            "state": "verified"
+          },
+          {
+            "id": "request:X-maid-bath",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-dining",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-bed",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-floors",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-ens",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-bathhall",
+            "state": "verified"
+          },
+          {
+            "id": "request:X-maid-ext",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-guest",
+            "state": "verified"
+          },
+          {
+            "id": "drawing:quality-reject",
+            "state": "verified"
+          }
+        ],
+        "azizInvalid": 0
+      }
+    ],
+    "ms": 1926
+  }
+]
