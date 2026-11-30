@@ -132,3 +132,5 @@ body.mizan-review #stageWelcome .journey-list li{border:0;background:var(--ambie
 body.mizan-review #stageWelcome .journey-list li .n{width:1.3rem;height:auto;background:transparent;color:inherit;font-variant-numeric:tabular-nums;opacity:.8}
 body.mizan-review #stageWelcome .journey-list li b{white-space:normal;text-overflow:clip;line-height:1.55}
 @media(max-width:420px){body.mizan-review #stageWelcome .journey-list{column-gap:.7rem}}
+/* Itinerary text must follow the ambient ink; `color:inherit` picked up the stage's fixed dark colour on the night/dawn sky. */
+body.mizan-review[data-ambient] #stageWelcome .journey-list li,body.mizan-review[data-ambient] #stageWelcome .journey-list li .n{color:var(--ambient-ink)}
