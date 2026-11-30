@@ -1,0 +1,16 @@
+body[data-stage="view3d"]{background:#f3efe6}
+body[data-stage="view3d"] .v3{grid-template-columns:320px minmax(0,1fr);gap:14px;padding:14px;height:calc(100dvh - 72px);box-sizing:border-box}
+body[data-stage="view3d"] .v3 aside{border:1px solid #d7d0c2;border-radius:18px;padding:18px;background:#faf8f2;scrollbar-width:thin}
+.model-intro>span{font-size:11px;letter-spacing:.06em;color:#725a37}.model-intro h1{font-size:25px!important;line-height:1.55;margin:3px 0;color:#142e28}.model-intro p{font-size:13px;line-height:1.8;color:#686558;margin:0}
+body[data-stage="view3d"] .v3 .stage{overflow:hidden;border:1px solid #d7d0c2;border-radius:18px;min-height:400px;isolation:isolate}
+.scene-toolbar{position:absolute;z-index:3;inset:16px 16px auto;display:flex;align-items:center;gap:8px;pointer-events:none}
+.scene-toolbar button,.scene-caption,.scene-presets{box-shadow:0 4px 20px #142e2810;background:#faf8f2ed;backdrop-filter:blur(12px);border:1px solid #ffffff8c;border-radius:12px}
+.scene-toolbar button{font:inherit;font-size:12px;min-height:44px;padding:8px 13px;cursor:pointer;color:#183b32;pointer-events:auto}.scene-caption{padding:10px 14px;font-size:13px;font-weight:600;margin-inline-end:auto;color:#183b32}
+.scene-presets{position:absolute;z-index:3;bottom:22px;inset-inline-start:50%;transform:translateX(50%);display:flex;padding:5px;gap:5px;width:max-content;max-width:calc(100% - 24px);overflow:auto}
+.scene-presets button{font:inherit;font-size:12px;min-height:44px;white-space:nowrap;border:0;border-radius:9px;background:transparent;color:#29463d;padding:8px 14px;cursor:pointer}.scene-presets button.on{background:#173c32;color:#fff}
+.scene-toolbar button:focus-visible,.scene-presets button:focus-visible{outline:3px solid #9b7948;outline-offset:3px}
+body[data-stage="view3d"] .v3.tools-hidden{grid-template-columns:minmax(0,1fr)}.v3.tools-hidden #threePane{display:none}
+body[data-stage="view3d"] #parityStatus{font-size:12px;line-height:1.8;margin:0;color:#515c54}
+body[data-stage="view3d"] #threePane .seg button,body[data-stage="view3d"] #threePane select{min-height:44px;white-space:normal;line-height:1.5}
+@media(max-width:860px){body[data-stage="view3d"] .v3{display:flex;flex-direction:column;padding:8px;height:auto;gap:10px}body[data-stage="view3d"] .v3 .stage{order:-1;min-height:470px;height:65dvh;max-height:780px;flex:none;border-radius:14px}body[data-stage="view3d"] .v3 aside{width:100%;box-sizing:border-box;border-radius:14px}body[data-stage="view3d"] .mbar{display:none!important}.scene-presets{bottom:14px}.scene-presets button{padding:8px 10px}.scene-toolbar{inset:10px 10px auto;flex-wrap:wrap;gap:6px}.scene-caption{width:100%;box-sizing:border-box;font-size:12px;padding:8px 12px}.scene-toolbar button{font-size:11px;min-height:40px}body[data-stage="view3d"] .walkpad{bottom:80px}.v3.tools-hidden{display:flex!important}}
+@media(prefers-reduced-motion:reduce){body[data-stage="view3d"] *{scroll-behavior:auto}}

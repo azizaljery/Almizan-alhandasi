@@ -398,7 +398,7 @@ export function buildBuildingScene(doc, THREE, options = {}) {
       fb.flatPoly(floorKey, net, [...polyHoles, ...holes.below], E, 1, p => [p.x, -p.y]);
       const geo = fb.toGeometries().get(floorKey);
       const mesh = new THREE.Mesh(geo, floorMat); mesh.receiveShadow = true; mesh.name = 'floor:' + sp.key;
-      mesh.userData = { kind: 'room', room: sp.key, spaceId: sp.id, levelId: L.id };
+      mesh.userData = { kind: 'room', room: sp.key, spaceId: sp.id, labelId: sp.label?.id || sp.id, levelId: L.id };
       parts.floors.add(mesh);
       holes.below.forEach(h => { // slab edge around a stairwell
         for (let i = 0; i < 4; i++) { const a = h[i], b = h[(i + 1) % 4]; S.quad('slabEdge', P3(a.x, a.y, E - T), P3(b.x, b.y, E - T), P3(b.x, b.y, E), P3(a.x, a.y, E), null, [[0, 0], [dist(a, b), 0], [dist(a, b), T], [0, T]]); }

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="./ar.css">
 <link rel="stylesheet" href="./review-theme.css">
 <link rel="stylesheet" href="./mobile.css">
+<link rel="stylesheet" href="./view3d-orient.css">
 </head>
 <body class="mizan-review" data-stage="view3d">
 <header class="ph">
@@ -23,7 +24,8 @@
   <button class="btn gold" id="toFinal">المخرجات وكتاب المشروع ←</button>
 </header>
 <div class="v3">
-  <aside id="threePane">
+  <aside id="threePane" aria-label="أدوات استكشاف المجسم">
+    <div class="model-intro"><span>من المخطط إلى الفراغ</span><h1>منزلك، من كل زاوية.</h1><p>استكشف الضوء والكتلة والتفاصيل، ثم اختر المشهد الذي يعبّر عن منزلك.</p></div>
     <div><h2>طريقة المشاهدة</h2>
       <div class="seg" id="modeSeg"><button data-mode="orbit" class="on">مدار</button><button data-mode="dollhouse">بيت دمية</button><button data-mode="top">علوي</button><button data-mode="walk">تجوّل داخل البيت</button><button data-mode="isometric">متساوي القياس</button><button data-mode="exploded">تفكيك الأدوار</button><button data-mode="section">قطاع</button></div><details class="model-layers"><summary>طبقات المجسّم</summary><label>طريقة العرض <select id="modelRepresentation"><option value="finished">المواد والتشطيبات</option><option value="transparent">جدران شفافة</option><option value="massing">الكتل المعمارية</option></select></label><label><input type="checkbox" data-layer="walls" checked> الجدران</label><label><input type="checkbox" data-layer="roof" checked> الأسقف</label><label><input type="checkbox" data-layer="fixtures" checked> الأثاث</label></details></div>
     <div class="tourbox"><button class="btn" id="autoTour">▶ جولة تلقائية</button><button class="btn" id="recordTour">⏺ تسجيل الجولة فيديو</button><button class="btn" id="stopAutoTour" hidden>إيقاف</button><a class="btn" id="tourDownload" hidden download="mizan-tour.webm">تنزيل الفيديو</a></div>
@@ -31,9 +33,10 @@
     <div><h2>الشمس والظل</h2>
       <label class="kv">المدينة (خط العرض)<select id="city"></select></label>
       <label class="kv">التاريخ <span id="dateTxt"></span></label><input type="range" id="day" min="1" max="365" value="172">
-      <label class="kv">الوقت (توقيت شمسي) <span id="timeTxt"></span></label><input type="range" id="hour" min="5.5" max="18.5" step=".25" value="15">
+      <label class="kv">الوقت (توقيت شمسي) <span id="timeTxt"></span></label><input type="range" id="hour" min="0" max="23.5" step=".25" value="15">
       <p class="muted" id="sunTxt"></p>
       <p class="muted">موضع الشمس محسوب بمعادلات فلكية تقريبية لخط عرض المدينة المختارة والشمال في المخطط؛ ليس دراسة إظلال معتمدة.</p></div>
+    <div id="parityBox"><h2>تطابق الفراغات</h2><p id="parityStatus" role="status">جارٍ فحص حدود الفراغات في المخرجات…</p><button type="button" class="btn" id="parityDownload" disabled>تنزيل نتيجة الفحص</button></div>
     <div id="detailBox"><h2>جودة العرض</h2>
       <div class="seg" id="detailSeg" role="group" aria-label="جودة العرض ثلاثي الأبعاد"></div>
       <p class="muted" id="detailNote" aria-live="polite"></p>
@@ -46,7 +49,7 @@
       <p class="muted" id="paletteNote" aria-live="polite"></p>
       <p class="muted">أرضيات وجدران وأثاث توضيحية لتصوّر الغرف بعد التشطيب؛ لا تغيّر الجدران ولا الفتحات ولا الكميات، وتُعتمد المواد النهائية مع المهندس والمورّد.</p>
     </div>
-    <div><h2>الأجواء</h2><div class="seg" id="styleSeg"><button data-style="day" class="on">نهار</button><button data-style="dusk">غروب</button></div></div>
+    <div><h2>الأجواء</h2><div class="seg" id="styleSeg"><button data-style="day" class="on">نهار</button><button data-style="dusk">غروب</button><button data-style="night">ليل</button></div></div>
     <div id="levelBox" hidden><h2>الأدوار</h2><div class="seg" id="levelSeg"></div></div>
     <div id="facadeBox"><h2>الواجهة الخارجية</h2>
       <div class="seg" id="facadeSeg"><button data-f="model" class="on">المجسم</button></div>
@@ -81,7 +84,7 @@
       <p class="muted" id="arStatus" role="status" aria-live="polite"></p>
       <p class="muted">العرض تقريبي لتصور الحجم، وليس مخططًا تنفيذيًا. كتلة المبنى بجدرانه وفتحاته وسقفه بمقياس 1:1 بلا أثاث. يُبنى النموذج داخل متصفحك ولا يُرسل إلى أي خادم.</p></div>
   </aside>
-  <div class="stage"><div class="host" id="threeHost"></div><div class="msg" id="threeMsg" hidden></div><div class="mbar" id="mobileBar" role="group" aria-label="طريقة المشاهدة"></div><div class="walkpad" id="walkPad" role="group" aria-label="التحرك في التجوّل" hidden></div><iframe id="facadeFrame" title="الواجهة الخارجية" hidden style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f1ea"></iframe></div>
+  <div class="stage"><div class="scene-toolbar"><span class="scene-caption" id="sceneCaption">المشهد المعماري</span><button type="button" id="frameModel">إعادة ضبط المشهد</button><button type="button" id="toggleModelTools" aria-expanded="true" aria-controls="threePane">أدوات المشهد</button></div><div class="scene-presets" role="group" aria-label="مشاهد معمارية"><button data-scene="exterior" class="on">الواجهة والكتلة</button><button data-scene="spaces">توزيع الفراغات</button><button data-scene="massing">دراسة الكتلة</button><button data-scene="night">المشهد الليلي</button></div><div class="host" id="threeHost"></div><div class="msg" id="threeMsg" hidden></div><div class="mbar" id="mobileBar" role="group" aria-label="طريقة المشاهدة"></div><div class="walkpad" id="walkPad" role="group" aria-label="التحرك في التجوّل" hidden></div><iframe id="facadeFrame" title="الواجهة الخارجية" hidden style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f1ea"></iframe></div>
 </div>
 <div id="arOverlay" hidden><div data-ar="touch"></div>
   <div class="ar-top"><div class="ar-bar"><span data-ar="status"></span><small data-ar="size"></small><small>العرض تقريبي لتصور الحجم، وليس مخططًا تنفيذيًا.</small></div></div>

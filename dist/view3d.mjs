@@ -111,6 +111,8 @@ function collapsePanels() {
 function syncMode() {
   document.querySelectorAll('#modeSeg [data-mode], #mobileBar [data-mode]').forEach(b => { const on = b.dataset.mode === viewer?.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   const pad = $('walkPad'); if (pad) pad.hidden = viewer?.mode !== 'walk';
+  const scene=viewer?.style==='night'?'night':viewer?.representation==='massing'?'massing':viewer?.mode==='dollhouse'?'spaces':viewer?.mode==='orbit'?'exterior':null;
+  document.querySelectorAll('[data-scene]').forEach(button=>{const on=button.dataset.scene===scene;button.classList.toggle('on',on);button.setAttribute('aria-pressed',String(on));});
 }
 // ---- لمس الجوال: شريط طريقة المشاهدة أسفل المشهد (يصل إليه الإبهام) ولوحة مشي في وضع التجوّل (السحب يلتفت فقط، فلا طريقة للتقدّم بلا لوحة)
 function buildTouchUI() {
@@ -141,6 +143,22 @@ function applySun() {
   viewer?.setSun({ azimuthDeg: s.azimuthDeg, altitudeDeg: s.altitudeDeg, north: doc?.north || 0 });
 }
 
+async function inspectOutputParity() {
+  try {
+    const [{planDxf},{planSheet},{roomsFromDxf,roomsFromSvg,roomsFromScene,compareRoomOutputs}]=await Promise.all([
+      import('./draw/dxf-pro.mjs'),import('./draw/plan-sheet.mjs'),import('./draw/output-parity.mjs')]);
+    const CAD=[],drawing=[];
+    for(const level of doc.levels){CAD.push(...roomsFromDxf(planDxf(doc,{levelId:level.id}).text,level.id));drawing.push(...roomsFromSvg(planSheet(doc,{levelId:level.id}).svg));}
+    const rendered=roomsFromScene(viewer.built.group),report=compareRoomOutputs({CAD,drawing,rendered});
+    globalThis.__mizanOutputParity=report;
+    $('parityStatus').textContent=report.status==='MATCHED'
+      ? `تطابقت الحدود الأفقية لـ ${report.rooms} فراغًا بين ملف CAD ولوحة 2D ومثلثات الأرضيات في المجسم، بدقة 4 مم. لا يشمل هذا الفحص المناسيب أو الجدران والفتحات أو الاعتماد الهندسي.`
+      : `تحتاج حدود الفراغات إلى مراجعة: ${report.errors.length} اختلاف. فتحات الدرج والفراغات الرأسية قد تغيّر سطح الأرضية. لا يُعدّ هذا تطابقًا معتمدًا.`;
+    $('parityDownload').disabled=false;
+    $('parityDownload').onclick=()=>download(new Blob([JSON.stringify({report,extracted:{CAD,drawing,rendered}},null,2)],{type:'application/json'}),'mizan-room-output-parity.json');
+  } catch(error) {$('parityStatus').textContent='تعذّر فحص تطابق حدود الفراغات؛ المراجعة مطلوبة.';globalThis.__mizanOutputParity={status:'UNKNOWN',reason:String(error.message)};}
+}
+
 async function init() {
   doc = loadDoc();
   for (const [id, c] of Object.entries(CITIES)) $('city').append(new Option(`${c.ar} (${c.lat}°)`, id));
@@ -152,6 +170,8 @@ async function init() {
   v.setDoc(doc); v.frameBuilding(); v.resize(); say('');
   buildInteriorUI(); syncInteriorUI(); buildDetailUI(); syncDetailUI(); buildTouchUI(); syncMode(); collapsePanels();
   applySun();
+  $('sceneCaption').textContent=`${doc.title || 'منزلك'} · ${doc.levels.length===1?'دور واحد':doc.levels.length+' أدوار'}`;
+  inspectOutputParity();
   if (doc.levels.length > 1) {
     $('levelBox').hidden = false;
     const seg = $('levelSeg');
@@ -164,7 +184,22 @@ async function init() {
 
 document.querySelectorAll('[data-layer]').forEach(input=>input.addEventListener('change',()=>viewer?.setLayer(input.dataset.layer,input.checked)));
 document.querySelectorAll('#modeSeg [data-mode]').forEach(b => b.addEventListener('click', () => { if (viewer?.built) viewer.setMode(b.dataset.mode); syncMode(); }));
-document.querySelectorAll('#styleSeg [data-style]').forEach(b => b.addEventListener('click', () => { viewer?.setStyle(b.dataset.style); applySun(); document.querySelectorAll('#styleSeg [data-style]').forEach(x => x.classList.toggle('on', x === b)); }));
+document.querySelectorAll('#styleSeg [data-style]').forEach(b => b.addEventListener('click', () => {
+  if(b.dataset.style==='night')$('hour').value='21';else if(b.dataset.style==='dusk')$('hour').value='17.5';else $('hour').value='12';
+  viewer?.setStyle(b.dataset.style);applySun();document.querySelectorAll('#styleSeg [data-style]').forEach(x => {x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});
+  syncMode();
+}));
+$('frameModel').addEventListener('click',()=>{viewer?.setMode('orbit');viewer?.frameBuilding();viewer?.requestRender();syncMode();});
+$('toggleModelTools').addEventListener('click',()=>{const hidden=document.querySelector('.v3').classList.toggle('tools-hidden');$('toggleModelTools').setAttribute('aria-expanded',String(!hidden));viewer?.resize();});
+document.querySelectorAll('[data-scene]').forEach(button=>button.addEventListener('click',()=>{
+  if(!viewer?.built)return;
+  const scene=button.dataset.scene;
+  viewer.setRepresentation(scene==='massing'?'massing':'finished');$('modelRepresentation').value=scene==='massing'?'massing':'finished';
+  viewer.setMode(scene==='spaces'?'dollhouse':'orbit');viewer.frameBuilding();
+  const style=scene==='night'?'night':'day';document.querySelector(`#styleSeg [data-style="${style}"]`)?.click();
+  document.querySelectorAll('[data-scene]').forEach(b=>{b.classList.toggle('on',b===button);b.setAttribute('aria-pressed',String(b===button));});
+  syncMode();
+}));
 for (const id of ['city', 'day', 'hour']) $(id).addEventListener('input', applySun);
 $('shot').addEventListener('click', async () => {
   if (!viewer?.built) return;

@@ -57,7 +57,7 @@ export function planSheet(doc, opts = {}) {
   const txt = (x, y, s, { size = 10, weight = 400, anchor = 'middle', rotate = 0, fill = '#000', halo = false } = {}) =>
     `<text x="${n1(x)}" y="${n1(y)}" font-size="${n1(size)}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${halo ? ' stroke="#fff" stroke-width="3" paint-order="stroke"' : ''}${rotate ? ` transform="rotate(${rotate} ${n1(x)} ${n1(y)})"` : ''}>${esc(s)}</text>`;
   const revision=drawingRevision(doc);
-  const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${S.w}mm" height="${S.h}mm" direction="rtl" font-family='${FONT}' class="plan-sheet" data-revision="${revision}" data-sheet="${sheet}" data-scale="${scale}">`,
+  const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${S.w}mm" height="${S.h}mm" direction="rtl" font-family='${FONT}' class="plan-sheet" data-revision="${revision}" data-level="${esc(levelId)}" data-plan-frame="${ox-b.x0*k},${oy+b.y1*k},${k}" data-sheet="${sheet}" data-scale="${scale}">`,
     `<title>${esc(doc.title)} — ${esc(lvl.name)} — مسقط معماري 1:${scale}</title>`,
     `<defs><pattern id="${id}-hatch" patternUnits="userSpaceOnUse" width="${n1(mm(1.2))}" height="${n1(mm(1.2))}" patternTransform="rotate(45)"><rect width="${n1(mm(1.2))}" height="${n1(mm(1.2))}" fill="#cbbba6"/><line x1="0" y1="0" x2="0" y2="${n1(mm(1.2))}" stroke="#000" stroke-width="${LW.thin}"/></pattern>${sheetDefs(id, mm)}${floorDefs(id, k)}</defs>`,
     ...frameSvg({ W, H, F, R, mm, LW })];

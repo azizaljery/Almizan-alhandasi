@@ -27,6 +27,13 @@ export const STYLES = Object.freeze({
     env: .75, exposure: 1.12, fog: '#d9966b', sunAltitude: 11, glassGlow: .55, lamp: 1.2,
     walkExposure: 1.22, walkHemi: 1.5, walkFill: 9, walkCeilGlow: .3, walkSky: '#d8c2b0', walkGround: '#a08468', walkEnv: 1,
   },
+  night: {
+    zenith: '#101d32', horizon: '#465469', ground: '#252f35', sun: '#b9d0ec', sunIntensity: 0,
+    hemiSky: '#a1b8d5', hemiGround: '#70685e', hemi: .7, env: .55, exposure: 1.1,
+    fog: '#263448', sunAltitude: -15, glassGlow: .85, lamp: 1.65,
+    walkExposure: 1.2, walkHemi: 1.25, walkFill: 10, walkCeilGlow: .4,
+    walkSky: '#e7d7bd', walkGround: '#aa8f71', walkEnv: .8,
+  },
 });
 
 export class DrawViewer {
@@ -207,6 +214,7 @@ export class DrawViewer {
   setStyle(name) {
     if (!STYLES[name]) return;
     this.style = name;
+    if (name === 'night') this.sunState = { ...this.sunState, altitudeDeg: STYLES.night.sunAltitude };
     if (name === 'dusk' && this.sunState.altitudeDeg > 20) this.sunState = { ...this.sunState, altitudeDeg: STYLES.dusk.sunAltitude };
     if (name === 'day' && this.sunState.altitudeDeg < 20) this.sunState = { ...this.sunState, altitudeDeg: STYLES.day.sunAltitude };
     this.applyStyle(); this.fitShadow(); this.emit('style'); this.requestRender();
