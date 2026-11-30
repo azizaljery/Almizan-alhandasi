@@ -24,7 +24,7 @@ export const KEY_LABEL = Object.freeze({
   shrink: 'مقاسات الغرف', 'size:hall': 'مقاس الصالة', 'size:kitchen': 'مقاس المطبخ', 'size:dining': 'مقاس غرفة الطعام', 'size:bedroom': 'مقاس غرف النوم', 'size:master': 'مقاس الغرفة الرئيسية', 'size:majlis': 'مقاس المجلس',
   floors: 'عدد الأدوار', baths: 'دورات المياه', elevator: 'المصعد',
 });
-const SOURCE_OF = { kitchen_prep: ['kitchen_prep'], hall2: ['hall'], dining: ['dining'], majlis_w: ['majlis_women'], majlis: ['majlis_men', 'majlis'], office: ['office'], prayer: ['prayer'], storage: ['storage'], laundry: ['laundry'], driver: ['driver'], guestRoom: ['guest_room'], maid: ['maid'], ensuite: ['bath_suite'], bedrooms: ['bedroom', 'bedroom_boys', 'bedroom_girls', 'master', 'elderly_room'] };
+const SOURCE_OF = { kitchen_prep: ['kitchen_prep'], hall2: ['hall'], dining: ['dining'], majlis_w: ['majlis_women'], majlis: ['majlis_men', 'majlis'], office: ['office'], prayer: ['prayer'], storage: ['storage'], laundry: ['laundry'], driver: ['driver'], guestRoom: ['guest_room'], maid: ['maid'], ensuite: ['bath_suite'], baths: ['bath', 'guest_wc', 'bath_suite', 'bath_service'], bedrooms: ['bedroom', 'bedroom_boys', 'bedroom_girls', 'master', 'elderly_room'] };
 /** هل طلب العميل هذا البند صراحة؟ requirements.sources (من جدول شرعاء: said/edit = صريح، custom/family = افتراض). بلا مصادر: يُعدّ صريحًا. */
 export function isAsked(req, key) {
   if (/^size:/.test(key)) return true; // المقاس لا يدخل الطلب إلا إن قاله العميل
@@ -51,7 +51,9 @@ export function programNeed(req) {
 function normalizeBaths(req) {
   const c = req.counts, N = int(c.bedrooms), M = Math.min(2, int(c.majlis)), ex = req.extras || {};
   const cap = M + (req.prefs?.allEnsuite ? N : 1 + Math.ceil(Math.max(0, N - 1) / 2)) + (ex.maid?.bath ? 1 : 0) + (ex.driver?.bath ? 1 : 0) + (ex.guestRoom?.bath ? 1 : 0);
-  if (int(c.baths) > cap) c.baths = cap;
+  // Never reduce an explicit (or unknown-provenance) bathroom count as a
+  // side effect of changing a different part of the program.
+  if (!isAsked(req, 'baths') && int(c.baths) > cap) c.baths = cap;
   return req;
 }
 const SOFT = { hall: .86, bedroom: .9, kitchen: .9, majlis: .9 }, HARD = { hall: .74, bedroom: .82, kitchen: .82, majlis: .8 };

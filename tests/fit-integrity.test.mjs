@@ -39,3 +39,27 @@ test('a missing source in an older project does not permit dropping that room', 
   const result=await climb(requirements,land,async request=>request.counts.dining===0?{}:null);
   assert.equal(result,null);
 });
+
+
+test('adjusting an assumed room never silently reduces explicitly requested bathrooms', async () => {
+  const requirements={counts:{bedrooms:2,majlis:1,baths:8,kitchens:1,halls:1,dining:1},prefs:{floors:1},sources:{bedroom:'said',bath:'said',dining:'custom',majlis_men:'said'}};
+  const land={width:15,length:25,entries:['s'],streets:['s'],floors:1,floorsExplicit:true};
+  const trials=[];
+  const result=await climb(requirements,land,async request=>{
+    trials.push({...request.counts});
+    return request.counts.dining===0?{}:null;
+  });
+  assert.ok(result);
+  assert.ok(trials.length);
+  assert.ok(trials.every(counts=>counts.baths===8), 'bath count must never change');
+  assert.equal(requirements.counts.baths,8);
+});
+
+test('unknown bathroom provenance remains protected when a different step is applied', async () => {
+  const requirements={counts:{bedrooms:2,majlis:1,baths:8,kitchens:1,halls:1,dining:1},prefs:{floors:1},sources:{bedroom:'said',dining:'custom'}};
+  const land={width:15,length:25,entries:['s'],streets:['s'],floors:1,floorsExplicit:true};
+  const trials=[];
+  await climb(requirements,land,async request=>{trials.push({...request.counts});return request.counts.dining===0?{}:null;});
+  assert.ok(trials.length);
+  assert.ok(trials.every(counts=>counts.baths===8));
+});
