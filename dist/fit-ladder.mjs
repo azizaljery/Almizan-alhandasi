@@ -30,7 +30,9 @@ export function isAsked(req, key) {
   if (/^size:/.test(key)) return true; // المقاس لا يدخل الطلب إلا إن قاله العميل
   const src = req?.sources; if (!src) return true;
   if (key === 'ensuite') return ['said', 'edit'].includes(src.bath_suite) || (req.understood || []).some(u => /حمامها الملحق/.test(u));
-  return (SOURCE_OF[key] || [key]).some(id => ['said', 'edit'].includes(src[id]));
+  const ids = SOURCE_OF[key] || [key];
+  if (!ids.some(id => Object.hasOwn(src, id))) return true;
+  return ids.some(id => ['said', 'edit'].includes(src[id]));
 }
 
 /** حقائق الأرض بالأرقام: الارتدادات والمسطح القابل للبناء (العرض على الواجهة × العمق) كما يحسبه المولّد. */
@@ -126,12 +128,16 @@ export function floorsAsked(land, req) {
  * hint: درجات مجرّبة سابقًا لهذا الطلب نفسه (تُجرَّب مباشرة بلا مشي ولا ردّ).
  */
 export async function climb(req0, land, attempt, { hint = null, budgetMs = 4500, now = () => Date.now(), reasonOf = null } = {}) {
-  const fa = floorsAsked(land, req0), steps0 = ladderSteps(req0), trace = [];
+  // Confirmed client requests and explicit dimensions cannot be relaxed by
+  // the automatic fit search. The client may revise the brief explicitly.
+  const fa = floorsAsked(land, req0), steps0 = ladderSteps(req0).filter(step => !step.asked), trace = [];
   // سجل المحاولات: كل محاولة تجربة فعلية على المولّد (ما طُبّق، والنتيجة، وسبب الرفض إن أعطاه المولّد)
   const tryIt = async (ids, floors, probe, label) => { const out = await attempt(applySteps(req0, ids, { floors }), { floors, probe }); if (!probe || !out) trace.push({ n: trace.length + 1, kind: label, floors, steps: ids.map(i => steps0.find(s => s.id === i)?.label || i), stepIds: [...ids], ok: !!out, reason: out ? '' : (reasonOf?.() || '') }); return out; };
-  if (hint?.ids) { const out = await attempt(applySteps(req0, hint.ids, { floors: hint.floors }), { floors: hint.floors, probe: false }); if (out) return { out, applied: steps0.filter(s => hint.ids.includes(s.id)).map(s => ({ ...s, tried: false })), floors: hint.floors, asked: fa }; }
+  const allowedIds = new Set(steps0.map(step => step.id));
+  const safeHint = Array.isArray(hint?.ids) && hint.ids.every(id => allowedIds.has(id)) && (!fa.specified || hint.floors === fa.floors);
+  if (safeHint) { const out = await attempt(applySteps(req0, hint.ids, { floors: hint.floors }), { floors: hint.floors, probe: false }); if (out) return { out, applied: steps0.filter(s => hint.ids.includes(s.id)).map(s => ({ ...s, tried: false })), floors: hint.floors, asked: fa }; }
   // الفروع: الأدوار كما طُلبت أولًا؛ بلا تحديد يُجرَّب الدوران قبل أي تخفيف؛ مخالفة عدد أدوار محدد آخر الحلول (وتُعلن)
-  const branches = fa.specified ? [fa.floors, fa.floors === 2 ? 1 : 2] : [2, 1];
+  const branches = fa.specified ? [fa.floors] : [2, 1];
   const walk = async steps => {
   for (const floors of branches) {
     const ids = []; let out = floors !== fa.floors ? await tryIt(ids, floors, false, 'floors') : null;
@@ -157,7 +163,7 @@ export async function climb(req0, land, attempt, { hint = null, budgetMs = 4500,
   const coreLoss = r => r ? r.applied.filter(x => x.tier === 'core' && x.kind === 'drop').length : 99;
   const A = await walk(steps0);
   if (A && coreLoss(A) > 0) {
-    const B = await walk(ladderSteps(req0, { shrinkFirst: false }));
+    const B = await walk(ladderSteps(req0, { shrinkFirst: false }).filter(step => !step.asked));
     if (B && (coreLoss(B) < coreLoss(A) || (coreLoss(B) === coreLoss(A) && B.applied.length < A.applied.length))) return B;
   }
   return A;

@@ -98,6 +98,12 @@ export class SharaSession {
     const counts = { ...b.counts, ...this.countOverrides };
     // مصدر كل صف (قلتَه / افتراض عرفي / استنتاج): يحدد سلّم الاتساع به ما يُخفَّف أولًا إن لم تتسع الأرض
     const sources = Object.fromEntries(b.program.map(r => [r.id, r.source]));
+    // The legacy count form is also an explicit client edit, even when the
+    // corresponding program row was originally inferred or assumed.
+    const countSources = {bedrooms:['bedroom'], majlis:['majlis_men','majlis_women'], baths:['bath_suite'], kitchens:['kitchen_prep'], halls:['hall'], dining:['dining']};
+    for (const [key, ids] of Object.entries(countSources)) {
+      if (Object.hasOwn(this.countOverrides, key)) for (const id of ids) sources[id] = 'edit';
+    }
     this.brief = b; this.counts = counts; this.requirements = { ...b.requirements, counts: { ...counts }, sources };
     return b;
   }
@@ -316,7 +322,7 @@ export async function generateInitialDesign(args) {
   if (!got) {
     if (fitHint) return generateInitialDesign({ ...a, strict: false });
     let f = null; try { f = fitFacts(a.land); } catch { /* بلا حقائق */ }
-    const err = Error(`لم أستطع توليد تصميم سليم لهذه الأرض حتى بأصغر برنامج (غرفة نوم ومطبخ وصالة)${f ? `: المسطح القابل للبناء بعد الارتدادات ${f.W} × ${f.D} م، وأصغر ما يدعمه المولّد حاليًا عرض ${NARROW.trainMinW} م وعمق ${NARROW.slimMinD} م` : ''}. هذا حدّ في المولّد لا حكم على أرضك؛ يمكنك الرسم يدويًا في المرسم.`);
+    const err = Error(`لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح${f ? `؛ المسطح القابل للبناء بعد الارتدادات ${f.W} × ${f.D} م` : ''}. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء.`);
     err.code = 'FIT_IMPOSSIBLE'; err.cause = last; if(first?.spatial) err.spatial=first.spatial; throw err;
   }
   const out = got.out, f = (() => { try { return fitFacts(a.land); } catch { return null; } })();
