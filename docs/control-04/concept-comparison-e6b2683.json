@@ -1,0 +1,533 @@
+[
+  {
+    "id": "n10x22-f1-b2",
+    "conflict": false,
+    "ms": 27,
+    "error": "VILLA_NO_FIT"
+  },
+  {
+    "id": "n10x22-f2-b3",
+    "conflict": false,
+    "ms": 6,
+    "error": "VILLA_NO_FIT"
+  },
+  {
+    "id": "n12.5x25-f1-b3",
+    "conflict": false,
+    "ms": 8,
+    "error": "VILLA_NO_FIT"
+  },
+  {
+    "id": "n12.5x25-f2-b4m",
+    "conflict": false,
+    "ms": 17,
+    "error": "VILLA_NO_FIT"
+  },
+  {
+    "id": "n12.5x25-f2-b3w",
+    "conflict": false,
+    "ms": 1290,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "matched",
+      "comparison": {
+        "spatial": {
+          "score": 68,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 71,
+          "critic": 2,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "selected": "spatial"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "n12.5x30-f1-b3",
+    "conflict": false,
+    "ms": 280,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة فصل الضيافة عن الجناح الخاص مع إبقاء زاوية مفتوحة.",
+      "result": "compared-fallback",
+      "comparison": {
+        "spatial": {
+          "score": 73,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 80,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "selected": "conventional"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "n12.5x30-f2-b4m",
+    "conflict": false,
+    "ms": 21,
+    "error": "VILLA_NO_FIT"
+  },
+  {
+    "id": "n12.5x30-f2-b5p",
+    "conflict": false,
+    "ms": 183,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "r15x25-f1-b3",
+    "conflict": false,
+    "ms": 1153,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة فصل الضيافة عن الجناح الخاص مع إبقاء زاوية مفتوحة.",
+      "result": "matched",
+      "comparison": {
+        "spatial": {
+          "score": 65,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 84,
+          "critic": 1,
+          "mandatory": [
+            "aziz:INVALID_SCHEMA:L1:0|violated",
+            "municipal:entry_car|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "selected": "spatial"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "r15x25-f2-b4w",
+    "conflict": false,
+    "ms": 1840,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "compared-fallback",
+      "comparison": {
+        "spatial": {
+          "score": 69,
+          "critic": 2,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 77,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "selected": "conventional"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "r15x25-f2-b5md",
+    "conflict": false,
+    "ms": 408,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "r20x20-f1-b3",
+    "conflict": false,
+    "ms": 1306,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة فصل الضيافة عن الجناح الخاص مع إبقاء زاوية مفتوحة.",
+      "result": "matched",
+      "comparison": {
+        "spatial": {
+          "score": 80,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 86,
+          "critic": 1,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "selected": "spatial"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "r20x20-f2-b4m",
+    "conflict": false,
+    "ms": 1378,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "r20x30-f1-b4m",
+    "conflict": false,
+    "ms": 2390,
+    "study": {
+      "shape": "courtyard",
+      "label": "كتلة حول فناء داخلي",
+      "reason": "عمق المسطح يسمح بدراسة فناء تتجه إليه بعض الفراغات.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "r20x30-f2-b5mp",
+    "conflict": false,
+    "ms": 2376,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "r20x30-f2-b6j",
+    "conflict": false,
+    "ms": 3585,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "r25x30-f1-b4w",
+    "conflict": false,
+    "ms": 4723,
+    "study": {
+      "shape": "U",
+      "label": "جناحان حول فناء مفتوح",
+      "reason": "اتساع الواجهة ووجود مجلسين يدعوان لدراسة توزيع الضيافة على جناحين.",
+      "result": "compared-fallback",
+      "comparison": {
+        "spatial": {
+          "score": 76,
+          "critic": 1,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:rooms|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 79,
+          "critic": 1,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "selected": "conventional"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "r25x30-f2-b5m",
+    "conflict": false,
+    "ms": 2695,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "r25x30-f2-b6mp",
+    "conflict": false,
+    "ms": 4831,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "l30x30-f1-b5",
+    "conflict": false,
+    "ms": 7172,
+    "study": {
+      "shape": "U",
+      "label": "جناحان حول فناء مفتوح",
+      "reason": "اتساع الواجهة ووجود مجلسين يدعوان لدراسة توزيع الضيافة على جناحين.",
+      "result": "matched",
+      "comparison": {
+        "spatial": {
+          "score": 81,
+          "critic": 1,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:rooms|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 79,
+          "critic": 1,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "selected": "spatial"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "l30x30-f2-b6mdp",
+    "conflict": false,
+    "ms": 6123,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "c20x25-f1-b3",
+    "conflict": false,
+    "ms": 1708,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة فصل الضيافة عن الجناح الخاص مع إبقاء زاوية مفتوحة.",
+      "result": "matched",
+      "comparison": {
+        "spatial": {
+          "score": 80,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified",
+            "municipal:setback_street|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 76,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified",
+            "municipal:setback_street|unverified"
+          ]
+        },
+        "selected": "spatial"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "c20x25-f2-b4we",
+    "conflict": false,
+    "ms": 1480,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "c25x25-f2-b5m",
+    "conflict": false,
+    "ms": 2195,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "s22x24-f1-b3",
+    "conflict": false,
+    "ms": 2001,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة فصل الضيافة عن الجناح الخاص مع إبقاء زاوية مفتوحة.",
+      "result": "matched",
+      "comparison": {
+        "spatial": {
+          "score": 80,
+          "critic": 0,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:fence|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "conventional": {
+          "score": 85,
+          "critic": 1,
+          "mandatory": [
+            "municipal:entry_car|unverified",
+            "municipal:ground_level|unverified",
+            "municipal:parking|unverified",
+            "municipal:setback_front|unverified"
+          ]
+        },
+        "selected": "spatial"
+      }
+    },
+    "failures": 0
+  },
+  {
+    "id": "s22x24-f2-b4mp",
+    "conflict": false,
+    "ms": 1556,
+    "study": {
+      "shape": "L",
+      "label": "جناح بزاوية مفتوحة",
+      "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+      "result": "fallback"
+    },
+    "failures": 0
+  },
+  {
+    "id": "x12.5x25-f1-b6j",
+    "conflict": true,
+    "ms": 12,
+    "error": "VILLA_NO_FIT"
+  },
+  {
+    "id": "x10x22-f1-b5mj",
+    "conflict": true,
+    "ms": 13,
+    "error": "VILLA_NO_FIT"
+  },
+  {
+    "id": "x12.5x25-f2-b6mdj",
+    "conflict": true,
+    "ms": 6,
+    "error": "VILLA_NO_FIT"
+  },
+  {
+    "id": "x15x25-f1-b6jmp",
+    "conflict": true,
+    "ms": 546,
+    "error": "VILLA_NO_FIT"
+  }
+]
