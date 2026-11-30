@@ -1,0 +1,116 @@
+✖ D4: 6 غرف نوم تُخفَّض إلى 2 على 12.5×25: اللوحة تعلن التخفيض بسببه بالأرقام ولا تصمت (411.701115ms)
+✖ D4: أرض 10×22 بغرفتي نوم: دورات المياه 3→2 معلنة بسببها (72.447665ms)
+✖ نسبة المصدر: وصف عزيز بسطرين، المرفوضات بأسبابها، وعزيز غير متاح لا يُنسب إليه شيء (142.319698ms)
+✖ المتصفح: اللوحة يسار المخطط عند 1280 وفوقه عند 390، بلا تمرير أفقي، وتباينها AA فاتحًا وداكنًا (62.954071ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1405.46951
+
+✖ failing tests:
+
+test at tests/aziz-panel.test.mjs:25:1
+✖ D4: 6 غرف نوم تُخفَّض إلى 2 على 12.5×25: اللوحة تعلن التخفيض بسببه بالأرقام ولا تصمت (411.701115ms)
+  Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء.
+      at generateInitialDesign (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:326:17)
+      at async build (file:///workspace/intelligence-validation/632f384/tests/aziz-panel.test.mjs:19:57)
+      at async TestContext.<anonymous> (file:///workspace/intelligence-validation/632f384/tests/aziz-panel.test.mjs:26:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'FIT_IMPOSSIBLE',
+    cause: Error: لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 192 م².
+        at generateVillaDesignsLegacy (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:1706:17)
+        at viaReference (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2692:33)
+        at generate (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2711:36)
+        at generateWithReview (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2712:21)
+        at generateVillaDesigns (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2758:53)
+        at villaDesign (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:381:15)
+        at generateExact (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:355:41)
+        at attempt (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:319:24)
+        at tryIt (file:///workspace/intelligence-validation/632f384/dist/fit-ladder.mjs:137:74)
+        at walk (file:///workspace/intelligence-validation/632f384/dist/fit-ladder.mjs:149:36) {
+      code: 'VILLA_NO_FIT',
+      need: 192.318,
+      available: 185.84000000000006
+    }
+  }
+
+test at tests/aziz-panel.test.mjs:40:1
+✖ D4: أرض 10×22 بغرفتي نوم: دورات المياه 3→2 معلنة بسببها (72.447665ms)
+  Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء.
+      at generateInitialDesign (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:326:17)
+      at async build (file:///workspace/intelligence-validation/632f384/tests/aziz-panel.test.mjs:19:57)
+      at async TestContext.<anonymous> (file:///workspace/intelligence-validation/632f384/tests/aziz-panel.test.mjs:41:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'FIT_IMPOSSIBLE',
+    cause: Error: لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 110 م².
+        at generateVillaDesignsLegacy (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:1706:17)
+        at viaReference (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2692:33)
+        at generate (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2711:36)
+        at generateWithReview (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2712:21)
+        at generateVillaDesigns (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2758:53)
+        at villaDesign (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:381:15)
+        at generateExact (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:355:41)
+        at attempt (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:319:24)
+        at tryIt (file:///workspace/intelligence-validation/632f384/dist/fit-ladder.mjs:137:74)
+        at walk (file:///workspace/intelligence-validation/632f384/dist/fit-ladder.mjs:149:36) {
+      code: 'VILLA_NO_FIT',
+      need: 109.70400000000001,
+      available: 115.24
+    }
+  }
+
+test at tests/aziz-panel.test.mjs:54:1
+✖ نسبة المصدر: وصف عزيز بسطرين، المرفوضات بأسبابها، وعزيز غير متاح لا يُنسب إليه شيء (142.319698ms)
+  Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء.
+      at generateInitialDesign (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:326:17)
+      at async build (file:///workspace/intelligence-validation/632f384/tests/aziz-panel.test.mjs:19:57)
+      at async TestContext.<anonymous> (file:///workspace/intelligence-validation/632f384/tests/aziz-panel.test.mjs:57:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'FIT_IMPOSSIBLE',
+    cause: Error: لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م).
+        at generateVillaTwoFloorsLegacy (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:1999:36)
+        at viaReference (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2692:33)
+        at generate (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2711:36)
+        at generateWithReview (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2712:21)
+        at generateVillaTwoFloors (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2759:55)
+        at villaTwoFloors (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:398:15)
+        at generateExact (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:348:18)
+        at attempt (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:319:24)
+        at tryIt (file:///workspace/intelligence-validation/632f384/dist/fit-ladder.mjs:137:74)
+        at walk (file:///workspace/intelligence-validation/632f384/dist/fit-ladder.mjs:149:36) {
+      code: 'VILLA_NO_FIT'
+    }
+  }
+
+test at tests/aziz-panel.test.mjs:85:1
+✖ المتصفح: اللوحة يسار المخطط عند 1280 وفوقه عند 390، بلا تمرير أفقي، وتباينها AA فاتحًا وداكنًا (62.954071ms)
+  Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء.
+      at generateInitialDesign (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:326:17)
+      at async build (file:///workspace/intelligence-validation/632f384/tests/aziz-panel.test.mjs:19:57)
+      at async TestContext.<anonymous> (file:///workspace/intelligence-validation/632f384/tests/aziz-panel.test.mjs:86:23)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'FIT_IMPOSSIBLE',
+    cause: Error: لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 192 م².
+        at generateVillaDesignsLegacy (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:1706:17)
+        at viaReference (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2692:33)
+        at generate (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2711:36)
+        at generateWithReview (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2712:21)
+        at generateVillaDesigns (file:///workspace/intelligence-validation/632f384/dist/villa-layout.mjs:2758:53)
+        at villaDesign (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:381:15)
+        at generateExact (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:355:41)
+        at attempt (file:///workspace/intelligence-validation/632f384/dist/home-flow.mjs:319:24)
+        at tryIt (file:///workspace/intelligence-validation/632f384/dist/fit-ladder.mjs:137:74)
+        at walk (file:///workspace/intelligence-validation/632f384/dist/fit-ladder.mjs:149:36) {
+      code: 'VILLA_NO_FIT',
+      need: 192.318,
+      available: 185.84000000000006
+    }
+  }
