@@ -22,7 +22,12 @@ test('context menu offers wall split and opening delete on a small viewport', as
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   let browser;
   try {
-    browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+    try {
+      browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+    } catch (error) {
+      if (process.env.MIZAN_REQUIRE_BROWSER_TESTS) throw error;
+      return t.skip('Chromium unavailable');
+    }
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(`http://127.0.0.1:${server.address().port}`);
     const calls = await page.evaluate(async () => {

@@ -319,6 +319,8 @@ const HANDLERS = {
     const p = closestOnSegment(point(c.at, 'at'), w.a, w.b);
     const along = p.t * wallLength(w);
     if (along < MAX.minWall || wallLength(w) - along < MAX.minWall) fail('SPLIT_END', 'نقطة التقسيم قريبة جدًا من طرف الجدار.');
+    if (openingsOn(doc, w.id).some(o => along > o.at - o.w / 2 + 1e-6 && along < o.at + o.w / 2 - 1e-6))
+      fail('SPLIT_OPENING', 'نقطة التقسيم تمر بفتحة. اختر موضعًا خارج الباب أو النافذة.');
     const second = { ...clone(w), id: nextId(doc, 'walls'), a: pt(p.point), b: { ...w.b } };
     for (const o of openingsOn(doc, w.id)) if (o.at > along) { o.wall = second.id; o.at = Math.round((o.at - along) * 1000) / 1000; }
     w.b = pt(p.point); doc.walls.push(second);

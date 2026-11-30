@@ -4,6 +4,27 @@ import {sampleVilla} from '../dist/draw/samples.mjs';
 import {levelGeometry} from '../dist/draw/building-model.mjs';
 import {planDxf} from '../dist/draw/dxf-pro.mjs';
 import {planSheet} from '../dist/draw/plan-sheet.mjs';
+import {applyCommand, createHistory} from '../dist/draw/doc.mjs';
+
+test('Splitting a wall preserves openings in drawing outputs and undo, and refuses a cut through an opening',()=>{
+  const source=sampleVilla();
+  const history=createHistory(source);
+  const split=applyCommand(source,{type:'split-wall',id:'w1',at:{x:6,y:0}}).doc;
+  history.commit(split,'تقسيم الجدار');
+  const opening=split.openings.find(o=>o.id==='o1');
+  assert.notEqual(opening.wall,'w1');
+  assert.equal(opening.at,3);
+  const geometry=levelGeometry(split).find(level=>level.id==='L1');
+  assert.equal(geometry.openings.find(o=>o.id==='o1').wall,opening.wall);
+  const sheet=planSheet(split,{levelId:'L1'}),cad=planDxf(split,{levelId:'L1'});
+  assert.ok(sheet.svg.includes('data-opening-id="o1"'));
+  assert.ok(cad.text.replaceAll('\r','').includes('1000\no1\n'));
+  assert.equal(sheet.meta.revision,cad.meta.revision);
+  history.undo();
+  assert.equal(history.doc.walls.length,source.walls.length);
+  assert.equal(history.doc.openings.find(o=>o.id==='o1').wall,'w1');
+  assert.throws(()=>applyCommand(source,{type:'split-wall',id:'w6',at:{x:6,y:2.5}}),/نقطة التقسيم تمر بفتحة/);
+});
 
 test('A relocated opening retains its source ID in the sheet, CAD and the geometry consumed by the viewer',()=>{
   const doc=sampleVilla(), opening=doc.openings[0], id=opening.id;
