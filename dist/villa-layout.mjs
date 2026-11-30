@@ -1,5 +1,9 @@
 import {inspectDrawingFootprint} from './aziz-spatial/drawing-footprint.mjs';
 import {conceptStudy} from './aziz-spatial/study.mjs';
+import {scorePlan} from './plan-score.mjs';
+import {solarSite} from './geo-land.mjs';
+import {critiqueDoc} from './design-critic-select.mjs';
+import {reviewDesign} from './design-review.mjs';
 // مولّد مخطط الفيلا المهني: يوزّع البرنامج على مناطق كما في ممارسة الفلل الخليجية
 // (عامة قرب المدخل، عائلية في الوسط، خاصة بعيدًا عنه)، ويجعل كل غرفة نوم جناحًا بحمامه الملحق وخزانته،
 // ويرتّب الحمامات ظهرًا لظهر على جدار مشترك، ويجعل الصالة محور الحركة بدل الممرات الطويلة،
@@ -2724,8 +2728,31 @@ function generateWithReview(args,floors,legacy) {
     try { chosen=generate(args); }
     catch(error){if(trial.search?.spatial) error.spatial=trial.search.spatial;throw error;}
   }
+  let comparison;
+  if(matched && !study.requested && !args.blend && !args.prefer && !args.exclude?.length){
+    try {
+      const ordinary=generate({...args,requirements:{...args.requirements,tweaks:{...args.requirements.tweaks,spatial:false}}});
+      const assess=design=>{
+        const ledger=verifyRequest(design.doc,args.requirements,{entry:args.land.entries?.[0] || 's'});
+        const geo=solarSite(args.land.geo || null);
+        const score=scorePlan(design.doc,{ledger,site:{lat:geo.lat,north:geo.north}}).total;
+        const critique=critiqueDoc(design.doc);
+        if(!critique.ok) throw Error('تعذر قياس الناقد المعماري');
+        const findings=reviewDesign(design.doc,{requirements:args.requirements,land:args.land,entry:args.land.entries?.[0]}).findings;
+        const mandatory=findings.filter(f=>f.severity==='mandatory' && f.state!=='verified').map(f=>f.id+'|'+f.state).sort();
+        return {score,critic:critique.review,mandatory};
+      };
+      const spatial=assess(trial.designs[0]), conventional=assess(ordinary.designs[0]);
+      const noNewMandatory=conventional.mandatory.every(item=>spatial.mandatory.includes(item));
+      const better=noNewMandatory && conventional.score>spatial.score && conventional.critic<=spatial.critic;
+      if(better) chosen=ordinary;
+      comparison={spatial,conventional,selected:better?'conventional':'spatial'};
+    } catch(error) {
+      comparison={selected:'spatial',status:'unverified',reason:String(error.message || error)};
+    }
+  }
   return {...chosen,search:{...chosen.search,spatial:trial.search?.spatial,
-    conceptStudy:{...study,result:matched?'matched':'fallback'},
+    conceptStudy:{...study,result:matched?(comparison?.selected==='conventional'?'compared-fallback':'matched'):'fallback',...(comparison?{comparison}:{})},
   }};
 }
 export function generateVillaDesigns(args) { return generateWithReview(args,1,generateVillaDesignsLegacy); }

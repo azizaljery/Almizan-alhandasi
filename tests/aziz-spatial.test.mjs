@@ -102,3 +102,22 @@ test('The 12.5 × 25 m two-floor case selects a common core with a supported upp
   assert.equal(design.doc.stairs.length,1);
   assert.ok(result.search.spatial.some(s=>s.ground.jointCoreTrials>0 && s.pairs>0));
 });
+
+test('An unrequested concept is compared with an ordinary design using the actual brief',async()=>{
+  const {generateVillaTwoFloors}=await import('../dist/villa-layout.mjs');
+  const {land,text}=JSON.parse(readFileSync(new URL('./fixtures/qa-cases.json',import.meta.url))).cases.find(c=>c.id==='n12.5x25-f2-b3w');
+  const {counts,requirements}=buildBrief(text,{land});
+  delete requirements.prefs.shape;
+  requirements.tweaks={...requirements.tweaks,spatial:true,engine:'legacy'};
+  const result=generateVillaTwoFloors({land,counts,requirements,keep:3});
+  const comparison=result.search.conceptStudy.comparison;
+  assert.ok(comparison && !comparison.status, 'both designs must be measured');
+  assert.ok(Number.isFinite(comparison.spatial.score));
+  assert.ok(Number.isFinite(comparison.conventional.score));
+  assert.ok(['spatial','conventional'].includes(comparison.selected));
+  if(comparison.selected==='conventional'){
+    assert.ok(comparison.conventional.score>comparison.spatial.score);
+    assert.ok(comparison.conventional.critic<=comparison.spatial.critic);
+    assert.ok(comparison.conventional.mandatory.every(item=>comparison.spatial.mandatory.includes(item)));
+  }
+});
