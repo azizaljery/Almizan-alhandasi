@@ -7,6 +7,16 @@ export function installStudioContext(editor,{properties,rename,rooms}){
     editor.select(hit?[hit.id]:room?.label?[room.label.id]:[]);
     menu=document.createElement('div');menu.className='studio-context';
     menu.setAttribute('role','dialog');menu.setAttribute('aria-label','تعديل المخطط');
+    const title=document.createElement('strong');title.className='studio-context-title';
+    title.textContent=hit?.kind==='walls'?'تعديل الجدار':hit?.kind==='openings'?'تعديل الفتحة':hit?.kind==='fixtures'?'تعديل الأثاث':room?.name || 'مساحة الرسم';
+    menu.append(title);
+    menu.addEventListener('keydown',event=>{
+      if(!['Tab','ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+      const buttons=[...menu.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);
+      const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:
+        (index+(event.key==='ArrowUp'||event.key==='Tab'&&event.shiftKey?-1:1)+buttons.length)%buttons.length;
+      event.preventDefault();event.stopPropagation();buttons[next]?.focus();
+    });
     const add=(text,fn)=>{
       const button=document.createElement('button');button.type='button';button.textContent=text;
       button.onclick=()=>{close();editor.canvas.focus({preventScroll:true});fn();};
@@ -17,6 +27,7 @@ export function installStudioContext(editor,{properties,rename,rooms}){
       if(room?.label){
         add('توسيع الغرفة',()=>rooms.propose(room,false));
         add('اقتطاع غرفة نوم',()=>rooms.propose(room,true));
+        add('دمج مع غرفة مجاورة',()=>rooms.merge(room));
         const lockLabel=rooms.isSourceLocked(room)?'مصدر تثبيت الغرفة':rooms.isLocked(room)?'إلغاء تثبيت الغرفة':'تثبيت الغرفة';
         add(lockLabel,()=>rooms.toggleLock(room));
       }
@@ -49,7 +60,11 @@ export function installStudioContext(editor,{properties,rename,rooms}){
     const size=menu.getBoundingClientRect();
     menu.style.left=Math.max(8,Math.min(clientX,document.documentElement.clientWidth-size.width-8))+'px';
     menu.style.top=Math.max(8,Math.min(clientY,innerHeight-size.height-8))+'px';
-    menu.firstElementChild.focus({preventScroll:true});
+    menu.querySelector('button').focus({preventScroll:true});
+    // Touch synthesizes a final canvas click after pointerup. Restore menu
+    // focus after that click so external keyboards can use the same actions.
+    const opened=menu;
+    requestAnimationFrame(()=>{if(menu===opened)menu.querySelector('button').focus({preventScroll:true});});
   }
   document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target)) close();},true);
   document.addEventListener('keydown',e=>{if(menu&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close();editor.canvas.focus();}},true);

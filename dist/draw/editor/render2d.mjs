@@ -309,7 +309,7 @@ export function renderPlan(ctx, st) {
     const q = wallPath(w); tracePoly(q);
     ctx.strokeStyle = sel.has(w.id) ? T.select : T.accent; ctx.lineWidth = sel.has(w.id) ? 2.5 : 1.8; ctx.stroke();
     if (sel.has(w.id)) { ctx.fillStyle = 'rgba(14,127,214,.25)'; ctx.fill();
-      for (const e of [w.a, w.b]) { const s = S(e); ctx.fillStyle = '#fff'; ctx.strokeStyle = T.select; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 5.5, 0, 7); ctx.fill(); ctx.stroke(); }
+      for (const e of [w.a, w.b]) { const s = S(e); ctx.fillStyle = 'rgba(14,127,214,.16)'; ctx.beginPath();ctx.arc(s.x,s.y,12,0,7);ctx.fill();ctx.fillStyle = '#fff'; ctx.strokeStyle = T.select; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, 7); ctx.fill(); ctx.stroke(); }
       const m = S({ x: (w.a.x + w.b.x) / 2, y: (w.a.y + w.b.y) / 2 }), L = dist(w.a, w.b); chip(ctx, m.x, m.y - 16, fmtLen(L), T.select);
     }
   }

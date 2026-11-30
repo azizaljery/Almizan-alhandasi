@@ -15,7 +15,7 @@ import { shiftWall } from './design-refine.mjs';
 import { fixWindowJunctions } from './villa-layout.mjs';
 import { swingSectors, sectorPoints, fixtureRect, penetration } from './draw/review.mjs';
 import { ensureScores } from './design-session.mjs';
-import { visualSig } from './villa-layout.mjs';
+import { visualSig, PLAN_LIMITS } from './villa-layout.mjs';
 import { stampDesign } from './design-review.mjs';
 
 export const EDIT_VERSION = 'design-lock-edit/1';
@@ -154,38 +154,46 @@ function hostOk(room, lv, doc, prot) {
  * فيعطيها بابها (من ممر/صالة) ونافذتها (خارجية) وأثاثها، وحمامًا ملحقًا إن طلب العميل حمامًا لكل غرفة.
  * لا يمس ما هو مقفل: لا يقص جدارًا محميًا ولا يضيف فتحة على جدار مقفل.
  */
-export function planAddBedroom(doc, { locks = [], requirements = {}, level = null, limit = 14 } = {}) {
+export function planAddBedroom(doc, { locks = [], requirements = {}, level = null, limit = 14, targetRoomId = null } = {}) {
   const L = EDIT_LIMITS, prot = protectedIds(doc, locks), m0 = analyzeDoc(doc), ens = !!requirements?.prefs?.allEnsuite;
   const levels = level != null ? [level] : [...m0.levels.keys()].sort((a, b) => (b > 0 ? 1 : 0) - (a > 0 ? 1 : 0) || b - a); // الأعلى أولًا (غرف النوم في العلوي)
-  const out = [], reasons = [];
+  const out = [], reasons = [];let attempts=0;
+  const finish=()=>({candidates:out.sort((a,b)=>a.priority-b.priority).slice(0,limit),reasons,attempts});
   const needArea = L.bedMinArea + (ens ? L.bathW * L.bathD + .4 : 0), needSide = L.bedMinSide;
   for (const li of levels) {
-    const lv = m0.levels[li], hosts = lv.rooms.filter(r => hostOk(r, lv, doc, prot)).sort((a, b) => HOST_PRI[a.type] - HOST_PRI[b.type] || b.area - a.area);
+    const lv = m0.levels[li], hosts = lv.rooms.filter(r => (!targetRoomId || r.id===targetRoomId) && hostOk(r, lv, doc, prot)).sort((a, b) => HOST_PRI[a.type] - HOST_PRI[b.type] || b.area - a.area);
     if (!hosts.length) reasons.push(`الدور ${li + 1}: لا غرفة مضيفة غير مقفلة ومستطيلة.`);
     for (const host of hosts) {
       const R = rectOfNet(host.net); if (!R) continue;
       const W = R.x1 - R.x0, H = R.y1 - R.y0;
       if (W * H < needArea + (host.type === 'bedroom' ? L.bedMinArea : L.hostMinArea) && (host.type === 'bedroom' || W * H < needArea)) { reasons.push(`«${host.name}» (${num(W * H)} م²) لا تتسع لغرفة نوم${ens ? ' بحمامها' : ''} (${num(needArea)} م² على الأقل) وما يبقى منها.`); continue; }
       if (host.type !== 'bedroom' && W * H >= needArea && Math.min(W, H) >= needSide) { // تحويل الغرفة كلها إلى غرفة نوم
+        if(attempts>=64)return finish();attempts++;
         const cand = tryAddBedroom(doc, m0, li, host, R, 'v', 0, 'low', { prot, ens, convert: true });
         if (cand.doc) out.push({ ...withReq(cand, requirements, ens), priority: HOST_PRI[host.type] * 10 + 5, key: `${li}:${host.id}:convert` }); else if (reasons.length < 12) reasons.push(`«${host.name}» (تحويل): ${cand.why}`);
       }
       for (const axis of ['v', 'h']) for (const newSide of ['low', 'high']) {
         const span = axis === 'v' ? W : H, cross = axis === 'v' ? H : W;
         const hostMin = host.type === 'bedroom' ? L.bedMinArea : L.hostMinArea;
-        for (let k = 0; k < 2; k++) { // أصغر اقتطاع ثم أرحب منه بنصف متر
-          const need = Math.max(needSide, needArea / cross) + (k ? .5 : 0), newNet = r3(need), restNet = span - newNet - L.partition;
+        // Minimum-area strips can violate the existing bedroom proportion gate.
+        // Survey a bounded set of clear widths, including balanced and measured
+        // proportion candidates. The native impact review remains authoritative.
+        const minimum=Math.max(needSide,needArea/cross);
+        const widths=[minimum,minimum+.5,cross/PLAN_LIMITS.rejectRatio+.02,(span-L.partition)/2,cross/PLAN_LIMITS.bedRatio,minimum+1.5]
+          .map(r3).filter((width,index,all)=>width>=minimum-1e-6 && all.indexOf(width)===index);
+        for (let k = 0; k < widths.length; k++) {
+          const newNet=widths[k],restNet=span-newNet-L.partition;
           if (newNet * cross < needArea - 1e-6 || restNet < L.hostMinSide || restNet * cross < hostMin) continue;
           if (host.type === 'bedroom' && restNet < L.bedMinSide) continue;
           const c = axis === 'v' ? (newSide === 'low' ? R.x0 + newNet + L.partition / 2 : R.x1 - newNet - L.partition / 2) : (newSide === 'low' ? R.y0 + newNet + L.partition / 2 : R.y1 - newNet - L.partition / 2);
+          if(attempts>=64)return finish();attempts++;
           const cand = tryAddBedroom(doc, m0, li, host, R, axis, c, newSide, { prot, ens });
           if (cand.doc) out.push({ ...withReq(cand, requirements, ens), priority: HOST_PRI[host.type] * 10 + (k ? 3 : 0), key: `${li}:${host.id}:${axis}:${newSide}:${k}` }); else if (reasons.length < 12) reasons.push(`«${host.name}»: ${cand.why}`);
-          if (out.length >= limit) return { candidates: out.sort((a, b) => a.priority - b.priority), reasons };
         }
       }
     }
   }
-  return { candidates: out.sort((a, b) => a.priority - b.priority), reasons };
+  return finish();
 }
 
 /** سماكة الجدار على جهة من مستطيل الغرفة المضيفة (من أضلاعها)، أو سماكة القاطع على الجهة التي ينشئها. */

@@ -153,6 +153,7 @@ export class Editor {
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.pointers.size === 2) { // two fingers: pinch / pan, cancel whatever was started
       this.lastTap=null; this.down=null; this.drag = null; this.selBox = null; const [a, b] = [...this.pointers.values()];
+      this.setPreview(null);this.ghost=null;this.markDirty();
       this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; return;
     }
     if (this.pointers.size > 2) return;
@@ -180,7 +181,7 @@ export class Editor {
     if (this.pointers.size < 2) this.pinch = null;
     if (!had) return;
     if (this.drag?.type === 'pan') { this.drag = null; this.updateCursor(); return; }
-    if (cancelled) { this.drag = null; this.selBox = null; this.markDirty(); return; }
+    if (cancelled) { this.drag = null; this.selBox = null; this.setPreview(null);this.ghost=null;this.markDirty(); return; }
     const tap = this.opts.contextMenu && e.pointerType === 'touch' && this.tool === 'select' && this.down &&
       !this.down.moved && e.timeStamp-this.down.inputAt < 500 && Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y)<8;
     this.toolUp(e);
@@ -233,7 +234,7 @@ export class Editor {
     if (this.drag?.type === 'select-box') { const d = this.drag, a = d.a; this.selBox = { x0: Math.min(a.x, raw.x), x1: Math.max(a.x, raw.x), y0: Math.min(a.y, raw.y), y1: Math.max(a.y, raw.y), crossing: raw.x < a.x }; this.markDirty(); return; }
     if (this.drag?.type === 'opening-slide') { const o = this.drag.o, w = this.doc.walls.find(x => x.id === o.wall), c = closestOnSegment(raw, w.a, w.b); this.drag.at = c.t * dist(w.a, w.b); this.ghost = { type: 'opening', wall: w, at: this.drag.at, w: o.w }; this.markDirty(); return; }
     if (this.drag?.type === 'node') { this.drag.to = snap.p; this.ghost = null; this.previewNode(); return; }
-    if (t === 'select') { const hit = hitItem(this.doc, this.levelId, raw, this.px), room = !hit ? this.roomAt(raw) : null, nh = hitNode(this.doc, this.levelId, raw, this.px); const id = hit?.id || null; const nextHover = { id, roomId: room?.id || null, node: nh?.p || null }; if (JSON.stringify(nextHover) !== JSON.stringify(this.hover)) { this.hover = nextHover; this.canvas.style.cursor = nh && this.selection.has(nh.wall.id) ? 'move' : hit ? 'pointer' : 'default'; } this.markDirty(); return; }
+    if (t === 'select') { const hit = hitItem(this.doc, this.levelId, raw, this.px), room = !hit ? this.roomAt(raw) : null, nh = hitNode(this.doc, this.levelId, raw, this.px,{wallIds:this.selection.size?this.selection:null}); const id = hit?.id || null; const nextHover = { id, roomId: room?.id || null, node: nh?.p || null }; if (JSON.stringify(nextHover) !== JSON.stringify(this.hover)) { this.hover = nextHover; this.canvas.style.cursor = nh && this.selection.has(nh.wall.id) ? 'move' : hit ? 'pointer' : 'default'; } this.markDirty(); return; }
     this.hover = null;
     if (t === 'wall') { if (this.draft) { const a = this.draft.last; this.ghost = { type: 'wall', a, b: snap.p, t: this.opts.thickness, angleLabel: this.angleText(a, snap.p) }; } else this.ghost = { type: 'point', p: snap.p }; }
     else if (t === 'rect') { if (this.draft) this.ghost = this.rectGhost(this.draft.a, snap.p); else this.ghost = { type: 'point', p: snap.p }; }
@@ -287,7 +288,8 @@ export class Editor {
 
   // ----- select tool
   selectDown(e, raw, snap) {
-    const px = this.px, hitN = hitNode(this.doc, this.levelId, raw, px);
+    const px = this.px, hitN = hitNode(this.doc, this.levelId, raw, px,
+      {radiusPx:e.pointerType==='touch'?22:9,wallIds:this.selection});
     if (hitN && this.selection.has(hitN.wall.id)) { this.drag = { type: 'node', from: { ...hitN.p }, to: null }; this.setNodeBase(this.drag); return; }
     const hit = hitItem(this.doc, this.levelId, raw, px);
     if (hit) {

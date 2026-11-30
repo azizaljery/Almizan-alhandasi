@@ -234,7 +234,7 @@ function renderProps() {
   if (collection === 'walls') {
     const L = Math.hypot(it.b.x - it.a.x, it.b.y - it.a.y);
     sec.append(el('h4', {}, 'جدار'),
-      field('الطول', 'number', num(L, 3), v => { if (v > .05) { const k = v / L; upd(it.id, { b: { x: it.a.x + (it.b.x - it.a.x) * k, y: it.a.y + (it.b.y - it.a.y) * k } }, 'طول الجدار'); } }, { step: '.05', unit: 'م' }),
+      field('الطول', 'number', num(L, 3), v => { if (v > .05) { const k = v / L; editor.exec({type:'move-node',level:it.level,from:it.b,to:{x:it.a.x+(it.b.x-it.a.x)*k,y:it.a.y+(it.b.y-it.a.y)*k}}, 'طول الجدار مع حفظ الالتقاءات'); } }, { step: '.05', unit: 'م' }),
       field('السماكة', 'number', Math.round(it.t * 100), v => upd(it.id, { t: v / 100 }), { step: '1', unit: 'سم', min: 5, max: 100 }),
       field('النوع', 'select', it.kind || 'wall', v => upd(it.id, { kind: v }), { options: Object.entries(WALL_KINDS) }),
       field('الارتفاع (فارغ = ارتفاع الدور)', 'number', it.h ?? '', v => upd(it.id, { h: Number.isFinite(v) ? v : undefined }), { step: '.05', unit: 'م' }));

@@ -47,9 +47,9 @@ export function hitItem(doc, levelId, p, px = .02, { skip = new Set() } = {}) {
 }
 
 /** Wall end under p (within tol): { wall, end:'a'|'b', p } — used for dragging corners. */
-export function hitNode(doc, levelId, p, px = .02) {
-  const tol = 9 * px; let best = null;
-  for (const w of doc.walls) if (w.level === levelId) for (const end of ['a', 'b']) { const d = dist(w[end], p); if (d <= tol && (!best || d < best.d)) best = { d, wall: w, end, p: w[end] }; }
+export function hitNode(doc, levelId, p, px = .02, { radiusPx = 9, wallIds = null } = {}) {
+  const tol = radiusPx * px; let best = null;
+  for (const w of doc.walls) if (w.level === levelId && (!wallIds || wallIds.has(w.id))) for (const end of ['a', 'b']) { const d = dist(w[end], p); if (d <= tol && (!best || d < best.d)) best = { d, wall: w, end, p: w[end] }; }
   return best;
 }
 

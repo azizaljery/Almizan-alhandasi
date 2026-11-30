@@ -3,7 +3,16 @@ import { planEnlargeRoom, planAddBedroom } from './design-lock-edit.mjs';
 import { impactReport } from './design-impact.mjs';
 import { planSheet } from './draw/plan-sheet.mjs';
 import { reviewDoc } from './draw/review.mjs';
+import { mergeRoomCandidates } from './studio-room-operations.mjs';
+import { docBounds } from './draw/editor/render2d.mjs';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
+function previewPlan(doc,levelId){
+  const sheet=planSheet(doc,{levelId}),svg=new DOMParser().parseFromString(sheet.svg,'image/svg+xml').documentElement;
+  const [x,y,k]=svg.getAttribute('data-plan-frame').split(',').map(Number),b=docBounds(doc,levelId),pad=1.4;
+  svg.setAttribute('viewBox',[x+(b.x0-pad)*k,y-(b.y1+pad)*k,(b.x1-b.x0+2*pad)*k,(b.y1-b.y0+2*pad)*k].join(' '));
+  svg.removeAttribute('width');svg.removeAttribute('height');
+  return new XMLSerializer().serializeToString(svg);
+}
 const localLocks=doc=>Array.isArray(doc.settings?.studioRoomLocks)?doc.settings.studioRoomLocks:[];
 const sourceLocks=doc=>Array.isArray(doc.settings?.studioDesignLocks)?doc.settings.studioDesignLocks:[];
 const locked=doc=>[...localLocks(doc),...sourceLocks(doc)];
@@ -36,10 +45,10 @@ export function roomEditActions(editor,{ask,context,hint}){
     const next=on?locks.filter(l=>l.labelId!==room.id):[...locks,snapshotPart(editor.doc,room.id)];
     editor.exec({type:'set-meta',settings:{studioRoomLocks:next}},on?'إلغاء تثبيت الغرفة':'تثبيت الغرفة');
   }
-  async function propose(room,split){
+  async function propose(room,split,merge=false){
     const source=editor.doc, locks=locked(source), ctx=context() || {};
     let gain;
-    if(!split){
+    if(!split && !merge){
       const answer=await ask('توسيع '+room.name,[{key:'gain',label:'الزيادة المطلوبة بالمتر المربع',type:'number',value:3}]);
       if(!answer)return;
       gain=Number(answer.gain);
@@ -47,9 +56,17 @@ export function roomEditActions(editor,{ask,context,hint}){
     }
     if(editor.doc!==source)return hint('تغيّر المخطط. اختر الغرفة من جديد.');
     const level=source.levels.findIndex(l=>l.id===room.levelId);
-    const plan=split?planAddBedroom(source,{locks,requirements:ctx.requirements||{},level}):planEnlargeRoom(source,{target:room.id,gain,locks});
-    const candidates=split?plan.candidates.filter(c=>c.key.startsWith(level+':'+room.id+':')&&!c.key.endsWith(':convert')):plan.candidates;
+    const plan=merge?{candidates:mergeRoomCandidates(source,room.id),reasons:['لا يوجد فاصل كامل قابل للإزالة مع غرفة مجاورة.']}:
+      split?planAddBedroom(source,{locks,requirements:ctx.requirements||{},level,targetRoomId:room.id}):planEnlargeRoom(source,{target:room.id,gain,locks});
+    let candidates=split?plan.candidates.filter(c=>c.key.startsWith(level+':'+room.id+':')&&!c.key.endsWith(':convert')):plan.candidates;
     if(!candidates.length)return hint(plan.reasons[0] || 'لم يتّسع هذا الفراغ لتقسيم صالح.');
+    if(merge){
+      const answer=await ask('دمج '+room.name,[{key:'target',label:'الغرفة المجاورة التي تريد ضمها',type:'select',value:candidates[0].key,
+        options:candidates.map(candidate=>[candidate.key,candidate.neighbourName])}]);
+      if(!answer)return;
+      if(editor.doc!==source)return hint('تغيّر المخطط. اختر الغرفة من جديد.');
+      candidates=candidates.filter(candidate=>candidate.key===answer.target);
+    }
     const oldIssues=new Set(reviewDoc(source).map(i=>i.id));
     let firstReason;
     for(const proposal of candidates){
@@ -62,7 +79,7 @@ export function roomEditActions(editor,{ask,context,hint}){
       const sheets=el('div');sheets.className='studio-impact-plans';
       for(const [title,doc] of [['قبل التعديل',source],['بعد التعديل',proposal.doc]]){
         const figure=el('figure');figure.append(el('figcaption',title));
-        const image=el('img');image.alt=title;image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(planSheet(doc,{levelId:room.levelId}).svg);
+        const image=el('img');image.alt=title;image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(previewPlan(doc,room.levelId));
         figure.append(image);sheets.append(figure);
       }
       dialog.append(sheets);
@@ -75,12 +92,12 @@ export function roomEditActions(editor,{ask,context,hint}){
         else hint('تغيّر المخطط منذ المعاينة. أعد طلب التعديل.');
         dialog.close();
       };
-      cancel.onclick=()=>dialog.close();dialog.append(approve,cancel);document.body.append(dialog);
+      cancel.onclick=()=>dialog.close();const actions=el('div');actions.className='studio-impact-actions';actions.append(approve,cancel);dialog.append(actions);document.body.append(dialog);
       dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();cancel.focus();return;
     }
     hint(firstReason || 'تأثّر شرط معتمد في هذا التعديل. بقي المخطط على نسخته السابقة.');
   }
-  return {toggleLock,propose,
+  return {toggleLock,propose,merge:room=>propose(room,false,true),
     isLocked:room=>locked(editor.doc).some(l=>l.labelId===room.id),
     isSourceLocked:room=>sourceLocks(editor.doc).some(l=>l.labelId===room.id),
   };
