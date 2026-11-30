@@ -2,12 +2,16 @@ import {architecturalCritic} from '../sharaa-v3/design-quality.mjs';
 import {reviewDesign} from '../design-review.mjs';
 import {scorePlan} from '../plan-score.mjs';
 import {spatialExperience} from './experience.mjs';
+import {verifyRequest} from '../rules.mjs';
+import {solarSite} from '../geo-land.mjs';
 function assessment(d,args){
   const critic=architecturalCritic(d.doc);
   const issues=critic.notes.filter(n=>n.status==='REVIEW_REQUIRED');
   const mandatory=reviewDesign(d.doc,{requirements:args.requirements,land:args.land,entry:args.land.entries?.[0]}).findings
     .filter(f=>f.severity==='mandatory' && f.state!=='verified');
-  return {issues,score:scorePlan(d.doc,{ledger:d.ledger}).total,mandatory:new Set(mandatory.map(f=>f.id+'|'+f.state))};
+  const ledger=verifyRequest(d.doc,args.requirements,{entry:args.land.entries?.[0] || 's'});
+  const site=solarSite(args.land.geo || null);
+  return {issues,score:scorePlan(d.doc,{ledger,site:{lat:site.lat,north:site.north}}).total,mandatory:new Set(mandatory.map(f=>f.id+'|'+f.state))};
 }
 // Re-run the same search with a targeted candidate order. Never change requested
 // room counts, score weights, exclusions, or acceptance gates to obtain a retry.
