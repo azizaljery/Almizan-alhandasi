@@ -1,3 +1,4 @@
+import { architecturalExperienceCard } from './design-experience-ui.mjs';
 import { REVIEW_PLAN_THEME } from './review-plan-theme.mjs';
 // صفحة عرض التصميم على العميل: المخطط بأبعاده ومناطقه، المواصفات، جدول الغرف، ما طُبّق من طلبه،
 // ثم: اعتماد ← العرض ثلاثي الأبعاد، أو «اطلب تصميمًا آخر» (شرعاء تسأل عمّا لم يعجبه)، أو التعديل في المرسم.
@@ -202,6 +203,7 @@ function show(index) {
     el('div', { class: 'grid' }, plan, el('div', { id: 'azizHost', class: 'az-host' }), el('div', { class: 'actions', style: 'gap:16px' }, side, ...(scoreBox ? [scoreBox] : []), ...(fixCard ? [fixCard] : []), reqCard, el('div', { id: 'reviewHost' }), el('div', { id: 'lockHost' }))),
     ...(fitCard ? [fitCard] : []),
     ...(sunBox ? [sunBox] : []), ...(regsCard ? [regsCard] : []),
+    architecturalExperienceCard(session, i => { show(i); document.getElementById('architectureExperience')?.scrollIntoView({block:'nearest'}); }),
     el('div', { class: 'cols' }, el('div', { class: 'card' }, el('h2', {}, 'جدول الفراغات'), table), notes));
   legend(); bindPlan(); paint(); reviewFocus = null; reviewDecided = new Set(); paintReview(); paintLocks(); paintAziz(); watchReviewVisibility();
 }

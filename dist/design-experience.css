@@ -1,0 +1,6 @@
+.architecture-experience{margin-block:1rem;min-width:0}.architecture-experience h2{font-family:var(--font-heading,inherit)}
+.architecture-experience-scroll{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;border:1px solid var(--line,#d8d2c5);border-radius:12px;margin-block:1rem}
+.architecture-experience table{width:100%;border-collapse:collapse;min-width:34rem}.architecture-experience caption{text-align:start;padding:1rem;font-size:.875rem}
+.architecture-experience th,.architecture-experience td{text-align:start;padding:1rem;border-block-end:1px solid var(--line,#d8d2c5);vertical-align:top;font-variant-numeric:tabular-nums}
+.architecture-experience th[scope=row]{min-width:10rem}.architecture-experience .btn{min-height:44px;white-space:nowrap}.architecture-pareto{display:block;max-width:14rem;line-height:1.7;margin-block-start:.5rem;color:inherit}
+.architecture-experience-scroll:focus-visible{outline:3px solid currentColor;outline-offset:3px}@media(max-width:560px){.architecture-experience th,.architecture-experience td{padding:.75rem}.architecture-experience caption{padding:.75rem}}

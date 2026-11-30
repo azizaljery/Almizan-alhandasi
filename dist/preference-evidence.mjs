@@ -400,10 +400,13 @@ export function rankPreferenceCandidates(entries, fallbackCandidateId = null) {
   const dominates = (candidate, base) => {
     if (!candidate || !base) return false;
     const baseById = new Map(comparable(base).map(row => [row.id, row]));
+    if (baseById.size !== comparable(base).length || comparable(candidate).length !== baseById.size ||
+        new Set(comparable(candidate).map(row=>row.id)).size !== baseById.size) return false;
     let strict = false, checked = 0;
     for (const row of comparable(candidate)) {
       const original = baseById.get(row.id);
       if (!original) return false;
+      if (![row,original].every(value=>['ESTIMATE','PASS','FAIL','NOT_EVALUATED'].includes(value.status))) return false;
       if (row.status === 'NOT_EVALUATED' || original.status === 'NOT_EVALUATED') {
         if (row.status !== original.status) return false;
         continue;
@@ -411,7 +414,7 @@ export function rankPreferenceCandidates(entries, fallbackCandidateId = null) {
       if (row.status === 'PASS' || row.status === 'FAIL' || original.status === 'PASS' || original.status === 'FAIL') {
         const score = x => x.status === 'PASS' ? 100 : x.status === 'FAIL' ? 0 : Number.isFinite(x.score) ? x.score : null;
         const a = score(row), b = score(original);
-        if (a === null || b === null) continue;
+        if (a === null || b === null) return false;
         checked++; if (a < b - 1e-9) return false; if (a > b + 1e-9) strict = true;
         continue;
       }
@@ -419,19 +422,21 @@ export function rankPreferenceCandidates(entries, fallbackCandidateId = null) {
       if (Object.hasOwn(row.data || {}, 'preferenceMetrics') || Object.hasOwn(original.data || {}, 'preferenceMetrics')) {
         if (!Array.isArray(metrics) || !Array.isArray(baselineMetrics)) return false;
         const baselineByName = new Map(baselineMetrics.map(metric => [metric.name, metric]));
+        if (baselineByName.size !== baselineMetrics.length || metrics.length !== baselineByName.size ||
+            new Set(metrics.map(metric=>metric.name)).size !== baselineByName.size) return false;
         for (const metric of metrics) {
           const before = baselineByName.get(metric.name);
-          if (!before || !Number.isFinite(metric.value) || !Number.isFinite(before.value) || metric.direction !== before.direction) return false;
+          if (!before || !Number.isFinite(metric.value) || !Number.isFinite(before.value) || metric.direction !== before.direction || !['maximize','minimize'].includes(metric.direction)) return false;
           checked++;
           const delta = metric.direction === 'maximize' ? metric.value - before.value : before.value - metric.value;
           if (delta < -1e-9) return false;
           if (delta > 1e-9) strict = true;
         }
-      } else if (Number.isFinite(row.objective) && Number.isFinite(original.objective) && row.direction === original.direction) {
+      } else if (Number.isFinite(row.objective) && Number.isFinite(original.objective) && row.direction === original.direction && ['maximize','minimize'].includes(row.direction)) {
         checked++;
         const delta = row.direction === 'maximize' ? row.objective - original.objective : original.objective - row.objective;
         if (delta < -1e-9) return false; if (delta > 1e-9) strict = true;
-      }
+      } else return false;
     }
     return checked > 0 && strict;
   };
