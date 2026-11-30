@@ -1,6 +1,7 @@
 /* هوية الميزان الهندسي الموحّدة (مأخوذة من ملف MIZAN: أخضر داكن، ذهبي، كريمي، وعلامة «م» في مربع مستدير).
    تُحمَّل في home وstudio. الصفحة القديمة تحمل الألوان نفسها في refined.css. */
 :root{
+  --orient-ink:#142e28;--orient-gold:#9b7948;--orient-paper:#f3efe6;--orient-line:#d2ccc0;--orient-text:#222522;--orient-muted:#505951;--orient-radius:12px;
   --mz-green-deep:#143428; --mz-green:#1f4a38; --mz-green-night:#061b16; --mz-green-mark:#123629;
   --mz-gold:#d9ba79; --mz-gold-light:#edce89; --mz-brass:#a8814a;
   --mz-ivory:#f6f2ea; --mz-paper:#fffdf8; --mz-line:#e6dfd0; --mz-ink:#17332a;

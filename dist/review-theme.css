@@ -1,53 +1,53 @@
 /* Visual integration candidate. Load after existing page styles. */
 body.mizan-review,body.mizan-review #home{
- --lx-deep:#156f63;--lx-acc:#156f63;--lx-accL:#e6f2ed;--lx-on:#fff;--lx-tint:#eef5f1;
- --lx-ivory:#f5f7f6;--lx-paper:#fff;--lx-line:#e4eae7;--lx-ink:#213b3a;--lx-soft:#526864;
- --mz-green-deep:#156f63;--mz-green:#156f63;--mz-green-night:#10574f;--mz-green-mark:#156f63;
- --mz-gold:#156f63;--mz-gold-light:#d4e9e0;--mz-brass:#156f63;--mz-ivory:#f5f7f6;--mz-paper:#fff;--mz-line:#e4eae7;--mz-ink:#213b3a;
- --deep:#156f63;--green:#156f63;--gold:#156f63;--ink:#213b3a;--line:#e4eae7;--bg:#f5f7f6;--soft:#526864;
- --lx-depth:none;--lx-depth-hover:0 4px 16px #213b3a0a;--lx-metal:#156f63;--lx-bar:#fff;--lx-iso:none;
+ --lx-deep:#142e28;--lx-acc:#142e28;--lx-accL:#ece8df;--lx-on:#fff;--lx-tint:#f3efe6;
+ --lx-ivory:#f3efe6;--lx-paper:#fff;--lx-line:#d2ccc0;--lx-ink:#22362c;--lx-soft:#505951;
+ --mz-green-deep:#142e28;--mz-green:#142e28;--mz-green-night:#0c241c;--mz-green-mark:#142e28;
+ --mz-gold:#142e28;--mz-gold-light:#d4e9e0;--mz-brass:#142e28;--mz-ivory:#f3efe6;--mz-paper:#fff;--mz-line:#d2ccc0;--mz-ink:#22362c;
+ --deep:#142e28;--green:#142e28;--gold:#142e28;--ink:#22362c;--line:#d2ccc0;--bg:#f3efe6;--soft:#505951;
+ --lx-depth:none;--lx-depth-hover:0 4px 16px #22362c0a;--lx-metal:#142e28;--lx-bar:#fff;--lx-iso:none;
 }
-body.mizan-review{padding-inline-start:250px;background:#f5f7f6!important;background-image:none!important;color:#213b3a;font-size:16px;line-height:1.7}
+body.mizan-review{padding-inline-start:250px;background:#f3efe6!important;background-image:none!important;color:#22362c;font-size:16px;line-height:1.7}
 body.mizan-review :focus-visible{outline:3px solid #47a08b;outline-offset:3px}
-.mz-review-sidebar{position:fixed;inset:0 0 0 auto;width:250px;z-index:21;background:#fff;border-inline-end:1px solid #e4eae7;display:flex;flex-direction:column;padding:28px 18px;color:#213b3a}
+.mz-review-sidebar{position:fixed;inset:0 0 0 auto;width:250px;z-index:21;background:#fff;border-inline-end:1px solid #d2ccc0;display:flex;flex-direction:column;padding:28px 18px;color:#22362c}
 .mz-review-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;padding:0 8px 28px}
-.mz-review-brand img{width:38px;height:38px}.mz-review-brand strong{display:block;font-size:20px}.mz-review-brand small{font-size:14px;color:#526864}
-.mz-review-nav{display:grid;gap:8px}.mz-review-nav a{display:flex;align-items:center;gap:12px;border-radius:7px;padding:13px 12px;color:#526864;text-decoration:none;font-size:16px;min-height:48px}
-.mz-review-nav a:hover{background:#f1f6f3}.mz-review-nav a[aria-current=page]{background:#e9f3ee;color:#10574f;font-weight:700}
+.mz-review-brand img{width:38px;height:38px}.mz-review-brand strong{display:block;font-size:20px}.mz-review-brand small{font-size:14px;color:#505951}
+.mz-review-nav{display:grid;gap:8px}.mz-review-nav a{display:flex;align-items:center;gap:12px;border-radius:7px;padding:13px 12px;color:#505951;text-decoration:none;font-size:16px;min-height:48px}
+.mz-review-nav a:hover{background:#f1f6f3}.mz-review-nav a[aria-current=page]{background:#ece8df;color:#0c241c;font-weight:700}
 .mz-review-nav svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
-.mz-review-sidebar-note{margin-top:auto;background:#f4f7f5;border:1px solid #e4eae7;border-radius:8px;padding:16px;font-size:14px;color:#526864}
-body.mizan-review .ph,body.mizan-review .fh,body.mizan-review .bar{background:#fff!important;color:#213b3a!important;border-bottom:1px solid #e4eae7!important;box-shadow:none!important}
-body.mizan-review .ph .mz-logo small,body.mizan-review .fh .brand small{color:#526864}
-body.mizan-review .steps li,body.mizan-review .steps li.done,body.mizan-review .fnav a{color:#526864}
-body.mizan-review .steps li.on{background:#e9f3ee;color:#10574f!important;box-shadow:none}
-body.mizan-review .card,body.mizan-review .sec,body.mizan-review .spec,body.mizan-review .stat{background:#fff!important;border:1px solid #e4eae7!important;border-radius:9px;box-shadow:none}
+.mz-review-sidebar-note{margin-top:auto;background:#f4f7f5;border:1px solid #d2ccc0;border-radius:8px;padding:16px;font-size:14px;color:#505951}
+body.mizan-review .ph,body.mizan-review .fh,body.mizan-review .bar{background:#fff!important;color:#22362c!important;border-bottom:1px solid #d2ccc0!important;box-shadow:none!important}
+body.mizan-review .ph .mz-logo small,body.mizan-review .fh .brand small{color:#505951}
+body.mizan-review .steps li,body.mizan-review .steps li.done,body.mizan-review .fnav a{color:#505951}
+body.mizan-review .steps li.on{background:#ece8df;color:#0c241c!important;box-shadow:none}
+body.mizan-review .card,body.mizan-review .sec,body.mizan-review .spec,body.mizan-review .stat{background:#fff!important;border:1px solid #d2ccc0!important;border-radius:9px;box-shadow:none}
 body.mizan-review .spec:hover,body.mizan-review .stat:hover{transform:none}
 body.mizan-review .btn,body.mizan-review .cta{border-radius:7px;min-height:44px;font-size:16px;text-shadow:none!important;box-shadow:none!important}
-body.mizan-review .btn.primary,body.mizan-review .btn.gold,body.mizan-review .cta:not(.ghost){background:#156f63!important;color:#fff!important;border-color:#156f63!important}
-body.mizan-review .btn.primary:hover,body.mizan-review .btn.gold:hover,body.mizan-review .cta:not(.ghost):hover{background:#10574f!important;transform:none;filter:none}
-body.mizan-review .btn.ghost{color:#156f63;border-color:#d6e4dc;background:transparent!important}
-body.mizan-review .sub,body.mizan-review .muted,body.mizan-review .spec span{color:#526864}
-body.mizan-review .planbar{background:#fff;border-color:#e4eae7;padding:12px 16px}
+body.mizan-review .btn.primary,body.mizan-review .btn.gold,body.mizan-review .cta:not(.ghost){background:#142e28!important;color:#fff!important;border-color:#142e28!important}
+body.mizan-review .btn.primary:hover,body.mizan-review .btn.gold:hover,body.mizan-review .cta:not(.ghost):hover{background:#0c241c!important;transform:none;filter:none}
+body.mizan-review .btn.ghost{color:#142e28;border-color:#d6e4dc;background:transparent!important}
+body.mizan-review .sub,body.mizan-review .muted,body.mizan-review .spec span{color:#505951}
+body.mizan-review .planbar{background:#fff;border-color:#d2ccc0;padding:12px 16px}
 body.mizan-review .planwrap{background-color:#f8fbf9;background-image:linear-gradient(#e9f0ed80 1px,transparent 1px),linear-gradient(90deg,#e9f0ed80 1px,transparent 1px);background-size:24px 24px}
-body.mizan-review .history button.on,body.mizan-review .planbar .seg button.on,body.mizan-review .v3 .seg button.on{background:#156f63!important;color:#fff;border-color:#156f63!important;box-shadow:none!important}
-body.mizan-review .cmp-panel{background:#f5f7f6;color:#213b3a}
-body.mizan-review .cmp-plans figure{background:#fff;border:1px solid #e4eae7;border-radius:8px;overflow:hidden;margin:0}
-body.mizan-review .cmp-plans figcaption{padding:12px;color:#213b3a;background:#fff}
+body.mizan-review .history button.on,body.mizan-review .planbar .seg button.on,body.mizan-review .v3 .seg button.on{background:#142e28!important;color:#fff;border-color:#142e28!important;box-shadow:none!important}
+body.mizan-review .cmp-panel{background:#f3efe6;color:#22362c}
+body.mizan-review .cmp-plans figure{background:#fff;border:1px solid #d2ccc0;border-radius:8px;overflow:hidden;margin:0}
+body.mizan-review .cmp-plans figcaption{padding:12px;color:#22362c;background:#fff}
 body.mizan-review .cmp-plans canvas{background:#f8fbf9}
 body.mizan-review #home{width:100%;max-width:100%}
 body.mizan-review .v3 aside{background:#fff}
-body.mizan-review h1,body.mizan-review .card>h2,body.mizan-review .sec>h2{color:#213b3a!important;-webkit-text-fill-color:currentColor!important;background:none!important;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
-body.mizan-review .plancard{outline:0;margin:0;overflow:hidden!important;border-color:#e4eae7!important}
+body.mizan-review h1,body.mizan-review .card>h2,body.mizan-review .sec>h2{color:#22362c!important;-webkit-text-fill-color:currentColor!important;background:none!important;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+body.mizan-review .plancard{outline:0;margin:0;overflow:hidden!important;border-color:#d2ccc0!important}
 body.mizan-review .plancard::after{display:none}
-body.mizan-review .planbar,body.mizan-review .legend{background:#fff!important;border-color:#e4eae7!important}
-body.mizan-review table.rooms th,body.mizan-review .sec table th,body.mizan-review table.rooms tfoot td,body.mizan-review .sec table tfoot td{background:#eef5f1!important}
-body.mizan-review #stageWelcome,body.mizan-review #home .panel-stage{background:#f5f7f6!important;background-image:none!important}
-body.mizan-review #stageWelcome .scene{display:block;background:linear-gradient(110deg,#eee6d9,#f5f7f6)!important}
+body.mizan-review .planbar,body.mizan-review .legend{background:#fff!important;border-color:#d2ccc0!important}
+body.mizan-review table.rooms th,body.mizan-review .sec table th,body.mizan-review table.rooms tfoot td,body.mizan-review .sec table tfoot td{background:#f3efe6!important}
+body.mizan-review #stageWelcome,body.mizan-review #home .panel-stage{background:#f3efe6!important;background-image:none!important}
+body.mizan-review #stageWelcome .scene{display:block;background:linear-gradient(110deg,#eee6d9,#f3efe6)!important}
 body.mizan-review #stageWelcome .scene canvas{opacity:1;animation:none}
-body.mizan-review #stageWelcome .veil{background:linear-gradient(270deg,#f5f7f6 0%,#f5f7f6f5 30%,#f5f7f6c0 43%,#f5f7f600 67%)!important}
+body.mizan-review #stageWelcome .veil{background:linear-gradient(270deg,#f3efe6 0%,#f3efe6f5 30%,#f3efe6c0 43%,#f3efe600 67%)!important}
 body.mizan-review #stageWelcome .brand::before{background:none!important}
 body.mizan-review .scale-intro{display:none}
-body.mizan-review #home{--panel:#fff;--panel-2:#f7faf8;--ink-soft:#526864;--muted:#526864;color-scheme:light}
+body.mizan-review #home{--panel:#fff;--panel-2:#f7faf8;--ink-soft:#505951;--muted:#505951;color-scheme:light}
 body.mizan-review #stageWelcome .brand{animation:none;max-width:500px;width:48%;margin-inline-start:clamp(24px,4vw,64px);margin-inline-end:auto;padding-inline:12px}
 body.mizan-review #stageWelcome .rule{height:2px;width:100px;background:linear-gradient(90deg,transparent,#a17b4c)!important}
 body.mizan-review #stageWelcome .journey-list li .n{background:#8a6540;box-shadow:none}
@@ -56,24 +56,24 @@ body.mizan-review #stageWelcome .mark{filter:drop-shadow(0 6px 16px #9b754a2b)}
 body.mizan-review .journey-list li{animation:none!important;opacity:1!important}
 body.mizan-review #stageWelcome .brand>*:not([hidden]){opacity:1!important;visibility:visible;animation:none!important;transform:none!important}
 body.mizan-review .lx-skip{display:none}
-body.mizan-review .shara .panel{background:#10574f!important;color:#fff}
+body.mizan-review .shara .panel{background:#0c241c!important;color:#fff}
 body.mizan-review .hero-showcase{position:absolute;left:2%;top:50%;transform:translateY(-50%);width:48%;height:540px;max-height:76vh;border:1px solid #d7c8b1;border-radius:20px;overflow:hidden;background:#efe6da;box-shadow:0 18px 48px -30px #594a36}
 body.mizan-review #stageWelcome .hero-showcase .scene{inset:0;width:100%;height:100%}
 body.mizan-review #stageWelcome .veil{display:none}
 .hero-caption{position:absolute;top:18px;right:18px;z-index:2;color:#594a36;background:#fffdf5ed;border:1px solid #ddd1bd;border-radius:99px;padding:6px 12px;font-size:14px;pointer-events:none}
 .hero-controls{position:absolute;bottom:14px;inset-inline:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;z-index:2}
-.hero-controls>div{display:flex;padding:3px;gap:3px;background:#ffffffed;border:1px solid #e4eae7;border-radius:10px}
-.hero-controls button{min-height:44px;min-width:48px;padding:6px 10px;border:0;background:none;color:#526864;border-radius:7px;font:inherit;font-size:14px;cursor:pointer}
-.hero-controls button[aria-pressed=true]{background:#156f63;color:#fff}.hero-controls button:disabled{opacity:.45;cursor:wait}
+.hero-controls>div{display:flex;padding:3px;gap:3px;background:#ffffffed;border:1px solid #d2ccc0;border-radius:10px}
+.hero-controls button{min-height:44px;min-width:48px;padding:6px 10px;border:0;background:none;color:#505951;border-radius:7px;font:inherit;font-size:14px;cursor:pointer}
+.hero-controls button[aria-pressed=true]{background:#142e28;color:#fff}.hero-controls button:disabled{opacity:.45;cursor:wait}
 @media(max-width:1100px){body.mizan-review .grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){
  body.mizan-review .hero-showcase{position:relative;inset:auto;transform:none;width:calc(100% - 24px);height:370px;max-height:none;margin:14px 12px 0;grid-row:1}
  body.mizan-review #stageWelcome .brand{padding-top:22px!important}
  body.mizan-review #stageWelcome .scene{inset:0 0 auto;height:300px}
  body.mizan-review #stageWelcome .brand{width:100%;max-width:620px;margin-inline:auto;padding:310px 20px 80px}
- body.mizan-review #stageWelcome .veil{background:linear-gradient(0deg,#f5f7f6 0%,#f5f7f6f0 48%,#f5f7f600 78%)!important}
+ body.mizan-review #stageWelcome .veil{background:linear-gradient(0deg,#f3efe6 0%,#f3efe6f0 48%,#f3efe600 78%)!important}
  body.mizan-review{padding-inline-start:0;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
- .mz-review-sidebar{inset:auto 0 0;width:100%;height:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #e4eae7;border-inline-end:0}
+ .mz-review-sidebar{inset:auto 0 0;width:100%;height:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #d2ccc0;border-inline-end:0}
  .mz-review-brand,.mz-review-sidebar-note{display:none}.mz-review-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
  .mz-review-nav a{flex-direction:column;gap:3px;min-height:56px;padding:5px 2px;font-size:14px;text-align:center}
  body.mizan-review .ph,body.mizan-review .fh{position:relative;padding:12px;gap:10px}
@@ -94,7 +94,7 @@ body.mizan-review[data-ambient] .v3 .kv,body.mizan-review[data-ambient] .steps l
 body.mizan-review[data-ambient] .mz-review-sidebar,body.mizan-review[data-ambient] .ph,body.mizan-review[data-ambient] .fh,body.mizan-review[data-ambient] .bar,body.mizan-review[data-ambient] .card,body.mizan-review[data-ambient] .sec,body.mizan-review[data-ambient] .spec,body.mizan-review[data-ambient] .stat{background:var(--ambient-surface)!important;color:var(--ambient-ink)!important;border-color:var(--ambient-line)!important}
 body.mizan-review[data-ambient] h1,body.mizan-review[data-ambient] .card>h2,body.mizan-review[data-ambient] .sec>h2,body.mizan-review[data-ambient] .spec b,body.mizan-review[data-ambient] .mz-review-brand{color:var(--ambient-ink)!important}
 body.mizan-review[data-ambient] .mz-review-nav a,body.mizan-review[data-ambient] .sub,body.mizan-review[data-ambient] .muted,body.mizan-review[data-ambient] .spec span,body.mizan-review[data-ambient] .mz-review-brand small{color:var(--ambient-muted)}
-body.mizan-review[data-ambient] .mz-review-nav a[aria-current=page]{background:#156f63;color:#fff}
+body.mizan-review[data-ambient] .mz-review-nav a[aria-current=page]{background:#142e28;color:#fff}
 body.mizan-review[data-ambient] .mz-review-sidebar-note{background:transparent;color:var(--ambient-muted);border-color:var(--ambient-line)}
 body.mizan-review[data-ambient] .journey-list li,body.mizan-review[data-ambient] .fresh-note{background:var(--ambient-surface);color:var(--ambient-ink);border-color:var(--ambient-line)}
 body.mizan-review[data-ambient] #stageWelcome .tagline{color:var(--ambient-ink)!important}
@@ -134,3 +134,67 @@ body.mizan-review #stageWelcome .journey-list li b{white-space:normal;text-overf
 @media(max-width:420px){body.mizan-review #stageWelcome .journey-list{column-gap:.7rem}}
 /* Itinerary text must follow the ambient ink; `color:inherit` picked up the stage's fixed dark colour on the night/dawn sky. */
 body.mizan-review[data-ambient] #stageWelcome .journey-list li,body.mizan-review[data-ambient] #stageWelcome .journey-list li .n{color:var(--ambient-ink)}
+
+/* Orient: native pages share a quieter architectural rhythm and warm materials.
+   Ambient colour/contrast remains authoritative through its measured variables. */
+body.almizan-excellence{--orient-border:var(--ambient-line,var(--orient-line));--orient-surface:var(--ambient-surface,#fffdf8)}
+.almizan-excellence .mz-review-sidebar{padding:32px 18px;border-inline-end-color:var(--orient-border)}
+.almizan-excellence .mz-review-brand{padding-bottom:32px;gap:12px}
+.almizan-excellence .mz-review-nav a{border-radius:var(--orient-radius);min-height:48px}
+.almizan-excellence .mz-review-sidebar-note{border-radius:var(--orient-radius);line-height:1.9}
+.almizan-excellence :focus-visible{outline:3px solid #b87818;outline-offset:4px}
+.almizan-excellence .card,.almizan-excellence .sec,.almizan-excellence .spec{border-radius:var(--orient-radius)!important}
+.almizan-excellence #home .card{padding:clamp(22px,4vw,42px);box-shadow:0 16px 50px #142e2808}
+.almizan-excellence #home .panel-stage{padding-bottom:64px}
+.almizan-excellence #home .bar{max-width:920px;padding-block:22px;background:transparent!important;border-bottom:0!important;gap:20px;flex-wrap:wrap}
+.almizan-excellence #home .panel-stage>.card{max-width:920px}
+.almizan-excellence #home .card>h2,.almizan-excellence .orient-sharaa-heading h2{font-size:clamp(1.7rem,3vw,2.35rem);line-height:1.45;font-weight:600;letter-spacing:-.025em;margin:0 0 12px}
+.almizan-excellence .orient-eyebrow{font-size:.78rem;line-height:1.8;letter-spacing:.035em;margin:0 0 14px;font-weight:500;color:var(--ambient-muted,var(--orient-muted))}
+.almizan-excellence #stageWelcome .brand{padding-block:clamp(34px,5vh,72px);align-self:center}
+.almizan-excellence #stageWelcome .mark{width:58px;height:58px;margin-bottom:14px}
+.almizan-excellence #stageWelcome h1{font-size:clamp(2rem,3vw,3.2rem);line-height:1.45;margin:0}
+.almizan-excellence #stageWelcome .tagline{font-size:1rem!important;margin:4px 0 16px!important;font-weight:400}
+.almizan-excellence #stageWelcome .rule{display:none}
+.almizan-excellence #stageWelcome .orient-lead{font-size:clamp(1.8rem,3.25vw,3rem);line-height:1.5;letter-spacing:-.035em;font-weight:600;margin:0 0 10px;color:var(--ambient-ink,var(--orient-ink))}
+.almizan-excellence #stageWelcome .orient-intro{max-width:46ch;font-size:1rem;line-height:1.95;margin:0 0 24px;color:var(--ambient-muted,var(--orient-muted))}
+.almizan-excellence #stageWelcome .orient-journey-label{font-size:.8rem;font-weight:600;margin:0 0 8px;color:var(--ambient-muted,var(--orient-muted))}
+.almizan-excellence #stageWelcome .journey-list{margin:0 0 24px;gap:0 20px;max-width:520px}
+.almizan-excellence #stageWelcome .journey-list li{border-radius:0;background:transparent!important;padding:8px 0;border:0;border-bottom:1px solid var(--orient-border);min-height:40px;gap:8px}
+.almizan-excellence #stageWelcome .journey-list li b{font-size:.82rem;font-weight:500}
+.almizan-excellence #stageWelcome .journey-list li .n{font-size:.7rem;opacity:.7;min-width:14px}
+.almizan-excellence #home .cta{border-radius:8px;font-weight:500;padding:14px 28px;min-height:48px;letter-spacing:0}
+.almizan-excellence .orient-start-note{font-size:.78rem;color:var(--ambient-muted,var(--orient-muted));margin:12px 0 0}
+.almizan-excellence #home label{line-height:1.7;gap:8px}
+.almizan-excellence #home input,.almizan-excellence #home select{min-height:48px;border-radius:8px!important;font-family:inherit}
+.almizan-excellence #home .two{gap:24px;margin-top:28px;margin-bottom:24px}
+.almizan-excellence #home fieldset{margin-top:28px}
+.almizan-excellence #home .side{padding:16px;border-radius:10px;background:transparent}
+.almizan-excellence #home .tog{min-height:44px}
+.almizan-excellence #home .locate{margin-block:24px}
+.almizan-excellence #home .locate>summary{padding-block:12px;cursor:pointer;line-height:1.8}
+.almizan-excellence #home .orient-land-overview{margin-top:28px;padding:18px;border:1px solid var(--orient-border);border-radius:12px;display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:24px;align-items:center}
+.almizan-excellence #home .orient-land-overview .preview{width:100%;margin:0}
+.almizan-excellence #home .orient-land-summary{margin:0;line-height:2.1;font-size:1rem;font-variant-numeric:tabular-nums;color:var(--ambient-ink,var(--orient-ink))}
+.almizan-excellence .orient-sharaa-heading{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--orient-border)}
+.almizan-excellence .orient-sharaa-heading .hint{margin-bottom:0}
+.almizan-excellence #home .chat{min-height:35vh}
+@media(min-width:781px){.almizan-excellence #stageWelcome{min-height:100svh}.almizan-excellence #stageWelcome .brand{width:50%;margin-inline-start:0;padding-inline:clamp(22px,4vw,64px)}.almizan-excellence .hero-showcase{width:50%}.almizan-excellence #stageWelcome>.quiet{bottom:22px;font-size:.75rem}.almizan-excellence #stageWelcome>.quiet[href*="studio"]{left:auto;right:32px}.almizan-excellence #stageWelcome>.quiet[href*="tools"]{left:50%;translate:-50% 0}}
+@media(max-width:1100px) and (min-width:781px){.almizan-excellence #stageWelcome .brand{width:57%;padding-inline:24px}.almizan-excellence .hero-showcase{width:43%}.almizan-excellence #stageWelcome .orient-intro{font-size:.92rem}.almizan-excellence #stageWelcome .journey-list{column-gap:12px}.almizan-excellence #stageWelcome .journey-list li b{font-size:.75rem}}
+@media(max-width:780px){.almizan-excellence #home .panel-stage{padding-inline:14px;padding-bottom:110px}.almizan-excellence #home .bar{padding:18px 0;gap:14px}.almizan-excellence #home .bar .steps{max-width:100%;width:100%;justify-content:flex-start}.almizan-excellence #stageWelcome .hero-showcase{height:300px}.almizan-excellence #stageWelcome .brand{padding:22px 24px 28px}.almizan-excellence #stageWelcome .mark{width:46px;height:46px}.almizan-excellence #stageWelcome .orient-eyebrow{font-size:.72rem;margin-bottom:10px}.almizan-excellence #stageWelcome .orient-intro{font-size:.92rem;line-height:1.9;margin-bottom:20px}.almizan-excellence #stageWelcome .orient-lead{font-size:1.9rem}.almizan-excellence #stageWelcome>.quiet{display:inline-block;font-size:.8rem;margin:0 24px 14px;position:static;translate:none;align-self:flex-start}.almizan-excellence #home .card{padding:22px}.almizan-excellence .mz-review-sidebar{padding:0}.almizan-excellence .mz-review-nav a{border-radius:0}.almizan-excellence #home .orient-land-overview{grid-template-columns:1fr;text-align:center;gap:12px}.almizan-excellence #home .orient-land-overview .preview{max-width:220px;margin:auto}.almizan-excellence #home .two{gap:16px}}
+@media(max-width:420px){.almizan-excellence #stageWelcome .journey-list{grid-template-columns:1fr 1fr;column-gap:14px}.almizan-excellence #stageWelcome .journey-list li b{font-size:.75rem}.almizan-excellence #home .two{grid-template-columns:1fr}.almizan-excellence #stageWelcome h1{font-size:1.9rem}}
+@media(prefers-reduced-motion:reduce){.almizan-excellence *{scroll-behavior:auto!important}}
+/* Native street toggles keep their compact checkbox geometry. */
+.almizan-excellence #home input[type=checkbox],.almizan-excellence #home input[type=radio]{min-height:18px;width:18px;height:18px;flex:none}
+.almizan-excellence #home .side .tog{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-height:44px;gap:10px;margin:0}
+.almizan-excellence #home .bar .mini{color:var(--ambient-ink,var(--orient-ink))!important}
+.almizan-excellence #home ol.steps.jst li{color:var(--ambient-muted,var(--orient-muted))!important}
+.almizan-excellence #home ol.steps.jst li.on{background:var(--orient-ink)!important;color:#fff!important}
+.almizan-excellence #home ol.steps.jst li.off>button{opacity:1;min-height:44px}
+.almizan-excellence #home ol.steps.jst li>a,.almizan-excellence #home ol.steps.jst li>span{min-height:44px;display:flex;align-items:center}
+.almizan-excellence .orient-eyebrow::before{content:'';display:inline-block;width:22px;height:1px;vertical-align:middle;margin-inline-end:9px;background:var(--orient-gold)}
+@media(max-width:780px){.almizan-excellence #stageWelcome .brand{display:flex;flex-direction:column;align-items:stretch}.almizan-excellence #stageWelcome .mark{align-self:flex-start}.almizan-excellence #stageWelcome #start{order:6;align-self:stretch}.almizan-excellence #stageWelcome .orient-start-note{order:7}.almizan-excellence #stageWelcome .orient-journey-label{order:8;margin-top:28px}.almizan-excellence #stageWelcome .journey-list{order:9}}
+@media(max-width:780px){body.almizan-excellence:has(#home[data-stage=welcome]) .mz-review-sidebar{display:none}.almizan-excellence #home .cta{scroll-margin-block:110px}.almizan-excellence #stageWelcome{padding-bottom:24px}}
+/* An iPad keeps the drawing room; the full sidebar becomes a compact rail. */
+@media(min-width:781px) and (max-width:1100px){body.almizan-excellence{padding-inline-start:88px}.almizan-excellence .mz-review-sidebar{width:88px;padding:20px 6px}.almizan-excellence .mz-review-brand{padding:0 0 24px;justify-content:center}.almizan-excellence .mz-review-brand>span,.almizan-excellence .mz-review-sidebar-note{display:none}.almizan-excellence .mz-review-nav{gap:10px}.almizan-excellence .mz-review-nav a{flex-direction:column;padding:10px 2px;gap:5px;font-size:12px;text-align:center;min-height:68px}.almizan-excellence .mz-review-nav svg{width:22px;height:22px}}
+.almizan-excellence #home ol.steps.jst li.off>button,.almizan-excellence #home ol.steps.jst li>a{color:var(--ambient-muted,var(--orient-muted))!important}
+.almizan-excellence #home ol.steps.jst li.on>span{color:#fff!important}

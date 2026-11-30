@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>الميزان الهندسي — نحو منزلك</title>
-<meta name="description" content="الميزان الهندسي: قل لنا كيف تريد أن تعيش، ونحوّلها إلى منزل.">
+<title>الميزان الهندسي — عمارة تبدأ بفهمك</title>
+<meta name="description" content="من تفاصيل حياتك إلى تصور منزلك: رحلة معمارية تجمع فهم الاحتياجات، والمخطط، والمرسم، والنموذج ثلاثي الأبعاد في مشروع واحد.">
 <meta name="theme-color" content="#061b16">
 <link rel="icon" href="./assets/mizan-logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,10 +30,14 @@
     <div class="scale-intro" aria-hidden="true"><svg viewBox="0 0 200 150"><line x1="100" y1="18" x2="100" y2="128"/><line x1="70" y1="128" x2="130" y2="128"/><circle cx="100" cy="18" r="4"/><line x1="30" y1="36" x2="170" y2="36"/><path class="pan" d="M30 36 L14 86 M30 36 L46 86 M8 86 Q30 104 52 86"/><path class="pan" d="M170 36 L154 86 M170 36 L186 86 M148 86 Q170 104 192 86"/></svg></div>
     <button class="lx-skip" id="lxSkip" type="button">تخطٍّ</button>
     <div class="brand">
+      <p class="orient-eyebrow">رؤية سعودية · تفاصيل تخصّك</p>
       <img class="mark" src="./assets/mizan-logo.svg" alt="" width="96" height="96">
       <h1 id="brandName">الميزان الهندسي</h1>
       <span class="rule" aria-hidden="true"></span>
       <p class="tagline">بوابتك لتصميم منزلك</p>
+      <p class="orient-lead">عمارة تبدأ بفهمك.</p>
+      <p class="orient-intro">من إيقاع حياتك وخصوصية عائلتك، إلى فراغات تحب أن تعيش فيها. نبدأ بالأرض، ونبني تصور منزلك خطوةً بخطوة.</p>
+      <p class="orient-journey-label">من الفكرة إلى تفاصيل المشروع</p>
       <ol class="journey-list" aria-label="رحلتك مع الميزان الهندسي">
         <li><span class="n">1</span><span><b>نفهمك عبر شرعاء</b></span></li>
         <li><span class="n">2</span><span><b>نرسم مخططك</b></span></li>
@@ -47,6 +51,7 @@
       <div id="resumeHome" class="resume-home" hidden><p id="resumeHomeText"></p><a class="cta" id="resumeDesign" href="./design.html">العودة إلى تصميمي ←</a><a class="quiet-inline" href="#shara">أو ارجع إلى حديثك مع شرعاء</a></div>
       <p id="freshNote" class="fresh-note" role="status" hidden></p>
       <button id="start" class="cta" type="button">ابدأ بتحديد الأرض</button>
+      <p class="orient-start-note">مشروع واحد، من أول تصور إلى آخر تفصيلة.</p>
       <details id="pastBox" class="past-box" hidden><summary>مشاريعي السابقة (<span id="pastCount">0</span>)</summary><ol id="pastList"></ol><p class="hint">محفوظة في متصفحك أنت فقط، لا تُرسل إلى أي خادم.</p></details>
     </div>
     <a class="quiet" href="./studio.html">افتح المرسم مباشرة</a>
@@ -57,8 +62,9 @@
   <section id="stageLand" class="stage panel-stage" hidden aria-labelledby="landTitle">
     <header class="bar"><span class="mini"><img src="./assets/mizan-logo.svg" alt="" width="28" height="28">الميزان الهندسي</span><ol class="steps" aria-label="مراحل التصميم"></ol></header>
     <div class="card">
-      <h2 id="landTitle">أرضك</h2>
-      <p class="hint">أدخل الطول والعرض بالمتر، ثم حدّد الشوارع والمداخل. الشمال أعلى الرسم؛ وإن حدّدت أرضك على الخريطة عرفنا انحرافها عن الشمال الحقيقي.</p>
+      <p class="orient-eyebrow">البداية · الأرض والسياق</p>
+      <h2 id="landTitle">الأرض نقطة البداية</h2>
+      <p class="hint">لكل أرض إمكاناتها. حدّد أبعادها وشوارعها ومداخلها لنقرأ مساحتها واتجاهاتها قبل أن نرسم أول خط. الشمال أعلى الرسم؛ ويمكنك ضبطه من الخريطة.</p>
       <form id="landForm" novalidate>
         <div class="two">
           <label>الطول <small>شمال ↔ جنوب</small><input id="landLength" type="number" inputmode="decimal" min="8" max="100" step="0.5" required><span class="field-error" id="errLength" role="alert" hidden></span></label>
@@ -76,7 +82,7 @@
         </details>
         <p class="geo-state" id="geoState" role="status" hidden></p>
         <label class="city-line">مدينة الأرض <small>اختياري — تُحسب بها الشمس إن لم تحدد الموقع على الخريطة</small><select id="landCity"></select></label>
-        <div class="preview" id="landPreview" aria-live="polite"></div>
+        <div class="orient-land-overview"><div class="preview" id="landPreview" aria-live="polite"></div><p id="landGeometrySummary" class="orient-land-summary" role="status">ستظهر قراءة أرضك هنا بعد إدخال الأبعاد.</p></div>
         <section class="brief" id="landBrief" aria-labelledby="briefTitle" hidden></section>
         <p class="error" id="landError" role="alert" hidden></p>
         <div class="actions"><button type="submit" class="cta">متابعة إلى شرعاء</button></div>
@@ -87,7 +93,7 @@
   <section id="stageShara" class="stage panel-stage" hidden aria-labelledby="sharaTitle">
     <header class="bar"><span class="mini"><svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 5 76 19H44z"/><path d="M60 19v59"/><path d="M14 33h92"/><path d="M14 33 5 62M14 33l9 29M106 33l-9 29M106 33l9 29"/><path d="M3 62q11 13 22 0M95 62q11 13 22 0"/><path d="M40 80h40"/></svg>الميزان الهندسي</span><ol class="steps" aria-label="مراحل التصميم"></ol></header>
     <div class="card chat-card">
-      <h2 id="sharaTitle" class="sr">محادثة مع شرعاء</h2>
+      <header class="orient-sharaa-heading"><p class="orient-eyebrow">شرعاء · فهم أسلوب حياتك</p><h2 id="sharaTitle">لنرسم احتياجاتك أولًا</h2><p class="hint">حدّثنا عن منزلك كما تتخيّله. نرتّب ما تشترطه وما تفضّله، وتراجع البرنامج قبل بدء التصميم.</p></header>
       <div id="chat" class="chat" role="log" aria-live="polite" aria-relevant="additions"></div>
       <p class="error" id="chatError" role="alert" hidden></p>
     </div>

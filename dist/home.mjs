@@ -152,7 +152,7 @@ function readLand() {
 }
 let geo = null; // { lat, lng, north, city, cityName, source: 'map' } بعد «اعتمد موقع الأرض»
 // عدد الأدوار يُعدّ «محددًا من العميل» فقط إن غيّر الاختيار بنفسه (أو قاله لشرعاء)؛ وإلا يجوز للموقع اقتراح دورين إن لم تتسع الأرض
-let floorsTouched = false; $('landFloors')?.addEventListener('change', () => { floorsTouched = true; });
+let floorsTouched = false; $('landFloors')?.addEventListener('change', () => { floorsTouched = true; refreshLand(); });
 function refreshLand() {
   clearLandErrors();
   for (const key of ['n', 's', 'e', 'w']) {
@@ -163,6 +163,12 @@ function refreshLand() {
   }
   const raw = readLand();
   $('landPreview').innerHTML = landPreviewSvg(raw);
+  const summary=$('landGeometrySummary');
+  if(summary){
+    const valid=Number.isFinite(raw.length)&&Number.isFinite(raw.width)&&raw.length>0&&raw.width>0;
+    const format=value=>new Intl.NumberFormat('ar-SA-u-nu-latn',{maximumFractionDigits:2}).format(value);
+    summary.textContent=valid ? `${format(raw.width)} × ${format(raw.length)} م · مساحة الأرض ${format(raw.width*raw.length)} م² · ${raw.floors===2?'دوران':'دور واحد'}${raw.entries.length?' · المدخل '+raw.entries.map(side=>SIDE_LABELS[side]).join(' و'): ' · حدّد جهة المدخل'}` : 'ستظهر قراءة أرضك هنا بعد إدخال الأبعاد.';
+  }
   paintBrief(raw); paintGeo(); locator?.refresh();
 }
 /** «ما تعنيه الاشتراطات لأرضك»: يظهر حين تكتمل الأبعاد والشوارع؛ أرقامه من municipal-rules.mjs (الاشتراطات العامة للوزارة). */
