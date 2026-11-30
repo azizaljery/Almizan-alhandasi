@@ -240,6 +240,20 @@ export function upperWings(program,ground,kit,stairRect,max=4){
     for(const depth of L_PARAMS.frontDepth){
       if(depth<stairRect.y1+.1) continue;
       const front=wing(order.slice(0,n),depth,kit.snap);
+      // A deep supported arm can contain a sequence of suites. The previous
+      // row-only upper allocator discarded that space when its width could
+      // not hold several suites side by side.
+      if(n<order.length && notch.x0>gallery){
+        const rear=wing(order.slice(n),notch.x0-gallery,kit.snap);
+        const width=kit.snap(hall.x1+front.length), length=kit.snap(depth+gallery+rear.length);
+        if(width<=envelope.w+.001 && length<=envelope.d+.001){
+          const placed=[...place(front,hall.x1,0,false,'y1'),...place(rear,0,depth+gallery,true,'x1')];
+          const circ=[{id:'hall',r:{x0:0,y0:0,x1:hall.x1,y1:depth}},
+            {id:'gallery',r:{x0:0,y0:depth,x1:width,y1:depth+gallery}},
+            {id:'gallery-arm',r:{x0:notch.x0-gallery,y0:depth+gallery,x1:notch.x0,y1:length}}];
+          admitUpper(placed,circ,width,length);
+        }
+      }
       for(const rearDepth of (n===order.length?[0]:L_PARAMS.armDepth)){
         const rear=rearDepth?wing(order.slice(n),rearDepth,kit.snap):null;
         const width=kit.snap(Math.max(hall.x1+front.length,rear?.length || 0));

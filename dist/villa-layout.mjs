@@ -147,8 +147,8 @@ export function countsFromRooms(rooms = []) {
 // أدنى بُعد في اتجاه التكديس لكل نوع (افتراض تصميمي): يمنع شرائح رفيعة غير قابلة للاستعمال
 const MIN_RUN = { terrace: 2.6, suite: 3.2, majlis: 3.6, dining: 3.0, kitchen: 2.6, family: 3.4, maid: 2.6, driver: 2.6, office: 2.8, prayer: 2.4, foyer: 2.4, hall: 3.4 };
 /** يوزّع الطول على الكتل بالنسبة لمساحاتها، مع حد أدنى لكل كتلة، ويعيد التوزيع على البقية. */
-function distribute(len, blocks, cross) {
-  const minOf = b => Math.max(MIN_RUN[b.kind] || 2.4, b.kind === 'suite' && b.bath && cross < 3.2 + (b.master ? 2.2 : 1.7) ? 3.2 + 2.1 : 0);
+function distribute(len, blocks, cross, minimumRun = null) {
+  const minOf = minimumRun || (b => Math.max(MIN_RUN[b.kind] || 2.4, b.kind === 'suite' && b.bath && cross < 3.2 + (b.master ? 2.2 : 1.7) ? 3.2 + 2.1 : 0));
   let fixed = new Map();
   for (let it = 0; it < blocks.length; it++) {
     const free = blocks.filter(b => !fixed.has(b)), rest = len - [...fixed.values()].reduce((a, v) => a + v, 0);
@@ -162,8 +162,8 @@ const stack = (blocks, x0, x1, y0, y1, door) => {
   const ds = distribute(y1 - y0, blocks, x1 - x0); let y = y0;
   return blocks.map((b, i) => { const d = ds[i]; const p = { block: b, r: { x0, y0: y, x1, y1: y + d }, door }; y += d; return p; });
 };
-const row = (blocks, x0, x1, y0, y1, door) => {
-  const ws = distribute(x1 - x0, blocks, y1 - y0); let x = x0;
+const row = (blocks, x0, x1, y0, y1, door, minimumRun = null) => {
+  const ws = distribute(x1 - x0, blocks, y1 - y0, minimumRun); let x = x0;
   return blocks.map((b, i) => { const w = ws[i]; const p = { block: b, r: { x0: x, y0, x1: x + w, y1 }, door }; x += w; return p; });
 };
 const byRank = (a, b) => a.rank - b.rank || a.id.localeCompare(b.id);
@@ -677,12 +677,20 @@ export function searchLayouts(program, W, D, { keep = 8, stair = null, upper = n
   if (allow('bar') && !stair && D < NARROW.barD && D >= NARROW.slimMinD - .01 && W >= (D < NARROW.barMinD ? 10 : NARROW.barW) && blocks.length <= 14) {
     // العمق دون NARROW.barMinD: صف واحد على الواجهة وممره خلفه (لا يتسع صفّان)
     const gw = T.galleryW, one = D < NARROW.barMinD - .01, rd = one ? snap(D - gw) : snap((D - gw) / 2), rowKind = b => ['suite', 'kitchen', 'dining', 'maid', 'driver', 'office', 'prayer'].includes(b.kind);
-    const runMin = (l, cross) => l.reduce((a, b) => a + Math.max(MIN_RUN[b.kind] || 2.4, b.kind === 'suite' && b.bath && cross < 3.2 + (b.master ? 2.2 : 1.7) ? 5.3 : 0), 0);
+    // Match the existing suite detailer and score: reserve the actual bathroom
+    // orientation rather than rejecting every en-suite row below a fixed 5.3 m.
+    const minimumRun = cross => b => {
+      if(b.kind!=='suite' || !b.bath) return MIN_RUN[b.kind] || 2.4;
+      const clear=b.master?3.35:2.9, bathLength=b.master?T.masterBathL:T.bathL, closet=b.master?3.4:2.6;
+      const rearStrip=cross>bathLength+closet+.3 && cross-(b.master?2.4:2.1)>=clear;
+      return Math.max(MIN_RUN.suite,rearStrip?Math.max(clear,1.3+bathLength*.9):clear+(b.master?T.masterStripD:T.stripD));
+    };
+    const runMin = (l, cross) => l.reduce((sum,b)=>sum+minimumRun(cross)(b),0);
     const frontRank = b => (b.kind === 'kitchen' ? 0 : b.kind === 'dining' ? 1 : b.kind === 'maid' ? 2 : b.kind === 'suite' ? 4 : 3);
     // العمق دون NARROW.rowMinD (ارتداد أمامي كبير على أرض قليلة العمق): لا يتسع مدخل أمام الصالة، فالردهة شريط بكامل العمق
     // بجانب الصالة (بينها وبين جناح الضيافة: باب المجلس عليها لا على الصالة)، والصالة بكامل العمق على الواجهة.
     const slim = D < NARROW.rowMinD - .01, fw = slim ? NARROW.slimFoyerW : 0;
-    for (const wh of [4.4, 5.0]) for (const [S, C] of subsets(blocks)) {
+    for (const wh of [3.4, 3.8, 4.4, 5.0]) for (const [S, C] of subsets(blocks)) {
       if (!C.length || C.some(b => !rowKind(b)) || S.some(b => b.kind === 'suite' && !b.guest && C.some(c => c.kind === 'suite') && !b.master)) continue;
       if (!S.length && blocks.some(b => b.kind === 'majlis')) continue;
       S.sort(byRank);
@@ -700,7 +708,7 @@ export function searchLayouts(program, W, D, { keep = 8, stair = null, upper = n
           const aF = areaOf(F), aB = areaOf(B); if (!one && Math.max(aF, aB) > 1.8 * Math.min(aF, aB) + 6) continue;
           const kd = R.filter(b => b.kind === 'kitchen' || b.kind === 'dining'); if (kd.length > 1 && !(kd.every(b => F.includes(b)) || kd.every(b => B.includes(b)))) continue;
           const fo = [...F].sort((a, b) => frontRank(a) - frontRank(b) || byRank(a, b)), bo = [...B].sort((a, b) => frontRank(a) - frontRank(b) || byRank(a, b));
-          const pl = [...stack(S, 0, wl, 0, D, 'x1'), ...row(fo, cx0, cx1, 0, rd, 'y1'), ...(one ? [] : row(bo, cx0, cx1, rd + gw, D, 'y0')), ...(capOn ? [{ block: master, r: { x0: cx1, y0: 0, x1: W, y1: D }, door: 'x0' }] : [])];
+          const pl = [...stack(S, 0, wl, 0, D, 'x1'), ...row(fo, cx0, cx1, 0, rd, 'y1',minimumRun(rd)), ...(one ? [] : row(bo, cx0, cx1, rd + gw, D, 'y0',minimumRun(D-rd-gw))), ...(capOn ? [{ block: master, r: { x0: cx1, y0: 0, x1: W, y1: D }, door: 'x0' }] : [])];
           const f = Math.min(one ? Math.max(2.4, rd - 3.4) : rd, foyerDepth(pl.filter(p => p.r.x1 <= wl + .01), wh));
           const circ = slim
             ? [{ id: 'foyer', r: { x0: wl, y0: 0, x1: wl + fw, y1: D } }, { id: 'hall', r: { x0: wl + fw, y0: 0, x1: cx0, y1: D } }, { id: 'gallery', r: { x0: cx0, y0: rd, x1: cx1, y1: rd + gw } }]

@@ -1,0 +1,693 @@
+{
+  "land": {
+    "width": 30,
+    "length": 12.5,
+    "streets": [
+      "s",
+      "e"
+    ],
+    "entries": [
+      "s"
+    ],
+    "streetWidths": {
+      "s": 25,
+      "e": 15
+    }
+  },
+  "text": "ابي فيلا دور واحد 3 غرف نوم ومجلس رجال وصالة ومطبخ",
+  "originalCounts": {
+    "bedrooms": 3,
+    "majlis": 1,
+    "baths": 4,
+    "kitchens": 1,
+    "halls": 1,
+    "dining": 1
+  },
+  "bedrooms": 3,
+  "baths": 3,
+  "score": 69,
+  "fit": {
+    "applied": [
+      {
+        "id": "dining",
+        "key": "dining",
+        "tier": "unasked",
+        "kind": "merge",
+        "label": "غرفة الطعام",
+        "asked": false,
+        "tried": true
+      },
+      {
+        "id": "ensuite",
+        "key": "ensuite",
+        "tier": "unasked",
+        "kind": "merge",
+        "label": "حمام خاص لكل غرفة نوم",
+        "asked": false,
+        "tried": true
+      },
+      {
+        "id": "shrink:min",
+        "key": "shrink",
+        "tier": "luxury",
+        "kind": "shrink",
+        "label": "مقاسات الغرف",
+        "asked": false,
+        "tried": true
+      }
+    ],
+    "trace": [
+      {
+        "n": 1,
+        "kind": "shrink",
+        "floors": 1,
+        "steps": [
+          "مقاسات الغرف"
+        ],
+        "stepIds": [
+          "shrink:soft"
+        ],
+        "ok": false,
+        "reason": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (25.2 × 5.7 م = 144 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 150 م²."
+      },
+      {
+        "n": 2,
+        "kind": "reduce",
+        "floors": 1,
+        "steps": [
+          "مقاسات الغرف",
+          "غرفة الطعام"
+        ],
+        "stepIds": [
+          "shrink:soft",
+          "dining"
+        ],
+        "ok": false,
+        "reason": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (25.2 × 5.7 م = 144 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 136 م²."
+      },
+      {
+        "n": 3,
+        "kind": "reduce",
+        "floors": 1,
+        "steps": [
+          "مقاسات الغرف",
+          "غرفة الطعام",
+          "حمام خاص لكل غرفة نوم"
+        ],
+        "stepIds": [
+          "shrink:soft",
+          "dining",
+          "ensuite"
+        ],
+        "ok": false,
+        "reason": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (25.2 × 5.7 م = 144 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 129 م²."
+      },
+      {
+        "n": 4,
+        "kind": "shrink",
+        "floors": 1,
+        "steps": [
+          "مقاسات الغرف",
+          "غرفة الطعام",
+          "حمام خاص لكل غرفة نوم",
+          "مقاسات الغرف"
+        ],
+        "stepIds": [
+          "shrink:soft",
+          "dining",
+          "ensuite",
+          "shrink:hard"
+        ],
+        "ok": false,
+        "reason": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (25.2 × 5.7 م = 144 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 121 م²."
+      },
+      {
+        "n": 5,
+        "kind": "shrink",
+        "floors": 1,
+        "steps": [
+          "مقاسات الغرف",
+          "غرفة الطعام",
+          "حمام خاص لكل غرفة نوم",
+          "مقاسات الغرف",
+          "مقاسات الغرف"
+        ],
+        "stepIds": [
+          "shrink:soft",
+          "dining",
+          "ensuite",
+          "shrink:hard",
+          "shrink:min"
+        ],
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "n": 6,
+        "kind": "restore",
+        "floors": 1,
+        "steps": [
+          "مقاسات الغرف"
+        ],
+        "stepIds": [
+          "shrink:hard"
+        ],
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "n": 7,
+        "kind": "restore",
+        "floors": 1,
+        "steps": [
+          "مقاسات الغرف"
+        ],
+        "stepIds": [
+          "shrink:soft"
+        ],
+        "ok": true,
+        "reason": ""
+      }
+    ],
+    "floors": 1,
+    "floorsAsked": {
+      "floors": 1,
+      "specified": true
+    },
+    "facts": {
+      "plotW": 30,
+      "plotD": 12.5,
+      "W": 25.2,
+      "D": 5.7,
+      "area": 144,
+      "sideSetbacks": [
+        1.5,
+        3
+      ],
+      "depthSetbacks": [
+        5,
+        1.5
+      ],
+      "entry": "s"
+    },
+    "need": 174,
+    "firstError": "EXPLICIT_PROGRAM_CONSTRAINT_VIOLATED: لم يظهر مجلس الرجال بوضوح في برنامج الغرف المقترح."
+  },
+  "ledger": [
+    {
+      "id": "R1",
+      "text": "«غرف النوم» بعيدًا عن «المجلس»",
+      "kind": "far",
+      "ok": true,
+      "why": "",
+      "where": [
+        {
+          "name": "غرفة نوم 3",
+          "level": "L1"
+        },
+        {
+          "name": "غرفة النوم الرئيسية",
+          "level": "L1"
+        },
+        {
+          "name": "غرفة نوم 2",
+          "level": "L1"
+        },
+        {
+          "name": "المجلس",
+          "level": "L1"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "text": "«الطعام» بجوار «المجلس»",
+      "kind": "adjacent",
+      "ok": false,
+      "why": "لا يوجد «الطعام» في هذا التصميم.",
+      "where": [
+        {
+          "name": "المجلس",
+          "level": "L1"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "text": "«الطعام» بجوار «المطبخ»",
+      "kind": "adjacent",
+      "ok": false,
+      "why": "لا يوجد «الطعام» في هذا التصميم.",
+      "where": [
+        {
+          "name": "المطبخ",
+          "level": "L1"
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+      "kind": "far",
+      "ok": true,
+      "why": "",
+      "where": [
+        {
+          "name": "غرفة النوم الرئيسية",
+          "level": "L1"
+        },
+        {
+          "name": "المجلس",
+          "level": "L1"
+        }
+      ]
+    },
+    {
+      "id": "C-dining",
+      "kind": "count",
+      "text": "بدون غرفة طعام",
+      "ok": true,
+      "why": "",
+      "where": []
+    },
+    {
+      "id": "C-bed",
+      "kind": "count",
+      "text": "3 غرف نوم",
+      "ok": true,
+      "why": "",
+      "where": [
+        {
+          "name": "غرفة نوم 3",
+          "level": "L1"
+        },
+        {
+          "name": "غرفة النوم الرئيسية",
+          "level": "L1"
+        },
+        {
+          "name": "غرفة نوم 2",
+          "level": "L1"
+        }
+      ]
+    },
+    {
+      "id": "P-floors",
+      "kind": "pref",
+      "text": "دور واحد",
+      "ok": true,
+      "why": "",
+      "where": []
+    },
+    {
+      "id": "P-sh",
+      "kind": "pref",
+      "text": "دورات مياه مشتركة بين الغرف",
+      "ok": true,
+      "why": "",
+      "where": [
+        {
+          "name": "دورة مياه مشتركة",
+          "level": "L1"
+        },
+        {
+          "name": "غرفة نوم 3",
+          "level": "L1"
+        },
+        {
+          "name": "غرفة نوم 2",
+          "level": "L1"
+        }
+      ]
+    },
+    {
+      "id": "P-bathhall",
+      "kind": "pref",
+      "text": "دورات المياه لا تفتح على الصالة مباشرة",
+      "ok": true,
+      "why": "",
+      "where": [
+        {
+          "name": "حمام الرئيسية",
+          "level": "L1"
+        },
+        {
+          "name": "دورة مياه الرجال",
+          "level": "L1"
+        },
+        {
+          "name": "دورة مياه مشتركة",
+          "level": "L1"
+        },
+        {
+          "name": "الصالة",
+          "level": "L1"
+        }
+      ]
+    },
+    {
+      "id": "P-guest",
+      "kind": "pref",
+      "text": "مدخل مستقل للضيوف إلى المجلس",
+      "ok": true,
+      "why": "",
+      "where": [
+        {
+          "name": "المجلس",
+          "level": "L1"
+        },
+        {
+          "name": "دورة مياه الرجال",
+          "level": "L1"
+        }
+      ]
+    }
+  ],
+  "mandatory": [
+    {
+      "id": "municipal:ground_level",
+      "source": "municipal",
+      "sourceLabel": "اشتراطات البلدية",
+      "severity": "mandatory",
+      "severityAr": "إلزامي",
+      "state": "unverified",
+      "stateAr": "غير متحقق",
+      "title": "منسوب أرضية الدور الأرضي",
+      "reason": "منسوب أرضية الدور الأرضي عن الرصيف لا يُعرف من المسقط؛ المطلوب بين 0.3 و1.2 م، ويحدَّد بالرفع المساحي.",
+      "evidence": {
+        "verdict": "review",
+        "required": "0.3–1.2",
+        "actual": null,
+        "source": {
+          "url": "https://momah.gov.sa/sites/default/files/2024-07/ashtratat%20a%27nsha%20almbany%20alsknyt%20almnshwrt%20%60ly%20mwq%60%20alwzart%20.pdf",
+          "page": 25,
+          "clause": "5-1-5 فقرة 2"
+        },
+        "ruleStatus": "verified"
+      },
+      "location": {
+        "scope": "plan",
+        "levelId": null,
+        "levelName": null,
+        "roomIds": [],
+        "wallIds": [],
+        "openingIds": [],
+        "stairIds": [],
+        "shapes": [],
+        "label": "منسوب أرضية الدور الأرضي",
+        "bbox": null
+      }
+    },
+    {
+      "id": "municipal:fence",
+      "source": "municipal",
+      "sourceLabel": "اشتراطات البلدية",
+      "severity": "mandatory",
+      "severityAr": "إلزامي",
+      "state": "unverified",
+      "stateAr": "غير متحقق",
+      "title": "السور",
+      "reason": "سور حدود الأرض غير مرسوم في المخطط؛ ارتفاعه لا يزيد على 4.5 م.",
+      "evidence": {
+        "verdict": "review",
+        "required": 4.5,
+        "actual": null,
+        "source": {
+          "url": "https://momah.gov.sa/sites/default/files/2024-07/ashtratat%20a%27nsha%20almbany%20alsknyt%20almnshwrt%20%60ly%20mwq%60%20alwzart%20.pdf",
+          "page": 17,
+          "clause": "الاشتراطات العامة، فقرة 8"
+        },
+        "ruleStatus": "verified"
+      },
+      "location": {
+        "scope": "plan",
+        "levelId": null,
+        "levelName": null,
+        "roomIds": [],
+        "wallIds": [],
+        "openingIds": [],
+        "stairIds": [],
+        "shapes": [],
+        "label": "السور",
+        "bbox": null
+      }
+    },
+    {
+      "id": "municipal:parking",
+      "source": "municipal",
+      "sourceLabel": "اشتراطات البلدية",
+      "severity": "mandatory",
+      "severityAr": "إلزامي",
+      "state": "unverified",
+      "stateAr": "غير متحقق",
+      "title": "مواقف السيارات",
+      "reason": "المطلوب موقف واحد داخل حدود الأرض (مساحتها 375 م²)، ولم يُرسم موقف أو مظلة سيارات في هذا التصميم؛ يُخصَّص في الارتداد الأمامي أو تُطلب مظلة من شرعاء.",
+      "evidence": {
+        "verdict": "review",
+        "required": 1,
+        "actual": 0,
+        "source": {
+          "url": "https://momah.gov.sa/sites/default/files/2024-07/ashtratat%20a%27nsha%20almbany%20alsknyt%20almnshwrt%20%60ly%20mwq%60%20alwzart%20.pdf",
+          "page": 21,
+          "clause": "الاشتراطات الخاصة بالفلل، فقرة 14"
+        },
+        "ruleStatus": "verified"
+      },
+      "location": {
+        "scope": "plan",
+        "levelId": null,
+        "levelName": null,
+        "roomIds": [],
+        "wallIds": [],
+        "openingIds": [],
+        "stairIds": [],
+        "shapes": [],
+        "label": "مواقف السيارات",
+        "bbox": null
+      }
+    },
+    {
+      "id": "municipal:entry_car",
+      "source": "municipal",
+      "sourceLabel": "اشتراطات البلدية",
+      "severity": "mandatory",
+      "severityAr": "إلزامي",
+      "state": "unverified",
+      "stateAr": "غير متحقق",
+      "title": "مدخل السيارات",
+      "reason": "بوابة السيارات على السور غير مرسومة في المخطط؛ عرضها لا يقل عن 3 م.",
+      "evidence": {
+        "verdict": "review",
+        "required": 3,
+        "actual": null,
+        "source": {
+          "url": "https://momah.gov.sa/sites/default/files/2024-07/ashtratat%20a%27nsha%20almbany%20alsknyt%20almnshwrt%20%60ly%20mwq%60%20alwzart%20.pdf",
+          "page": 27,
+          "clause": "7-1-5 فقرة 4"
+        },
+        "ruleStatus": "verified"
+      },
+      "location": {
+        "scope": "plan",
+        "levelId": null,
+        "levelName": null,
+        "roomIds": [],
+        "wallIds": [],
+        "openingIds": [],
+        "stairIds": [],
+        "shapes": [],
+        "label": "مدخل السيارات",
+        "bbox": null
+      }
+    },
+    {
+      "id": "municipal:rooms",
+      "source": "municipal",
+      "sourceLabel": "اشتراطات البلدية",
+      "severity": "mandatory",
+      "severityAr": "إلزامي",
+      "state": "unverified",
+      "stateAr": "غير متحقق",
+      "title": "أدنى مساحات وعروض الفراغات",
+      "reason": "كل الفراغات فوق الحد الأدنى عدا ما يُراجع: دورة مياه الرجال (الدور الأرضي): 2.71 م² وعرض 1.41 م؛ الحد 2.8 م² وعرض 1.4 م — يصح إن كان مرحاضًا بلا استحمام (1.5 م² وعرض 1 م).",
+      "evidence": {
+        "verdict": "review",
+        "required": null,
+        "actual": 9,
+        "source": {
+          "url": "https://momah.gov.sa/sites/default/files/2024-07/ashtratat%20a%27nsha%20almbany%20alsknyt%20almnshwrt%20%60ly%20mwq%60%20alwzart%20.pdf",
+          "page": 25,
+          "clause": "جدول 4-1-5"
+        },
+        "ruleStatus": "verified"
+      },
+      "location": {
+        "scope": "plan",
+        "levelId": null,
+        "levelName": null,
+        "roomIds": [],
+        "wallIds": [],
+        "openingIds": [],
+        "stairIds": [],
+        "shapes": [],
+        "label": "أدنى مساحات وعروض الفراغات",
+        "bbox": null
+      }
+    },
+    {
+      "id": "request:C-dining1",
+      "source": "request",
+      "sourceLabel": "طلب العميل",
+      "severity": "mandatory",
+      "severityAr": "إلزامي",
+      "state": "violated",
+      "stateAr": "مخالف",
+      "title": "غرفة طعام",
+      "reason": "لا غرفة طعام مستقلة في هذا التصميم.",
+      "evidence": {
+        "kind": "count"
+      },
+      "location": {
+        "scope": "plan",
+        "levelId": null,
+        "levelName": null,
+        "roomIds": [],
+        "wallIds": [],
+        "openingIds": [],
+        "stairIds": [],
+        "shapes": [],
+        "label": "غرفة طعام",
+        "bbox": null
+      }
+    },
+    {
+      "id": "request:P-ens",
+      "source": "request",
+      "sourceLabel": "طلب العميل",
+      "severity": "mandatory",
+      "severityAr": "إلزامي",
+      "state": "violated",
+      "stateAr": "مخالف",
+      "title": "حمام خاص لكل غرفة نوم",
+      "reason": "1 حمامات خاصة لـ3 غرف؛ زد عدد دورات المياه.",
+      "evidence": {
+        "kind": "pref"
+      },
+      "location": {
+        "scope": "room",
+        "levelId": "L1",
+        "levelName": "الدور الأرضي",
+        "roomIds": [
+          "r11",
+          "r12",
+          "r8",
+          "r13"
+        ],
+        "wallIds": [],
+        "openingIds": [],
+        "stairIds": [],
+        "shapes": [
+          {
+            "type": "polygon",
+            "levelId": "L1",
+            "points": [
+              {
+                "x": 23.04,
+                "y": 5.275
+              },
+              {
+                "x": 23.04,
+                "y": 9.19
+              },
+              {
+                "x": 19.96,
+                "y": 9.19
+              },
+              {
+                "x": 19.96,
+                "y": 5.275
+              }
+            ],
+            "ref": "r11"
+          },
+          {
+            "type": "polygon",
+            "levelId": "L1",
+            "points": [
+              {
+                "x": 23.16,
+                "y": 7.41
+              },
+              {
+                "x": 26.725,
+                "y": 7.41
+              },
+              {
+                "x": 26.725,
+                "y": 10.725
+              },
+              {
+                "x": 23.16,
+                "y": 10.725
+              }
+            ],
+            "ref": "r12"
+          },
+          {
+            "type": "polygon",
+            "levelId": "L1",
+            "points": [
+              {
+                "x": 16.96,
+                "y": 5.275
+              },
+              {
+                "x": 19.84,
+                "y": 5.275
+              },
+              {
+                "x": 19.84,
+                "y": 9.19
+              },
+              {
+                "x": 16.96,
+                "y": 9.19
+              }
+            ],
+            "ref": "r8"
+          },
+          {
+            "type": "polygon",
+            "levelId": "L1",
+            "points": [
+              {
+                "x": 23.16,
+                "y": 7.29
+              },
+              {
+                "x": 23.16,
+                "y": 5.275
+              },
+              {
+                "x": 26.725,
+                "y": 5.275
+              },
+              {
+                "x": 26.725,
+                "y": 7.29
+              }
+            ],
+            "ref": "r13"
+          }
+        ],
+        "label": "حمام خاص لكل غرفة نوم",
+        "bbox": {
+          "x0": 16.96,
+          "y0": 5.275,
+          "x1": 26.725,
+          "y1": 10.725
+        }
+      }
+    }
+  ]
+}

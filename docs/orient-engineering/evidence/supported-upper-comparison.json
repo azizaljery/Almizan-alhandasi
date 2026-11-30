@@ -1,0 +1,1804 @@
+[
+  {
+    "id": "13.5x30-b4",
+    "before": null,
+    "after": {
+      "score": 69,
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 13
+      },
+      "mandatory": [
+        {
+          "id": "geometry:closure",
+          "state": "verified"
+        },
+        {
+          "id": "access:all",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:floors",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_ground",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_first",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:setback_front",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:setback_neighbor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:height",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:ground_level",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:roof_parapet",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:fence",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:parking",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:entry_ped",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:entry_car",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:rooms",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:corridor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:stair",
+          "state": "verified"
+        },
+        {
+          "id": "request:C-bed",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-floors",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-ens",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-bathhall",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-guest",
+          "state": "verified"
+        },
+        {
+          "id": "drawing:quality-reject",
+          "state": "verified"
+        }
+      ],
+      "metrics": {
+        "levels": [
+          {
+            "id": "L1",
+            "name": "الدور الأرضي",
+            "rooms": [
+              {
+                "name": "مدخل العائلة",
+                "type": "entrance",
+                "w": 2.62,
+                "l": 4.61,
+                "area": 12.07,
+                "ratio": 1.76,
+                "run": 4.61
+              },
+              {
+                "name": "الصالة",
+                "type": "living",
+                "w": 4.28,
+                "l": 4.61,
+                "area": 19.75,
+                "ratio": 1.08,
+                "run": 4.61
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 9.15,
+                "area": 12.95,
+                "ratio": 6.47,
+                "run": 6.87
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 13.45,
+                "area": 19.03,
+                "ratio": 9.51,
+                "run": 13.45
+              },
+              {
+                "name": "المجلس",
+                "type": "majlis",
+                "w": 4.42,
+                "l": 5.41,
+                "area": 23.91,
+                "ratio": 1.23,
+                "run": 5.41
+              },
+              {
+                "name": "مغاسل",
+                "type": "corridor",
+                "w": 1.48,
+                "l": 2.38,
+                "area": 3.52,
+                "ratio": 1.61,
+                "run": 2.38
+              },
+              {
+                "name": "دورة مياه الرجال",
+                "type": "bath",
+                "w": 1.48,
+                "l": 1.92,
+                "area": 2.83,
+                "ratio": 1.29,
+                "run": 1.92
+              },
+              {
+                "name": "صالة الطعام",
+                "type": "dining",
+                "w": 3.41,
+                "l": 3.97,
+                "area": 13.54,
+                "ratio": 1.16,
+                "run": 3.97
+              },
+              {
+                "name": "المطبخ",
+                "type": "kitchen",
+                "w": 3.41,
+                "l": 3.48,
+                "area": 11.88,
+                "ratio": 1.02,
+                "run": 3.48
+              },
+              {
+                "name": "حمام غرفة 4",
+                "type": "bath",
+                "w": 1.58,
+                "l": 3.41,
+                "area": 5.4,
+                "ratio": 2.16,
+                "run": 3.41
+              },
+              {
+                "name": "غرفة نوم 4",
+                "type": "bedroom",
+                "w": 3.41,
+                "l": 4.06,
+                "area": 13.88,
+                "ratio": 1.19,
+                "run": 4.06
+              }
+            ],
+            "hall": {
+              "name": "الصالة",
+              "type": "living",
+              "w": 4.28,
+              "l": 4.61,
+              "area": 19.75,
+              "ratio": 1.08,
+              "run": 4.61
+            },
+            "gross": 211.5,
+            "corridorArea": 35.5,
+            "corridorShare": 0.17,
+            "corridorRun": 13.45,
+            "fails": [
+              {
+                "room": "المجلس",
+                "what": "majlis",
+                "short": 0.28,
+                "need": "4.7"
+              },
+              {
+                "room": "صالة الطعام",
+                "what": "dining",
+                "seats": 8,
+                "need": "4.2 × 2.8"
+              }
+            ]
+          },
+          {
+            "id": "L2",
+            "name": "الدور الأول",
+            "rooms": [
+              {
+                "name": "الصالة العلوية",
+                "type": "living",
+                "w": 4.61,
+                "l": 7.01,
+                "area": 32.37,
+                "ratio": 1.52,
+                "run": 7.01
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 8.8,
+                "area": 12.45,
+                "ratio": 6.22,
+                "run": 4.52
+              },
+              {
+                "name": "غرفة نوم 3",
+                "type": "bedroom",
+                "w": 3.41,
+                "l": 4.07,
+                "area": 13.88,
+                "ratio": 1.19,
+                "run": 4.07
+              },
+              {
+                "name": "حمام غرفة 3",
+                "type": "bath",
+                "w": 1.58,
+                "l": 3.41,
+                "area": 5.4,
+                "ratio": 2.16,
+                "run": 3.41
+              },
+              {
+                "name": "حمام غرفة 2",
+                "type": "bath",
+                "w": 1.58,
+                "l": 3.41,
+                "area": 5.4,
+                "ratio": 2.16,
+                "run": 3.41
+              },
+              {
+                "name": "غرفة نوم 2",
+                "type": "bedroom",
+                "w": 3.41,
+                "l": 4.07,
+                "area": 13.88,
+                "ratio": 1.19,
+                "run": 4.07
+              },
+              {
+                "name": "غرفة النوم الرئيسية",
+                "type": "master",
+                "w": 4.06,
+                "l": 4.62,
+                "area": 18.76,
+                "ratio": 1.14,
+                "run": 4.62
+              },
+              {
+                "name": "حمام الرئيسية",
+                "type": "bath",
+                "w": 2.28,
+                "l": 2.83,
+                "area": 6.45,
+                "ratio": 1.24,
+                "run": 2.83
+              },
+              {
+                "name": "غرفة الملابس",
+                "type": "storage",
+                "w": 1.12,
+                "l": 2.28,
+                "area": 2.54,
+                "ratio": 2.04,
+                "run": 2.28
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.42,
+                "l": 11.65,
+                "area": 16.48,
+                "ratio": 8.23,
+                "run": 11.65
+              }
+            ],
+            "hall": {
+              "name": "الصالة العلوية",
+              "type": "living",
+              "w": 4.61,
+              "l": 7.01,
+              "area": 32.37,
+              "ratio": 1.52,
+              "run": 7.01
+            },
+            "gross": 187.34,
+            "corridorArea": 28.93,
+            "corridorShare": 0.15,
+            "corridorRun": 11.65,
+            "fails": []
+          }
+        ]
+      },
+      "wallCount": 29,
+      "openings": 51
+    }
+  },
+  {
+    "id": "14.5x30-b4",
+    "before": {
+      "score": 63,
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 13
+      },
+      "mandatory": [
+        {
+          "id": "geometry:closure",
+          "state": "verified"
+        },
+        {
+          "id": "access:all",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:floors",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_ground",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_first",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:setback_front",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:setback_neighbor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:height",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:ground_level",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:roof_parapet",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:fence",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:parking",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:entry_ped",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:entry_car",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:rooms",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:corridor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:stair",
+          "state": "verified"
+        },
+        {
+          "id": "request:C-bed",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-floors",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-ens",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-bathhall",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-guest",
+          "state": "verified"
+        },
+        {
+          "id": "drawing:quality-reject",
+          "state": "verified"
+        }
+      ],
+      "metrics": {
+        "levels": [
+          {
+            "id": "L1",
+            "name": "الدور الأرضي",
+            "rooms": [
+              {
+                "name": "مدخل العائلة",
+                "type": "entrance",
+                "w": 2.62,
+                "l": 6.75,
+                "area": 17.65,
+                "ratio": 2.58,
+                "run": 6.75
+              },
+              {
+                "name": "الصالة",
+                "type": "living",
+                "w": 5.18,
+                "l": 6.75,
+                "area": 34.96,
+                "ratio": 1.3,
+                "run": 6.75
+              },
+              {
+                "name": "صالة الطعام",
+                "type": "dining",
+                "w": 2.88,
+                "l": 5.22,
+                "area": 15.02,
+                "ratio": 1.81,
+                "run": 5.22
+              },
+              {
+                "name": "غرفة نوم 4",
+                "type": "bedroom",
+                "w": 3.12,
+                "l": 3.81,
+                "area": 11.88,
+                "ratio": 1.22,
+                "run": 3.81
+              },
+              {
+                "name": "المجلس",
+                "type": "majlis",
+                "w": 3.95,
+                "l": 6.07,
+                "area": 23.96,
+                "ratio": 1.54,
+                "run": 6.07
+              },
+              {
+                "name": "مغاسل",
+                "type": "corridor",
+                "w": 1.48,
+                "l": 1.91,
+                "area": 2.83,
+                "ratio": 1.29,
+                "run": 1.91
+              },
+              {
+                "name": "المطبخ",
+                "type": "kitchen",
+                "w": 2.91,
+                "l": 3.95,
+                "area": 11.51,
+                "ratio": 1.36,
+                "run": 3.95
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.42,
+                "l": 6.82,
+                "area": 9.64,
+                "ratio": 4.82,
+                "run": 6.19
+              },
+              {
+                "name": "حمام غرفة 4",
+                "type": "bath",
+                "w": 1.98,
+                "l": 2.38,
+                "area": 4.71,
+                "ratio": 1.2,
+                "run": 2.38
+              },
+              {
+                "name": "مدخل الجناح",
+                "type": "corridor",
+                "w": 1.32,
+                "l": 1.98,
+                "area": 2.6,
+                "ratio": 1.51,
+                "run": 1.98
+              },
+              {
+                "name": "دورة مياه الرجال",
+                "type": "bath",
+                "w": 1.48,
+                "l": 1.92,
+                "area": 2.83,
+                "ratio": 1.29,
+                "run": 1.92
+              }
+            ],
+            "hall": {
+              "name": "الصالة",
+              "type": "living",
+              "w": 5.18,
+              "l": 6.75,
+              "area": 34.96,
+              "ratio": 1.3,
+              "run": 6.75
+            },
+            "gross": 169.12,
+            "corridorArea": 15.07,
+            "corridorShare": 0.09,
+            "corridorRun": 6.19,
+            "fails": [
+              {
+                "room": "المجلس",
+                "what": "majlis",
+                "short": 0.75,
+                "need": "4.7"
+              }
+            ]
+          },
+          {
+            "id": "L2",
+            "name": "الدور الأول",
+            "rooms": [
+              {
+                "name": "الصالة العلوية",
+                "type": "living",
+                "w": 4.18,
+                "l": 6.75,
+                "area": 28.21,
+                "ratio": 1.61,
+                "run": 6.75
+              },
+              {
+                "name": "غرفة نوم 3",
+                "type": "bedroom",
+                "w": 3.12,
+                "l": 3.88,
+                "area": 12.09,
+                "ratio": 1.25,
+                "run": 3.88
+              },
+              {
+                "name": "غرفة نوم 2",
+                "type": "bedroom",
+                "w": 3.12,
+                "l": 3.81,
+                "area": 11.88,
+                "ratio": 1.22,
+                "run": 3.81
+              },
+              {
+                "name": "غرفة ملابس",
+                "type": "storage",
+                "w": 1.31,
+                "l": 2.08,
+                "area": 2.74,
+                "ratio": 1.58,
+                "run": 2.08
+              },
+              {
+                "name": "غرفة النوم الرئيسية",
+                "type": "master",
+                "w": 3.95,
+                "l": 4.86,
+                "area": 19.22,
+                "ratio": 1.23,
+                "run": 4.86
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.42,
+                "l": 7.82,
+                "area": 11.06,
+                "ratio": 5.52,
+                "run": 6.5
+              },
+              {
+                "name": "مدخل الجناح",
+                "type": "corridor",
+                "w": 1.38,
+                "l": 1.98,
+                "area": 2.73,
+                "ratio": 1.43,
+                "run": 1.98
+              },
+              {
+                "name": "حمام غرفة 3",
+                "type": "bath",
+                "w": 1.98,
+                "l": 2.38,
+                "area": 4.71,
+                "ratio": 1.2,
+                "run": 2.38
+              },
+              {
+                "name": "حمام غرفة 2",
+                "type": "bath",
+                "w": 1.98,
+                "l": 2.38,
+                "area": 4.71,
+                "ratio": 1.2,
+                "run": 2.38
+              },
+              {
+                "name": "مدخل الجناح",
+                "type": "corridor",
+                "w": 1.32,
+                "l": 1.98,
+                "area": 2.6,
+                "ratio": 1.51,
+                "run": 1.98
+              },
+              {
+                "name": "حمام الرئيسية",
+                "type": "bath",
+                "w": 2.08,
+                "l": 2.52,
+                "area": 5.23,
+                "ratio": 1.21,
+                "run": 2.52
+              }
+            ],
+            "hall": {
+              "name": "الصالة العلوية",
+              "type": "living",
+              "w": 4.18,
+              "l": 6.75,
+              "area": 28.21,
+              "ratio": 1.61,
+              "run": 6.75
+            },
+            "gross": 137.76,
+            "corridorArea": 16.39,
+            "corridorShare": 0.12,
+            "corridorRun": 6.5,
+            "fails": []
+          }
+        ]
+      },
+      "wallCount": 29,
+      "openings": 43
+    },
+    "after": {
+      "score": 68,
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 13
+      },
+      "mandatory": [
+        {
+          "id": "geometry:closure",
+          "state": "verified"
+        },
+        {
+          "id": "access:all",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:floors",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_ground",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_first",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:setback_front",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:setback_neighbor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:height",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:ground_level",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:roof_parapet",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:fence",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:parking",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:entry_ped",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:entry_car",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:rooms",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:corridor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:stair",
+          "state": "verified"
+        },
+        {
+          "id": "request:C-bed",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-floors",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-ens",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-bathhall",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-guest",
+          "state": "verified"
+        },
+        {
+          "id": "drawing:quality-reject",
+          "state": "verified"
+        }
+      ],
+      "metrics": {
+        "levels": [
+          {
+            "id": "L1",
+            "name": "الدور الأرضي",
+            "rooms": [
+              {
+                "name": "مدخل العائلة",
+                "type": "entrance",
+                "w": 2.62,
+                "l": 4.62,
+                "area": 12.07,
+                "ratio": 1.76,
+                "run": 4.62
+              },
+              {
+                "name": "الصالة",
+                "type": "living",
+                "w": 4.28,
+                "l": 4.62,
+                "area": 19.75,
+                "ratio": 1.08,
+                "run": 4.62
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 9.15,
+                "area": 12.95,
+                "ratio": 6.47,
+                "run": 6.88
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.42,
+                "l": 11.5,
+                "area": 16.27,
+                "ratio": 8.13,
+                "run": 11.5
+              },
+              {
+                "name": "المجلس",
+                "type": "majlis",
+                "w": 4.41,
+                "l": 5.41,
+                "area": 23.91,
+                "ratio": 1.23,
+                "run": 5.41
+              },
+              {
+                "name": "مغاسل",
+                "type": "corridor",
+                "w": 1.48,
+                "l": 2.38,
+                "area": 3.52,
+                "ratio": 1.61,
+                "run": 2.38
+              },
+              {
+                "name": "دورة مياه الرجال",
+                "type": "bath",
+                "w": 1.48,
+                "l": 1.91,
+                "area": 2.83,
+                "ratio": 1.29,
+                "run": 1.91
+              },
+              {
+                "name": "صالة الطعام",
+                "type": "dining",
+                "w": 3.37,
+                "l": 4.01,
+                "area": 13.51,
+                "ratio": 1.19,
+                "run": 4.01
+              },
+              {
+                "name": "المطبخ",
+                "type": "kitchen",
+                "w": 2.98,
+                "l": 4.01,
+                "area": 11.96,
+                "ratio": 1.35,
+                "run": 4.01
+              },
+              {
+                "name": "خزانة ملابس",
+                "type": "storage",
+                "w": 1.58,
+                "l": 1.58,
+                "area": 2.5,
+                "ratio": 1,
+                "run": 1.58
+              },
+              {
+                "name": "غرفة نوم 4",
+                "type": "bedroom",
+                "w": 3.22,
+                "l": 4.01,
+                "area": 12.91,
+                "ratio": 1.25,
+                "run": 4.01
+              },
+              {
+                "name": "حمام غرفة 4",
+                "type": "bath",
+                "w": 1.58,
+                "l": 2.31,
+                "area": 3.66,
+                "ratio": 1.47,
+                "run": 2.31
+              }
+            ],
+            "hall": {
+              "name": "الصالة",
+              "type": "living",
+              "w": 4.28,
+              "l": 4.62,
+              "area": 19.75,
+              "ratio": 1.08,
+              "run": 4.62
+            },
+            "gross": 193.17,
+            "corridorArea": 32.74,
+            "corridorShare": 0.17,
+            "corridorRun": 11.5,
+            "fails": [
+              {
+                "room": "المجلس",
+                "what": "majlis",
+                "short": 0.29,
+                "need": "4.7"
+              },
+              {
+                "room": "صالة الطعام",
+                "what": "dining",
+                "seats": 8,
+                "need": "4.2 × 2.8"
+              }
+            ]
+          },
+          {
+            "id": "L2",
+            "name": "الدور الأول",
+            "rooms": [
+              {
+                "name": "الصالة العلوية",
+                "type": "living",
+                "w": 4.62,
+                "l": 7.01,
+                "area": 32.37,
+                "ratio": 1.52,
+                "run": 7.01
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 8.8,
+                "area": 12.45,
+                "ratio": 6.22,
+                "run": 3.93
+              },
+              {
+                "name": "غرفة نوم 3",
+                "type": "bedroom",
+                "w": 3.22,
+                "l": 4.02,
+                "area": 12.91,
+                "ratio": 1.25,
+                "run": 4.02
+              },
+              {
+                "name": "حمام غرفة 3",
+                "type": "bath",
+                "w": 1.58,
+                "l": 2.32,
+                "area": 3.66,
+                "ratio": 1.47,
+                "run": 2.32
+              },
+              {
+                "name": "حمام غرفة 2",
+                "type": "bath",
+                "w": 1.58,
+                "l": 2.32,
+                "area": 3.66,
+                "ratio": 1.47,
+                "run": 2.32
+              },
+              {
+                "name": "غرفة نوم 2",
+                "type": "bedroom",
+                "w": 3.22,
+                "l": 4.02,
+                "area": 12.91,
+                "ratio": 1.25,
+                "run": 4.02
+              },
+              {
+                "name": "غرفة النوم الرئيسية",
+                "type": "master",
+                "w": 4.06,
+                "l": 4.62,
+                "area": 18.76,
+                "ratio": 1.14,
+                "run": 4.62
+              },
+              {
+                "name": "حمام الرئيسية",
+                "type": "bath",
+                "w": 2.28,
+                "l": 2.83,
+                "area": 6.45,
+                "ratio": 1.24,
+                "run": 2.83
+              },
+              {
+                "name": "غرفة الملابس",
+                "type": "storage",
+                "w": 1.12,
+                "l": 2.28,
+                "area": 2.54,
+                "ratio": 2.04,
+                "run": 2.28
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.42,
+                "l": 9.95,
+                "area": 14.08,
+                "ratio": 7.03,
+                "run": 9.95
+              },
+              {
+                "name": "خزانة ملابس",
+                "type": "storage",
+                "w": 1.58,
+                "l": 1.58,
+                "area": 2.5,
+                "ratio": 1,
+                "run": 1.58
+              },
+              {
+                "name": "خزانة ملابس",
+                "type": "storage",
+                "w": 1.58,
+                "l": 1.58,
+                "area": 2.5,
+                "ratio": 1,
+                "run": 1.58
+              }
+            ],
+            "hall": {
+              "name": "الصالة العلوية",
+              "type": "living",
+              "w": 4.62,
+              "l": 7.01,
+              "area": 32.37,
+              "ratio": 1.52,
+              "run": 7.01
+            },
+            "gross": 171.95,
+            "corridorArea": 26.53,
+            "corridorShare": 0.15,
+            "corridorRun": 9.95,
+            "fails": []
+          }
+        ]
+      },
+      "wallCount": 31,
+      "openings": 54
+    }
+  },
+  {
+    "id": "15.5x30-b4",
+    "before": {
+      "score": 61,
+      "critic": {
+        "review": 2,
+        "notEvaluated": 7,
+        "pass": 11
+      },
+      "mandatory": [
+        {
+          "id": "geometry:closure",
+          "state": "verified"
+        },
+        {
+          "id": "access:all",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:floors",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_ground",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_first",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:setback_front",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:setback_neighbor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:height",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:ground_level",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:roof_parapet",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:fence",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:parking",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:entry_ped",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:entry_car",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:rooms",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:corridor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:stair",
+          "state": "verified"
+        },
+        {
+          "id": "request:C-bed",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-floors",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-ens",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-bathhall",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-guest",
+          "state": "verified"
+        },
+        {
+          "id": "drawing:quality-reject",
+          "state": "verified"
+        }
+      ],
+      "metrics": {
+        "levels": [
+          {
+            "id": "L1",
+            "name": "الدور الأرضي",
+            "rooms": [
+              {
+                "name": "مدخل العائلة",
+                "type": "entrance",
+                "w": 2.62,
+                "l": 4.62,
+                "area": 12.07,
+                "ratio": 1.76,
+                "run": 4.62
+              },
+              {
+                "name": "الصالة",
+                "type": "living",
+                "w": 4.62,
+                "l": 5.08,
+                "area": 23.44,
+                "ratio": 1.1,
+                "run": 5.08
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 11.7,
+                "area": 16.56,
+                "ratio": 8.27,
+                "run": 9.43
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 6.05,
+                "area": 8.56,
+                "ratio": 4.28,
+                "run": 5.52
+              },
+              {
+                "name": "المجلس",
+                "type": "majlis",
+                "w": 4.03,
+                "l": 6.22,
+                "area": 25.05,
+                "ratio": 1.54,
+                "run": 6.22
+              },
+              {
+                "name": "مغاسل",
+                "type": "corridor",
+                "w": 1.48,
+                "l": 1.93,
+                "area": 2.86,
+                "ratio": 1.3,
+                "run": 1.93
+              },
+              {
+                "name": "صالة الطعام",
+                "type": "dining",
+                "w": 2.81,
+                "l": 7.82,
+                "area": 22,
+                "ratio": 2.78,
+                "run": 7.82
+              },
+              {
+                "name": "المطبخ",
+                "type": "kitchen",
+                "w": 2.41,
+                "l": 5.61,
+                "area": 13.56,
+                "ratio": 2.33,
+                "run": 5.61
+              },
+              {
+                "name": "حمام غرفة 4",
+                "type": "bath",
+                "w": 1.98,
+                "l": 2.28,
+                "area": 4.51,
+                "ratio": 1.15,
+                "run": 2.28
+              },
+              {
+                "name": "مدخل الجناح",
+                "type": "corridor",
+                "w": 1.12,
+                "l": 1.98,
+                "area": 2.21,
+                "ratio": 1.78,
+                "run": 1.98
+              },
+              {
+                "name": "دورة مياه الرجال",
+                "type": "bath",
+                "w": 1.48,
+                "l": 1.98,
+                "area": 2.93,
+                "ratio": 1.34,
+                "run": 1.98
+              },
+              {
+                "name": "غرفة نوم 4",
+                "type": "bedroom",
+                "w": 3.51,
+                "l": 3.52,
+                "area": 12.36,
+                "ratio": 1,
+                "run": 3.52
+              }
+            ],
+            "hall": {
+              "name": "الصالة",
+              "type": "living",
+              "w": 4.62,
+              "l": 5.08,
+              "area": 23.44,
+              "ratio": 1.1,
+              "run": 5.08
+            },
+            "gross": 190.01,
+            "corridorArea": 30.19,
+            "corridorShare": 0.16,
+            "corridorRun": 9.43,
+            "fails": [
+              {
+                "room": "المجلس",
+                "what": "majlis",
+                "short": 0.67,
+                "need": "4.7"
+              }
+            ]
+          },
+          {
+            "id": "L2",
+            "name": "الدور الأول",
+            "rooms": [
+              {
+                "name": "الصالة العلوية",
+                "type": "living",
+                "w": 4.62,
+                "l": 7.82,
+                "area": 36.07,
+                "ratio": 1.69,
+                "run": 7.82
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 8.75,
+                "area": 12.38,
+                "ratio": 6.18,
+                "run": 4.35
+              },
+              {
+                "name": "مدخل الجناح",
+                "type": "corridor",
+                "w": 1.12,
+                "l": 1.91,
+                "area": 2.14,
+                "ratio": 1.72,
+                "run": 1.91
+              },
+              {
+                "name": "غرفة نوم 3",
+                "type": "bedroom",
+                "w": 3.52,
+                "l": 3.52,
+                "area": 12.36,
+                "ratio": 1,
+                "run": 3.52
+              },
+              {
+                "name": "غرفة النوم الرئيسية",
+                "type": "master",
+                "w": 4.02,
+                "l": 5.41,
+                "area": 21.74,
+                "ratio": 1.35,
+                "run": 5.41
+              },
+              {
+                "name": "حمام الرئيسية",
+                "type": "bath",
+                "w": 2.28,
+                "l": 2.78,
+                "area": 6.34,
+                "ratio": 1.22,
+                "run": 2.78
+              },
+              {
+                "name": "غرفة الملابس",
+                "type": "storage",
+                "w": 1.12,
+                "l": 2.28,
+                "area": 2.54,
+                "ratio": 2.04,
+                "run": 2.28
+              },
+              {
+                "name": "حمام غرفة 3",
+                "type": "bath",
+                "w": 1.91,
+                "l": 2.28,
+                "area": 4.37,
+                "ratio": 1.19,
+                "run": 2.28
+              },
+              {
+                "name": "حمام غرفة 2",
+                "type": "bath",
+                "w": 1.91,
+                "l": 2.28,
+                "area": 4.37,
+                "ratio": 1.19,
+                "run": 2.28
+              },
+              {
+                "name": "غرفة نوم 2",
+                "type": "bedroom",
+                "w": 3.51,
+                "l": 3.52,
+                "area": 12.36,
+                "ratio": 1,
+                "run": 3.52
+              },
+              {
+                "name": "مدخل الجناح",
+                "type": "corridor",
+                "w": 1.11,
+                "l": 1.91,
+                "area": 2.14,
+                "ratio": 1.72,
+                "run": 1.91
+              }
+            ],
+            "hall": {
+              "name": "الصالة العلوية",
+              "type": "living",
+              "w": 4.62,
+              "l": 7.82,
+              "area": 36.07,
+              "ratio": 1.69,
+              "run": 7.82
+            },
+            "gross": 138.6,
+            "corridorArea": 16.66,
+            "corridorShare": 0.12,
+            "corridorRun": 4.35,
+            "fails": []
+          }
+        ]
+      },
+      "wallCount": 30,
+      "openings": 50
+    },
+    "after": {
+      "score": 69,
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 13
+      },
+      "mandatory": [
+        {
+          "id": "geometry:closure",
+          "state": "verified"
+        },
+        {
+          "id": "access:all",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:floors",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_ground",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:coverage_first",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:setback_front",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:setback_neighbor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:height",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:ground_level",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:roof_parapet",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:fence",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:parking",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:entry_ped",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:entry_car",
+          "state": "unverified"
+        },
+        {
+          "id": "municipal:rooms",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:corridor",
+          "state": "verified"
+        },
+        {
+          "id": "municipal:stair",
+          "state": "verified"
+        },
+        {
+          "id": "request:C-bed",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-floors",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-ens",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-bathhall",
+          "state": "verified"
+        },
+        {
+          "id": "request:P-guest",
+          "state": "verified"
+        },
+        {
+          "id": "drawing:quality-reject",
+          "state": "verified"
+        }
+      ],
+      "metrics": {
+        "levels": [
+          {
+            "id": "L1",
+            "name": "الدور الأرضي",
+            "rooms": [
+              {
+                "name": "مدخل العائلة",
+                "type": "entrance",
+                "w": 2.62,
+                "l": 4.61,
+                "area": 12.07,
+                "ratio": 1.76,
+                "run": 4.61
+              },
+              {
+                "name": "الصالة",
+                "type": "living",
+                "w": 4.28,
+                "l": 4.61,
+                "area": 19.75,
+                "ratio": 1.08,
+                "run": 4.61
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 9.15,
+                "area": 12.95,
+                "ratio": 6.47,
+                "run": 6.87
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 13.45,
+                "area": 19.03,
+                "ratio": 9.51,
+                "run": 13.45
+              },
+              {
+                "name": "المجلس",
+                "type": "majlis",
+                "w": 4.42,
+                "l": 5.41,
+                "area": 23.91,
+                "ratio": 1.23,
+                "run": 5.41
+              },
+              {
+                "name": "مغاسل",
+                "type": "corridor",
+                "w": 1.48,
+                "l": 2.38,
+                "area": 3.52,
+                "ratio": 1.61,
+                "run": 2.38
+              },
+              {
+                "name": "دورة مياه الرجال",
+                "type": "bath",
+                "w": 1.48,
+                "l": 1.92,
+                "area": 2.83,
+                "ratio": 1.29,
+                "run": 1.92
+              },
+              {
+                "name": "صالة الطعام",
+                "type": "dining",
+                "w": 3.41,
+                "l": 3.97,
+                "area": 13.54,
+                "ratio": 1.16,
+                "run": 3.97
+              },
+              {
+                "name": "المطبخ",
+                "type": "kitchen",
+                "w": 3.41,
+                "l": 3.48,
+                "area": 11.88,
+                "ratio": 1.02,
+                "run": 3.48
+              },
+              {
+                "name": "حمام غرفة 4",
+                "type": "bath",
+                "w": 1.58,
+                "l": 3.41,
+                "area": 5.4,
+                "ratio": 2.16,
+                "run": 3.41
+              },
+              {
+                "name": "غرفة نوم 4",
+                "type": "bedroom",
+                "w": 3.41,
+                "l": 4.06,
+                "area": 13.88,
+                "ratio": 1.19,
+                "run": 4.06
+              }
+            ],
+            "hall": {
+              "name": "الصالة",
+              "type": "living",
+              "w": 4.28,
+              "l": 4.61,
+              "area": 19.75,
+              "ratio": 1.08,
+              "run": 4.61
+            },
+            "gross": 211.5,
+            "corridorArea": 35.5,
+            "corridorShare": 0.17,
+            "corridorRun": 13.45,
+            "fails": [
+              {
+                "room": "المجلس",
+                "what": "majlis",
+                "short": 0.28,
+                "need": "4.7"
+              },
+              {
+                "room": "صالة الطعام",
+                "what": "dining",
+                "seats": 8,
+                "need": "4.2 × 2.8"
+              }
+            ]
+          },
+          {
+            "id": "L2",
+            "name": "الدور الأول",
+            "rooms": [
+              {
+                "name": "الصالة العلوية",
+                "type": "living",
+                "w": 4.61,
+                "l": 7.01,
+                "area": 32.37,
+                "ratio": 1.52,
+                "run": 7.01
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 8.8,
+                "area": 12.45,
+                "ratio": 6.22,
+                "run": 4.52
+              },
+              {
+                "name": "غرفة نوم 3",
+                "type": "bedroom",
+                "w": 3.41,
+                "l": 4.07,
+                "area": 13.88,
+                "ratio": 1.19,
+                "run": 4.07
+              },
+              {
+                "name": "حمام غرفة 3",
+                "type": "bath",
+                "w": 1.58,
+                "l": 3.41,
+                "area": 5.4,
+                "ratio": 2.16,
+                "run": 3.41
+              },
+              {
+                "name": "حمام غرفة 2",
+                "type": "bath",
+                "w": 1.58,
+                "l": 3.41,
+                "area": 5.4,
+                "ratio": 2.16,
+                "run": 3.41
+              },
+              {
+                "name": "غرفة نوم 2",
+                "type": "bedroom",
+                "w": 3.41,
+                "l": 4.07,
+                "area": 13.88,
+                "ratio": 1.19,
+                "run": 4.07
+              },
+              {
+                "name": "غرفة النوم الرئيسية",
+                "type": "master",
+                "w": 4.06,
+                "l": 4.62,
+                "area": 18.76,
+                "ratio": 1.14,
+                "run": 4.62
+              },
+              {
+                "name": "حمام الرئيسية",
+                "type": "bath",
+                "w": 2.28,
+                "l": 2.83,
+                "area": 6.45,
+                "ratio": 1.24,
+                "run": 2.83
+              },
+              {
+                "name": "غرفة الملابس",
+                "type": "storage",
+                "w": 1.11,
+                "l": 2.28,
+                "area": 2.54,
+                "ratio": 2.04,
+                "run": 2.28
+              },
+              {
+                "name": "ممر الغرف",
+                "type": "corridor",
+                "w": 1.41,
+                "l": 11.65,
+                "area": 16.48,
+                "ratio": 8.23,
+                "run": 11.65
+              }
+            ],
+            "hall": {
+              "name": "الصالة العلوية",
+              "type": "living",
+              "w": 4.61,
+              "l": 7.01,
+              "area": 32.37,
+              "ratio": 1.52,
+              "run": 7.01
+            },
+            "gross": 187.34,
+            "corridorArea": 28.93,
+            "corridorShare": 0.15,
+            "corridorRun": 11.65,
+            "fails": []
+          }
+        ]
+      },
+      "wallCount": 29,
+      "openings": 51
+    }
+  }
+]
