@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { createHash } from 'node:crypto';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -348,12 +349,16 @@ test('متصفح: بطاقة «حزمة المهندس» أعلى المخرجا
   const dir = mkdtempSync(join(tmpdir(), 'epk-dl-')), shots = process.env.EPK_SHOTS || null;
   try {
     const seed = { [STUDIO_KEY]: serialize(doc2), [SESSION_KEY]: JSON.stringify({ ...session2, approved: 0 }) };
-    const open = async viewport => { const ctx = await browser.newContext({ viewport, acceptDownloads: true, ...(viewport.width < 500 ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) }); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, seed); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto(base + '/final.html'); await p.waitForSelector('#engpack #epkGo', { timeout: 60000 }); return { ctx, p, errs }; };
+    const open = async viewport => { const ctx = await browser.newContext({ viewport, acceptDownloads: true, ...(viewport.width < 500 ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) }); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); await ctx.route('**/api/delivery/claim', route => { const {doc} = route.request().postDataJSON(); const documentHash = createHash('sha256').update(doc).digest('hex'); return route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({receipt: {id:'test-delivery', documentHash}})}); }); await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, seed); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto(base + '/final.html'); await p.waitForSelector('#engpack #epkGo', { timeout: 60000 }); return { ctx, p, errs }; };
     const { ctx, p, errs } = await open({ width: 1366, height: 900 });
-    assert.equal(await p.evaluate(() => document.querySelector('#fmain').firstElementChild.id), 'engpack', 'البطاقة أول ما في الصفحة');
+    assert.deepEqual(await p.evaluate(() => [...document.querySelector('#fmain').children].slice(0, 2).map(element => element.id)), ['delivery', 'engpack'], 'التسليم أولًا ثم حزمة المهندس');
     assert.match(await p.locator('#epkGo').innerText(), /نزّل حزمة المهندس \(ZIP\)/);
     assert.ok(await p.locator('#btnPrint').isVisible(), 'زر الطباعة القائم باقٍ');
     const requests = []; p.on('request', r => { if (r.method() !== 'GET') requests.push(r.method() + ' ' + r.url()); });
+    await p.click('#epkGo');
+    assert.match(await p.locator('#deliveryStatus').innerText(), /قبل تنزيل المخرجات/);
+    await p.click('#deliveryClaim');
+    await p.waitForFunction(() => document.querySelector('#deliveryStatus')?.textContent.includes('تم حجز بصمة التصميم'));
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), p.click('#epkGo')]);
     assert.match(dl.suggestedFilename(), /^almizan-.+-\d{4}-\d\d-\d\d\.zip$/);
     const file = join(dir, 'pack.zip'); await dl.saveAs(file);
@@ -375,7 +380,7 @@ test('متصفح: بطاقة «حزمة المهندس» أعلى المخرجا
     const xf = join(dir, 'b.xlsx'); await dx.saveAs(xf); assert.ok(unzip(readFileSync(xf)).has('xl/workbook.xml'));
     const [dd] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#epkDxf')]); assert.match(dd.suggestedFilename(), /-DXF\.zip$/);
     const df = join(dir, 'd.zip'); await dd.saveAs(df); assert.equal(unzip(readFileSync(df)).size, 3);
-    assert.deepEqual(requests, [], 'لا شيء يُرفع للخادم'); assert.deepEqual(errs, [], 'لا أخطاء في الصفحة');
+    assert.deepEqual(requests, ['POST ' + base + '/api/delivery/claim'], 'الحجز وحده يرسل طلبًا إلى سجل التسليم المحاكى'); assert.deepEqual(errs, [], 'لا أخطاء في الصفحة');
     if (shots) { await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: join(shots, 'pack-desktop.jpg'), type: 'jpeg', quality: 72 }); }
     await ctx.close();
     // الجوال: البطاقة داخل العرض بلا تمرير أفقي، والزر بمساحة لمس كافية، والتنزيل يعمل
@@ -384,6 +389,8 @@ test('متصفح: بطاقة «حزمة المهندس» أعلى المخرجا
     assert.ok(box.x >= 0 && box.x + box.width <= 390.5, 'البطاقة داخل عرض الجوال'); assert.ok(btn.height >= 44 && btn.width >= 200, 'زر بمساحة لمس كافية');
     assert.deepEqual(await M.p.evaluate(() => [...document.querySelectorAll('#engpack button, #engpack li, #engpack p, #engpack h2')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.left < -0.5 || r.right > innerWidth + 0.5).length), 0, 'كل محتوى البطاقة داخل عرض الجوال');
     assert.ok(await M.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'الصفحة لا تتمرّر أفقيًا على الجوال');
+    await M.p.tap('#deliveryClaim');
+    await M.p.waitForFunction(() => document.querySelector('#deliveryStatus')?.textContent.includes('تم حجز بصمة التصميم'));
     const [dm] = await Promise.all([M.p.waitForEvent('download', { timeout: 90000 }), M.p.tap('#epkGo')]); assert.match(dm.suggestedFilename(), /\.zip$/);
     if (shots) { await M.p.evaluate(() => window.scrollTo(0, 0)); await M.p.screenshot({ path: join(shots, 'pack-mobile.jpg'), type: 'jpeg', quality: 72 }); }
     assert.deepEqual(M.errs, []); await M.ctx.close();
