@@ -6,6 +6,7 @@ import {spatialExperience} from './experience.mjs';
 import {verifyRequest} from '../rules.mjs';
 import {solarSite} from '../geo-land.mjs';
 import {reviewEvidenceCoverage} from '../intelligence/causal-controls.mjs';
+import {refinementRegression} from '../intelligence/refinement-regression.mjs';
 function assessment(d,args){
   const critic=architecturalCritic(d.doc);
   const issues=critic.notes.filter(n=>n.status==='REVIEW_REQUIRED');
@@ -14,7 +15,7 @@ function assessment(d,args){
     .filter(f=>f.severity==='mandatory' && f.state!=='verified');
   const ledger=verifyRequest(d.doc,args.requirements,{entry:args.land.entries?.[0] || 's'});
   const site=solarSite(args.land.geo || null);
-  return {issues,score:scorePlan(d.doc,{ledger,site:{lat:site.lat,north:site.north}}).total,
+  return {critic,issues,score:scorePlan(d.doc,{ledger,site:{lat:site.lat,north:site.north}}).total,
     mandatory:new Set(mandatory.map(f=>f.id+'|'+f.state)),coverage:reviewEvidenceCoverage(report)};
 }
 // Re-run the same search with a targeted candidate order. Never change requested
@@ -43,12 +44,13 @@ export function refineSpatial(result,args,generate) {
       if(seenGeometry.has(geometryAfter)){attempts.push({focus,accepted:false,reason:'geometry-already-evaluated',geometryBefore,geometryAfter});continue;}
       seenGeometry.add(geometryAfter);
       const next=assessment(d,args);
+      const regression=refinementRegression(current,next,JSON.stringify([args.land,args.requirements]));
       const improved=next.issues.filter(i=>i.area===focus).length<current.issues.filter(i=>i.area===focus).length;
-      const accepted=improved && next.issues.length<current.issues.length && next.score>=current.score &&
+      const accepted=regression.accepted && improved && next.issues.length<current.issues.length && next.score>=current.score &&
         [...next.mandatory].every(key=>current.mandatory.has(key)) &&
         (next.coverage.coverage ?? 0)>=(current.coverage.coverage ?? 0) &&
         !(current.coverage.mandatoryStatus==='PASS' && next.coverage.mandatoryStatus!=='PASS');
-      attempts.push({focus,accepted,geometryBefore,geometryAfter,mandatoryUnverified:[...next.mandatory],
+      attempts.push({focus,accepted,regression,geometryBefore,geometryAfter,mandatoryUnverified:[...next.mandatory],
         evidenceCoverageBefore:current.coverage.coverage,evidenceCoverageAfter:next.coverage.coverage,
         mandatoryEvidenceStatusBefore:current.coverage.mandatoryStatus,mandatoryEvidenceStatusAfter:next.coverage.mandatoryStatus,
         criticBefore:current.issues.length,criticAfter:next.issues.length,scoreBefore:current.score,scoreAfter:next.score});
