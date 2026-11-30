@@ -8,7 +8,7 @@ import { parseDoc, serialize, applyCommandInPlace } from './draw/doc.mjs';
 import { analyzeDoc } from './draw/digest.mjs';
 import { exteriorWallIds } from './draw/topology.mjs';
 import { fixtureRect } from './draw/review.mjs';
-import { closestOnSegment } from './draw/geom.mjs';
+import { closestOnSegment, lineIntersection } from './draw/geom.mjs';
 import { quality, checkDoc, visualSig, visualSim, fixWindowJunctions } from './villa-layout.mjs';
 import { checkMunicipal } from './municipal-rules.mjs';
 import { verifyRequest } from './rules.mjs';
@@ -80,14 +80,25 @@ function scoreOk(base, m, minGain) {
 }
 
 // ------------------------------------------------------------------------------------------ التعديلات
-const vert = w => Math.abs(w.a.x - w.b.x) < 1e-6, horiz = w => Math.abs(w.a.y - w.b.y) < 1e-6;
 const wlen = w => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+// Stable world-space normals; native line intersections retain oblique junctions.
+const wallFrame = w => {
+  const L=wlen(w); if (!(L>.001)) return null;
+  const u={x:(w.b.x-w.a.x)/L,y:(w.b.y-w.a.y)/L};
+  let n={x:u.y,y:-u.x};
+  if ((Math.abs(n.x)>=Math.abs(n.y)?n.x:n.y)<0) n={x:-n.x,y:-n.y};
+  return {u,n,L};
+};
+const dot2=(a,b)=>a.x*b.x+a.y*b.y;
+const parallel=(a,b)=>{const A=wallFrame(a),B=wallFrame(b);return A&&B&&Math.abs(A.u.x*B.u.y-A.u.y*B.u.x)<1e-6;};
+const projection=(p,w,u)=>dot2({x:p.x-w.a.x,y:p.y-w.a.y},u);
 const segDist = (p, a, b) => closestOnSegment(p, a, b).dist;
 const levelRoomsAt = (model, levelId, p) => model.levelById.get(levelId)?.roomAt(p) || null;
 
 /** الغرف على جانبي جدار (عند ثلاث نقاط من طوله): null إن كان خارجيًا أو لا غرفة على أحد جانبيه أو من نوع لا يُزاح جداره. */
 function sidesOf(model, w) {
-  const n = vert(w) ? { x: 1, y: 0 } : { x: 0, y: 1 }, L = wlen(w), out = { plus: new Set(), minus: new Set() };
+  const frame=wallFrame(w); if(!frame)return null;
+  const {n,L}=frame, out = { plus: new Set(), minus: new Set() };
   for (const f of [.25, .5, .75]) {
     const p = { x: w.a.x + (w.b.x - w.a.x) * f, y: w.a.y + (w.b.y - w.a.y) * f }, h = (w.t || .12) / 2 + .2;
     const A = levelRoomsAt(model, w.level, { x: p.x + n.x * h, y: p.y + n.y * h }), B = levelRoomsAt(model, w.level, { x: p.x - n.x * h, y: p.y - n.y * h });
@@ -99,22 +110,30 @@ function sidesOf(model, w) {
 }
 /** يزيح جدارًا فاصلًا بمقدار delta على عموده، ويمدّ/يقصّر الجدران الملاصقة له، ويحرّك ما التصق به من قطع. يعيد false إن لم يصلح. يعدّل doc. */
 export function shiftWall(doc, wid, delta) {
-  const w = doc.walls.find(x => x.id === wid); if (!w || !(vert(w) || horiz(w))) return false;
-  const n = vert(w) ? { x: 1, y: 0 } : { x: 0, y: 1 }, mv = p => ({ x: r3(p.x + n.x * delta), y: r3(p.y + n.y * delta) });
-  const along = v => (vert(w) ? vert(v) : horiz(v)); // موازٍ لـw
+  const trial=clone(doc);
+  if(!shiftWallInPlace(trial,wid,delta))return false;
+  for(const key of ['walls','openings','fixtures'])doc[key]=trial[key];
+  return true;
+}
+function shiftWallInPlace(doc, wid, delta) {
+  const w = doc.walls.find(x => x.id === wid); if (!w || !wallFrame(w) || !Number.isFinite(delta)) return false;
+  const {n,u}=wallFrame(w), mv = p => ({ x: p.x + n.x * delta, y: p.y + n.y * delta });
+  const movedA=mv(w.a),ends={a:mv(w.a),b:mv(w.b)},anchored=new Set();
+  const intersect=v=>lineIntersection(movedA,u,v.a,{x:v.b.x-v.a.x,y:v.b.y-v.a.y});
+  const anchor=(key,point)=>{if(anchored.has(key)&&Math.hypot(ends[key].x-point.x,ends[key].y-point.y)>1e-6)return false;ends[key]=point;anchored.add(key);return true;};
+  const along = v => parallel(w,v); // موازٍ لـw
   const followers = [], supports = [];
   for (const v of doc.walls) {
     if (v === w || v.level !== w.level || (v.kind || 'wall') === 'fence') continue;
-    for (const e of ['a', 'b']) if (segDist(v[e], w.a, w.b) <= TOL) { if (along(v)) return false; followers.push([v, e]); }
+    for (const e of ['a', 'b']) if (segDist(v[e], w.a, w.b) <= TOL) { if (along(v)) return false; const hit=intersect(v); if(!hit)return false; for(const key of ['a','b'])if(Math.hypot(v[e].x-w[key].x,v[e].y-w[key].y)<=TOL&&!anchor(key,hit))return false; followers.push([v,e,hit]); }
     // جدار موازٍ يلاصق طرف w أو يتراكب معه: لا يُزاح
-    if (along(v) && Math.abs((vert(w) ? v.a.x - w.a.x : v.a.y - w.a.y)) < .02) { const lo = vert(w) ? Math.min(v.a.y, v.b.y) : Math.min(v.a.x, v.b.x), hi = vert(w) ? Math.max(v.a.y, v.b.y) : Math.max(v.a.x, v.b.x), wl = vert(w) ? Math.min(w.a.y, w.b.y) : Math.min(w.a.x, w.b.x), wh = vert(w) ? Math.max(w.a.y, w.b.y) : Math.max(w.a.x, w.b.x); if (Math.min(hi, wh) - Math.max(lo, wl) > -.02) return false; }
+    if (along(v) && Math.abs(projection(v.a,w,n)) < .02) { const a=projection(v.a,w,u),b=projection(v.b,w,u); if(Math.min(wlen(w),Math.max(a,b))-Math.max(0,Math.min(a,b))>-.02)return false; }
   }
   // طرفا w يرتكزان على جدران عمودية عليه يجب أن تمتد إلى الموضع الجديد
   for (const e of ['a', 'b']) {
-    const np = mv(w[e]);
     for (const s of doc.walls) {
       if (s === w || s.level !== w.level || (s.kind || 'wall') === 'fence' || followers.some(f => f[0] === s)) continue;
-      if (segDist(w[e], s.a, s.b) <= TOL) { if (along(s)) return false; supports.push([s, np]); }
+      if (segDist(w[e], s.a, s.b) <= TOL) { if (along(s)) return false; const hit=intersect(s); if(!hit || !anchor(e,hit))return false; supports.push([s,hit]); }
     }
   }
   for (const [s, np] of supports) if (segDist(np, s.a, s.b) > 1e-6 || Math.min(Math.hypot(np.x - s.a.x, np.y - s.a.y), Math.hypot(np.x - s.b.x, np.y - s.b.y)) < .1) return false;
@@ -131,11 +150,13 @@ export function shiftWall(doc, wid, delta) {
     if (dMin <= wt + .06 && tMax > -.05 && tMin < wl + .05) follow.push(f);
   }
   // الجدران الملاصقة تتمدد/تتقلص وفتحاتها تتبع بعدها عن طرفها a
-  for (const [v, e] of followers) {
-    const L0 = wlen(v); v[e] = mv(v[e]); const L1 = wlen(v); if (L1 < .3) return false;
+  for (const [v, e,hit] of followers) {
+    const L0 = wlen(v); v[e] = hit; const L1 = wlen(v); if (L1 < .3) return false;
     for (const o of doc.openings) if (o.wall === v.id) { if (e === 'a') o.at = r3(o.at + (L1 - L0)); if (o.at - o.w / 2 < .05 - 1e-9 || o.at + o.w / 2 > L1 - .05 + 1e-9) return false; }
   }
-  w.a = mv(w.a); w.b = mv(w.b);
+  const offset=projection(ends.a,w,u),newLength=Math.hypot(ends.b.x-ends.a.x,ends.b.y-ends.a.y);
+  for(const o of doc.openings)if(o.wall===w.id){o.at=r3(o.at-offset);if(o.at-o.w/2<.05-1e-9||o.at+o.w/2>newLength-.05+1e-9)return false;}
+  w.a=ends.a;w.b=ends.b;
   for (const f of follow) { f.x = r3(f.x + n.x * delta); f.y = r3(f.y + n.y * delta); }
   return true;
 }
@@ -145,18 +166,15 @@ function widenWindow(doc, oid, step) {
   try { applyCommandInPlace(doc, { type: 'update', id: oid, patch: { w } }); } catch { return false; }
   const now = doc.openings.find(x => x.id === oid); return !!now && Math.abs(now.w - w) < 1e-6 && Math.abs(now.at - o.at) < 1e-6;
 }
-const same = (a, b, n) => Math.abs(a - b) <= n;
 /** جدران الأدوار الأخرى المتراصة فوق الجدار نفسه أو تحته (يُزاح معها ليبقى التراص). */
 function stackedWith(doc, w) {
-  const out = [];
-  for (const v of doc.walls) {
-    if (v === w || v.level === w.level || (v.kind || 'wall') === 'fence' || !(vert(v) === vert(w) && (vert(v) || horiz(v)))) continue;
-    const c = vert(w) ? [w.a.x, v.a.x] : [w.a.y, v.a.y]; if (!same(c[0], c[1], .02)) continue;
-    const lo = vert(w) ? Math.min(w.a.y, w.b.y) : Math.min(w.a.x, w.b.x), hi = vert(w) ? Math.max(w.a.y, w.b.y) : Math.max(w.a.x, w.b.x);
-    const vl = vert(w) ? Math.min(v.a.y, v.b.y) : Math.min(v.a.x, v.b.x), vh = vert(w) ? Math.max(v.a.y, v.b.y) : Math.max(v.a.x, v.b.x);
-    if (Math.min(hi, vh) - Math.max(lo, vl) >= .5) out.push(v);
-  }
-  return out;
+  const frame=wallFrame(w); if(!frame)return [];
+  return doc.walls.filter(v=>{
+    if(v===w || v.level===w.level || (v.kind||'wall')==='fence' || !parallel(w,v))return false;
+    if(Math.abs(projection(v.a,w,frame.n))>.02)return false;
+    const a=projection(v.a,w,frame.u),b=projection(v.b,w,frame.u);
+    return Math.min(frame.L,Math.max(a,b))-Math.max(0,Math.min(a,b))>=.5;
+  });
 }
 
 /** تعداد المرشحين المنفصلين بترتيب ثابت: كل مرشح { id, kind, apply(doc)→bool، text(قبل/بعد) }. */
@@ -167,7 +185,7 @@ export function enumerateEdits(doc) {
   for (const lv of model.levels) {
     const ext = exteriorWallIds(lv.analysis);
     for (const w of lv.walls) {
-      if ((w.kind || 'wall') !== 'wall' || ext.has(w.id) || !(vert(w) || horiz(w))) continue;
+      if ((w.kind || 'wall') !== 'wall' || ext.has(w.id) || !wallFrame(w)) continue;
       const s = sidesOf(model, w); if (!s) continue;
       walls.push({ w, s, pri: [...s.plus, ...s.minus].some(r => CIRC.has(r.type)) ? 0 : 1, li: lv.levelIndex });
     }
