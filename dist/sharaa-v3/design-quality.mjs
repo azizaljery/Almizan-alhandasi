@@ -153,17 +153,32 @@ export function architecturalCritic(doc, { policy = {} } = {}) {
   const rank = { REVIEW_REQUIRED: 0, NOT_EVALUATED: 1, PASS: 2 };
   notes.sort((a, b) => rank[a.status] - rank[b.status] || a.id.localeCompare(b.id));
   const count = s => notes.filter(n => n.status === s).length;
-  const functionalUsability = usabilityFromEvidence(doc, furniture);
+  const functionalUsability = usabilityFromEvidence(doc, furniture, model);
   return { functionalUsability, notes, summary: { review: count('REVIEW_REQUIRED'), notEvaluated: count('NOT_EVALUATED'), pass: count('PASS') }, capabilities: CAPABILITIES, verdict: null, finalAuthority: 'Mizan Score', engineeringApproval: false };
 }
 
 /** Independent partial index. Absence of findings is NOT proof of walkability. */
-export function usabilityFromEvidence(doc, furnitureFindings) {
-  const furniture = furnitureFindings || furnitureFit(doc, analyzeDesign(doc));
+function convexRoom(points) {
+  if (!Array.isArray(points) || points.length < 3) return false;
+  let sign = 0;
+  for (let i=0;i<points.length;i++) {
+    const a=points[i], b=points[(i+1)%points.length], c=points[(i+2)%points.length];
+    const cross=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+    if(Math.abs(cross)<1e-9) continue;
+    if(sign && Math.sign(cross)!==sign) return false;
+    sign=Math.sign(cross);
+  }
+  return sign!==0;
+}
+export function usabilityFromEvidence(doc, furnitureFindings, nativeModel) {
+  const model=nativeModel || analyzeDesign(doc);
+  const furniture = furnitureFindings || furnitureFit(doc, model);
   const fields = {};
   // Existing native polygon/rotation checks supply evidence. This binary field
   // describes the current check, not completeness or quality of furnishing.
-  if (doc.fixtures?.length && furniture.length && !furniture.some(f => f.status === 'NOT_EVALUATED')) {
+  const failure = furniture.some(f => f.status === 'REVIEW_REQUIRED');
+  const containmentSupported = model.rooms.length > 0 && model.rooms.every(r => convexRoom(r.net));
+  if (doc.fixtures?.length && furniture.length && !furniture.some(f => f.status === 'NOT_EVALUATED') && (failure || containmentSupported)) {
     fields.furnitureFit = { verified: true, value: furniture.some(f => f.status === 'REVIEW_REQUIRED') ? 0 : 1,
       evidence: furniture.map(f => ({ id: f.id, measured: f.measured, status: f.status })) };
   }
@@ -174,5 +189,6 @@ export function usabilityFromEvidence(doc, furnitureFindings) {
     evidence: blocked.map(f => ({ id: f.id, targets: f.targetIds })) };
   return { ...usability(fields), fields, experimental: true,
     scope: 'Native furniture geometry and detected door-swing conflicts only',
+    limitations: containmentSupported ? [] : ['Concave-room edge containment is not verified'],
     engineeringApproval: false, affectsMizanScore: false };
 }

@@ -36,3 +36,9 @@ geometric repair; verified walkable routes; full luxury calibration; visual UI f
 these new diagnostics; 22-item product acceptance. Spatial remains opt-in. No merge
 or deployment is authorized by this document. Tests must be attributed to their
 exact source snapshot; no historic suite result establishes this revision.
+
+Independent review corrections: refinement projection now covers columns, zones,
+roof, north/entry, excludes styles and names. A concave-room regression proved that
+corner containment alone can miss furniture crossing a courtyard notch. Clean
+concave-room findings therefore do not become verified positive usability evidence;
+detected violations remain evidence. A full segment-containment solution is pending.

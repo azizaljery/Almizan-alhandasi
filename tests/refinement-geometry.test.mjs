@@ -14,3 +14,13 @@ test('refinement sees furniture and opening geometry, ignores names and serializ
  const level=structuredClone(d); level.levels[0].height=4.7;
  assert.notEqual(refinementGeometry(level),before);
 });
+test('columns, courtyard zones and roof geometry count; furniture colours do not',()=>{
+ const d=sampleVilla(), before=refinementGeometry(d);
+ for(const change of [
+  x=>x.columns.push({id:'c-extra',level:'L1',x:2,y:2,size:.3,round:false}),
+  x=>x.zones.push({id:'z-extra',level:'L1',type:'courtyard',polygon:[{x:1,y:1},{x:2,y:1},{x:2,y:2}]}),
+  x=>x.roof.overhang=.5,
+ ]){ const next=structuredClone(d); change(next); assert.notEqual(refinementGeometry(next),before); }
+ const style=structuredClone(d); style.fixtures[0].color='#ffffff'; style.walls[0].finish='stone';
+ assert.equal(refinementGeometry(style),before);
+});
