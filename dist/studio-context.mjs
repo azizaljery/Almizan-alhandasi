@@ -28,13 +28,21 @@ export function installStudioContext(editor,{properties,rename,rooms}){
       add('قياس المساحة المتاحة',()=>editor.setTool('measure'));
     } else {
       add(hit.kind==='walls'?'أبعاد الجدار وسماكته':hit.kind==='openings'?'موضع الفتحة وعرضها':'خصائص العنصر',properties);
-      if(hit.kind==='walls') add('إضافة باب أو نافذة',()=>editor.setTool('opening'));
+      if(hit.kind==='walls') {
+        add('إضافة باب أو نافذة',()=>editor.setTool('opening'));
+        add('تقسيم الجدار من المنتصف',()=>{
+          const wall=editor.doc.walls.find(item=>item.id===hit.id);
+          if(wall) editor.exec({type:'split-wall',id:wall.id,at:{x:(wall.a.x+wall.b.x)/2,y:(wall.a.y+wall.b.y)/2}},'تقسيم جدار');
+        });
+      }
       if(hit.kind==='openings' && ['door','door2'].includes(editor.doc.openings.find(o=>o.id===hit.id)?.kind))
         add('عكس اتجاه الفتح',()=>editor.exec({type:'flip-opening',id:hit.id,what:'swing'},'اتجاه الباب'));
       if(hit.kind==='fixtures'){
         add('تدوير القطعة',()=>editor.rotateSelection(Math.PI/2));
         add('تكرار القطعة',()=>editor.duplicateSelection());
       }
+      if(hit.kind==='openings' || hit.kind==='fixtures')
+        add(hit.kind==='openings'?'حذف الفتحة':'حذف القطعة',()=>editor.deleteSelection());
     }
     add('إغلاق',()=>{});
     document.body.append(menu);
