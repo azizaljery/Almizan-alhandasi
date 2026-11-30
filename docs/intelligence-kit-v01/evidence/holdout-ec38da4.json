@@ -1,0 +1,1946 @@
+[
+  {
+    "id": "independent-east-compact",
+    "conflict": false,
+    "designs": [
+      {
+        "pattern": "L|spatial|majlis1:4.800000000000001:0:9.950000000000001:6.4;dining1:9.950000000000001:0:12.950000000000001:6.4;kitchen1:12.950000000000001:0:15.55:6.4;suite1:0:8:7.25:12.200000000000001|~L",
+        "concept": "L",
+        "score": {
+          "total": 74,
+          "grade": "جيد",
+          "parts": [
+            {
+              "id": "req",
+              "label": "مطابقة ما طلبته",
+              "weight": 22,
+              "score": 100,
+              "good": "نُفّذ 8 من 8 بنود من طلبك",
+              "bad": "لم يُنفَّذ 0 من 8 بنود من طلبك"
+            },
+            {
+              "id": "eff",
+              "label": "كفاءة المساحة",
+              "weight": 12,
+              "score": 17,
+              "good": "الصالات والممرات 39٪ فقط من المساحة الصافية (54.1 م² من 140.1 م²)",
+              "bad": "الصالات والممرات تأخذ 39٪ من المساحة الصافية (54.1 م²) والمستهدف دون 22٪"
+            },
+            {
+              "id": "sun",
+              "label": "التوجيه والشمس",
+              "weight": 12,
+              "score": 43,
+              "good": "الصالة واجهته جنوبية: شمس شتوية دافئة، وشمس الصيف عالية تحجبها مظلة أفقية",
+              "bad": "39٪ من الزجاج (7.2 م طولًا) على الغرب والجنوب الغربي: شمس العصر الحارة"
+            },
+            {
+              "id": "privacy",
+              "label": "خصوصية المجلس",
+              "weight": 15,
+              "score": 100,
+              "good": "كل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم",
+              "bad": "«المجلس»"
+            },
+            {
+              "id": "light",
+              "label": "الإنارة والتهوية",
+              "weight": 9,
+              "score": 90,
+              "good": "2 من 4 فراغات معيشية لها نوافذ تبلغ 10٪ فأكثر من مساحتها، و2 منها بنوافذ على جهتين للتهوية المتقاطعة",
+              "bad": "«المجلس» نوافذها 8٪ من مساحتها و«صالة الطعام» نوافذها 9٪ من مساحتها (الأدنى المستهدف 10٪)"
+            },
+            {
+              "id": "kitchen",
+              "label": "قرب المطبخ من الطعام والخدمة",
+              "weight": 10,
+              "score": 100,
+              "good": "المطبخ ملاصق لصالة الطعام بباب مباشر، وله باب خدمة أو ملحق خدمة",
+              "bad": "المطبخ يلاصق صالة الطعام بلا باب مباشر بينهما"
+            },
+            {
+              "id": "pipes",
+              "label": "اقتصاد التمديدات",
+              "weight": 8,
+              "score": 0,
+              "good": "0 من 3 غرف مبللة متجاورة، فالتمديدات أقصر",
+              "bad": "3 من 3 غرف مبللة منفردة بلا جار مبلل، فالتمديدات أطول"
+            },
+            {
+              "id": "shape",
+              "label": "تناسب الفراغات وطول الحركة",
+              "weight": 12,
+              "score": 97,
+              "good": "أبعد غرفة نوم نحو 15.1 م من المدخل",
+              "bad": "أبعد غرفة نوم تبعد نحو 15.1 م مشيًا من المدخل (المستهدف حتى 14 م)"
+            }
+          ],
+          "strong": [
+            "req",
+            "privacy"
+          ],
+          "weak": [
+            "eff"
+          ],
+          "why": [
+            "أقوى ما فيه: نُفّذ 8 من 8 بنود من طلبك؛ وكل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم.",
+            "الأضعف: كفاءة المساحة (17/100) — الصالات والممرات تأخذ 39٪ من المساحة الصافية (54.1 م²) والمستهدف دون 22٪."
+          ],
+          "missing": [],
+          "v": 1
+        },
+        "critic": {
+          "review": 0,
+          "notEvaluated": 7,
+          "pass": 8
+        },
+        "usability": {
+          "score": null,
+          "partialScore": 100,
+          "coverage": 0.3,
+          "missing": [
+            "doorClearance",
+            "walkability",
+            "functionalClearance"
+          ],
+          "status": "NOT_FULLY_EVALUATED",
+          "fields": {
+            "furnitureFit": {
+              "verified": true,
+              "value": 1,
+              "evidence": [
+                {
+                  "id": "furniture",
+                  "measured": {
+                    "fixtures": 19
+                  },
+                  "status": "PASS"
+                }
+              ]
+            }
+          },
+          "experimental": true,
+          "scope": "Native furniture geometry and detected door-swing conflicts only",
+          "limitations": [],
+          "engineeringApproval": false,
+          "affectsMizanScore": false
+        },
+        "mandatory": [
+          {
+            "id": "geometry:closure",
+            "state": "verified"
+          },
+          {
+            "id": "access:all",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:floors",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_ground",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:setback_front",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:setback_neighbor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:height",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:ground_level",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:roof_parapet",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:fence",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:parking",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:entry_ped",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:entry_car",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:rooms",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:corridor",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-bed",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-floors",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-bathhall",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-guest",
+            "state": "verified"
+          },
+          {
+            "id": "drawing:quality-reject",
+            "state": "verified"
+          }
+        ]
+      },
+      {
+        "pattern": "L|spatial|kitchen1:4.800000000000001:0:7.4:6.4;dining1:7.4:0:10.4:6.4;majlis1:10.4:0:15.55:6.4;suite1:0:8:7.25:12.200000000000001|~L",
+        "concept": "L",
+        "score": {
+          "total": 74,
+          "grade": "جيد",
+          "parts": [
+            {
+              "id": "req",
+              "label": "مطابقة ما طلبته",
+              "weight": 22,
+              "score": 100,
+              "good": "نُفّذ 8 من 8 بنود من طلبك",
+              "bad": "لم يُنفَّذ 0 من 8 بنود من طلبك"
+            },
+            {
+              "id": "eff",
+              "label": "كفاءة المساحة",
+              "weight": 12,
+              "score": 17,
+              "good": "الصالات والممرات 39٪ فقط من المساحة الصافية (54.1 م² من 140.1 م²)",
+              "bad": "الصالات والممرات تأخذ 39٪ من المساحة الصافية (54.1 م²) والمستهدف دون 22٪"
+            },
+            {
+              "id": "sun",
+              "label": "التوجيه والشمس",
+              "weight": 12,
+              "score": 46,
+              "good": "الصالة واجهته شمالية: ضوء هادئ ثابت بلا شمس مباشرة تُذكر",
+              "bad": "36٪ من الزجاج (7.2 م طولًا) على الغرب والجنوب الغربي: شمس العصر الحارة"
+            },
+            {
+              "id": "privacy",
+              "label": "خصوصية المجلس",
+              "weight": 15,
+              "score": 100,
+              "good": "كل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم",
+              "bad": "«المجلس»"
+            },
+            {
+              "id": "light",
+              "label": "الإنارة والتهوية",
+              "weight": 9,
+              "score": 92,
+              "good": "3 من 4 فراغات معيشية لها نوافذ تبلغ 10٪ فأكثر من مساحتها، و2 منها بنوافذ على جهتين للتهوية المتقاطعة",
+              "bad": "«صالة الطعام» نوافذها 9٪ من مساحتها (الأدنى المستهدف 10٪)"
+            },
+            {
+              "id": "kitchen",
+              "label": "قرب المطبخ من الطعام والخدمة",
+              "weight": 10,
+              "score": 100,
+              "good": "المطبخ ملاصق لصالة الطعام بباب مباشر",
+              "bad": "المطبخ يلاصق صالة الطعام بلا باب مباشر بينهما"
+            },
+            {
+              "id": "pipes",
+              "label": "اقتصاد التمديدات",
+              "weight": 8,
+              "score": 0,
+              "good": "0 من 3 غرف مبللة متجاورة، فالتمديدات أقصر",
+              "bad": "3 من 3 غرف مبللة منفردة بلا جار مبلل، فالتمديدات أطول"
+            },
+            {
+              "id": "shape",
+              "label": "تناسب الفراغات وطول الحركة",
+              "weight": 12,
+              "score": 97,
+              "good": "أبعد غرفة نوم نحو 15.1 م من المدخل",
+              "bad": "أبعد غرفة نوم تبعد نحو 15.1 م مشيًا من المدخل (المستهدف حتى 14 م)"
+            }
+          ],
+          "strong": [
+            "req",
+            "privacy"
+          ],
+          "weak": [
+            "eff"
+          ],
+          "why": [
+            "أقوى ما فيه: نُفّذ 8 من 8 بنود من طلبك؛ وكل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم.",
+            "الأضعف: كفاءة المساحة (17/100) — الصالات والممرات تأخذ 39٪ من المساحة الصافية (54.1 م²) والمستهدف دون 22٪."
+          ],
+          "missing": [],
+          "v": 1
+        },
+        "critic": {
+          "review": 0,
+          "notEvaluated": 7,
+          "pass": 8
+        },
+        "usability": {
+          "score": null,
+          "partialScore": 100,
+          "coverage": 0.3,
+          "missing": [
+            "doorClearance",
+            "walkability",
+            "functionalClearance"
+          ],
+          "status": "NOT_FULLY_EVALUATED",
+          "fields": {
+            "furnitureFit": {
+              "verified": true,
+              "value": 1,
+              "evidence": [
+                {
+                  "id": "furniture",
+                  "measured": {
+                    "fixtures": 20
+                  },
+                  "status": "PASS"
+                }
+              ]
+            }
+          },
+          "experimental": true,
+          "scope": "Native furniture geometry and detected door-swing conflicts only",
+          "limitations": [],
+          "engineeringApproval": false,
+          "affectsMizanScore": false
+        },
+        "mandatory": [
+          {
+            "id": "geometry:closure",
+            "state": "verified"
+          },
+          {
+            "id": "access:all",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:floors",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_ground",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:setback_front",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:setback_neighbor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:height",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:ground_level",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:roof_parapet",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:fence",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:parking",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:entry_ped",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:entry_car",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:rooms",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:corridor",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-bed",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-floors",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-bathhall",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-guest",
+            "state": "verified"
+          },
+          {
+            "id": "drawing:quality-reject",
+            "state": "verified"
+          }
+        ]
+      }
+    ],
+    "search": {
+      "source": "legacy",
+      "built": 6,
+      "skippedSimilar": 0,
+      "hardFailed": 0,
+      "chosen": {
+        "mode": "L",
+        "idea": "L",
+        "fails": 0,
+        "softFails": 0,
+        "quality": 144.46,
+        "why": []
+      },
+      "rejected": [
+        {
+          "mode": "L",
+          "idea": "L",
+          "fails": 0,
+          "softFails": 0,
+          "quality": 188.56,
+          "why": []
+        },
+        {
+          "mode": "L",
+          "idea": "L",
+          "fails": 0,
+          "softFails": 0,
+          "quality": 192.04,
+          "why": []
+        },
+        {
+          "mode": "L",
+          "idea": "L",
+          "fails": 0,
+          "softFails": 0,
+          "quality": 196.09,
+          "why": []
+        },
+        {
+          "mode": "L",
+          "idea": "L",
+          "fails": 0,
+          "softFails": 0,
+          "quality": 228.03,
+          "why": []
+        }
+      ],
+      "spatial": {
+        "available": {
+          "width": 23.700000000000003,
+          "depth": 12.200000000000001
+        },
+        "shape": "L",
+        "attempts": 4704,
+        "scored": 440,
+        "passed": 194,
+        "returned": 12,
+        "rejections": {
+          "GEOMETRY_CONSTRAINT/envelope": {
+            "count": 2944,
+            "example": {
+              "width": 17.85,
+              "depth": 14.450000000000001
+            }
+          },
+          "GEOMETRY_CONSTRAINT/open-width": {
+            "count": 1320,
+            "example": {
+              "required": 3.6,
+              "available": -7.25
+            }
+          },
+          "GEOMETRY_CONSTRAINT/men-not-front": {
+            "count": 238,
+            "example": {}
+          },
+          "GEOMETRY_CONSTRAINT/suite-narrow": {
+            "count": 8,
+            "example": {}
+          }
+        },
+        "limits": {
+          "max": 12,
+          "orders": 2,
+          "frontDepth": [
+            4.4,
+            4.8,
+            5.2,
+            5.8,
+            6.4,
+            7.2,
+            8
+          ],
+          "armDepth": [
+            3.6,
+            4.2,
+            4.6,
+            5.2,
+            5.8,
+            6.4,
+            7
+          ],
+          "minVoidWidth": 3.6,
+          "orientations": [
+            0,
+            90
+          ],
+          "maxRoomTransfers": 3
+        },
+        "program": [
+          {
+            "id": "majlis1",
+            "kind": "majlis",
+            "target": 33,
+            "fixedArea": false
+          },
+          {
+            "id": "dining1",
+            "kind": "dining",
+            "target": 15,
+            "fixedArea": false
+          },
+          {
+            "id": "kitchen1",
+            "kind": "kitchen",
+            "target": 13,
+            "fixedArea": false
+          },
+          {
+            "id": "suite1",
+            "kind": "suite",
+            "target": 30.44,
+            "fixedArea": false
+          }
+        ],
+        "materialization": {
+          "attempts": 6,
+          "cacheHits": 0,
+          "rejections": {}
+        }
+      },
+      "improvementAttempts": [],
+      "conceptStudy": {
+        "shape": "L",
+        "label": "جناح بزاوية مفتوحة",
+        "reason": "تتيح الفكرة دراسة فصل الضيافة عن الجناح الخاص مع إبقاء زاوية مفتوحة.",
+        "result": "matched",
+        "comparison": {
+          "spatial": {
+            "score": 74,
+            "critic": 0,
+            "mandatory": [
+              "municipal:entry_car|unverified",
+              "municipal:fence|unverified",
+              "municipal:ground_level|unverified",
+              "municipal:parking|unverified",
+              "municipal:setback_front|unverified"
+            ]
+          },
+          "conventional": {
+            "score": 72,
+            "critic": 0,
+            "mandatory": [
+              "municipal:entry_car|unverified",
+              "municipal:fence|unverified",
+              "municipal:ground_level|unverified",
+              "municipal:parking|unverified",
+              "municipal:setback_front|unverified"
+            ]
+          },
+          "selected": "spatial"
+        }
+      }
+    },
+    "diversity": {
+      "pairs": [
+        {
+          "a": 0,
+          "b": 1,
+          "distance": 0.15,
+          "duplicate": false
+        }
+      ],
+      "duplicates": 0,
+      "notCountedAsDiversity": [
+        "اللون",
+        "التدوير",
+        "الانعكاس",
+        "تغيير الأبعاد دون تغيير العلاقات"
+      ],
+      "provisionalThreshold": 0.08
+    },
+    "ms": 4498
+  },
+  {
+    "id": "independent-west-family",
+    "conflict": false,
+    "designs": [
+      {
+        "pattern": "center|dL0kL2mR0mR2/oL0sL0sL2sR0sR2|~center",
+        "concept": null,
+        "score": {
+          "total": 77,
+          "grade": "جيد",
+          "parts": [
+            {
+              "id": "req",
+              "label": "مطابقة ما طلبته",
+              "weight": 22,
+              "score": 91,
+              "good": "نُفّذ 10 من 11 بنود من طلبك",
+              "bad": "لم يُنفَّذ 1 من 11 بنود من طلبك (أولها: «الطعام» بجوار «المجلس»)"
+            },
+            {
+              "id": "eff",
+              "label": "كفاءة المساحة",
+              "weight": 12,
+              "score": 37,
+              "good": "الصالات والممرات 35٪ فقط من المساحة الصافية (106.1 م² من 307.5 م²)",
+              "bad": "الصالات والممرات تأخذ 35٪ من المساحة الصافية (106.1 م²) والمستهدف دون 22٪"
+            },
+            {
+              "id": "sun",
+              "label": "التوجيه والشمس",
+              "weight": 12,
+              "score": 55,
+              "good": "2 من 4 غرف نوم تأخذ شمس الصباح، وواحدة عليها شمس العصر",
+              "bad": "8.4 م من الزجاج على الغرب والجنوب الغربي"
+            },
+            {
+              "id": "privacy",
+              "label": "خصوصية المجلس",
+              "weight": 15,
+              "score": 100,
+              "good": "كل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم",
+              "bad": "«مجلس الرجال»"
+            },
+            {
+              "id": "light",
+              "label": "الإنارة والتهوية",
+              "weight": 9,
+              "score": 97,
+              "good": "9 من 9 فراغات معيشية لها نوافذ تبلغ 10٪ فأكثر من مساحتها، و7 منها بنوافذ على جهتين للتهوية المتقاطعة",
+              "bad": " (الأدنى المستهدف 10٪)"
+            },
+            {
+              "id": "kitchen",
+              "label": "قرب المطبخ من الطعام والخدمة",
+              "weight": 10,
+              "score": 100,
+              "good": "المطبخ ملاصق لصالة الطعام بباب مباشر، وله باب خدمة أو ملحق خدمة",
+              "bad": "المطبخ يلاصق صالة الطعام بلا باب مباشر بينهما"
+            },
+            {
+              "id": "pipes",
+              "label": "اقتصاد التمديدات",
+              "weight": 8,
+              "score": 27,
+              "good": "2 من 7 غرف مبللة متجاورة، و1 من 4 حمامات علوية فوق غرفة مبللة في الأرضي، فالتمديدات أقصر",
+              "bad": "5 من 7 غرف مبللة منفردة بلا جار مبلل، و3 من 4 حمامات علوية لا تعلو غرفة مبللة، فالتمديدات أطول"
+            },
+            {
+              "id": "shape",
+              "label": "تناسب الفراغات وطول الحركة",
+              "weight": 12,
+              "score": 87,
+              "good": "أبعد غرفة نوم نحو 0 م من المدخل",
+              "bad": "«الصالة» 40.1 م² (26٪ من صافي الدور الأرضي) فوق السقف المستهدف 34 م²؛ «الصالة العلوية» 39.2 م² (26٪ من صافي الدور الأول) فوق السقف المستهدف 34 م²"
+            }
+          ],
+          "strong": [
+            "privacy",
+            "kitchen"
+          ],
+          "weak": [
+            "eff"
+          ],
+          "why": [
+            "أقوى ما فيه: كل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم؛ والمطبخ ملاصق لصالة الطعام بباب مباشر، وله باب خدمة أو ملحق خدمة.",
+            "الأضعف: كفاءة المساحة (37/100) — الصالات والممرات تأخذ 35٪ من المساحة الصافية (106.1 م²) والمستهدف دون 22٪."
+          ],
+          "missing": [],
+          "v": 1
+        },
+        "critic": {
+          "review": 0,
+          "notEvaluated": 6,
+          "pass": 15
+        },
+        "usability": {
+          "score": null,
+          "partialScore": 100,
+          "coverage": 0.3,
+          "missing": [
+            "doorClearance",
+            "walkability",
+            "functionalClearance"
+          ],
+          "status": "NOT_FULLY_EVALUATED",
+          "fields": {
+            "furnitureFit": {
+              "verified": true,
+              "value": 1,
+              "evidence": [
+                {
+                  "id": "furniture",
+                  "measured": {
+                    "fixtures": 41
+                  },
+                  "status": "PASS"
+                }
+              ]
+            }
+          },
+          "experimental": true,
+          "scope": "Native furniture geometry and detected door-swing conflicts only",
+          "limitations": [],
+          "engineeringApproval": false,
+          "affectsMizanScore": false
+        },
+        "mandatory": [
+          {
+            "id": "geometry:closure",
+            "state": "verified"
+          },
+          {
+            "id": "access:all",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:floors",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_ground",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_first",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:setback_front",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:setback_neighbor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:height",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:ground_level",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:roof_parapet",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:fence",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:parking",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:entry_ped",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:entry_car",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:rooms",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:corridor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:stair",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-bed",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-maj2",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-floors",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-ens",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-sep",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-bathhall",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-guest",
+            "state": "verified"
+          },
+          {
+            "id": "drawing:quality-reject",
+            "state": "verified"
+          }
+        ]
+      },
+      {
+        "pattern": "tee|dL4fR4kL4mL0mR0oR2/fL0sL2sL3sR2sR3tR0|~service+terrace-front",
+        "concept": null,
+        "score": {
+          "total": 73,
+          "grade": "جيد",
+          "parts": [
+            {
+              "id": "req",
+              "label": "مطابقة ما طلبته",
+              "weight": 22,
+              "score": 91,
+              "good": "نُفّذ 10 من 11 بنود من طلبك",
+              "bad": "لم يُنفَّذ 1 من 11 بنود من طلبك (أولها: «الطعام» بجوار «المجلس»)"
+            },
+            {
+              "id": "eff",
+              "label": "كفاءة المساحة",
+              "weight": 12,
+              "score": 0,
+              "good": "الصالات والممرات 42٪ فقط من المساحة الصافية (175.3 م² من 415.1 م²)",
+              "bad": "الصالات والممرات تأخذ 42٪ من المساحة الصافية (175.3 م²) والمستهدف دون 22٪"
+            },
+            {
+              "id": "sun",
+              "label": "التوجيه والشمس",
+              "weight": 12,
+              "score": 55,
+              "good": "مجلس الرجال واجهته جنوبية: شمس شتوية دافئة، وشمس الصيف عالية تحجبها مظلة أفقية",
+              "bad": "9.4 م من الزجاج على الغرب والجنوب الغربي"
+            },
+            {
+              "id": "privacy",
+              "label": "خصوصية المجلس",
+              "weight": 15,
+              "score": 93,
+              "good": "كل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم",
+              "bad": "«مجلس النساء» يفتح على ردهة العائلة"
+            },
+            {
+              "id": "light",
+              "label": "الإنارة والتهوية",
+              "weight": 9,
+              "score": 95,
+              "good": "9 من 9 فراغات معيشية لها نوافذ تبلغ 10٪ فأكثر من مساحتها، و6 منها بنوافذ على جهتين للتهوية المتقاطعة",
+              "bad": " (الأدنى المستهدف 10٪)"
+            },
+            {
+              "id": "kitchen",
+              "label": "قرب المطبخ من الطعام والخدمة",
+              "weight": 10,
+              "score": 100,
+              "good": "المطبخ ملاصق لصالة الطعام بباب مباشر",
+              "bad": "المطبخ يلاصق صالة الطعام بلا باب مباشر بينهما"
+            },
+            {
+              "id": "pipes",
+              "label": "اقتصاد التمديدات",
+              "weight": 8,
+              "score": 38,
+              "good": "2 من 7 غرف مبللة متجاورة، و2 من 4 حمامات علوية فوق غرفة مبللة في الأرضي، فالتمديدات أقصر",
+              "bad": "5 من 7 غرف مبللة منفردة بلا جار مبلل، و2 من 4 حمامات علوية لا تعلو غرفة مبللة، فالتمديدات أطول"
+            },
+            {
+              "id": "shape",
+              "label": "تناسب الفراغات وطول الحركة",
+              "weight": 12,
+              "score": 91,
+              "good": "أبعد غرفة نوم نحو 0 م من المدخل",
+              "bad": "«مجلس الرجال» 4.6×8.6 م (نسبة 1:1.9) طويل ضيق للجلسة؛ «الصالة العلوية» 46.9 م² (23٪ من صافي الدور الأول) فوق السقف المستهدف 41.3 م²"
+            }
+          ],
+          "strong": [
+            "kitchen",
+            "light"
+          ],
+          "weak": [
+            "eff"
+          ],
+          "why": [
+            "أقوى ما فيه: المطبخ ملاصق لصالة الطعام بباب مباشر؛ و9 من 9 فراغات معيشية لها نوافذ تبلغ 10٪ فأكثر من مساحتها، و6 منها بنوافذ على جهتين للتهوية المتقاطعة.",
+            "الأضعف: كفاءة المساحة (0/100) — الصالات والممرات تأخذ 42٪ من المساحة الصافية (175.3 م²) والمستهدف دون 22٪."
+          ],
+          "missing": [],
+          "v": 1
+        },
+        "critic": {
+          "review": 2,
+          "notEvaluated": 6,
+          "pass": 17
+        },
+        "usability": {
+          "score": null,
+          "partialScore": 100,
+          "coverage": 0.3,
+          "missing": [
+            "doorClearance",
+            "walkability",
+            "functionalClearance"
+          ],
+          "status": "NOT_FULLY_EVALUATED",
+          "fields": {
+            "furnitureFit": {
+              "verified": true,
+              "value": 1,
+              "evidence": [
+                {
+                  "id": "furniture",
+                  "measured": {
+                    "fixtures": 51
+                  },
+                  "status": "PASS"
+                }
+              ]
+            }
+          },
+          "experimental": true,
+          "scope": "Native furniture geometry and detected door-swing conflicts only",
+          "limitations": [],
+          "engineeringApproval": false,
+          "affectsMizanScore": false
+        },
+        "mandatory": [
+          {
+            "id": "geometry:closure",
+            "state": "verified"
+          },
+          {
+            "id": "access:all",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:floors",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_ground",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_first",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:setback_front",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:setback_neighbor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:height",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:ground_level",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:roof_parapet",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:fence",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:parking",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:entry_ped",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:entry_car",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:rooms",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:corridor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:stair",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-bed",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-maj2",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-floors",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-ens",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-sep",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-bathhall",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-guest",
+            "state": "verified"
+          },
+          {
+            "id": "drawing:quality-reject",
+            "state": "verified"
+          }
+        ]
+      },
+      {
+        "pattern": "court|dL3fR3kL4mL0mR0oR2/sL0sR0sR2sR3tL3|~court+terrace-back",
+        "concept": null,
+        "score": {
+          "total": 74,
+          "grade": "جيد",
+          "parts": [
+            {
+              "id": "req",
+              "label": "مطابقة ما طلبته",
+              "weight": 22,
+              "score": 100,
+              "good": "نُفّذ 11 من 11 بنود من طلبك",
+              "bad": "لم يُنفَّذ 0 من 11 بنود من طلبك"
+            },
+            {
+              "id": "eff",
+              "label": "كفاءة المساحة",
+              "weight": 12,
+              "score": 0,
+              "good": "الصالات والممرات 49٪ فقط من المساحة الصافية (226.8 م² من 466.6 م²)",
+              "bad": "الصالات والممرات تأخذ 49٪ من المساحة الصافية (226.8 م²) والمستهدف دون 22٪"
+            },
+            {
+              "id": "sun",
+              "label": "التوجيه والشمس",
+              "weight": 12,
+              "score": 60,
+              "good": "مجلس الرجال واجهته شمالية: ضوء هادئ ثابت بلا شمس مباشرة تُذكر",
+              "bad": "12.1 م من الزجاج على الغرب والجنوب الغربي"
+            },
+            {
+              "id": "privacy",
+              "label": "خصوصية المجلس",
+              "weight": 15,
+              "score": 100,
+              "good": "كل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم",
+              "bad": "«مجلس الرجال»"
+            },
+            {
+              "id": "light",
+              "label": "الإنارة والتهوية",
+              "weight": 9,
+              "score": 95,
+              "good": "8 من 9 فراغات معيشية لها نوافذ تبلغ 10٪ فأكثر من مساحتها، و6 منها بنوافذ على جهتين للتهوية المتقاطعة",
+              "bad": "«غرفة متعددة الاستعمال» نوافذها 9٪ من مساحتها (الأدنى المستهدف 10٪)"
+            },
+            {
+              "id": "kitchen",
+              "label": "قرب المطبخ من الطعام والخدمة",
+              "weight": 10,
+              "score": 100,
+              "good": "المطبخ ملاصق لصالة الطعام بباب مباشر",
+              "bad": "المطبخ يلاصق صالة الطعام بلا باب مباشر بينهما"
+            },
+            {
+              "id": "pipes",
+              "label": "اقتصاد التمديدات",
+              "weight": 8,
+              "score": 49,
+              "good": "2 من 7 غرف مبللة متجاورة، و3 من 4 حمامات علوية فوق غرفة مبللة في الأرضي، فالتمديدات أقصر",
+              "bad": "5 من 7 غرف مبللة منفردة بلا جار مبلل، و1 من 4 حمامات علوية لا تعلو غرفة مبللة، فالتمديدات أطول"
+            },
+            {
+              "id": "shape",
+              "label": "تناسب الفراغات وطول الحركة",
+              "weight": 12,
+              "score": 58,
+              "good": "أبعد غرفة نوم نحو 0 م من المدخل",
+              "bad": "«الصالة» 52.5 م² (21٪ من صافي الدور الأرضي) فوق السقف المستهدف 49.2 م²؛ «الصالة العلوية» 72.3 م² (33٪ من صافي الدور الأول) فوق السقف المستهدف 44.2 م²"
+            }
+          ],
+          "strong": [
+            "req",
+            "privacy"
+          ],
+          "weak": [
+            "eff"
+          ],
+          "why": [
+            "أقوى ما فيه: نُفّذ 11 من 11 بنود من طلبك؛ وكل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم.",
+            "الأضعف: كفاءة المساحة (0/100) — الصالات والممرات تأخذ 49٪ من المساحة الصافية (226.8 م²) والمستهدف دون 22٪."
+          ],
+          "missing": [],
+          "v": 1
+        },
+        "critic": {
+          "review": 0,
+          "notEvaluated": 5,
+          "pass": 18
+        },
+        "usability": {
+          "score": null,
+          "partialScore": 100,
+          "coverage": 0.3,
+          "missing": [
+            "doorClearance",
+            "walkability",
+            "functionalClearance"
+          ],
+          "status": "NOT_FULLY_EVALUATED",
+          "fields": {
+            "furnitureFit": {
+              "verified": true,
+              "value": 1,
+              "evidence": [
+                {
+                  "id": "furniture",
+                  "measured": {
+                    "fixtures": 44
+                  },
+                  "status": "PASS"
+                }
+              ]
+            }
+          },
+          "experimental": true,
+          "scope": "Native furniture geometry and detected door-swing conflicts only",
+          "limitations": [],
+          "engineeringApproval": false,
+          "affectsMizanScore": false
+        },
+        "mandatory": [
+          {
+            "id": "geometry:closure",
+            "state": "verified"
+          },
+          {
+            "id": "access:all",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:floors",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_ground",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_first",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:setback_front",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:setback_neighbor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:height",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:ground_level",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:roof_parapet",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:fence",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:parking",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:entry_ped",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:entry_car",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:rooms",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:corridor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:stair",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-bed",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-maj2",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-floors",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-ens",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-sep",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-bathhall",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-guest",
+            "state": "verified"
+          },
+          {
+            "id": "drawing:quality-reject",
+            "state": "verified"
+          }
+        ]
+      }
+    ],
+    "search": {
+      "source": "legacy",
+      "built": 20,
+      "skippedSimilar": null,
+      "hardFailed": 0,
+      "chosen": {
+        "mode": "center",
+        "idea": "center",
+        "fails": 0,
+        "softFails": 1,
+        "quality": 579.16,
+        "why": [
+          "«الطعام» بجوار «المجلس»"
+        ]
+      },
+      "rejected": [
+        {
+          "mode": "center",
+          "idea": "center+terrace-back",
+          "fails": 0,
+          "softFails": 1,
+          "quality": 534.82,
+          "why": [
+            "«الطعام» بجوار «المجلس»"
+          ]
+        },
+        {
+          "mode": "center",
+          "idea": "center",
+          "fails": 0,
+          "softFails": 1,
+          "quality": 585.71,
+          "why": [
+            "«الطعام» بجوار «المجلس»"
+          ]
+        },
+        {
+          "mode": "center",
+          "idea": "center",
+          "fails": 0,
+          "softFails": 1,
+          "quality": 616.84,
+          "why": [
+            "«الطعام» بجوار «المطبخ»"
+          ]
+        },
+        {
+          "mode": "center",
+          "idea": "center+terrace-front",
+          "fails": 0,
+          "softFails": 1,
+          "quality": 685.55,
+          "why": [
+            "«الطعام» بجوار «المجلس»"
+          ]
+        },
+        {
+          "mode": "center",
+          "idea": "center",
+          "fails": 0,
+          "softFails": 1,
+          "quality": 724.37,
+          "why": [
+            "«الطعام» بجوار «المجلس»"
+          ]
+        },
+        {
+          "mode": "center",
+          "idea": "center",
+          "fails": 0,
+          "softFails": 1,
+          "quality": 725.92,
+          "why": [
+            "«الطعام» بجوار «المجلس»"
+          ]
+        }
+      ],
+      "spatial": [
+        {
+          "ground": {
+            "available": {
+              "width": 25.700000000000003,
+              "depth": 18.2
+            },
+            "shape": "L",
+            "attempts": 4704,
+            "scored": 488,
+            "passed": 284,
+            "returned": 6,
+            "rejections": {
+              "GEOMETRY_CONSTRAINT/stair-and-landing": {
+                "count": 2042,
+                "example": {
+                  "hall": {
+                    "x0": 0,
+                    "y0": 2.8,
+                    "x1": 4,
+                    "y1": 4.4
+                  }
+                }
+              },
+              "GEOMETRY_CONSTRAINT/envelope": {
+                "count": 672,
+                "example": {
+                  "width": 9.600000000000001,
+                  "depth": 21.5
+                }
+              },
+              "GEOMETRY_CONSTRAINT/men-not-front": {
+                "count": 204,
+                "example": {}
+              },
+              "GEOMETRY_CONSTRAINT/open-width": {
+                "count": 1502,
+                "example": {
+                  "required": 3.6,
+                  "available": 1.25
+                }
+              },
+              "SEARCH_INCOMPLETE/no-supported-upper-in-core-grid": {
+                "count": 278,
+                "example": {
+                  "axis": "transverse"
+                }
+              }
+            },
+            "limits": {
+              "max": 24,
+              "orders": 2,
+              "frontDepth": [
+                4.4,
+                4.8,
+                5.2,
+                5.8,
+                6.4,
+                7.2,
+                8
+              ],
+              "armDepth": [
+                3.6,
+                4.2,
+                4.6,
+                5.2,
+                5.8,
+                6.4,
+                7
+              ],
+              "minVoidWidth": 3.6,
+              "orientations": [
+                0,
+                90
+              ],
+              "maxRoomTransfers": 3
+            },
+            "program": [
+              {
+                "id": "majlis1",
+                "kind": "majlis",
+                "target": 33,
+                "fixedArea": false
+              },
+              {
+                "id": "majlis2",
+                "kind": "majlis",
+                "target": 29.099999999999998,
+                "fixedArea": false
+              },
+              {
+                "id": "dining1",
+                "kind": "dining",
+                "target": 15,
+                "fixedArea": false
+              },
+              {
+                "id": "kitchen1",
+                "kind": "kitchen",
+                "target": 13,
+                "fixedArea": false
+              }
+            ],
+            "jointCoreTrials": 284
+          },
+          "upperSearches": 6,
+          "pairs": 6,
+          "upperRejected": {
+            "noRegisteredLanding": 0,
+            "noSupportedLayout": 0,
+            "landingOutsideUpperHall": 0
+          }
+        }
+      ],
+      "conceptStudy": {
+        "shape": "L",
+        "label": "جناح بزاوية مفتوحة",
+        "reason": "تتيح الفكرة دراسة اتصال الدورين عند قلب المبنى مع ترك زاوية مفتوحة.",
+        "result": "compared-fallback",
+        "comparison": {
+          "spatial": {
+            "score": 67,
+            "critic": 2,
+            "mandatory": [
+              "municipal:entry_car|unverified",
+              "municipal:fence|unverified",
+              "municipal:ground_level|unverified",
+              "municipal:parking|unverified",
+              "municipal:setback_front|unverified"
+            ]
+          },
+          "conventional": {
+            "score": 77,
+            "critic": 0,
+            "mandatory": [
+              "municipal:entry_car|unverified",
+              "municipal:fence|unverified",
+              "municipal:ground_level|unverified",
+              "municipal:parking|unverified",
+              "municipal:setback_front|unverified"
+            ]
+          },
+          "selected": "conventional"
+        }
+      }
+    },
+    "diversity": {
+      "pairs": [
+        {
+          "a": 0,
+          "b": 1,
+          "distance": 0.46,
+          "duplicate": false
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "distance": 0.58,
+          "duplicate": false
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "distance": 0.54,
+          "duplicate": false
+        }
+      ],
+      "duplicates": 0,
+      "notCountedAsDiversity": [
+        "اللون",
+        "التدوير",
+        "الانعكاس",
+        "تغيير الأبعاد دون تغيير العلاقات"
+      ],
+      "provisionalThreshold": 0.08
+    },
+    "ms": 16075
+  },
+  {
+    "id": "independent-north-court",
+    "conflict": false,
+    "designs": [
+      {
+        "pattern": "court|spatial|majlis1:4:0:8.15:8;kitchen1:8.15:0:10.75:8;suite2:10.75:0:14.3:8;suite1:0:9.600000000000001:4.3500000000000005:16.6;suite3:10.75:9.600000000000001:14.3:16.6;dining1:5.95:13.450000000000001:10.75:16.6|~court",
+        "concept": "courtyard",
+        "score": {
+          "total": 66,
+          "grade": "مقبول",
+          "parts": [
+            {
+              "id": "req",
+              "label": "مطابقة ما طلبته",
+              "weight": 22,
+              "score": 67,
+              "good": "نُفّذ 6 من 9 بنود من طلبك",
+              "bad": "لم يُنفَّذ 3 من 9 بنود من طلبك (أولها: «غرف النوم» بعيدًا عن «المجلس»)"
+            },
+            {
+              "id": "eff",
+              "label": "كفاءة المساحة",
+              "weight": 12,
+              "score": 56,
+              "good": "الصالات والممرات 31٪ فقط من المساحة الصافية (66 م² من 213.8 م²)",
+              "bad": "الصالات والممرات تأخذ 31٪ من المساحة الصافية (66 م²) والمستهدف دون 22٪"
+            },
+            {
+              "id": "sun",
+              "label": "التوجيه والشمس",
+              "weight": 12,
+              "score": 58,
+              "good": "المجلس واجهته شمالية: ضوء هادئ ثابت بلا شمس مباشرة تُذكر",
+              "bad": "25٪ من الزجاج (7.7 م طولًا) على الغرب والجنوب الغربي: شمس العصر الحارة"
+            },
+            {
+              "id": "privacy",
+              "label": "خصوصية المجلس",
+              "weight": 15,
+              "score": 100,
+              "good": "كل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم",
+              "bad": "«المجلس»"
+            },
+            {
+              "id": "light",
+              "label": "الإنارة والتهوية",
+              "weight": 9,
+              "score": 92,
+              "good": "4 من 6 فراغات معيشية لها نوافذ تبلغ 10٪ فأكثر من مساحتها، و4 منها بنوافذ على جهتين للتهوية المتقاطعة",
+              "bad": "«المطبخ» نوافذها 9٪ من مساحتها و«المجلس» نوافذها 5٪ من مساحتها (الأدنى المستهدف 10٪)"
+            },
+            {
+              "id": "kitchen",
+              "label": "قرب المطبخ من الطعام والخدمة",
+              "weight": 10,
+              "score": 18,
+              "good": "المطبخ ملاصق لصالة الطعام",
+              "bad": "المطبخ بعيد عن صالة الطعام (11 م بين مركزيهما)"
+            },
+            {
+              "id": "pipes",
+              "label": "اقتصاد التمديدات",
+              "weight": 8,
+              "score": 40,
+              "good": "2 من 5 غرف مبللة متجاورة، فالتمديدات أقصر",
+              "bad": "3 من 5 غرف مبللة منفردة بلا جار مبلل، فالتمديدات أطول"
+            },
+            {
+              "id": "shape",
+              "label": "تناسب الفراغات وطول الحركة",
+              "weight": 12,
+              "score": 74,
+              "good": "أبعد غرفة نوم نحو 20.9 م من المدخل",
+              "bad": "«غرفة نوم 2» 3.4×5.7 م (نسبة 1:1.7) أطول من المريح للأثاث؛ أبعد غرفة نوم تبعد نحو 20.9 م مشيًا من المدخل (المستهدف حتى 14 م)"
+            }
+          ],
+          "strong": [
+            "privacy",
+            "light"
+          ],
+          "weak": [
+            "kitchen"
+          ],
+          "why": [
+            "أقوى ما فيه: كل مجلس بمدخل خارجي مستقل، ولا يجاور أي مجلس غرفة نوم؛ و4 من 6 فراغات معيشية لها نوافذ تبلغ 10٪ فأكثر من مساحتها، و4 منها بنوافذ على جهتين للتهوية المتقاطعة.",
+            "الأضعف: قرب المطبخ من الطعام والخدمة (18/100) — المطبخ بعيد عن صالة الطعام (11 م بين مركزيهما)."
+          ],
+          "missing": [],
+          "v": 1
+        },
+        "critic": {
+          "review": 1,
+          "notEvaluated": 8,
+          "pass": 8
+        },
+        "usability": {
+          "score": null,
+          "partialScore": 100,
+          "coverage": 0.3,
+          "missing": [
+            "doorClearance",
+            "walkability",
+            "functionalClearance"
+          ],
+          "status": "NOT_FULLY_EVALUATED",
+          "fields": {
+            "furnitureFit": {
+              "verified": true,
+              "value": 1,
+              "evidence": [
+                {
+                  "id": "furniture",
+                  "measured": {
+                    "fixtures": 29
+                  },
+                  "status": "PASS"
+                }
+              ]
+            }
+          },
+          "experimental": true,
+          "scope": "Native furniture geometry and detected door-swing conflicts only",
+          "limitations": [],
+          "engineeringApproval": false,
+          "affectsMizanScore": false
+        },
+        "mandatory": [
+          {
+            "id": "geometry:closure",
+            "state": "verified"
+          },
+          {
+            "id": "access:all",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:floors",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:coverage_ground",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:setback_front",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:setback_neighbor",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:height",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:ground_level",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:roof_parapet",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:fence",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:parking",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:entry_ped",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:entry_car",
+            "state": "unverified"
+          },
+          {
+            "id": "municipal:rooms",
+            "state": "verified"
+          },
+          {
+            "id": "municipal:corridor",
+            "state": "verified"
+          },
+          {
+            "id": "request:C-bed",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-floors",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-ens",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-bathhall",
+            "state": "verified"
+          },
+          {
+            "id": "request:P-guest",
+            "state": "verified"
+          },
+          {
+            "id": "drawing:quality-reject",
+            "state": "verified"
+          }
+        ]
+      }
+    ],
+    "search": {
+      "source": "legacy",
+      "built": 2,
+      "skippedSimilar": 0,
+      "hardFailed": 0,
+      "chosen": {
+        "mode": "court",
+        "idea": "court",
+        "fails": 0,
+        "softFails": 3,
+        "quality": 758.81,
+        "why": [
+          "«غرف النوم» بعيدًا عن «المجلس»",
+          "«الطعام» بجوار «المجلس»",
+          "«الطعام» بجوار «المطبخ»"
+        ]
+      },
+      "rejected": [
+        {
+          "mode": "court",
+          "idea": "court",
+          "fails": 0,
+          "softFails": 3,
+          "quality": 861.81,
+          "why": [
+            "«غرف النوم» بعيدًا عن «المجلس»",
+            "«الطعام» بجوار «المجلس»",
+            "«الطعام» بجوار «المطبخ»"
+          ]
+        }
+      ],
+      "spatial": {
+        "available": {
+          "width": 17.7,
+          "depth": 26.200000000000003
+        },
+        "shape": "courtyard",
+        "attempts": 2352,
+        "scored": 12,
+        "passed": 6,
+        "returned": 6,
+        "rejections": {
+          "GEOMETRY_CONSTRAINT/open-width": {
+            "count": 1804,
+            "example": {
+              "required": 3.6,
+              "available": -7.500000000000002
+            }
+          },
+          "GEOMETRY_CONSTRAINT/envelope": {
+            "count": 154,
+            "example": {
+              "width": 19.35,
+              "depth": 9.600000000000001
+            }
+          },
+          "GEOMETRY_CONSTRAINT/court-and-rear-room-depth": {
+            "count": 382,
+            "example": {
+              "available": 3.6,
+              "roomDepth": 3.6
+            }
+          },
+          "GEOMETRY_CONSTRAINT/men-not-front": {
+            "count": 6,
+            "example": {}
+          }
+        },
+        "limits": {
+          "max": 12,
+          "orders": 2,
+          "frontDepth": [
+            4.4,
+            4.8,
+            5.2,
+            5.8,
+            6.4,
+            7.2,
+            8
+          ],
+          "armDepth": [
+            3.6,
+            4.2,
+            4.6,
+            5.2,
+            5.8,
+            6.4,
+            7
+          ],
+          "minVoidWidth": 3.6,
+          "orientations": [
+            0,
+            90
+          ],
+          "maxRoomTransfers": 3
+        },
+        "program": [
+          {
+            "id": "majlis1",
+            "kind": "majlis",
+            "target": 33,
+            "fixedArea": false
+          },
+          {
+            "id": "dining1",
+            "kind": "dining",
+            "target": 15,
+            "fixedArea": false
+          },
+          {
+            "id": "kitchen1",
+            "kind": "kitchen",
+            "target": 13,
+            "fixedArea": false
+          },
+          {
+            "id": "suite1",
+            "kind": "suite",
+            "target": 30.44,
+            "fixedArea": false
+          },
+          {
+            "id": "suite2",
+            "kind": "suite",
+            "target": 21.48,
+            "fixedArea": false
+          },
+          {
+            "id": "suite3",
+            "kind": "suite",
+            "target": 21.48,
+            "fixedArea": false
+          }
+        ],
+        "materialization": {
+          "attempts": 6,
+          "cacheHits": 0,
+          "rejections": {
+            "geometry": {
+              "count": 4,
+              "example": {
+                "MIN_AREA": 1,
+                "MIN_WIDTH": 1,
+                "SWING_BLOCKED": 1,
+                "WINDOW_RATIO": 1,
+                "BED_RATIO": 1,
+                "HALL_PROPORTION": 1,
+                "CORRIDOR_SHARE": 1,
+                "FURNITURE_MAJLIS": 1,
+                "CIRC_SHARE_TOTAL": 1,
+                "KITCHEN_NOT_DINING": 1
+              }
+            }
+          }
+        }
+      },
+      "improvementAttempts": [
+        {
+          "focus": "proportion",
+          "accepted": false,
+          "reason": "geometry-already-evaluated",
+          "geometryBefore": "177515d508a00f53",
+          "geometryAfter": "177515d508a00f53"
+        }
+      ],
+      "conceptStudy": {
+        "shape": "courtyard",
+        "label": "كتلة حول فناء داخلي",
+        "reason": "الفكرة التي اخترتها في طلب التصميم.",
+        "requested": true,
+        "result": "matched"
+      }
+    },
+    "diversity": {
+      "pairs": [],
+      "duplicates": 0,
+      "notCountedAsDiversity": [
+        "اللون",
+        "التدوير",
+        "الانعكاس",
+        "تغيير الأبعاد دون تغيير العلاقات"
+      ],
+      "provisionalThreshold": 0.08
+    },
+    "ms": 3220
+  }
+]

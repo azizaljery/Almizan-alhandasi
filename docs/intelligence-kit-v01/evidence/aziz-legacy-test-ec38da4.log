@@ -1,0 +1,37 @@
+✖ D4: 6 غرف نوم تُخفَّض إلى 2 على 12.5×25: اللوحة تعلن التخفيض بسببه بالأرقام ولا تصمت (178.675077ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 569.475342
+
+✖ failing tests:
+
+test at tests/aziz-panel.test.mjs:25:1
+✖ D4: 6 غرف نوم تُخفَّض إلى 2 على 12.5×25: اللوحة تعلن التخفيض بسببه بالأرقام ولا تصمت (178.675077ms)
+  Error: لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء.
+      at generateInitialDesign (file:///workspace/intelligence-validation/ec38da4/dist/home-flow.mjs:325:17)
+      at async build (file:///workspace/intelligence-validation/ec38da4/tests/aziz-panel.test.mjs:19:57)
+      at async TestContext.<anonymous> (file:///workspace/intelligence-validation/ec38da4/tests/aziz-panel.test.mjs:26:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'FIT_IMPOSSIBLE',
+    cause: Error: لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 192 م².
+        at generateVillaDesignsLegacy (file:///workspace/intelligence-validation/ec38da4/dist/villa-layout.mjs:1706:17)
+        at viaReference (file:///workspace/intelligence-validation/ec38da4/dist/villa-layout.mjs:2692:33)
+        at generate (file:///workspace/intelligence-validation/ec38da4/dist/villa-layout.mjs:2711:36)
+        at generateWithReview (file:///workspace/intelligence-validation/ec38da4/dist/villa-layout.mjs:2712:21)
+        at generateVillaDesigns (file:///workspace/intelligence-validation/ec38da4/dist/villa-layout.mjs:2758:53)
+        at villaDesign (file:///workspace/intelligence-validation/ec38da4/dist/home-flow.mjs:380:15)
+        at generateExact (file:///workspace/intelligence-validation/ec38da4/dist/home-flow.mjs:354:41)
+        at attempt (file:///workspace/intelligence-validation/ec38da4/dist/home-flow.mjs:318:24)
+        at tryIt (file:///workspace/intelligence-validation/ec38da4/dist/fit-ladder.mjs:137:74)
+        at walk (file:///workspace/intelligence-validation/ec38da4/dist/fit-ladder.mjs:149:36) {
+      code: 'VILLA_NO_FIT',
+      need: 192.318,
+      available: 185.84000000000006
+    }
+  }

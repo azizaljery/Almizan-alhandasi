@@ -1,0 +1,897 @@
+{
+  "case": "r20x20-f1-b3",
+  "land": {
+    "width": 20,
+    "length": 20,
+    "floors": 1,
+    "floorsExplicit": true,
+    "streets": [
+      "s"
+    ],
+    "entries": [
+      "s"
+    ]
+  },
+  "interpretation": "Controlled edits preserve the room boundaries. Furniture removal is a sensitivity probe, not an architectural improvement.",
+  "results": [
+    {
+      "name": "original",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 10
+      },
+      "functionalUsability": {
+        "score": null,
+        "partialScore": 100,
+        "coverage": 0.3,
+        "missing": [
+          "doorClearance",
+          "walkability",
+          "functionalClearance"
+        ],
+        "status": "NOT_FULLY_EVALUATED",
+        "fields": {
+          "furnitureFit": {
+            "verified": true,
+            "value": 1,
+            "evidence": [
+              {
+                "id": "furniture",
+                "measured": {
+                  "fixtures": 33
+                },
+                "status": "PASS"
+              }
+            ]
+          }
+        },
+        "experimental": true,
+        "scope": "Native furniture geometry and detected door-swing conflicts only",
+        "limitations": [],
+        "engineeringApproval": false,
+        "affectsMizanScore": false
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture",
+          "status": "PASS",
+          "reason": "33 قطعة أثاث داخل صافي فراغاتها بلا تداخل",
+          "measured": {
+            "fixtures": 33
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "clearanceVerified": false,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
+    },
+    {
+      "name": "rename_living",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 10
+      },
+      "functionalUsability": {
+        "score": null,
+        "partialScore": 100,
+        "coverage": 0.3,
+        "missing": [
+          "doorClearance",
+          "walkability",
+          "functionalClearance"
+        ],
+        "status": "NOT_FULLY_EVALUATED",
+        "fields": {
+          "furnitureFit": {
+            "verified": true,
+            "value": 1,
+            "evidence": [
+              {
+                "id": "furniture",
+                "measured": {
+                  "fixtures": 33
+                },
+                "status": "PASS"
+              }
+            ]
+          }
+        },
+        "experimental": true,
+        "scope": "Native furniture geometry and detected door-swing conflicts only",
+        "limitations": [],
+        "engineeringApproval": false,
+        "affectsMizanScore": false
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture",
+          "status": "PASS",
+          "reason": "33 قطعة أثاث داخل صافي فراغاتها بلا تداخل",
+          "measured": {
+            "fixtures": 33
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "clearanceVerified": false,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
+    },
+    {
+      "name": "remove_windows",
+      "total": 75,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 40,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 0,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 10
+      },
+      "functionalUsability": {
+        "score": null,
+        "partialScore": 100,
+        "coverage": 0.3,
+        "missing": [
+          "doorClearance",
+          "walkability",
+          "functionalClearance"
+        ],
+        "status": "NOT_FULLY_EVALUATED",
+        "fields": {
+          "furnitureFit": {
+            "verified": true,
+            "value": 1,
+            "evidence": [
+              {
+                "id": "furniture",
+                "measured": {
+                  "fixtures": 33
+                },
+                "status": "PASS"
+              }
+            ]
+          }
+        },
+        "experimental": true,
+        "scope": "Native furniture geometry and detected door-swing conflicts only",
+        "limitations": [],
+        "engineeringApproval": false,
+        "affectsMizanScore": false
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 20,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture",
+          "status": "PASS",
+          "reason": "33 قطعة أثاث داخل صافي فراغاتها بلا تداخل",
+          "measured": {
+            "fixtures": 33
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "clearanceVerified": false,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
+    },
+    {
+      "name": "remove_furniture",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 0,
+        "notEvaluated": 8,
+        "pass": 9
+      },
+      "functionalUsability": {
+        "score": null,
+        "partialScore": null,
+        "coverage": 0,
+        "missing": [
+          "furnitureFit",
+          "doorClearance",
+          "walkability",
+          "functionalClearance"
+        ],
+        "status": "NOT_FULLY_EVALUATED",
+        "fields": {},
+        "experimental": true,
+        "scope": "Native furniture geometry and detected door-swing conflicts only",
+        "limitations": [],
+        "engineeringApproval": false,
+        "affectsMizanScore": false
+      },
+      "rooms": 18,
+      "fixtures": 0,
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture",
+          "status": "NOT_EVALUATED",
+          "reason": "لا أثاث في المستند",
+          "measured": null
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "clearanceVerified": false,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
+    },
+    {
+      "name": "overlap_furniture",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 1,
+        "notEvaluated": 7,
+        "pass": 9
+      },
+      "functionalUsability": {
+        "score": null,
+        "partialScore": 0,
+        "coverage": 0.3,
+        "missing": [
+          "doorClearance",
+          "walkability",
+          "functionalClearance"
+        ],
+        "status": "NOT_FULLY_EVALUATED",
+        "fields": {
+          "furnitureFit": {
+            "verified": true,
+            "value": 0,
+            "evidence": [
+              {
+                "id": "furniture-overlap:f1:calibration-overlap",
+                "measured": {
+                  "penetrationM": 0.95
+                },
+                "status": "REVIEW_REQUIRED"
+              }
+            ]
+          }
+        },
+        "experimental": true,
+        "scope": "Native furniture geometry and detected door-swing conflicts only",
+        "limitations": [],
+        "engineeringApproval": false,
+        "affectsMizanScore": false
+      },
+      "rooms": 18,
+      "fixtures": 34,
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture-overlap:f1:calibration-overlap",
+          "status": "REVIEW_REQUIRED",
+          "reason": "تداخل sofa-3 مع sofa-3 بعمق 0.95 م",
+          "measured": {
+            "penetrationM": 0.95
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "clearanceVerified": false,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": [
+        {
+          "code": "FIXTURE_OVERLAP",
+          "message": "القطعتان كنبة ثلاثية (f1) وكنبة ثلاثية (calibration-overlap) متداخلتان. (إرشاد تصميمي من كتالوج التطبيق وليس اشتراطًا نظاميًا)",
+          "targetIds": [
+            "f1",
+            "calibration-overlap"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "block_door_swing",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 10
+      },
+      "functionalUsability": {
+        "score": null,
+        "partialScore": 60,
+        "coverage": 0.5,
+        "missing": [
+          "walkability",
+          "functionalClearance"
+        ],
+        "status": "NOT_FULLY_EVALUATED",
+        "fields": {
+          "furnitureFit": {
+            "verified": true,
+            "value": 1,
+            "evidence": [
+              {
+                "id": "furniture",
+                "measured": {
+                  "fixtures": 34
+                },
+                "status": "PASS"
+              }
+            ]
+          },
+          "doorClearance": {
+            "verified": true,
+            "value": 0,
+            "evidence": [
+              {
+                "id": "SWING_BLOCKED:o20+calibration-door-block",
+                "targets": [
+                  "o20",
+                  "calibration-door-block"
+                ]
+              }
+            ]
+          }
+        },
+        "experimental": true,
+        "scope": "Native furniture geometry and detected door-swing conflicts only",
+        "limitations": [],
+        "engineeringApproval": false,
+        "affectsMizanScore": false
+      },
+      "rooms": 18,
+      "fixtures": 34,
+      "openings": 35,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture",
+          "status": "PASS",
+          "reason": "34 قطعة أثاث داخل صافي فراغاتها بلا تداخل",
+          "measured": {
+            "fixtures": 34
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "clearanceVerified": false,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": [
+        {
+          "code": "SWING_BLOCKED",
+          "message": "مسار فتح الباب o20 تعترضه قطعة كنبة ثلاثية (calibration-door-block). (إرشاد تصميمي من كتالوج التطبيق وليس اشتراطًا نظاميًا)",
+          "targetIds": [
+            "o20",
+            "calibration-door-block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "remove_entry_o1",
+      "total": 83,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 75,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 10
+      },
+      "functionalUsability": {
+        "score": null,
+        "partialScore": 100,
+        "coverage": 0.3,
+        "missing": [
+          "doorClearance",
+          "walkability",
+          "functionalClearance"
+        ],
+        "status": "NOT_FULLY_EVALUATED",
+        "fields": {
+          "furnitureFit": {
+            "verified": true,
+            "value": 1,
+            "evidence": [
+              {
+                "id": "furniture",
+                "measured": {
+                  "fixtures": 33
+                },
+                "status": "PASS"
+              }
+            ]
+          }
+        },
+        "experimental": true,
+        "scope": "Native furniture geometry and detected door-swing conflicts only",
+        "limitations": [],
+        "engineeringApproval": false,
+        "affectsMizanScore": false
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 34,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture",
+          "status": "PASS",
+          "reason": "33 قطعة أثاث داخل صافي فراغاتها بلا تداخل",
+          "measured": {
+            "fixtures": 33
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "clearanceVerified": false,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
+    },
+    {
+      "name": "remove_entry_o10",
+      "total": 80,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 50,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 0,
+        "notEvaluated": 7,
+        "pass": 10
+      },
+      "functionalUsability": {
+        "score": null,
+        "partialScore": 100,
+        "coverage": 0.3,
+        "missing": [
+          "doorClearance",
+          "walkability",
+          "functionalClearance"
+        ],
+        "status": "NOT_FULLY_EVALUATED",
+        "fields": {
+          "furnitureFit": {
+            "verified": true,
+            "value": 1,
+            "evidence": [
+              {
+                "id": "furniture",
+                "measured": {
+                  "fixtures": 33
+                },
+                "status": "PASS"
+              }
+            ]
+          }
+        },
+        "experimental": true,
+        "scope": "Native furniture geometry and detected door-swing conflicts only",
+        "limitations": [],
+        "engineeringApproval": false,
+        "affectsMizanScore": false
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 34,
+      "furnishing": [
+        {
+          "area": "furniture",
+          "id": "furniture",
+          "status": "PASS",
+          "reason": "33 قطعة أثاث داخل صافي فراغاتها بلا تداخل",
+          "measured": {
+            "fixtures": 33
+          }
+        }
+      ],
+      "paths": {
+        "kitchenDining": {
+          "verified": true,
+          "clearanceVerified": false,
+          "lengthM": 2.8,
+          "zones": [
+            "other",
+            "other"
+          ]
+        }
+      },
+      "drawingIssues": []
+    }
+  ]
+}
