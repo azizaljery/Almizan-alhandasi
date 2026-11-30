@@ -18,6 +18,13 @@ test('a changed plan with the same pattern label is evaluated, but an unchanged 
  assert.notEqual(changed.search.improvementAttempts[0].reason,'no-distinct-concept');
  assert.ok(changed.search.improvementAttempts[0].geometryBefore);
  assert.notEqual(changed.search.improvementAttempts[0].geometryBefore,changed.search.improvementAttempts[0].geometryAfter);
+ assert.equal(changed.search.strategyRecords.length,1);
+ assert.equal(changed.search.strategyRecords[0].outcome,'UNKNOWN');
+ const replay=refineSpatial(result,{...args,strategyRecords:changed.search.strategyRecords},()=>({designs:[{...lead,doc:moved}]}));
+ assert.equal(replay.search.strategyRecords.length,1,'replayed geometry is not a new sample');
+ const isolated=refineSpatial(result,{...args,land:{...args.land,width:21},strategyRecords:changed.search.strategyRecords},()=>({designs:[{...lead,doc:moved}]}));
+ assert.equal(isolated.search.strategyRecords.length,1,'different context does not inherit history');
+ assert.notEqual(isolated.search.strategyRecords[0].contextKey,changed.search.strategyRecords[0].contextKey);
  const unchanged=refineSpatial(result,args,()=>({designs:[{...lead,doc:structuredClone(doc)}]}));
  assert.equal(unchanged.search.improvementAttempts[0].reason,'geometry-already-evaluated');
 });

@@ -152,7 +152,7 @@ export async function redesign(session, { picks = [], text = '', ai = null, auto
   const fitHint = (!more && !picks.length) || plainAlt ? hintOf(cur) : null;
   // «تصميم آخر» لا يخفق في بنود من طلب العميل أكثر مما أخفق أفضل تصميم عُرض (يخفق بنودًا أقل: يُقبل): مختلف لا معيب
   const maxFails = different && !more && !picks.length ? Math.min(...s.designs.map(d => Array.isArray(d.ledger) ? splitFails(d.ledger, req).hard : 99)) : null;
-  const out = await generate({ land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: req.counts, requirements: req, exclude, prefer, shown, shownMacro, light: true, ...(maxSim !== undefined && different ? { maxSim } : {}), ...(maxFails !== null && maxFails < 99 ? { maxFails } : {}), ...(fitHint ? { fitHint } : {}) });
+  const out = await generate({ strategyRecords: sessionStrategyRecords(s), land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: req.counts, requirements: req, exclude, prefer, shown, shownMacro, light: true, ...(maxSim !== undefined && different ? { maxSim } : {}), ...(maxFails !== null && maxFails < 99 ? { maxFails } : {}), ...(fitHint ? { fitHint } : {}) });
   const outSig = visualSig(parseDoc(serialize(out.doc))), outMac = macroSig(parseDoc(serialize(out.doc)));
   // ضمان أخير مستقل عن المولّد: «تصميم آخر» لا يُقبل إن شابه أي تصميم عُرض فوق الحد
   if (different) {
@@ -276,7 +276,7 @@ async function probeTwoFloors(s, generate) {
   if ((req.prefs?.floors ?? s.input.land?.floors) !== 1 || s.designs.some(d => (d.floors || 1) !== 1)) return null;
   try {
     const r2 = clone(req); r2.prefs ||= {}; r2.prefs.floors = 2;
-    const out = await generate({ land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: r2.counts, requirements: r2, light: false });
+    const out = await generate({ strategyRecords: sessionStrategyRecords(s), land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: r2.counts, requirements: r2, light: false });
     if ((out.floors || 1) !== 2) return null;
     // أول دفعة ثم إكمال قصير (حتى PROBE_MAX) بالخطوة نفسها: العدد المعلن مقيس لا مخمَّن
     let probe = createSession({ land: { ...s.input.land, floors: 2 }, counts: r2.counts, requirements: r2, discovery: s.input.discovery, idea: s.input.idea, result: out });
@@ -304,7 +304,7 @@ async function probeEdits(s, generate, { budgetMs = 2500, now = () => Date.now()
     if (!ed.can(r2)) continue;
     const label = ed.label(r2); ed.apply(r2);
     try {
-      const out = await generate({ land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: r2.counts, requirements: r2, light: false });
+      const out = await generate({ strategyRecords: sessionStrategyRecords(s), land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: r2.counts, requirements: r2, light: false });
       if ((out.floors || 1) !== (floors || 1) || out.fit?.applied?.length) continue; // يغيّر الأدوار أو ما زال يحتاج تخفيفًا آخر: ليس تعديلًا نظيفًا
       let probe = createSession({ land: s.input.land, counts: r2.counts, requirements: r2, discovery: s.input.discovery, idea: s.input.idea, result: out });
       for (let g = 0; g < PROBE_MAX && probe.designs.length < PROBE_MAX && now() - t0 <= budgetMs; g++) { const o = await extendSession(probe, { target: PROBE_MAX }, { generate }); probe = o.session; if (!o.added) break; }
@@ -324,7 +324,7 @@ export async function mergeDesigns(session, a, b, { generate = generateInitialDe
   const docA = parseDoc(s.designs[a].doc), docB = parseDoc(s.designs[b].doc);
   if ((docA.levels?.length || 1) !== (docB.levels?.length || 1)) { const e = Error('لا يُدمج تصميم بدور واحد مع تصميم بدورين؛ اختر تصميمين بعدد الأدوار نفسه.'); e.code = 'MERGE_FLOORS'; throw e; }
   const sigA = visualSig(docA), sigB = visualSig(docB);
-  const out = await generate({ land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: req.counts, requirements: req, exclude: [s.designs[a].pat, s.designs[b].pat].filter(Boolean), prefer: null, blend: [sigA, sigB] });
+  const out = await generate({ strategyRecords: sessionStrategyRecords(s), land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: req.counts, requirements: req, exclude: [s.designs[a].pat, s.designs[b].pat].filter(Boolean), prefer: null, blend: [sigA, sigB] });
   const items = visualItems(out.doc), outSig = items.map(x => x.tok);
   const simA = visualSim(outSig, sigA), simB = visualSim(outSig, sigB);
   if (Math.max(simA, simB) >= BLEND_COPY) { const e = Error('الناتج كان نسخة من أحد التصميمين فلم أعرضه؛ جرّب تصميمين آخرين.'); e.code = 'VILLA_NO_BLEND'; throw e; }
@@ -428,4 +428,10 @@ export function summarizeDoc(doc) {
     specs: { bedrooms: count(['bedroom', 'master']), baths: count(['bath']), majlis: count(['majlis']), floors: doc.levels.length, built: r2(built), net: r2(net), width: wx.length ? r2(Math.max(...wx) - Math.min(...wx)) : 0, depth: wy.length ? r2(Math.max(...wy) - Math.min(...wy)) : 0, entries },
     rooms,
   };
+}
+
+// Search history is persisted with the existing project session, never shared across projects.
+export function sessionStrategyRecords(session) {
+  const rows = (session.designs || []).flatMap(d => d.search?.strategyRecords || []);
+  return [...new Map(rows.map(row => [JSON.stringify([row.contextKey,row.strategyId,row.evidence]), row])).values()].slice(-256);
 }

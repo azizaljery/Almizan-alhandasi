@@ -2752,6 +2752,7 @@ function generateWithReview(args,floors,legacy) {
     }
   }
   return {...chosen,search:{...chosen.search,spatial:trial.search?.spatial,
+    improvementAttempts:trial.search?.improvementAttempts || [],strategyRecords:trial.search?.strategyRecords || [],
     conceptStudy:{...study,result:matched?(comparison?.selected==='conventional'?'compared-fallback':'matched'):'fallback',...(comparison?{comparison}:{})},
   }};
 }
