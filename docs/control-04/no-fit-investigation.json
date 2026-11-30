@@ -1,0 +1,2835 @@
+[
+  {
+    "id": "n10x22-f1-b2",
+    "land": {
+      "width": 10,
+      "length": 22,
+      "floors": 1,
+      "floorsExplicit": true,
+      "streets": [
+        "s"
+      ],
+      "entries": [
+        "s"
+      ]
+    },
+    "text": "2 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "counts": {
+      "bedrooms": 2,
+      "majlis": 1,
+      "baths": 3,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "area": {},
+    "results": [
+      {
+        "shape": "automatic",
+        "elapsed": 14,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م².",
+        "need": 140.92000000000002,
+        "available": 115.24,
+        "spatial": {
+          "available": {
+            "width": 6.7,
+            "depth": 17.2
+          },
+          "shape": "L",
+          "attempts": 10192,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 10108,
+              "example": {
+                "width": 17.85,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/open-width": {
+              "count": 84,
+              "example": {
+                "required": 3.6,
+                "available": -21.000000000000004
+              }
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-arm-width": {
+              "count": 1,
+              "example": {
+                "available": 6.7,
+                "required": 8.3
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 12,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "suite1",
+              "kind": "suite",
+              "target": 30.44,
+              "fixedArea": false
+            },
+            {
+              "id": "suite2",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            }
+          ],
+          "materialization": {
+            "attempts": 0,
+            "cacheHits": 0,
+            "rejections": {}
+          }
+        },
+        "debug": {
+          "diag": {
+            "s.try.side": 32,
+            "s.rej.side": 32
+          },
+          "overflow": 32,
+          "searchMs": 1
+        }
+      },
+      {
+        "shape": "L",
+        "elapsed": 4,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م².",
+        "need": 140.92000000000002,
+        "available": 115.24,
+        "spatial": {
+          "available": {
+            "width": 6.7,
+            "depth": 17.2
+          },
+          "shape": "L",
+          "attempts": 10192,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 10108,
+              "example": {
+                "width": 17.85,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/open-width": {
+              "count": 84,
+              "example": {
+                "required": 3.6,
+                "available": -21.000000000000004
+              }
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-arm-width": {
+              "count": 1,
+              "example": {
+                "available": 6.7,
+                "required": 8.3
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 12,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "suite1",
+              "kind": "suite",
+              "target": 30.44,
+              "fixedArea": false
+            },
+            {
+              "id": "suite2",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            }
+          ],
+          "materialization": {
+            "attempts": 0,
+            "cacheHits": 0,
+            "rejections": {}
+          }
+        },
+        "debug": {
+          "diag": {
+            "s.try.side": 16,
+            "s.rej.side": 16
+          },
+          "overflow": 16,
+          "searchMs": 4
+        }
+      },
+      {
+        "shape": "U",
+        "elapsed": 5,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م².",
+        "need": 140.92000000000002,
+        "available": 115.24,
+        "spatial": {
+          "available": {
+            "width": 6.7,
+            "depth": 17.2
+          },
+          "shape": "U",
+          "attempts": 9016,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 8764,
+              "example": {
+                "width": 17.85,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/open-width": {
+              "count": 252,
+              "example": {
+                "required": 3.6,
+                "available": -21.000000000000004
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 12,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "suite1",
+              "kind": "suite",
+              "target": 30.44,
+              "fixedArea": false
+            },
+            {
+              "id": "suite2",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            }
+          ],
+          "materialization": {
+            "attempts": 0,
+            "cacheHits": 0,
+            "rejections": {}
+          }
+        },
+        "debug": {
+          "diag": {
+            "s.try.side": 16,
+            "s.rej.side": 16
+          },
+          "overflow": 16,
+          "searchMs": 4
+        }
+      },
+      {
+        "shape": "courtyard",
+        "elapsed": 1,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م².",
+        "need": 140.92000000000002,
+        "available": 115.24,
+        "spatial": {
+          "available": {
+            "width": 6.7,
+            "depth": 17.2
+          },
+          "shape": "courtyard",
+          "attempts": 784,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 784,
+              "example": {
+                "width": 14.450000000000001,
+                "depth": 9.600000000000001
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 12,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "suite1",
+              "kind": "suite",
+              "target": 30.44,
+              "fixedArea": false
+            },
+            {
+              "id": "suite2",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            }
+          ],
+          "materialization": {
+            "attempts": 0,
+            "cacheHits": 0,
+            "rejections": {}
+          }
+        },
+        "debug": {
+          "diag": {
+            "s.try.side": 16,
+            "s.rej.side": 16
+          },
+          "overflow": 16,
+          "searchMs": 1
+        }
+      },
+      {
+        "shape": "ordinary",
+        "elapsed": 1,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م².",
+        "need": 140.92000000000002,
+        "available": 115.24,
+        "debug": {
+          "diag": {
+            "s.try.side": 16,
+            "s.rej.side": 16
+          },
+          "overflow": 16,
+          "searchMs": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "n10x22-f2-b3",
+    "land": {
+      "width": 10,
+      "length": 22,
+      "floors": 2,
+      "floorsExplicit": true,
+      "streets": [
+        "s"
+      ],
+      "entries": [
+        "s"
+      ]
+    },
+    "text": "3 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "area": {},
+    "results": [
+      {
+        "shape": "automatic",
+        "elapsed": 5,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 6.7,
+                "depth": 17.2
+              },
+              "shape": "L",
+              "attempts": 2352,
+              "scored": 0,
+              "passed": 0,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 2352,
+                  "example": {
+                    "width": 14.9,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/longitudinal-arm-width": {
+                  "count": 1,
+                  "example": {
+                    "available": 6.7,
+                    "required": 8.3
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ]
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "diag": {
+            "s.try.side": 12,
+            "s.ok.side": 8,
+            "s.rej.side": 4,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "majlis-small": 4,
+          "suite-narrow": 2,
+          "searchMs": 0,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 1,
+                "target": 133
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "L",
+        "elapsed": 1,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 6.7,
+                "depth": 17.2
+              },
+              "shape": "L",
+              "attempts": 2352,
+              "scored": 0,
+              "passed": 0,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 2352,
+                  "example": {
+                    "width": 14.9,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/longitudinal-arm-width": {
+                  "count": 1,
+                  "example": {
+                    "available": 6.7,
+                    "required": 8.3
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ]
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "diag": {
+            "s.try.side": 6,
+            "s.ok.side": 4,
+            "s.rej.side": 2,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "majlis-small": 2,
+          "suite-narrow": 1,
+          "searchMs": 1,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 1,
+                "target": 133
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "U",
+        "elapsed": 1,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 6.7,
+                "depth": 17.2
+              },
+              "shape": "U",
+              "attempts": 784,
+              "scored": 0,
+              "passed": 0,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 784,
+                  "example": {
+                    "width": 7.4,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ]
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "diag": {
+            "s.try.side": 6,
+            "s.ok.side": 4,
+            "s.rej.side": 2,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "majlis-small": 2,
+          "suite-narrow": 1,
+          "searchMs": 0,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 1,
+                "target": 133
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "courtyard",
+        "elapsed": 1,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 6.7,
+                "depth": 17.2
+              },
+              "shape": "courtyard",
+              "attempts": 0,
+              "scored": 0,
+              "passed": 0,
+              "returned": 0,
+              "rejections": {
+                "IMPLEMENTATION_LIMITATION/insufficient-wing-partitions": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ]
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "diag": {
+            "s.try.side": 6,
+            "s.ok.side": 4,
+            "s.rej.side": 2,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "majlis-small": 2,
+          "suite-narrow": 1,
+          "searchMs": 0,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 1,
+                "target": 133
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "ordinary",
+        "elapsed": 0,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م).",
+        "debug": {
+          "diag": {
+            "s.try.side": 6,
+            "s.ok.side": 4,
+            "s.rej.side": 2,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "majlis-small": 2,
+          "suite-narrow": 1,
+          "searchMs": 0,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 1,
+                "target": 133
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n12.5x25-f1-b3",
+    "land": {
+      "width": 12.5,
+      "length": 25,
+      "floors": 1,
+      "floorsExplicit": true,
+      "streets": [
+        "s"
+      ],
+      "entries": [
+        "s"
+      ]
+    },
+    "text": "3 غرف نوم ومجلس رجال ومطبخ وصالة",
+    "counts": {
+      "bedrooms": 3,
+      "majlis": 1,
+      "baths": 4,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "area": {},
+    "results": [
+      {
+        "shape": "automatic",
+        "elapsed": 7,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م².",
+        "need": 162.4,
+        "available": 185.84000000000006,
+        "spatial": {
+          "available": {
+            "width": 9.200000000000001,
+            "depth": 20.200000000000003
+          },
+          "shape": "L",
+          "attempts": 16100,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 15274,
+              "example": {
+                "width": 17.85,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/open-width": {
+              "count": 406,
+              "example": {
+                "required": 3.6,
+                "available": -26.7
+              }
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-envelope": {
+              "count": 420,
+              "example": {
+                "width": 9.200000000000001,
+                "depth": 25
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 12,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "suite1",
+              "kind": "suite",
+              "target": 30.44,
+              "fixedArea": false
+            },
+            {
+              "id": "suite2",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            },
+            {
+              "id": "suite3",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            }
+          ],
+          "materialization": {
+            "attempts": 0,
+            "cacheHits": 0,
+            "rejections": {}
+          }
+        },
+        "debug": {
+          "diag": {
+            "s.try.side": 16,
+            "s.rej.side": 16
+          },
+          "suite-narrow": 4,
+          "majlis-small": 8,
+          "overflow": 4,
+          "searchMs": 0
+        }
+      },
+      {
+        "shape": "L",
+        "elapsed": 5,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م².",
+        "need": 162.4,
+        "available": 185.84000000000006,
+        "spatial": {
+          "available": {
+            "width": 9.200000000000001,
+            "depth": 20.200000000000003
+          },
+          "shape": "L",
+          "attempts": 16100,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 15274,
+              "example": {
+                "width": 17.85,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/open-width": {
+              "count": 406,
+              "example": {
+                "required": 3.6,
+                "available": -26.7
+              }
+            },
+            "GEOMETRY_CONSTRAINT/longitudinal-envelope": {
+              "count": 420,
+              "example": {
+                "width": 9.200000000000001,
+                "depth": 25
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 12,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "suite1",
+              "kind": "suite",
+              "target": 30.44,
+              "fixedArea": false
+            },
+            {
+              "id": "suite2",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            },
+            {
+              "id": "suite3",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            }
+          ],
+          "materialization": {
+            "attempts": 0,
+            "cacheHits": 0,
+            "rejections": {}
+          }
+        },
+        "debug": {
+          "diag": {
+            "s.try.side": 8,
+            "s.rej.side": 8
+          },
+          "suite-narrow": 2,
+          "majlis-small": 4,
+          "overflow": 2,
+          "searchMs": 4
+        }
+      },
+      {
+        "shape": "U",
+        "elapsed": 4,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م².",
+        "need": 162.4,
+        "available": 185.84000000000006,
+        "spatial": {
+          "available": {
+            "width": 9.200000000000001,
+            "depth": 20.200000000000003
+          },
+          "shape": "U",
+          "attempts": 18032,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 16408,
+              "example": {
+                "width": 17.85,
+                "depth": 9.600000000000001
+              }
+            },
+            "GEOMETRY_CONSTRAINT/open-width": {
+              "count": 1624,
+              "example": {
+                "required": 3.6,
+                "available": -26.7
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 12,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "suite1",
+              "kind": "suite",
+              "target": 30.44,
+              "fixedArea": false
+            },
+            {
+              "id": "suite2",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            },
+            {
+              "id": "suite3",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            }
+          ],
+          "materialization": {
+            "attempts": 0,
+            "cacheHits": 0,
+            "rejections": {}
+          }
+        },
+        "debug": {
+          "diag": {
+            "s.try.side": 8,
+            "s.rej.side": 8
+          },
+          "suite-narrow": 2,
+          "majlis-small": 4,
+          "overflow": 2,
+          "searchMs": 3
+        }
+      },
+      {
+        "shape": "courtyard",
+        "elapsed": 1,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م².",
+        "need": 162.4,
+        "available": 185.84000000000006,
+        "spatial": {
+          "available": {
+            "width": 9.200000000000001,
+            "depth": 20.200000000000003
+          },
+          "shape": "courtyard",
+          "attempts": 2352,
+          "scored": 0,
+          "passed": 0,
+          "returned": 0,
+          "rejections": {
+            "GEOMETRY_CONSTRAINT/envelope": {
+              "count": 2352,
+              "example": {
+                "width": 14.450000000000001,
+                "depth": 9.600000000000001
+              }
+            },
+            "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+              "count": 1,
+              "example": {}
+            }
+          },
+          "limits": {
+            "max": 12,
+            "orders": 2,
+            "frontDepth": [
+              4.4,
+              4.8,
+              5.2,
+              5.8,
+              6.4,
+              7.2,
+              8
+            ],
+            "armDepth": [
+              3.6,
+              4.2,
+              4.6,
+              5.2,
+              5.8,
+              6.4,
+              7
+            ],
+            "minVoidWidth": 3.6,
+            "orientations": [
+              0,
+              90
+            ],
+            "maxRoomTransfers": 3
+          },
+          "program": [
+            {
+              "id": "majlis1",
+              "kind": "majlis",
+              "target": 33,
+              "fixedArea": false
+            },
+            {
+              "id": "dining1",
+              "kind": "dining",
+              "target": 15,
+              "fixedArea": false
+            },
+            {
+              "id": "kitchen1",
+              "kind": "kitchen",
+              "target": 13,
+              "fixedArea": false
+            },
+            {
+              "id": "suite1",
+              "kind": "suite",
+              "target": 30.44,
+              "fixedArea": false
+            },
+            {
+              "id": "suite2",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            },
+            {
+              "id": "suite3",
+              "kind": "suite",
+              "target": 21.48,
+              "fixedArea": false
+            }
+          ],
+          "materialization": {
+            "attempts": 0,
+            "cacheHits": 0,
+            "rejections": {}
+          }
+        },
+        "debug": {
+          "diag": {
+            "s.try.side": 8,
+            "s.rej.side": 8
+          },
+          "suite-narrow": 2,
+          "majlis-small": 4,
+          "overflow": 2,
+          "searchMs": 1
+        }
+      },
+      {
+        "shape": "ordinary",
+        "elapsed": 1,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م².",
+        "need": 162.4,
+        "available": 185.84000000000006,
+        "debug": {
+          "diag": {
+            "s.try.side": 8,
+            "s.rej.side": 8
+          },
+          "suite-narrow": 2,
+          "majlis-small": 4,
+          "overflow": 2,
+          "searchMs": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "n12.5x25-f2-b4m",
+    "land": {
+      "width": 12.5,
+      "length": 25,
+      "floors": 2,
+      "floorsExplicit": true,
+      "streets": [
+        "s"
+      ],
+      "entries": [
+        "s"
+      ]
+    },
+    "text": "4 غرف نوم ومجلس رجال ومطبخ وصالة وغرفة خادمة",
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "area": {},
+    "results": [
+      {
+        "shape": "automatic",
+        "elapsed": 14,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 9.200000000000001,
+                "depth": 20.200000000000003
+              },
+              "shape": "L",
+              "attempts": 5768,
+              "scored": 52,
+              "passed": 4,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 4724,
+                  "example": {
+                    "width": 14.9,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/open-width": {
+                  "count": 722,
+                  "example": {
+                    "required": 3.6,
+                    "available": -8.950000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/stair-and-landing": {
+                  "count": 60,
+                  "example": {
+                    "hall": {
+                      "x0": 0,
+                      "y0": 2.8,
+                      "x1": 4,
+                      "y1": 6.4
+                    }
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/longitudinal-opening": {
+                  "count": 180,
+                  "example": {
+                    "required": 3.6,
+                    "available": -0.09999999999999964
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/suite-narrow": {
+                  "count": 48,
+                  "example": {}
+                },
+                "GEOMETRY_CONSTRAINT/longitudinal-envelope": {
+                  "count": 30,
+                  "example": {
+                    "width": 9.200000000000001,
+                    "depth": 20.25
+                  }
+                },
+                "SEARCH_INCOMPLETE/no-supported-upper-in-core-grid": {
+                  "count": 4,
+                  "example": {
+                    "axis": "longitudinal"
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                },
+                {
+                  "id": "maid",
+                  "kind": "maid",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ],
+              "jointCoreTrials": 8
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "suite-narrow": 376,
+          "bloat:dining": 128,
+          "diag": {
+            "s.try.side": 80,
+            "s.rej.side": 64,
+            "s.ok.side": 16,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 120,
+          "overflow": 60,
+          "bloat:maid": 96,
+          "bloat:majlis": 16,
+          "searchMs": 4,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 3,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "L",
+        "elapsed": 7,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 9.200000000000001,
+                "depth": 20.200000000000003
+              },
+              "shape": "L",
+              "attempts": 5768,
+              "scored": 52,
+              "passed": 4,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 4724,
+                  "example": {
+                    "width": 14.9,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/open-width": {
+                  "count": 722,
+                  "example": {
+                    "required": 3.6,
+                    "available": -8.950000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/stair-and-landing": {
+                  "count": 60,
+                  "example": {
+                    "hall": {
+                      "x0": 0,
+                      "y0": 2.8,
+                      "x1": 4,
+                      "y1": 6.4
+                    }
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/longitudinal-opening": {
+                  "count": 180,
+                  "example": {
+                    "required": 3.6,
+                    "available": -0.09999999999999964
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/suite-narrow": {
+                  "count": 48,
+                  "example": {}
+                },
+                "GEOMETRY_CONSTRAINT/longitudinal-envelope": {
+                  "count": 30,
+                  "example": {
+                    "width": 9.200000000000001,
+                    "depth": 20.25
+                  }
+                },
+                "SEARCH_INCOMPLETE/no-supported-upper-in-core-grid": {
+                  "count": 4,
+                  "example": {
+                    "axis": "longitudinal"
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                },
+                {
+                  "id": "maid",
+                  "kind": "maid",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ],
+              "jointCoreTrials": 8
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "suite-narrow": 212,
+          "bloat:dining": 64,
+          "diag": {
+            "s.try.side": 40,
+            "s.rej.side": 32,
+            "s.ok.side": 8,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 60,
+          "overflow": 30,
+          "bloat:maid": 48,
+          "bloat:majlis": 8,
+          "searchMs": 7,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 3,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "U",
+        "elapsed": 4,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 9.200000000000001,
+                "depth": 20.200000000000003
+              },
+              "shape": "U",
+              "attempts": 3528,
+              "scored": 0,
+              "passed": 0,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 2632,
+                  "example": {
+                    "width": 14.9,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/open-width": {
+                  "count": 896,
+                  "example": {
+                    "required": 3.6,
+                    "available": -8.950000000000001
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                },
+                {
+                  "id": "maid",
+                  "kind": "maid",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ]
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "suite-narrow": 164,
+          "bloat:dining": 64,
+          "diag": {
+            "s.try.side": 40,
+            "s.rej.side": 32,
+            "s.ok.side": 8,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 60,
+          "overflow": 30,
+          "bloat:maid": 48,
+          "bloat:majlis": 8,
+          "searchMs": 4,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 3,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "courtyard",
+        "elapsed": 3,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 9.200000000000001,
+                "depth": 20.200000000000003
+              },
+              "shape": "courtyard",
+              "attempts": 392,
+              "scored": 0,
+              "passed": 0,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 336,
+                  "example": {
+                    "width": 11.5,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/open-width": {
+                  "count": 56,
+                  "example": {
+                    "required": 3.6,
+                    "available": 0.34999999999999964
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                },
+                {
+                  "id": "maid",
+                  "kind": "maid",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ]
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "suite-narrow": 164,
+          "bloat:dining": 64,
+          "diag": {
+            "s.try.side": 40,
+            "s.rej.side": 32,
+            "s.ok.side": 8,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 60,
+          "overflow": 30,
+          "bloat:maid": 48,
+          "bloat:majlis": 8,
+          "searchMs": 2,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 3,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "ordinary",
+        "elapsed": 3,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م).",
+        "debug": {
+          "suite-narrow": 164,
+          "bloat:dining": 64,
+          "diag": {
+            "s.try.side": 40,
+            "s.rej.side": 32,
+            "s.ok.side": 8,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 60,
+          "overflow": 30,
+          "bloat:maid": 48,
+          "bloat:majlis": 8,
+          "searchMs": 3,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 3,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n12.5x30-f2-b4m",
+    "land": {
+      "width": 12.5,
+      "length": 30,
+      "floors": 2,
+      "floorsExplicit": true,
+      "streets": [
+        "s"
+      ],
+      "entries": [
+        "s"
+      ]
+    },
+    "text": "4 غرف نوم ومجلس رجال ومطبخ وصالة وغرفة خادمة",
+    "counts": {
+      "bedrooms": 4,
+      "majlis": 1,
+      "baths": 6,
+      "kitchens": 1,
+      "halls": 1,
+      "dining": 1
+    },
+    "area": {},
+    "results": [
+      {
+        "shape": "automatic",
+        "elapsed": 12,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 9.200000000000001,
+                "depth": 25.200000000000003
+              },
+              "shape": "L",
+              "attempts": 5768,
+              "scored": 56,
+              "passed": 4,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 4564,
+                  "example": {
+                    "width": 14.9,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/open-width": {
+                  "count": 880,
+                  "example": {
+                    "required": 3.6,
+                    "available": -8.950000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/stair-and-landing": {
+                  "count": 60,
+                  "example": {
+                    "hall": {
+                      "x0": 0,
+                      "y0": 2.8,
+                      "x1": 4,
+                      "y1": 6.4
+                    }
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/suite-narrow": {
+                  "count": 52,
+                  "example": {}
+                },
+                "GEOMETRY_CONSTRAINT/longitudinal-opening": {
+                  "count": 208,
+                  "example": {
+                    "required": 3.6,
+                    "available": -0.09999999999999964
+                  }
+                },
+                "SEARCH_INCOMPLETE/no-supported-upper-in-core-grid": {
+                  "count": 4,
+                  "example": {
+                    "axis": "longitudinal"
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                },
+                {
+                  "id": "maid",
+                  "kind": "maid",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ],
+              "jointCoreTrials": 8
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "suite-narrow": 404,
+          "bloat:dining": 224,
+          "diag": {
+            "s.try.side": 176,
+            "s.rej.side": 156,
+            "s.ok.side": 20,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 160,
+          "overflow": 60,
+          "bloat:maid": 120,
+          "bloat:majlis": 276,
+          "searchMs": 4,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 5,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "L",
+        "elapsed": 6,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 9.200000000000001,
+                "depth": 25.200000000000003
+              },
+              "shape": "L",
+              "attempts": 5768,
+              "scored": 56,
+              "passed": 4,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 4564,
+                  "example": {
+                    "width": 14.9,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/open-width": {
+                  "count": 880,
+                  "example": {
+                    "required": 3.6,
+                    "available": -8.950000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/stair-and-landing": {
+                  "count": 60,
+                  "example": {
+                    "hall": {
+                      "x0": 0,
+                      "y0": 2.8,
+                      "x1": 4,
+                      "y1": 6.4
+                    }
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/suite-narrow": {
+                  "count": 52,
+                  "example": {}
+                },
+                "GEOMETRY_CONSTRAINT/longitudinal-opening": {
+                  "count": 208,
+                  "example": {
+                    "required": 3.6,
+                    "available": -0.09999999999999964
+                  }
+                },
+                "SEARCH_INCOMPLETE/no-supported-upper-in-core-grid": {
+                  "count": 4,
+                  "example": {
+                    "axis": "longitudinal"
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                },
+                {
+                  "id": "maid",
+                  "kind": "maid",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ],
+              "jointCoreTrials": 8
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "suite-narrow": 228,
+          "bloat:dining": 112,
+          "diag": {
+            "s.try.side": 88,
+            "s.rej.side": 78,
+            "s.ok.side": 10,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 80,
+          "overflow": 30,
+          "bloat:maid": 60,
+          "bloat:majlis": 138,
+          "searchMs": 5,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 5,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "U",
+        "elapsed": 5,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 9.200000000000001,
+                "depth": 25.200000000000003
+              },
+              "shape": "U",
+              "attempts": 3528,
+              "scored": 0,
+              "passed": 0,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 2632,
+                  "example": {
+                    "width": 14.9,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/open-width": {
+                  "count": 896,
+                  "example": {
+                    "required": 3.6,
+                    "available": -8.950000000000001
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                },
+                {
+                  "id": "maid",
+                  "kind": "maid",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ]
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "suite-narrow": 176,
+          "bloat:dining": 112,
+          "diag": {
+            "s.try.side": 88,
+            "s.rej.side": 78,
+            "s.ok.side": 10,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 80,
+          "overflow": 30,
+          "bloat:maid": 60,
+          "bloat:majlis": 138,
+          "searchMs": 4,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 5,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "courtyard",
+        "elapsed": 4,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م).",
+        "spatial": [
+          {
+            "ground": {
+              "available": {
+                "width": 9.200000000000001,
+                "depth": 25.200000000000003
+              },
+              "shape": "courtyard",
+              "attempts": 392,
+              "scored": 0,
+              "passed": 0,
+              "returned": 0,
+              "rejections": {
+                "GEOMETRY_CONSTRAINT/envelope": {
+                  "count": 336,
+                  "example": {
+                    "width": 11.5,
+                    "depth": 9.600000000000001
+                  }
+                },
+                "GEOMETRY_CONSTRAINT/open-width": {
+                  "count": 56,
+                  "example": {
+                    "required": 3.6,
+                    "available": 0.34999999999999964
+                  }
+                },
+                "SEARCH_INCOMPLETE/bounded-parameter-grid": {
+                  "count": 1,
+                  "example": {}
+                }
+              },
+              "limits": {
+                "max": 24,
+                "orders": 2,
+                "frontDepth": [
+                  4.4,
+                  4.8,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7.2,
+                  8
+                ],
+                "armDepth": [
+                  3.6,
+                  4.2,
+                  4.6,
+                  5.2,
+                  5.8,
+                  6.4,
+                  7
+                ],
+                "minVoidWidth": 3.6,
+                "orientations": [
+                  0,
+                  90
+                ],
+                "maxRoomTransfers": 3
+              },
+              "program": [
+                {
+                  "id": "majlis1",
+                  "kind": "majlis",
+                  "target": 33,
+                  "fixedArea": false
+                },
+                {
+                  "id": "dining1",
+                  "kind": "dining",
+                  "target": 15,
+                  "fixedArea": false
+                },
+                {
+                  "id": "kitchen1",
+                  "kind": "kitchen",
+                  "target": 13,
+                  "fixedArea": false
+                },
+                {
+                  "id": "maid",
+                  "kind": "maid",
+                  "target": 13,
+                  "fixedArea": false
+                }
+              ]
+            },
+            "upperSearches": 0,
+            "pairs": 0,
+            "upperRejected": {
+              "noRegisteredLanding": 0,
+              "noSupportedLayout": 0,
+              "landingOutsideUpperHall": 0
+            }
+          }
+        ],
+        "debug": {
+          "suite-narrow": 176,
+          "bloat:dining": 112,
+          "diag": {
+            "s.try.side": 88,
+            "s.rej.side": 78,
+            "s.ok.side": 10,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 80,
+          "overflow": 30,
+          "bloat:maid": 60,
+          "bloat:majlis": 138,
+          "searchMs": 3,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 5,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      },
+      {
+        "shape": "ordinary",
+        "elapsed": 3,
+        "ok": false,
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م).",
+        "debug": {
+          "suite-narrow": 176,
+          "bloat:dining": 112,
+          "diag": {
+            "s.try.side": 88,
+            "s.rej.side": 78,
+            "s.ok.side": 10,
+            "p.pairs": 0,
+            "p.usableFirst": 0
+          },
+          "bloat:kitchen": 80,
+          "overflow": 30,
+          "bloat:maid": 60,
+          "bloat:majlis": 138,
+          "searchMs": 3,
+          "stats": {
+            "splits": [
+              {
+                "split": "std",
+                "envs": 5,
+                "target": 154
+              }
+            ],
+            "pairs": {}
+          }
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,342 @@
+{
+  "case": "r20x20-f1-b3",
+  "land": {
+    "width": 20,
+    "length": 20,
+    "floors": 1,
+    "floorsExplicit": true,
+    "streets": [
+      "s"
+    ],
+    "entries": [
+      "s"
+    ]
+  },
+  "interpretation": "Controlled edits preserve the room boundaries. Furniture removal is a sensitivity probe, not an architectural improvement.",
+  "results": [
+    {
+      "name": "original",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 1,
+        "notEvaluated": 7,
+        "pass": 9
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 35
+    },
+    {
+      "name": "rename_living",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 1,
+        "notEvaluated": 7,
+        "pass": 9
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 35
+    },
+    {
+      "name": "remove_windows",
+      "total": 75,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 40,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 0,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 1,
+        "notEvaluated": 7,
+        "pass": 9
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 20
+    },
+    {
+      "name": "remove_furniture",
+      "total": 86,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 0,
+        "notEvaluated": 8,
+        "pass": 9
+      },
+      "rooms": 18,
+      "fixtures": 0,
+      "openings": 35
+    },
+    {
+      "name": "remove_entry_o1",
+      "total": 83,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 90,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 75,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 1,
+        "notEvaluated": 7,
+        "pass": 9
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 34
+    },
+    {
+      "name": "remove_entry_o10",
+      "total": 80,
+      "parts": [
+        {
+          "id": "req",
+          "score": 100,
+          "weight": 22
+        },
+        {
+          "id": "eff",
+          "score": 61,
+          "weight": 12
+        },
+        {
+          "id": "sun",
+          "score": 56,
+          "weight": 12
+        },
+        {
+          "id": "privacy",
+          "score": 50,
+          "weight": 15
+        },
+        {
+          "id": "light",
+          "score": 95,
+          "weight": 9
+        },
+        {
+          "id": "kitchen",
+          "score": 100,
+          "weight": 10
+        },
+        {
+          "id": "pipes",
+          "score": 80,
+          "weight": 8
+        },
+        {
+          "id": "shape",
+          "score": 93,
+          "weight": 12
+        }
+      ],
+      "critic": {
+        "review": 1,
+        "notEvaluated": 7,
+        "pass": 9
+      },
+      "rooms": 18,
+      "fixtures": 33,
+      "openings": 34
+    }
+  ]
+}
