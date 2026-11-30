@@ -34,7 +34,7 @@ export function refineSpatial(result,args,generate) {
         attempts.push({focus,accepted:false,reason:error.code}); continue;
       }
       const d=trial.designs[0];
-      if(!d || d.spatialConcept!==lead.spatialConcept || d.pat===chosen.designs[0].pat){attempts.push({focus,accepted:false,reason:'no-distinct-concept'});continue;}
+      if(!d || d.spatialConcept!==lead.spatialConcept){attempts.push({focus,accepted:false,reason:'no-distinct-concept'});continue;}
       const geometryBefore=refinementGeometry(chosen.designs[0].doc);
       const geometryAfter=refinementGeometry(d.doc);
       if(seenGeometry.has(geometryAfter)){attempts.push({focus,accepted:false,reason:'geometry-already-evaluated',geometryBefore,geometryAfter});continue;}
