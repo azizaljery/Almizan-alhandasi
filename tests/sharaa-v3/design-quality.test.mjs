@@ -27,10 +27,12 @@ test('أدلة الضيافة مأخوذة من قياس المسار الفعل
   assert.equal(ev.source, 'relations-engine');
   assert.equal(ev.paths.kitchenDining.lengthM, walkPath(model, k.id, d.id).lengthM);
   assert.equal(ev.paths.kitchenDining.verified, true);
+  assert.equal(ev.paths.kitchenDining.clearanceVerified, false);
   const h = hospitalityReview(model);
   assert.ok(['PASS', 'REVIEW_REQUIRED', 'NOT_EVALUATED'].includes(h.review.status));
   assert.equal(h.review.engineeringApproval, false);
   assert.equal(h.review.findings.find(x => x.id === 'kitchenDining').status, 'PASS');
+  assert.match(h.review.findings.find(x => x.id === 'kitchenDining').reason, /خلوه من الأثاث وعرض المرور غير متحقق/);
 });
 test('حساسية الضيافة: خفض حد مسار المطبخ إلى 1 م يجعل الفحص يحتاج مراجعة', () => {
   const r = hospitalityReview(model, { serviceWalkM: 1 }).review.findings.find(x => x.id === 'kitchenDining');

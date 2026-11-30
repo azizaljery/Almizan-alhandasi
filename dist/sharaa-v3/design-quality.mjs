@@ -46,7 +46,7 @@ export function evidenceFromDesign(model, policy = {}) {
   const rooms = model.rooms.filter(r => r.type === 'living').map(r => { const mr = minRect(r.net), rect = mr.w ? polyArea(r.net) / (mr.w * mr.l) : 0; return { id: r.id, role: 'living', rectangular: rect >= P.minRectangularity, clearWidthM: r2(mr.w), clearDepthM: r2(mr.l) }; });
   const zoneOf = id => (['bedroom', 'master'].includes(model.byId.get(id)?.type) ? 'family_private' : 'other');
   const paths = {}, kitchen = model.rooms.find(r => r.type === 'kitchen'), dining = model.rooms.find(r => r.type === 'dining'), maj = model.rooms.find(r => r.type === 'majlis' && /الرجال/.test(r.name || ''));
-  const mkPath = (a, b) => { const w = a && b ? walkPath(model, a.id, b.id) : null; if (!w) return undefined; const crossed = new Set(w.doorIds.flatMap(id => model.doors.find(d => d.id === id)?.rooms || [])); return { verified: w.exact === true, lengthM: w.lengthM, zones: [...crossed].map(zoneOf) }; };
+  const mkPath = (a, b) => { const w = a && b ? walkPath(model, a.id, b.id) : null; if (!w) return undefined; const crossed = new Set(w.doorIds.flatMap(id => model.doors.find(d => d.id === id)?.rooms || [])); return { verified: w.exact === true, clearanceVerified: false, lengthM: w.lengthM, zones: [...crossed].map(zoneOf) }; };
   const kd = mkPath(kitchen, dining), md = mkPath(maj, dining);
   if (kd) paths.kitchenDining = kd; if (md) paths.maleMajlisDining = md;
   const women = model.rooms.find(r => r.type === 'majlis' && /النساء/.test(r.name || ''));
