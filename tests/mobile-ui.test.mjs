@@ -51,6 +51,7 @@ test('جوال: لوحة المشي تظهر في التجوّل بأزرار �
     await p.evaluate(() => { const f = document.getElementById('facadeFrame'); if (f) { f.hidden = true; f.src = 'about:blank'; } document.getElementById('threeHost').style.visibility = ''; });
     assert.equal(await p.locator('#walkPad').isHidden(), true);
     await p.evaluate(() => { const v = globalThis.__mizanViewer; v.setMode('walk', { animate: false }); v.walkToRoom([...v.built.rooms.values()].find(r => r.type === 'living').key); document.querySelector('#mobileBar [data-mode=walk]').click(); });
+    await p.locator('#walkPad').waitFor({ state: 'visible', timeout: 15000 }); // the mode switch is applied on the next frame; a slow machine must not turn that into a failure
     assert.equal(await p.locator('#walkPad').isVisible(), true);
     const sizes = await p.evaluate(() => [...document.querySelectorAll('#walkPad button')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     assert.equal(sizes.length, 4); assert.ok(sizes.every(([a, b]) => a >= 48 && b >= 48), JSON.stringify(sizes));

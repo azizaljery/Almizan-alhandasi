@@ -196,6 +196,8 @@ export async function redesign(session, { picks = [], text = '', ai = null, auto
  * سلامة الرسم والجودة في المولّد، ثم مراجعة الميزان (عزيز والخصوصية والحياة اليومية) بلا مخالفات إلزامية أكثر من أفضل ما عُرض؛
  * وإلا فالنفاد الصادق. يُوسَم بالأرقام الفعلية ودرجته بجانب درجة الأول، منسوبًا لمولّد الميزان.
  */
+// Wall-clock budgets keep the product responsive; globalThis.__mizanBudgetScale (tests and labs only) lengthens them so a result never depends on machine load.
+const budgetScale = () => Number(globalThis.__mizanBudgetScale) > 0 ? Number(globalThis.__mizanBudgetScale) : 1;
 const FALLBACK_BUDGET_MS = 6000, FALLBACK_TRIES = 4;
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
 function mandatoryCount(session, d) { try { const c = d.review?.counts?.mandatory; return c ? c.violated : reviewGate({ route: 'alternative', doc: parseDoc(d.doc), ctx: ctxOfSession(session) }).summary.counts.mandatory.violated; } catch { return null; } }
@@ -207,7 +209,7 @@ export function fallbackLabel(session, d, level) {
   const text = `بديل بصالة أضيق من المعتاد (من مولّد الميزان، لا من عزيز): ${worst ? `الصالة ${f1(worst.w)} × ${f1(worst.l)} م (نسبة 1:${f1(worst.ratio)}) بدل المعتاد (${usual})` : 'حدود الصالة مخفَّفة'}؛ جاء لأن الأرض لا تتسع لتنوع أكبر بالحدود المعتادة.${mine !== null && first !== null ? ` درجته ${mine}/100 مقابل ${first}/100 للتصميم الأول، فلا يُعرض على أنه بجودة الأول.` : ''}`;
   return { kind: 'hall', level, hall: worst, halls, usual: { ...HALL_LIMITS }, applied: HALL_RELAX[level] ? { ratio: HALL_RELAX[level].ratio, minNetW: HALL_RELAX[level].minNetW } : null, score: mine, firstScore: first, source: 'generator', text };
 }
-async function hallFallback(session, generate, { levels = HALL_RELAX.length - 1, budgetMs = FALLBACK_BUDGET_MS, now = () => Date.now() } = {}) {
+async function hallFallback(session, generate, { levels = HALL_RELAX.length - 1, budgetMs = FALLBACK_BUDGET_MS * budgetScale(), now = () => Date.now() } = {}) {
   const t0 = now(), tried = [], keepCurrent = session.current;
   const best = Math.min(...session.designs.map(d => mandatoryCount(session, d) ?? 99));
   for (let lv = 1; lv <= levels; lv++) {

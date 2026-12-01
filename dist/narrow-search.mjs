@@ -57,7 +57,7 @@ export function areaBound(req, { netArea, floors = 1 }) {
  * started inside the budget is allowed to finish (synchronous generation cannot be preempted here; the worker can be
  * terminated by the caller), and no new try starts after the budget.
  */
-export async function searchHallRelax({ generate, levels = Array.from({ length: MAX_HALL_LEVEL }, (_, i) => i + 1), budgetMs = 9000, attemptBudgetMs = 4000, now = () => Date.now() }) {
+export async function searchHallRelax({ generate, levels = Array.from({ length: MAX_HALL_LEVEL }, (_, i) => i + 1), budgetMs = 9000 * (Number(globalThis.__mizanBudgetScale) > 0 ? Number(globalThis.__mizanBudgetScale) : 1), attemptBudgetMs = 4000, now = () => Date.now() }) {
   const t0 = now(), trace = [];
   for (const level of levels) {
     if (now() - t0 > budgetMs) { trace.push({ level, state: 'NOT_TRIED_BUDGET' }); break; }

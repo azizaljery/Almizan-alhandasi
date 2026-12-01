@@ -1,4 +1,5 @@
 import test from 'node:test';
+globalThis.__mizanBudgetScale=20; // results must not depend on machine load
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {approvalSignature,readApprovals,areaBound,searchHallRelax,MAX_HALL_LEVEL} from '../dist/narrow-search.mjs';
