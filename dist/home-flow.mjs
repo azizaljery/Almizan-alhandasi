@@ -343,7 +343,7 @@ async function generateInitialDesignCore(args) {
     try { return await generateExact({ ...a, rooms: safeRooms(req.counts), counts: req.counts, requirements: req, engine: 'villa', keep: probe ? 1 : undefined }); }
     catch (err) { if (PASS_CODES.includes(err.code)) throw err; last = err; return null; }
   };
-  const got = await climb(req0, a.land, attempt, { hint: fitHint, allowAsked: approved, reasonOf: () => String(last?.message || '').slice(0, 160) });
+  const got = await climb(req0, a.land, attempt, { hint: fitHint, signal: a.signal, allowAsked: approved, reasonOf: () => String(last?.message || '').slice(0, 160) });
   if (!got) {
     if (fitHint) return generateInitialDesignCore({ ...a, strict: false, approvedProposal: approved });
     // Owner rule: always produce a design, then explain. A design that relaxes what the client asked for is produced here only as an
@@ -370,7 +370,7 @@ async function generateInitialDesignCore(args) {
  * the design, exactly what it relaxes (asked or not, with numbers) and the signature the client's approval must match.
  */
 async function buildProposal({ req0, a, c0, attempt, reasonOf, first }) {
-  const got = await climb(req0, a.land, attempt, { allowAsked: true, budgetMs: 3000, reasonOf });
+  const got = await climb(req0, a.land, attempt, { allowAsked: true, signal: a.signal, reasonOf });
   if (!got?.out) return null;
   const f = (() => { try { return fitFacts(a.land); } catch { return null; } })();
   const fit = { applied: got.applied, trace: got.trace || [], floors: got.floors, floorsAsked: got.asked, facts: f, need: programNeed(req0), firstError: String(first?.message || '').slice(0, 300) };

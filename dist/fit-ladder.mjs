@@ -130,7 +130,14 @@ export function floorsAsked(land, req) {
  * attempt(req, { floors, probe }) → نتيجة التوليد أو null (لم يجد). يعيد { out, applied, floors, auto } أو null إن لم ينجح شيء.
  * hint: درجات مجرّبة سابقًا لهذا الطلب نفسه (تُجرَّب مباشرة بلا مشي ولا ردّ).
  */
-export async function climb(req0, land, attempt, { hint = null, budgetMs = 4500, now = () => Date.now(), reasonOf = null, allowAsked = false } = {}) {
+/**
+ * ميزانية الردّ: عدد المحاولات (workUnits) هو الحدّ الحاكم والحتمي — لا يتغيّر بسرعة الجهاز؛ والزمن (budgetMs) سقف أمان للاستجابة فقط.
+ * أيّ توقف مبكر يُسجَّل في `restore.stop` (COMPLETE | WORK_BUDGET | DEADLINE | CANCELLED) فلا يبقى اعتماد مخفي على الساعة.
+ * signal (AbortSignal) يوقف الردّ فورًا دون الإضرار بالتصميم السليم الذي وُجد.
+ */
+/** سقف أمان زمني للردّ فقط (لا يقرّر النتيجة في الحالات المعتادة: المقاس 0.1–5 ث لأسوأ حالة مقيسة). الحاكم هو workUnits. */
+export const RESTORE_SAFETY_CAP_MS = 15000;
+export async function climb(req0, land, attempt, { hint = null, budgetMs = RESTORE_SAFETY_CAP_MS, workUnits = 16, signal = null, now = () => Date.now(), reasonOf = null, allowAsked = false } = {}) {
   // Confirmed client requests and explicit dimensions are never relaxed by the automatic fit search. The only exception is
   // allowAsked, used (a) to build an ISOLATED proposal that is never installed as the result, and (b) after the client approved
   // that exact proposal for that exact land and programme (see home-flow generateInitialDesign / narrow-search readApprovals).
@@ -153,14 +160,18 @@ export async function climb(req0, land, attempt, { hint = null, budgetMs = 4500,
     }
     if (!out) continue;
     // الردّ: نحاول إعادة كل ما خُفّف، الأهم (آخر ما مُسّ) أولًا، ما دام التصميم يبقى سليمًا
-    const t0 = now(), tried = new Set(); let restored = false;
+    const t0 = now(), tried = new Set(); let restored = false, units = 0, stop = 'COMPLETE'; const planned = ids.length;
     for (const id of [...ids].reverse()) {
-      if (now() - t0 > deadlineMs(budgetMs)) break;
+      if (signal?.aborted) { stop = 'CANCELLED'; break; }
+      if (units >= workUnits) { stop = 'WORK_BUDGET'; break; }
+      if (now() - t0 > deadlineMs(budgetMs)) { stop = 'DEADLINE'; break; }
+      units++;
       const less = ids.filter(x => x !== id); tried.add(id);
       if (await attempt(applySteps(req0, less, { floors }), { floors, probe: true })) { ids.splice(ids.indexOf(id), 1); restored = true; trace.push({ n: trace.length + 1, kind: 'restore', floors, steps: [steps.find(s => s.id === id)?.label || id], stepIds: [id], ok: true, reason: '' }); }
     }
     if (restored) out = (await attempt(applySteps(req0, ids, { floors }), { floors, probe: false })) || out;
-    return { out, applied: steps.filter(s => ids.includes(s.id)).map(s => ({ id: s.id, key: s.key, tier: s.tier, kind: s.kind, label: s.label, asked: s.asked, tried: tried.has(s.id) })), floors, asked: fa, trace };
+    globalThis.__climbLog?.push({ planned, attempts: units, stop, ms: now() - t0 });
+    return { out, restore: { attempts: units, planned, stop, ms: now() - t0 }, applied: steps.filter(s => ids.includes(s.id)).map(s => ({ id: s.id, key: s.key, tier: s.tier, kind: s.kind, label: s.label, asked: s.asked, tried: tried.has(s.id) })), floors, asked: fa, trace };
   }
   return null;
   };
