@@ -1,0 +1,458 @@
+[
+ {
+  "id": "L24-12.5x30-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 12.5,
+   "length": 30,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-12.5x30-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 12.5,
+   "length": 30,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-12.5x35-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 12.5,
+   "length": 35,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-12.5x35-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 12.5,
+   "length": 35,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-12.5x40-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 12.5,
+   "length": 40,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-12.5x40-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 12.5,
+   "length": 40,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-13.5x30-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 13.5,
+   "length": 30,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-13.5x30-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 13.5,
+   "length": 30,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-13.5x35-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 13.5,
+   "length": 35,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-13.5x35-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 13.5,
+   "length": 35,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-13.5x40-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 13.5,
+   "length": 40,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-13.5x40-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 13.5,
+   "length": 40,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-14.5x30-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 14.5,
+   "length": 30,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-14.5x30-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 14.5,
+   "length": 30,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-14.5x35-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 14.5,
+   "length": 35,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-14.5x35-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 14.5,
+   "length": 35,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-14.5x40-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 14.5,
+   "length": 40,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-14.5x40-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 14.5,
+   "length": 40,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-15.5x30-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 15.5,
+   "length": 30,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-15.5x30-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 15.5,
+   "length": 30,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-15.5x35-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 15.5,
+   "length": 35,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-15.5x35-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 15.5,
+   "length": 35,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-15.5x40-b3",
+  "text": "فيلا دورين 3 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 15.5,
+   "length": 40,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ },
+ {
+  "id": "L24-15.5x40-b4",
+  "text": "فيلا دورين 4 غرف نوم ومجلس رجال ومطبخ وصالة",
+  "land": {
+   "width": 15.5,
+   "length": 40,
+   "floors": 2,
+   "streets": [
+    "s"
+   ],
+   "entries": [
+    "s"
+   ]
+  },
+  "prefs": {
+   "shape": "L"
+  },
+  "source": "reconstructed from docs/orient-engineering/README.md (24-input sweep: widths 12.5/13.5/14.5/15.5 x lengths 30/35/40 x 3/4 bedrooms); the 3-bedroom text is inferred; original 26 not recoverable"
+ }
+]
