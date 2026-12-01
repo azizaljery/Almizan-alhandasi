@@ -1,0 +1,249 @@
+{
+  "schema": "orient-perf/1",
+  "commit": "4bd36fb04fe9dc647ec8d3f5340de6f63eca28ee",
+  "runsPerMetric": 3,
+  "profile": {
+    "node": "v22.23.4",
+    "platform": "linux",
+    "arch": "x64",
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+    "cores": 2,
+    "totalMemoryMB": 8024
+  },
+  "peakRssMB": 265,
+  "metrics": {
+    "flow-30x20.scene.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 414.85712500009686,
+      "p50": 414.85712500009686,
+      "p95": 414.85712500009686,
+      "max": 414.85712500009686,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-30x20.dxf.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 32.853593999985605,
+      "p50": 32.853593999985605,
+      "p95": 32.853593999985605,
+      "max": 32.853593999985605,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-30x20.svg.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 37.25458900001831,
+      "p50": 37.25458900001831,
+      "p95": 37.25458900001831,
+      "max": 37.25458900001831,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-30x20.parityExtract.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 206.23025700007565,
+      "p50": 206.23025700007565,
+      "p95": 206.23025700007565,
+      "max": 206.23025700007565,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-30x20.scene.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 193.51676000002772,
+      "p50": 193.51676000002772,
+      "p95": 202.90498099988326,
+      "max": 202.90498099988326,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-30x20.dxf.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 17.30999800004065,
+      "p50": 17.30999800004065,
+      "p95": 17.358328999951482,
+      "max": 17.358328999951482,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-30x20.svg.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 16.56971099996008,
+      "p50": 16.56971099996008,
+      "p95": 43.49465600005351,
+      "max": 43.49465600005351,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-30x20.parityExtract.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 146.37193399993703,
+      "p50": 146.37193399993703,
+      "p95": 148.93722900003195,
+      "max": 148.93722900003195,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-court.scene.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 246.41466899984516,
+      "p50": 246.41466899984516,
+      "p95": 246.41466899984516,
+      "max": 246.41466899984516,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-court.dxf.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 16.355910999933258,
+      "p50": 16.355910999933258,
+      "p95": 16.355910999933258,
+      "max": 16.355910999933258,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-court.svg.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 20.850057000061497,
+      "p50": 20.850057000061497,
+      "p95": 20.850057000061497,
+      "max": 20.850057000061497,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-court.parityExtract.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 112.10752499988303,
+      "p50": 112.10752499988303,
+      "p95": 112.10752499988303,
+      "max": 112.10752499988303,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-court.scene.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 216.81655199988745,
+      "p50": 216.81655199988745,
+      "p95": 251.49196600005962,
+      "max": 251.49196600005962,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-court.dxf.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 11.527384999906644,
+      "p50": 11.527384999906644,
+      "p95": 13.509245000081137,
+      "max": 13.509245000081137,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-court.svg.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 21.80569800012745,
+      "p50": 21.80569800012745,
+      "p95": 25.980682000052184,
+      "max": 25.980682000052184,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "flow-court.parityExtract.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 157.85368699999526,
+      "p50": 157.85368699999526,
+      "p95": 167.75777999986894,
+      "max": 167.75777999986894,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "generate.n12.5x25-f2-b3w.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 176.73913100012578,
+      "p50": 176.73913100012578,
+      "p95": 176.73913100012578,
+      "max": 176.73913100012578,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "generate.n12.5x25-f2-b3w.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 193.46850700001232,
+      "p50": 193.46850700001232,
+      "p95": 248.12693000002764,
+      "max": 248.12693000002764,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "generate.n12.5x30-f1-b3.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 58.4386250001844,
+      "p50": 58.4386250001844,
+      "p95": 58.4386250001844,
+      "max": 58.4386250001844,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "generate.n12.5x30-f1-b3.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 55.2256790001411,
+      "p50": 55.2256790001411,
+      "p95": 56.948984999908134,
+      "max": 56.948984999908134,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "generate.n12.5x30-f2-b5p.cold": {
+      "unit": "ms",
+      "n": 1,
+      "min": 65.16995899984613,
+      "p50": 65.16995899984613,
+      "p95": 65.16995899984613,
+      "max": 65.16995899984613,
+      "status": "MEASURED_NO_BUDGET"
+    },
+    "generate.n12.5x30-f2-b5p.warm": {
+      "unit": "ms",
+      "n": 2,
+      "min": 66.17205000016838,
+      "p50": 66.17205000016838,
+      "p95": 66.7199959999416,
+      "max": 66.7199959999416,
+      "status": "MEASURED_NO_BUDGET"
+    }
+  },
+  "issues": [],
+  "status": "WITHIN_BUDGET",
+  "generationNotGenerated": [
+    {
+      "case": "n10x22-f1-b2",
+      "state": "NOT_GENERATED_NOT_TIMED",
+      "code": "VILLA_NO_FIT"
+    },
+    {
+      "case": "n10x22-f2-b3",
+      "state": "NOT_GENERATED_NOT_TIMED",
+      "code": "VILLA_NO_FIT"
+    },
+    {
+      "case": "n12.5x25-f1-b3",
+      "state": "NOT_GENERATED_NOT_TIMED",
+      "code": "VILLA_NO_FIT"
+    },
+    {
+      "case": "n12.5x25-f2-b4m",
+      "state": "NOT_GENERATED_NOT_TIMED",
+      "code": "VILLA_NO_FIT"
+    },
+    {
+      "case": "n12.5x30-f2-b4m",
+      "state": "NOT_GENERATED_NOT_TIMED",
+      "code": "VILLA_NO_FIT"
+    }
+  ],
+  "notMeasured": [
+    "3D->outputs capture on a real GPU/device (see docs: capture instrumentation)",
+    "worker round trip in a browser",
+    "network transfer"
+  ],
+  "capturedAt": "2026-12-01T01:46:25.904Z"
+}

@@ -283,7 +283,7 @@ $('toFinal').addEventListener('click', async () => {
     localStorage.removeItem(SNAP_KEY);
     localStorage.removeItem(SNAPSHOT_KEY);
     const fr = document.getElementById('facadeFrame'), exterior = globalThis.__mizanExterior?.on;
-    const shot=await captureForOutputs({viewer,frame:fr,exterior});
+    const shot=await captureForOutputs({viewer,frame:fr,exterior,onTiming:t=>{(globalThis.__mizanCaptureTimings??=[]).push(t);if(globalThis.__mizanCaptureTimings.length>20)globalThis.__mizanCaptureTimings.shift();}});
     if(shot.blob)await rememberCapture(shot.blob,shot.view);
   } catch { /* اللقطة اختيارية */ }
   location.href = './final.html';

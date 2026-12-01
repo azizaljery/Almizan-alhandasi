@@ -39,22 +39,53 @@ export const pending = () => [...waiting.values()].filter(w => w.op !== 'ping' &
 export const offMainThread = () => !!worker && !dead;
 /** تحميل العامل ووحدات المولّد مسبقًا (والمتصفح خامل) حتى لا ينتظرها أول طلب. */
 export function warm() { if (boot()) run('ping').catch(() => {}); }
-export function run(op, args) {
-  const w = boot();
-  if (!w) return runLocal(op, args);
+/** Cancellation is real: a running worker cannot be interrupted from inside, so it is terminated and a fresh one is
+ *  started. Other queued jobs are pure calls (same inputs, same outputs) and are re-posted; the caller's saved session
+ *  is never touched by a cancelled job because its result is discarded. Without a Worker the synchronous fallback
+ *  cannot be preempted: it is only prevented from starting and its late result is ignored (cancellable() reports it). */
+export const cancelError = (code, message) => Object.assign(Error(message), { name: 'AbortError', code });
+export const cancellable = () => !!worker && !dead;
+function restartWorker() {
+  const queued = [...waiting.entries()];
+  try { worker?.terminate(); } catch { /* already gone */ }
+  worker = null; waiting.clear();
+  const next = boot();
+  for (const [id, job] of queued) {
+    waiting.set(id, job);
+    if (!next) { waiting.delete(id); job.fallback('worker-restart'); continue; }
+    try { next.postMessage({ id, op: job.op, args: job.args }); } catch { waiting.delete(id); job.fallback('worker-restart'); }
+  }
+}
+export function run(op, args, { signal, timeoutMs } = {}) {
+  if (timeoutMs != null && !(Number.isFinite(timeoutMs) && timeoutMs > 0)) return Promise.reject(Error('INVALID_GENERATION_DEADLINE'));
+  if (signal?.aborted) return Promise.reject(cancelError('GENERATION_CANCELLED', 'أُلغي التوليد قبل أن يبدأ.'));
   return new Promise((resolve, reject) => {
-    const id = ++seq;
-    waiting.set(id, { op, resolve, reject, fallback: () => runLocal(op, args).then(resolve, reject) });
-    try { w.postMessage({ id, op, args }); } catch { waiting.delete(id); runLocal(op, args).then(resolve, reject); }
+    let settled = false, timer = null, id = null;
+    const finish = (fn, value) => { if (settled) return false; settled = true; clearTimeout(timer); signal?.removeEventListener?.('abort', onAbort); fn(value); return true; };
+    const stop = error => {
+      if (settled) return;
+      const hosted = id != null && waiting.has(id);
+      if (hosted) { waiting.delete(id); restartWorker(); }   // the busy worker is the only way to stop the search
+      finish(reject, error);
+    };
+    const onAbort = () => stop(cancelError('GENERATION_CANCELLED', 'أُلغي التوليد بطلبك؛ لم يتغيّر شيء من مشروعك.'));
+    signal?.addEventListener?.('abort', onAbort, { once: true });
+    if (timeoutMs != null) timer = setTimeout(() => stop(cancelError('GENERATION_TIMEOUT', 'انتهت مهلة التوليد المحددة؛ هذا لا يثبت استحالة التصميم.')), timeoutMs);
+    const ok = v => finish(resolve, v), bad = e => finish(reject, e);
+    const w = boot();
+    if (!w) { runLocal(op, args).then(ok, bad); return; }
+    id = ++seq;
+    waiting.set(id, { op, args, resolve: ok, reject: bad, fallback: () => runLocal(op, args).then(ok, bad) });
+    try { w.postMessage({ id, op, args }); } catch { waiting.delete(id); runLocal(op, args).then(ok, bad); }
   });
 }
-export const generateInWorker = (input, sessionArgs) => run('generate', { input, sessionArgs });
-export const redesignInWorker = (session, ask) => run('redesign', { session, ask });
-export const fixInWorker = (session, id) => run('fix', { session, id });
+export const generateInWorker = (input, sessionArgs, options) => run('generate', { input, sessionArgs }, options);
+export const redesignInWorker = (session, ask, options) => run('redesign', { session, ask }, options);
+export const fixInWorker = (session, id, options) => run('fix', { session, id }, options);
 export const extendInWorker = (session, target, relaxed = false) => run('extend', { session, target, relaxed });
-export const refineInWorker = (session, index) => run('refine', { session, index });
-export const mergeInWorker = (session, a, b) => run('merge', { session, a, b });
-export const diagnoseInWorker = input => run('diagnose', { input });
+export const refineInWorker = (session, index, options) => run('refine', { session, index }, options);
+export const mergeInWorker = (session, a, b, options) => run('merge', { session, a, b }, options);
+export const diagnoseInWorker = (input, options) => run('diagnose', { input }, options);
 
 /**
  * مؤشر انتظار صادق: نص الحالة + الثواني المنقضية فعلًا (لا نسبة مخترعة)، يتحدث كل ثانية ما دام العمل جاريًا.
@@ -67,4 +98,4 @@ export function ticking(node, text, { every = 1000 } = {}) {
   paint(); const h = setInterval(paint, every);
   return () => { clearInterval(h); delete node.dataset.busy; };
 }
-export default { run, warm, ticking, offMainThread, pending };
+export default { run, warm, ticking, offMainThread, pending, cancellable, cancelError };
