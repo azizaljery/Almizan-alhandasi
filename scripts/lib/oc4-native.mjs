@@ -1,6 +1,8 @@
 import path from 'node:path';import {pathToFileURL} from 'node:url';import {measure} from './oc4-core.mjs';
-export async function native(root){
+export async function native(root,{measureRoot=null}={}){
  const load=p=>import(pathToFileURL(path.join(root,p)).href);
+ // قياس التهوية دالة على المستند وحده: تُطبَّق بأداة واحدة على الأساس والمرشّح كليهما، فلا يُنسب الفرق إلى اختلاف أداة القياس.
+ const ventTool=measureRoot?await import(pathToFileURL(path.join(measureRoot,'dist/sharaa-v3/relations.mjs')).href):null;
  const [brief,villa,review,experience,digest,relations,quality]=await Promise.all(['dist/shara/brief-engine.mjs','dist/villa-layout.mjs','dist/design-review.mjs','dist/design-experience.mjs','dist/draw/digest.mjs','dist/sharaa-v3/relations.mjs','dist/sharaa-v3/design-quality.mjs'].map(load));
  async function parity(doc){
   try{
@@ -19,7 +21,7 @@ export async function native(root){
    const mandatory=rv.findings.filter(f=>f.severity==='mandatory').map(f=>({id:f.id,state:f.state}));
    const a=id=>profile.axes.find(x=>x.id===id),rooms=m.levels.flatMap(l=>l.rooms),usable=rooms.filter(r=>!r.unlabelled&&['bedroom','master','living','majlis','dining','kitchen','bath','wc','maid','driver','office'].includes(r.type));
    const hab=rel.rooms.filter(r=>['bedroom','master','living','majlis','dining'].includes(r.type)),windowless=hab.filter(r=>!rel.windows.some(w=>w.room===r.id));
-   const p=await parity(doc),vent=relations.ventilationPossibility(rel),fit=critic.functionalUsability?.fields?.furnitureFit;
+   const p=await parity(doc),vent=(ventTool||relations).ventilationPossibility(rel),fit=critic.functionalUsability?.fields?.furnitureFit;
    const axes=[measure('service-route','m',a('service-route')?.value,a('service-route')?.evidence),measure('guest-privacy','count',a('guest-privacy')?.value,a('guest-privacy')?.evidence),measure('useful-net','m2',usable.length&&usable.every(r=>Number.isFinite(r.area))?usable.reduce((s,r)=>s+r.area,0):null,usable.map(r=>({id:r.id,type:r.type,area:r.area}))),measure('furnishing','percent',fit?.verified?a('furnishing')?.value:null,{fit:fit??null,profile:a('furnishing')??null}),measure('windowless-habitable','count',hab.length?windowless.length:null,{rooms:hab.map(r=>r.id),windowless:windowless.map(r=>r.id),scope:'exterior window presence only, not daylight simulation'}),measure('ventilation','verified',vent.share,{vent,environmental:quality.environmentalPerformance(rel)}),measure('output-parity','verified',p.value,p.evidence)];
    designs.push({pattern:d.pat??null,geometryId:profile.geometryId,mandatory,originalValidation:'REVIEW_REQUIRED',axes,doc});
   }catch(e){designs.push({error:String(e),axes:[]});}}
