@@ -57,19 +57,25 @@ export function areaBound(req, { netArea, floors = 1 }) {
  * started inside the budget is allowed to finish (synchronous generation cannot be preempted here; the worker can be
  * terminated by the caller), and no new try starts after the budget.
  */
-export async function searchHallRelax({ generate, levels = Array.from({ length: MAX_HALL_LEVEL }, (_, i) => i + 1), budgetMs = 9000 * (Number(globalThis.__mizanBudgetScale) > 0 ? Number(globalThis.__mizanBudgetScale) : 1), attemptBudgetMs = 4000, now = () => Date.now() }) {
-  const t0 = now(), trace = [];
+/**
+ * Wall-clock deadlines are a responsiveness safety net only. Results are defined by WORK UNITS (native generation attempts); a run that
+ * stopped on a deadline is reported as such and is never comparable with one that stopped on work or exhaustion.
+ * globalThis.__mizanNoDeadline = true (tests and labs) removes every deadline so a result cannot depend on machine speed.
+ */
+export const deadlineMs = ms => (globalThis.__mizanNoDeadline ? Infinity : ms);
+export async function searchHallRelax({ generate, levels = Array.from({ length: MAX_HALL_LEVEL }, (_, i) => i + 1), workUnits = levels.length, budgetMs = 9000, attemptBudgetMs = 4000, now = () => Date.now() }) {
+  const t0 = now(), trace = [], deadline = deadlineMs(budgetMs), attemptLimit = deadlineMs(attemptBudgetMs); let units = 0, stop = 'CANDIDATES_EXHAUSTED';
   for (const level of levels) {
-    if (now() - t0 > budgetMs) { trace.push({ level, state: 'NOT_TRIED_BUDGET' }); break; }
-    const s = now();
+    if (units >= workUnits) { trace.push({ level, state: 'NOT_TRIED_WORK_BUDGET' }); stop = 'WORK_BUDGET'; break; }
+    if (now() - t0 > deadline) { trace.push({ level, state: 'NOT_TRIED_DEADLINE' }); stop = 'DEADLINE'; break; }
+    const s = now(); units++;
     let out = null, error = null, detail = null;
     try { out = await generate(level); } catch (e) { error = e.code || 'ERR'; if (e.measured) detail = { ratio: e.measured.ratio, w: e.measured.w, l: e.measured.l, appliedRatio: e.applied?.ratio ?? null }; }
-    const ms = now() - s;
-    if (out) { trace.push({ level, state: 'FOUND', ms, ...(ms > attemptBudgetMs ? { overAttemptBudget: true } : {}) }); return { found: { level, out }, trace, budgetMs, exhausted: false }; }
-    trace.push({ level, state: 'NONE', ms, ...(error ? { code: error } : {}), ...(detail ? { measured: detail } : {}), ...(ms > attemptBudgetMs ? { overAttemptBudget: true } : {}) });
-    // One attempt that overran its own budget ends the search: the next one would only repeat the wait (synchronous work cannot be
-    // preempted here; the caller owns the worker and can terminate it).
-    if (ms > attemptBudgetMs) { const next = levels[levels.indexOf(level) + 1]; if (next !== undefined) trace.push({ level: next, state: 'NOT_TRIED_ATTEMPT_OVERRAN' }); break; }
+    const ms = now() - s, over = ms > attemptLimit;
+    if (out) { trace.push({ level, state: 'FOUND', ms, ...(over ? { overAttemptBudget: true } : {}) }); return { found: { level, out }, trace, budgetMs, workUnits: units, stop: 'FOUND', deterministic: true, exhausted: false }; }
+    trace.push({ level, state: 'NONE', ms, ...(error ? { code: error } : {}), ...(detail ? { measured: detail } : {}), ...(over ? { overAttemptBudget: true } : {}) });
+    // An attempt that overran the safety deadline ends the search (synchronous work cannot be preempted here; the caller owns the worker).
+    if (over) { const next = levels[levels.indexOf(level) + 1]; if (next !== undefined) trace.push({ level: next, state: 'NOT_TRIED_ATTEMPT_OVERRAN' }); stop = 'DEADLINE'; break; }
   }
-  return { found: null, trace, budgetMs, exhausted: trace.every(t => t.state === 'NONE') };
+  return { found: null, trace, budgetMs, workUnits: units, stop, deterministic: stop !== 'DEADLINE', exhausted: stop === 'CANDIDATES_EXHAUSTED' && trace.every(t => t.state === 'NONE') };
 }

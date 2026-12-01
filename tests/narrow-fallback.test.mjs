@@ -1,7 +1,7 @@
 // البديل الاحتياطي بصالة مخفَّفة (بعد نفاد البدائل بالحدود المعتادة فقط): الوسم بأرقامه الفعلية، الترتيب بعد العادية، البوابات، لا تكرار، وصدق النفاد حين لا يجتاز شيء.
 // القياس الموثّق في docs/more-alternatives.md (قسم «البديل الاحتياطي»): يضيف بديلًا واحدًا لأراضي 12.5 م بدورين، ولا يضيف لدور واحد.
 import test from 'node:test';
-globalThis.__mizanBudgetScale=20; // results must not depend on machine load
+globalThis.__mizanNoDeadline=true; // results are defined by native work units, never by machine speed
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildBrief } from '../dist/shara/brief-engine.mjs';

@@ -1,5 +1,5 @@
 import test from 'node:test';
-globalThis.__mizanBudgetScale=20; // results must not depend on machine load
+globalThis.__mizanNoDeadline=true; // results are defined by native work units, never by machine speed
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {approvalSignature,readApprovals,areaBound,searchHallRelax,MAX_HALL_LEVEL} from '../dist/narrow-search.mjs';
@@ -25,8 +25,13 @@ test('an approval is bound to one land and one programme and refuses anything it
 test('the hall search tries the least relaxation first, stops at the first design, and stops starting tries after its budget',async()=>{
  const tried=[];const found=await searchHallRelax({generate:async l=>{tried.push(l);return l===3?{ok:true}:null;}});
  assert.deepEqual(tried,[1,2,3]);assert.equal(found.found.level,3);assert.deepEqual(found.trace.map(t=>t.state),['NONE','NONE','FOUND']);
- let t=0;const slow=await searchHallRelax({budgetMs:100,now:()=>t,generate:async()=>{t+=60;return null;}});
- assert.deepEqual(slow.trace.map(x=>x.state),['NONE','NONE','NOT_TRIED_BUDGET']);assert.equal(slow.found,null);assert.equal(slow.exhausted,false,'a budget stop is not exhaustion');
+ // work units, not clocks: the same candidates give the same result whatever the machine speed
+ let clock=0;const a=await searchHallRelax({workUnits:2,now:()=>clock+=1000,generate:async()=>null}),b=await searchHallRelax({workUnits:2,now:()=>0,generate:async()=>null});
+ assert.deepEqual(a.trace.map(x=>x.state),['NONE','NONE','NOT_TRIED_WORK_BUDGET']);assert.deepEqual(a.trace.map(x=>x.state),b.trace.map(x=>x.state));assert.equal(a.stop,'WORK_BUDGET');assert.equal(a.deterministic,true);assert.equal(a.workUnits,2);assert.equal(a.exhausted,false);
+ // the wall-clock deadline is a separate, non-comparable stop reason (enabled here explicitly)
+ globalThis.__mizanNoDeadline=false;let t=0;let slow;try{slow=await searchHallRelax({budgetMs:100,now:()=>t,generate:async()=>{t+=60;return null;}});}finally{globalThis.__mizanNoDeadline=true;}
+ assert.equal(slow.stop,'DEADLINE');assert.equal(slow.deterministic,false);
+ assert.deepEqual(slow.trace.map(x=>x.state),['NONE','NONE','NOT_TRIED_DEADLINE']);assert.equal(slow.found,null);assert.equal(slow.exhausted,false,'a budget stop is not exhaustion');
  const thrown=await searchHallRelax({generate:async()=>{throw Object.assign(Error('x'),{code:'VILLA_NO_FIT'});}});assert.equal(thrown.exhausted,true);assert.ok(thrown.trace.every(x=>x.code==='VILLA_NO_FIT'));
 });
 test('the area bound is a lower bound at the engine minimum sizes and never claims more than that',()=>{
