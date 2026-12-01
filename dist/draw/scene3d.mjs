@@ -57,6 +57,16 @@ const PAINT_MIX = .5;
 const tintOf = type => { const rgb = hexRgb((ROOM_TYPES[type] || ROOM_TYPES.other).color); return rgb.map(v => 1 - (1 - v) * PAINT_MIX); };
 const sign = v => v < 0 ? -1 : 1;
 
+/** Record, per mesh bucket, which triangles `fn` added so a rendered output can be traced back to its document element.
+ *  The tag is pure metadata: it never changes the generated geometry. A closing null tag bounds the range. */
+function tagGrowth(builder, fn, tag) {
+  const before = new Map([...builder.buckets].map(([k, b]) => [k, b.idx.length]));
+  fn();
+  for (const [key, b] of builder.buckets) {
+    const start = before.get(key) ?? 0;
+    if (b.idx.length > start) { b.tags.push({ at: start / 3, tag: { ...tag, key } }); b.tags.push({ at: b.idx.length / 3, tag: null }); }
+  }
+}
 export function buildBuildingScene(doc, THREE, options = {}) {
   const fin = doc.finish || {}, fac = fin.facade || {};
   // façade variety: when the project states no façade finish, a variant is chosen deterministically from the design fingerprint (sand / warm grey / greige renders, stone tones, entry-door and frame colours, partial stone on the ground floor)
@@ -486,7 +496,7 @@ export function buildBuildingScene(doc, THREE, options = {}) {
     }
 
     // ---- stairs -----------------------------------------------------------------------------------------------------
-    for (const st of L.stairs) emitStair(S, st.layout, E, { glass: 'glass' });
+    for (const st of L.stairs) tagGrowth(S, () => emitStair(S, st.layout, E, { glass: 'glass' }), { kind: 'stair', id: st.stair.id, level: L.id });
     // guard rail around the stairwell hole in the floor above
     const upper = lvData[L.i + 1];
     for (const st of L.stairs) {
@@ -515,7 +525,7 @@ export function buildBuildingScene(doc, THREE, options = {}) {
         const dims = { w: fx.w ?? def.w, d: fx.d ?? def.d, h: fx.h ?? def.h, seed: fx.x * 3.1 + fx.y };
         const grp = mkFix(fx.kind, dims, IV ? roomMats(L.locate({ x: fx.x, y: fx.y })).fx : lib.fixtures, fx.x * 7 + fx.y * 13);
         const m = fixtureMatrix(THREE, fx.x, fx.y, E, fx.rot || 0, fx.kind);
-        F.addObject(grp, keyOf, m);
+        tagGrowth(F, () => F.addObject(grp, keyOf, m), { kind: 'fixture', id: fx.id, level: L.id });
         if (opt.ao && fx.kind !== 'rug' && fx.kind !== 'car' && fx.kind !== 'tree') { // contact shadow
           const ry = Math.PI - (fx.rot || 0), cs = Math.cos(ry), sn = Math.sin(ry);
           const hw = dims.w / 2 * 1.28 + .08, hd = dims.d / 2 * 1.28 + .08;

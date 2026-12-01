@@ -126,7 +126,7 @@ export function planSheet(doc, opts = {}) {
   for (const s of doc.stairs) {
     if (s.level !== levelId) continue;
     const info = stairInfo(s, lvl.height || 3.2);
-    for (const t of [...info.treads, ...info.landings]) stairG.push(poly(t.poly, `fill="#fff" stroke="#000" stroke-width="${LW.thin}"`));
+    for (const t of [...info.treads, ...info.landings]) stairG.push(poly(t.poly, `data-stair-id="${esc(s.id)}" fill="#fff" stroke="#000" stroke-width="${LW.thin}"`));
     const a = { x: X(info.arrow.from.x), y: Y(info.arrow.from.y) }, c = { x: X(info.arrow.to.x), y: Y(info.arrow.to.y) }, ang = Math.atan2(c.y - a.y, c.x - a.x);
     stairG.push(line(a, c, `stroke="#000" stroke-width="${LW.medium}"`), `<circle cx="${n1(a.x)}" cy="${n1(a.y)}" r="${n1(mm(.7))}" fill="#000"/>`,
       `<path d="M${n1(c.x)} ${n1(c.y)} L${n1(c.x - mm(2) * Math.cos(ang - .4))} ${n1(c.y - mm(2) * Math.sin(ang - .4))} L${n1(c.x - mm(2) * Math.cos(ang + .4))} ${n1(c.y - mm(2) * Math.sin(ang + .4))} Z" fill="#000"/>`);
@@ -154,7 +154,7 @@ export function planSheet(doc, opts = {}) {
   if (opts.withFixtures !== false) for (const f of doc.fixtures) {
     if (f.level !== levelId || isOutdoorKind(f.kind)) continue;
     const sym = fixtureSymbol(f), thin = `fill="none" stroke="#000" stroke-width="${LW.thin}"`;
-    if (sym.outline) fixG.push(poly(sym.outline, `fill="#ffffff" fill-opacity=".7" stroke="#000" stroke-width="${LW.thin}"`));
+    if (sym.outline) fixG.push(poly(sym.outline, `data-fixture-id="${esc(f.id)}" fill="#ffffff" fill-opacity=".7" stroke="#000" stroke-width="${LW.thin}"`));
     for (const q of sym.tints || []) fixG.push(poly(q, `fill="${BRONZE}" fill-opacity=".14" stroke="none" class="fx-tint"`));
     for (const r of sym.rects) fixG.push(poly(r, thin));
     for (const [a, c] of sym.lines) fixG.push(line({ x: X(a.x), y: Y(a.y) }, { x: X(c.x), y: Y(c.y) }, thin));

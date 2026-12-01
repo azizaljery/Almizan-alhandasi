@@ -108,3 +108,6 @@ export function compareRoomOutputs(outputs,{tolerance=.004}={}) {
   return {status:errors.length?'FAIL':'MATCHED',scope:'ROOM_HORIZONTAL_BOUNDARIES',rooms:base.size,toleranceM:tolerance,errors,
     wallOpeningParity:'NOT_EVALUATED',verticalParity:'NOT_EVALUATED',engineeringApproval:false};
 }
+
+// Shared extraction helpers for other element classes (see output-elements.mjs).
+export {clean as cleanRing, sameRing, num as toNumber, attrs as parseAttrs, key as pointKey};

@@ -264,7 +264,7 @@ export function planDxf(doc, opts = {}) {
   // الدرج
   for (const s of doc.stairs.filter(x => x.level === lvl.id)) {
     const info = stairInfo(s, lvl.height || 3.2);
-    for (const t of [...info.treads, ...info.landings]) D.poly('A-FLOR-STRS', t.poly, true);
+    for (const t of [...info.treads, ...info.landings]) { D.poly('A-FLOR-STRS', t.poly, true); D.sourceIds(['stair:' + s.id]); }
     const a = info.arrow.from, c = info.arrow.to, u = norm(sub(c, a)), n = perp(u);
     D.line('A-FLOR-STRS', a, c); D.poly('A-FLOR-STRS', [c, add(sub(c, mul(u, .3)), mul(n, .12)), sub(sub(c, mul(u, .3)), mul(n, .12))], true);
     const m = { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 };
@@ -320,7 +320,7 @@ export function planDxf(doc, opts = {}) {
 
 function drawFixture(D, layer, fx) {
   const sym = fixtureSymbol(fx);
-  if (sym.outline) D.poly(layer, sym.outline, true);
+  if (sym.outline) { D.poly(layer, sym.outline, true); D.sourceIds(['fixture:' + fx.id]); }
   for (const r of sym.rects) D.poly(layer, r, true);
   for (const [a, c] of sym.lines) D.line(layer, a, c);
   for (const e of sym.ellipses) D.ellipse(layer, e.c, e.rx, e.ry, e.rot || 0);
