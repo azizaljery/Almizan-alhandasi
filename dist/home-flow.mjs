@@ -10,15 +10,16 @@ import { normalizeDiscovery } from './client-brief.mjs';
 import { runMultiEngineDesign } from './multi-engine.mjs';
 import { requestLocalBrief } from './local-nlp.mjs';
 import { legacyToDoc } from './draw/import-legacy.mjs';
-import { applyCommand } from './draw/doc.mjs';
+import { applyCommand, parseDoc } from './draw/doc.mjs';
 import { generateTwoFloors, MultiFloorError, splitProgram, STAIR_W, STAIR_H } from './multi-floor.mjs';
-import { generateVillaDesigns, generateVillaTwoFloors, countsFromRooms, NARROW, generatorFootprint } from './villa-layout.mjs';
+import { generateVillaDesigns, generateVillaTwoFloors, countsFromRooms, NARROW, generatorFootprint, setHallRelax, HALL_RELAX } from './villa-layout.mjs';
+import { approvalSignature, readApprovals, measureHall, areaBound, searchHallRelax } from './narrow-search.mjs';
 import { extractRequirements } from './requirements.mjs';
 import { verifyRequest } from './rules.mjs';
 import { buildBrief, answerToText, GUIDED_STEPS, SOURCE_AR, FLOOR_AR, ADDABLE } from './shara/brief-engine.mjs';
 import { SPACE } from './shara/lexicon.mjs';
 import { docToLegacy } from './draw/export-legacy.mjs';
-import { climb, fitFacts, programNeed } from './fit-ladder.mjs';
+import { climb, fitFacts, programNeed, fitStatement } from './fit-ladder.mjs';
 import { normalizeGeo } from './geo-land.mjs';
 import { normalizeStreetWidths } from './municipal-rules.mjs';
 
@@ -300,13 +301,33 @@ const PASS_CODES = ['VILLA_EXHAUSTED', 'VILLA_NO_BLEND'];
  * strict: السلوك الدقيق بلا سلّم (للتشخيص والاختبار)؛ engine='legacy' كذلك. fitHint: درجات سلّم سبق نجاحها لهذا الطلب.
  */
 const V3_CHECKED = Symbol('sharaa-v3-generation');
+/**
+ * approvedRelaxations ({hall: level, signature}) is the only way a quality limit is relaxed in the initial design, and only after the
+ * client chose that exact option for this exact land and programme (see narrow-search.mjs). Without it the default path is unchanged.
+ */
 export async function generateInitialDesign(args) {
+  const { approvedRelaxations = null, ...rest } = args;
+  if (approvedRelaxations == null) return generateInitialDesignCore(rest);
+  const approvals = readApprovals(approvedRelaxations, { land: rest.land, counts: rest.counts || countsFromRooms(rest.rooms || []) });
+  if (approvals.proposal && !approvals.hall) return generateInitialDesignCore({ ...rest, approvedProposal: true });
+  if (!approvals.hall) return generateInitialDesignCore(rest);
+  let out; setHallRelax(approvals.hall);
+  try { out = await generateInitialDesignCore(rest); } finally { setHallRelax(0); }
+  let doc = out?.doc; try { if (typeof doc === 'string') doc = parseDoc(doc); } catch { doc = null; }
+  const hallRelax = { ...measureHall(doc || { levels: [] }, approvals.hall), approved: true, source: 'generator' };
+  if (!hallRelax.withinApplied) throw Object.assign(Error('الصالة الناتجة تتجاوز حدّ التخفيف الذي اعتمدته؛ لم يُسلَّم هذا التصميم.'), { code: 'HALL_EXCEEDS_APPLIED_LIMIT', measured: hallRelax.worst, applied: hallRelax.applied });
+  out.fit = { ...(out.fit || { applied: [], trace: [], floors: null }), hallRelax };
+  out.notes = [`صالة أضيق من المعتاد باعتمادك: ${hallRelax.worst ? `${Math.round(hallRelax.worst.w * 10) / 10} × ${Math.round(hallRelax.worst.l * 10) / 10} م (نسبة 1:${Math.round(hallRelax.worst.ratio * 10) / 10})` : 'حدود الصالة مخفَّفة'} مقابل المعتاد (نسبة ≤ 1:${hallRelax.usual.ratio}، عرض صافٍ ≥ ${hallRelax.usual.minNetW} م). لم يُحذف شيء من برنامجك.`, ...(out.notes || [])];
+  for (const alt of out.alternatives || []) alt.fit = out.fit;
+  return out;
+}
+async function generateInitialDesignCore(args) {
   if (args.requirements?.sharaaV3 && !args[V3_CHECKED]) {
     validateV3Generation(args);
     const output = await generateInitialDesign({ ...args, [V3_CHECKED]: true });
     return enforceV3Result(output, args.requirements);
   }
-  const { strict = false, fitHint = null, ...a } = args;
+  const { strict = false, fitHint = null, approvedProposal = false, ...a } = args;
   if (strict || a.engine === 'legacy') return generateExact(a);
   normalizeLand(a.land); // أخطاء الإدخال تُرمى كما هي
   let first = null;
@@ -319,18 +340,36 @@ export async function generateInitialDesign(args) {
     try { return await generateExact({ ...a, rooms: safeRooms(req.counts), counts: req.counts, requirements: req, engine: 'villa', keep: probe ? 1 : undefined }); }
     catch (err) { if (PASS_CODES.includes(err.code)) throw err; last = err; return null; }
   };
-  const got = await climb(req0, a.land, attempt, { hint: fitHint, reasonOf: () => String(last?.message || '').slice(0, 160) });
+  const got = await climb(req0, a.land, attempt, { hint: fitHint, allowAsked: approvedProposal, reasonOf: () => String(last?.message || '').slice(0, 160) });
   if (!got) {
     if (fitHint) return generateInitialDesign({ ...a, strict: false });
+    // Owner rule: always produce a design, then explain. A design that relaxes what the client asked for is produced here only as an
+    // isolated PROPOSAL (never the result); installing it needs the client's approval bound to this land and programme.
+    let proposal = null; const cause = last;
+    if (!approvedProposal) try { proposal = await buildProposal({ req0, a, c0, attempt, reasonOf: () => String(last?.message || '').slice(0, 160), first }); } catch { proposal = null; } finally { last = cause; }
     let f = null; try { f = fitFacts(a.land); } catch { /* بلا حقائق */ }
     const err = Error(`لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح${f ? `؛ المسطح القابل للبناء بعد الارتدادات ${f.W} × ${f.D} م` : ''}. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء.`);
-    err.code = 'FIT_IMPOSSIBLE'; err.cause = last; if(first?.spatial) err.spatial=first.spatial; throw err;
+    err.code = 'FIT_IMPOSSIBLE'; err.cause = last; if(first?.spatial) err.spatial=first.spatial; if (proposal) err.proposal = proposal; throw err;
   }
   const out = got.out, f = (() => { try { return fitFacts(a.land); } catch { return null; } })();
   out.fit = { applied: got.applied, trace: got.trace || [], floors: got.floors, floorsAsked: got.asked, facts: f, need: programNeed(req0), firstError: String(first?.message || '').slice(0, 300) };
+  if (approvedProposal) out.fit.proposalApproved = true;
   if (got.applied.length || got.floors !== got.asked.floors) out.notes = ['لم أجد توزيعًا سليمًا للبرنامج كاملًا على هذه الأرض؛ صمّمت أقرب ما يتسع، والتفاصيل في «بيان ما تغيّر عن طلبك» مع خيارات تقررها أنت.', ...(out.notes || [])];
   for (const alt of out.alternatives || []) alt.fit = out.fit;
   return out;
+}
+/**
+ * Isolated proposal (never installed): the same ladder as before 845abfb9, which may relax what the client asked for. The result carries
+ * the design, exactly what it relaxes (asked or not, with numbers) and the signature the client's approval must match.
+ */
+async function buildProposal({ req0, a, c0, attempt, reasonOf, first }) {
+  const got = await climb(req0, a.land, attempt, { allowAsked: true, budgetMs: 3000, reasonOf });
+  if (!got?.out) return null;
+  const f = (() => { try { return fitFacts(a.land); } catch { return null; } })();
+  const fit = { applied: got.applied, trace: got.trace || [], floors: got.floors, floorsAsked: got.asked, facts: f, need: programNeed(req0), firstError: String(first?.message || '').slice(0, 300) };
+  const relaxedAsked = got.applied.filter(x => x.asked), floorsChanged = got.floors !== got.asked.floors;
+  let statement = null; try { let doc = got.out.doc; if (typeof doc === 'string') doc = parseDoc(doc); const st = fitStatement(doc, req0, { land: a.land, fit }); statement = { items: st.items.map(i => ({ key: i.key, kind: i.kind, asked: i.asked, byLadder: i.byLadder, from: i.from ?? null, to: i.to ?? null, why: i.why })), facts: st.facts, need: st.need, levels: doc.levels.length }; } catch { statement = null; }
+  return { state: 'PROPOSAL_NOT_INSTALLED', statement, signature: approvalSignature(a.land, c0), applied: got.applied.map(x => ({ id: x.id, kind: x.kind, label: x.label, asked: !!x.asked })), relaxedAsked: relaxedAsked.map(x => x.label), floorsChanged, floors: got.floors, floorsAsked: got.asked.floors, fit, design: got.out };
 }
 function safeRooms(counts) { try { return defaultRooms(counts); } catch { return []; } }
 
@@ -458,6 +497,29 @@ export async function diagnoseFit({ land, counts, discovery, requirements = null
   };
   const floor = { bedrooms: 1, majlis: 0, baths: 1, kitchens: 1, halls: 0, dining: 0 };
   const options = [];
+  // Search first for a design that keeps EVERY requirement: the hall limits are a quality limit, not a client request, so they are
+  // explored in isolation (least relaxation first). The result is an option the client must choose; nothing is installed here.
+  try {
+    const baseReq = requirements ? { ...structuredClone(requirements), counts: { ...counts } } : null;
+    facts.areaBound = areaBound(baseReq || { counts, prefs: {}, tweaks: {} }, { netArea: d.net.area, floors });
+    const hallSearch = await searchHallRelax({ generate: async level => {
+      setHallRelax(level);
+      try {
+        const out = await generateInitialDesign({ land, rooms: defaultRooms(counts), discovery, idea, counts, requirements: baseReq, engine, strict: true });
+        const kept = !baseReq || verifyRequest(out.doc, baseReq, { entry: land.entries?.[0] || 's' }).every(item => item.ok !== false);
+        if (!kept) return null;
+        // The owner-approved fallback gate: the hall measured on the emitted plan must stay within the limits actually applied.
+        const m = measureHall(typeof out.doc === 'string' ? parseDoc(out.doc) : out.doc, level);
+        if (!m.withinApplied) throw Object.assign(Error('HALL_EXCEEDS_APPLIED_LIMIT'), { code: 'HALL_EXCEEDS_APPLIED_LIMIT', measured: m.worst, applied: m.applied });
+        return out;
+      } finally { setHallRelax(0); }
+    } });
+    facts.hallSearch = hallSearch.trace;
+    const level = hallSearch.found?.level;
+    const measured = level ? measureHall((() => { const x = hallSearch.found.out.doc; try { return typeof x === 'string' ? parseDoc(x) : x; } catch { return { levels: [] }; } })(), level) : null;
+    options.push(level ? { kind: 'hall', field: 'hall', level, label: `إبقاء كل غرفك مع صالة أضيق من المعتاد (نسبة حتى 1:${HALL_RELAX[level].ratio}، عرض صافٍ ≥ ${HALL_RELAX[level].minNetW} م)`, counts, land, ok: true, requiresApproval: true, hallRelax: measured, signature: approvalSignature(land, counts) }
+      : { kind: 'hall', field: 'hall', label: 'إبقاء كل غرفك مع تخفيف نسبة الصالة (5 مستويات)', counts, land, ok: false, requiresApproval: true, tried: hallSearch.trace.length });
+  } catch { /* the hall search never blocks the other diagnostics */ }
   for (const f of COUNT_FIELDS) {
     if (counts[f.id] <= floor[f.id]) continue;
     const to = { ...counts, [f.id]: counts[f.id] - 1 };

@@ -76,23 +76,59 @@
     "fixture": {
       "status": "MATCHED",
       "kind": "fixture",
-      "elements": 34,
+      "elements": 39,
       "toleranceM": 0.004,
       "renderedLimitsM": {
         "undershoot": 0.004,
         "centre": 0.08,
-        "overshoot": 1
+        "overshoot": 1,
+        "partialCover": 0.03
       },
       "errors": [],
       "renderedOnly": [
+        "L1:f41",
+        "L1:f42"
+      ],
+      "partialIds": [
         "L1:f8",
         "L1:f14",
         "L1:f20",
         "L1:f28",
-        "L1:f37",
-        "L1:f41",
-        "L1:f42"
-      ]
+        "L1:f37"
+      ],
+      "partialNotEvaluated": [
+        "centre",
+        "overshoot",
+        "full footprint"
+      ],
+      "partialMaxShortfallM": 0.019
+    }
+  },
+  "independence": {
+    "status": "INDEPENDENT",
+    "errors": []
+  },
+  "manifest": {
+    "status": "FAIL",
+    "missing": [
+      {
+        "cls": "opening",
+        "output": "CAD",
+        "key": "L1:o22"
+      },
+      {
+        "cls": "opening",
+        "output": "rendered",
+        "key": "L1:o22"
+      }
+    ],
+    "extra": [],
+    "expected": {
+      "room": 19,
+      "wall": 24,
+      "opening": 46,
+      "stair": 0,
+      "fixture": 41
     }
   },
   "notEvaluated": [

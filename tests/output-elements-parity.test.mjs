@@ -7,8 +7,12 @@ import {planDxf} from '../dist/draw/dxf-pro.mjs';
 import {buildBuildingScene} from '../dist/draw/scene3d.mjs';
 import {sampleVilla} from '../dist/draw/samples.mjs';
 import {applyCommand} from '../dist/draw/doc.mjs';
+import {isOutdoorKind} from '../dist/draw/catalog.mjs';
+import {fixtureSymbol} from '../dist/draw/plan-annot.mjs';
 import {stairsFromDxf,stairsFromSvg,stairsFromScene,fixturesFromDxf,fixturesFromSvg,fixturesFromScene,compareRingOutputs,compareFixtureOutputs} from '../dist/draw/output-elements.mjs';
 const fixture=name=>JSON.parse(fs.readFileSync(new URL('./fixtures/'+name,import.meta.url),'utf8'));
+// Fixtures whose plan symbol has no outline (WC: tank only) are declared partial; the rendered mesh must still cover the part.
+const partialSet=doc=>new Set(doc.fixtures.filter(f=>!isOutdoorKind(f.kind)&&fixtureSymbol(f).outline===null).map(f=>(f.level??doc.levels[0].id)+':'+f.id));
 const outputs=(doc,built)=>({
  stairs:{CAD:doc.levels.flatMap(l=>stairsFromDxf(planDxf(doc,{levelId:l.id}).text,l.id)),SVG:doc.levels.flatMap(l=>stairsFromSvg(planSheet(doc,{levelId:l.id}).svg).map(r=>({...r,level:l.id}))),rendered:stairsFromScene(built.group)},
  fixtures:{CAD:doc.levels.flatMap(l=>fixturesFromDxf(planDxf(doc,{levelId:l.id}).text,l.id)),SVG:doc.levels.flatMap(l=>fixturesFromSvg(planSheet(doc,{levelId:l.id}).svg).map(r=>({...r,level:l.id}))),rendered:fixturesFromScene(built.group)}});
@@ -32,15 +36,17 @@ for(const kind of [null,'L','U'])test('stairs: DXF, SVG and rendered treads agre
 for(const file of ['flow-30x20-doc.json','flow-court-doc.json'])test('fixtures: outlines agree in CAD/SVG and the rendered footprint keeps the pose: '+file,()=>{
  const doc=fixture(file),built=buildBuildingScene(doc,THREE,{textures:true,interior:true});
  try{
-  const o=outputs(doc,built).fixtures,result=compareFixtureOutputs(o);
+  const o=outputs(doc,built).fixtures,partial=partialSet(doc),cmp=(x,opt={partial})=>compareFixtureOutputs(x,opt),result=cmp(o);
   assert.equal(result.status,'MATCHED',JSON.stringify(result.errors));assert.ok(result.elements>=30);
-  const bad=structuredClone(o);bad.SVG[0].rings[0][0][1]+=.01;assert.equal(compareFixtureOutputs(bad).status,'FAIL','1 cm outline change in SVG');
-  assert.equal(compareFixtureOutputs({...o,CAD:o.CAD.slice(1)}).status,'FAIL','a fixture missing from CAD');
-  assert.equal(compareFixtureOutputs({...o,rendered:o.rendered.slice(1)}).status,'FAIL','a fixture missing from the rendered scene');
+  assert.ok(partial.size>0&&result.partialIds.length===partial.size,'every WC is evaluated as partial, none silently skipped');
+  assert.equal(compareFixtureOutputs(o).status,'FAIL','without the declaration the partial footprint is not accepted as full');
+  const bad=structuredClone(o);bad.SVG[0].rings[0][0][1]+=.01;assert.equal(cmp(bad).status,'FAIL','1 cm outline change in SVG');
+  assert.equal(cmp({...o,CAD:o.CAD.slice(1)}).status,'FAIL','a fixture missing from CAD');
+  assert.equal(cmp({...o,rendered:o.rendered.slice(1)}).status,'FAIL','a fixture missing from the rendered scene');
   const mesh=part(built,o.CAD[0].level,'fixtures');
-  mesh.position.x+=.3;assert.equal(compareFixtureOutputs({...o,rendered:fixturesFromScene(built.group)}).status,'FAIL','a 30 cm rendered translation');
-  mesh.position.x-=.3;assert.equal(compareFixtureOutputs({...o,rendered:fixturesFromScene(built.group)}).status,'MATCHED','restoring the matrix restores parity');
-  mesh.scale.set(.5,.5,.5);assert.equal(compareFixtureOutputs({...o,rendered:fixturesFromScene(built.group)}).status,'FAIL','a half-size rendered fixture');
+  mesh.position.x+=.3;assert.equal(cmp({...o,rendered:fixturesFromScene(built.group)}).status,'FAIL','a 30 cm rendered translation');
+  mesh.position.x-=.3;assert.equal(cmp({...o,rendered:fixturesFromScene(built.group)}).status,'MATCHED','restoring the matrix restores parity');
+  mesh.scale.set(.5,.5,.5);assert.equal(cmp({...o,rendered:fixturesFromScene(built.group)}).status,'FAIL','a half-size rendered fixture');
  }finally{built.dispose();}
 });
 test('fixture and stair extraction fail closed without frames, ids or tolerance',()=>{

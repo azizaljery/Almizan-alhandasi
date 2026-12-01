@@ -87,15 +87,31 @@ export function roomsFromScene(scene) {
   });return rooms;
 }
 function sameRing(a,b,tolerance){
+  a=clean(a);b=clean(b); // a redundant collinear vertex must not make the same boundary look different
   if(a.length!==b.length)return false;
   for(let start=0;start<b.length;start++)for(const direction of [1,-1])if(a.every((p,i)=>{
     const q=b[(start+direction*i+b.length*2)%b.length];return Math.hypot(p[0]-q[0],p[1]-q[1])<=tolerance;
   }))return true;return false;
 }
+/** A ring that cannot be a boundary: fewer than 3 distinct points, no area, or edges that cross each other (a bow-tie has area ~0 and must not "match"). */
+export function ringIssue(ring) {
+  const p = clean(ring || []);
+  if (!Array.isArray(ring) || p.length < 3 || p.some(q => q.length < 2 || !q.every(Number.isFinite))) return 'DEGENERATE';
+  let a2 = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a2 += p[i][0] * q[1] - q[0] * p[i][1]; }
+  if (Math.abs(a2) / 2 < 1e-6) return 'ZERO_AREA';
+  const side = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) {
+    if (j === i + 1 || (i === 0 && j === p.length - 1)) continue;
+    const a = p[i], b = p[(i + 1) % p.length], c = p[j], d = p[(j + 1) % p.length];
+    if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return 'SELF_INTERSECTING';
+  }
+  return null;
+};
 export function compareRoomOutputs(outputs,{tolerance=.004}={}) {
   if(!Number.isFinite(tolerance)||tolerance<=0||tolerance>.01)throw Error('INVALID_PARITY_TOLERANCE');
   const entries=Object.entries(outputs),reference=entries[0],errors=[];
   if(entries.length<2||!reference?.[1]?.length)return {status:'UNKNOWN',errors:['NO_EXTRACTED_GEOMETRY'],scope:'ROOM_HORIZONTAL_BOUNDARIES'};
+  for(const [name,rows] of entries)for(const room of rows)for(const ring of room.rings||[]){const issue=ringIssue(ring);if(issue)errors.push(name+':INVALID_RING:'+issue+':'+room.level+':'+room.id);}
   const keyed=rows=>{const map=new Map();for(const room of rows){const k=room.level+':'+room.id;if(map.has(k))errors.push('DUPLICATE:'+k);map.set(k,room);}return map;};
   const base=keyed(reference[1]);
   for(const [name,rows] of entries.slice(1)){

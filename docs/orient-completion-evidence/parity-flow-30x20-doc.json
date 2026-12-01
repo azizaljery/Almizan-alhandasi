@@ -1,7 +1,7 @@
 {
   "schema": "orient-output-parity/1",
   "source": "flow-30x20-doc.json",
-  "interior": true,
+  "interior": false,
   "classes": {
     "room": {
       "status": "MATCHED",
@@ -66,21 +66,45 @@
     "fixture": {
       "status": "MATCHED",
       "kind": "fixture",
-      "elements": 34,
+      "elements": 39,
       "toleranceM": 0.004,
       "renderedLimitsM": {
         "undershoot": 0.004,
         "centre": 0.08,
-        "overshoot": 1
+        "overshoot": 1,
+        "partialCover": 0.03
       },
       "errors": [],
-      "renderedOnly": [
+      "renderedOnly": [],
+      "partialIds": [
         "L1:f8",
         "L1:f14",
         "L1:f22",
         "L1:f31",
         "L1:f37"
-      ]
+      ],
+      "partialNotEvaluated": [
+        "centre",
+        "overshoot",
+        "full footprint"
+      ],
+      "partialMaxShortfallM": 0.019
+    }
+  },
+  "independence": {
+    "status": "INDEPENDENT",
+    "errors": []
+  },
+  "manifest": {
+    "status": "MATCHED",
+    "missing": [],
+    "extra": [],
+    "expected": {
+      "room": 16,
+      "wall": 19,
+      "opening": 35,
+      "stair": 0,
+      "fixture": 39
     }
   },
   "notEvaluated": [

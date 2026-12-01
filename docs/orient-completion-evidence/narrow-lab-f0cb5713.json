@@ -1,0 +1,1044 @@
+{
+  "schema": "orient-narrow-lab/1",
+  "policy": "search first for all requirements; diagnose; isolated alternatives; no reduction of a client request without explicit approval",
+  "summary": {
+    "cases": 30,
+    "SATISFIED_DEFAULT": 21,
+    "SATISFIED_WITH_LADDER": 0,
+    "NEEDS_CLIENT_DECISION": 1,
+    "UNRESOLVED": 8,
+    "UNEXPECTED_ERROR": 0,
+    "hallRelaxOffered": 0
+  },
+  "rows": [
+    {
+      "id": "n10x22-f1-b2",
+      "group": "narrow",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 2,
+        "majlis": 1,
+        "baths": 3,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 6.7,
+          "depth": 17.2,
+          "area": 115.24
+        },
+        "required": 156,
+        "share": 1.35,
+        "areaBound": {
+          "status": "NOT_EXCLUDED_BY_AREA",
+          "atDefault": 153,
+          "atMinimum": 110,
+          "available": 115,
+          "floors": 1,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 65,
+            "code": "ERR"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 35,
+            "code": "ERR"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 25,
+            "code": "ERR"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 21,
+            "code": "ERR"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 18,
+            "code": "ERR"
+          }
+        ],
+        "verifiedOptions": [],
+        "triedOptions": 8
+      },
+      "state": "UNRESOLVED",
+      "hallRelaxFound": false,
+      "ms": 644
+    },
+    {
+      "id": "n10x22-f2-b3",
+      "group": "narrow",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 3,
+        "majlis": 1,
+        "baths": 4,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 6.7,
+          "depth": 17.2,
+          "area": 115.24
+        },
+        "required": 182,
+        "share": 0.79,
+        "areaBound": {
+          "status": "NOT_EXCLUDED_BY_AREA",
+          "atDefault": 174,
+          "atMinimum": 125,
+          "available": 230,
+          "floors": 2,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 85,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 83,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 82,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 77,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 70,
+            "code": "MULTI_GROUND_FAILED"
+          }
+        ],
+        "verifiedOptions": [],
+        "triedOptions": 8
+      },
+      "state": "UNRESOLVED",
+      "hallRelaxFound": false,
+      "ms": 3178
+    },
+    {
+      "id": "n12.5x25-f1-b3",
+      "group": "narrow",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 3,
+        "majlis": 1,
+        "baths": 4,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 9.200000000000001,
+          "depth": 20.200000000000003,
+          "area": 185.84000000000006
+        },
+        "required": 182,
+        "share": 0.98,
+        "areaBound": {
+          "status": "NOT_EXCLUDED_BY_AREA",
+          "atDefault": 174,
+          "atMinimum": 125,
+          "available": 186,
+          "floors": 1,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 79,
+            "code": "ERR"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 76,
+            "code": "ERR"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 69,
+            "code": "ERR"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 79,
+            "code": "ERR"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 107,
+            "code": "ERR"
+          }
+        ],
+        "verifiedOptions": [
+          {
+            "kind": "reduce",
+            "field": "bedrooms",
+            "label": "غرف النوم: 3 ← 2",
+            "requiresApproval": false
+          },
+          {
+            "kind": "land",
+            "field": "width",
+            "label": "عرض الأرض: 12.5 ← 16.5 م",
+            "requiresApproval": false
+          },
+          {
+            "kind": "land",
+            "field": "length",
+            "label": "طول الأرض: 25 ← 29 م",
+            "requiresApproval": false
+          }
+        ],
+        "triedOptions": 8
+      },
+      "state": "NEEDS_CLIENT_DECISION",
+      "hallRelaxFound": false,
+      "ms": 6527
+    },
+    {
+      "id": "n12.5x25-f2-b4m",
+      "group": "narrow",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 4,
+        "majlis": 1,
+        "baths": 6,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 9.200000000000001,
+          "depth": 20.200000000000003,
+          "area": 185.84000000000006
+        },
+        "required": 214,
+        "share": 0.58,
+        "areaBound": {
+          "status": "NOT_EXCLUDED_BY_AREA",
+          "atDefault": 209,
+          "atMinimum": 153,
+          "available": 372,
+          "floors": 2,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 129,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 122,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 112,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 113,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 173,
+            "code": "HALL_EXCEEDS_APPLIED_LIMIT",
+            "measured": {
+              "ratio": 5.12,
+              "w": 3.62,
+              "l": 18.5,
+              "appliedRatio": 5
+            }
+          }
+        ],
+        "verifiedOptions": [],
+        "triedOptions": 8
+      },
+      "state": "UNRESOLVED",
+      "hallRelaxFound": false,
+      "ms": 10406
+    },
+    {
+      "id": "n12.5x25-f2-b3w",
+      "group": "narrow",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 3,
+        "majlis": 2,
+        "baths": 5,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 697
+    },
+    {
+      "id": "n12.5x30-f1-b3",
+      "group": "narrow",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 3,
+        "majlis": 1,
+        "baths": 4,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": null,
+      "ms": 234
+    },
+    {
+      "id": "n12.5x30-f2-b4m",
+      "group": "narrow",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 4,
+        "majlis": 1,
+        "baths": 6,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 25.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 9.200000000000001,
+          "depth": 25.200000000000003,
+          "area": 231.84000000000006
+        },
+        "required": 214,
+        "share": 0.46,
+        "areaBound": {
+          "status": "NOT_EXCLUDED_BY_AREA",
+          "atDefault": 209,
+          "atMinimum": 153,
+          "available": 464,
+          "floors": 2,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 900,
+            "code": "MULTI_NO_ALIGNED_PAIR"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 844,
+            "code": "MULTI_NO_ALIGNED_PAIR"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 801,
+            "code": "MULTI_NO_ALIGNED_PAIR"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 880,
+            "code": "MULTI_NO_ALIGNED_PAIR"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 196,
+            "code": "HALL_EXCEEDS_APPLIED_LIMIT",
+            "measured": {
+              "ratio": 5.12,
+              "w": 3.62,
+              "l": 18.5,
+              "appliedRatio": 5
+            }
+          }
+        ],
+        "verifiedOptions": [],
+        "triedOptions": 8
+      },
+      "state": "UNRESOLVED",
+      "hallRelaxFound": false,
+      "ms": 20856
+    },
+    {
+      "id": "n12.5x30-f2-b5p",
+      "group": "narrow",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 5,
+        "majlis": 1,
+        "baths": 6,
+        "kitchens": 2,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 168
+    },
+    {
+      "id": "r15x25-f1-b3",
+      "group": "normal",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 3,
+        "majlis": 1,
+        "baths": 4,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": null,
+      "ms": 1305
+    },
+    {
+      "id": "r15x25-f2-b4w",
+      "group": "normal",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 4,
+        "majlis": 2,
+        "baths": 6,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 905
+    },
+    {
+      "id": "r15x25-f2-b5md",
+      "group": "normal",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 5,
+        "majlis": 1,
+        "baths": 7,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 364
+    },
+    {
+      "id": "r20x20-f1-b3",
+      "group": "normal",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 3,
+        "majlis": 1,
+        "baths": 4,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": null,
+      "ms": 1557
+    },
+    {
+      "id": "r20x20-f2-b4m",
+      "group": "normal",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 4,
+        "majlis": 1,
+        "baths": 6,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 1428
+    },
+    {
+      "id": "r20x30-f1-b4m",
+      "group": "normal",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 4,
+        "majlis": 1,
+        "baths": 6,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": null,
+      "ms": 4383
+    },
+    {
+      "id": "r20x30-f2-b5mp",
+      "group": "normal",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 5,
+        "majlis": 1,
+        "baths": 7,
+        "kitchens": 2,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 3890
+    },
+    {
+      "id": "r20x30-f2-b6j",
+      "group": "normal",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 6,
+        "majlis": 2,
+        "baths": 9,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 5118
+    },
+    {
+      "id": "r25x30-f1-b4w",
+      "group": "normal",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 4,
+        "majlis": 2,
+        "baths": 6,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": null,
+      "ms": 5675
+    },
+    {
+      "id": "r25x30-f2-b5m",
+      "group": "normal",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 5,
+        "majlis": 1,
+        "baths": 7,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 3110
+    },
+    {
+      "id": "r25x30-f2-b6mp",
+      "group": "normal",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 6,
+        "majlis": 1,
+        "baths": 8,
+        "kitchens": 2,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 3706
+    },
+    {
+      "id": "l30x30-f1-b5",
+      "group": "large",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 5,
+        "majlis": 2,
+        "baths": 7,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": null,
+      "ms": 5566
+    },
+    {
+      "id": "l30x30-f2-b6mdp",
+      "group": "large",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 6,
+        "majlis": 2,
+        "baths": 9,
+        "kitchens": 2,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 6809
+    },
+    {
+      "id": "c20x25-f1-b3",
+      "group": "corner",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 3,
+        "majlis": 1,
+        "baths": 4,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": null,
+      "ms": 1445
+    },
+    {
+      "id": "c20x25-f2-b4we",
+      "group": "corner",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 4,
+        "majlis": 2,
+        "baths": 6,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 2020
+    },
+    {
+      "id": "c25x25-f2-b5m",
+      "group": "corner",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 5,
+        "majlis": 1,
+        "baths": 7,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 2768
+    },
+    {
+      "id": "s22x24-f1-b3",
+      "group": "semisq",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 3,
+        "majlis": 1,
+        "baths": 4,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": null,
+      "ms": 1403
+    },
+    {
+      "id": "s22x24-f2-b4mp",
+      "group": "semisq",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 4,
+        "majlis": 1,
+        "baths": 6,
+        "kitchens": 2,
+        "halls": 1,
+        "dining": 1
+      },
+      "state": "SATISFIED_DEFAULT",
+      "reductions": [],
+      "floorsDelivered": 2,
+      "ms": 1949
+    },
+    {
+      "id": "x12.5x25-f1-b6j",
+      "group": "conflict",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 6,
+        "majlis": 2,
+        "baths": 8,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 9.200000000000001,
+          "depth": 20.200000000000003,
+          "area": 185.84000000000006
+        },
+        "required": 298,
+        "share": 1.6,
+        "areaBound": {
+          "status": "EXCEEDS_AT_ENGINE_MINIMUM",
+          "atDefault": 268,
+          "atMinimum": 193,
+          "available": 186,
+          "floors": 1,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 89,
+            "code": "ERR"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 27,
+            "code": "ERR"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 26,
+            "code": "ERR"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 25,
+            "code": "ERR"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 28,
+            "code": "ERR"
+          }
+        ],
+        "verifiedOptions": [],
+        "triedOptions": 8
+      },
+      "state": "UNRESOLVED",
+      "hallRelaxFound": false,
+      "ms": 831
+    },
+    {
+      "id": "x10x22-f1-b5mj",
+      "group": "conflict",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 5,
+        "majlis": 2,
+        "baths": 8,
+        "kitchens": 1,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 6.7,
+          "depth": 17.2,
+          "area": 115.24
+        },
+        "required": 278,
+        "share": 2.41,
+        "areaBound": {
+          "status": "EXCEEDS_AT_ENGINE_MINIMUM",
+          "atDefault": 259,
+          "atMinimum": 191,
+          "available": 115,
+          "floors": 1,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 23,
+            "code": "ERR"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 24,
+            "code": "ERR"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 22,
+            "code": "ERR"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 24,
+            "code": "ERR"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 22,
+            "code": "ERR"
+          }
+        ],
+        "verifiedOptions": [],
+        "triedOptions": 8
+      },
+      "state": "UNRESOLVED",
+      "hallRelaxFound": false,
+      "ms": 452
+    },
+    {
+      "id": "x12.5x25-f2-b6mdj",
+      "group": "conflict",
+      "floors": 2,
+      "counts": {
+        "bedrooms": 6,
+        "majlis": 2,
+        "baths": 9,
+        "kitchens": 2,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 9.200000000000001,
+          "depth": 20.200000000000003,
+          "area": 185.84000000000006
+        },
+        "required": 322,
+        "share": 0.87,
+        "areaBound": {
+          "status": "NOT_EXCLUDED_BY_AREA",
+          "atDefault": 298,
+          "atMinimum": 221,
+          "available": 372,
+          "floors": 2,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 195,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 169,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 169,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 168,
+            "code": "MULTI_GROUND_FAILED"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 167,
+            "code": "MULTI_GROUND_FAILED"
+          }
+        ],
+        "verifiedOptions": [],
+        "triedOptions": 9
+      },
+      "state": "UNRESOLVED",
+      "hallRelaxFound": false,
+      "ms": 8086
+    },
+    {
+      "id": "x15x25-f1-b6jmp",
+      "group": "conflict",
+      "floors": 1,
+      "counts": {
+        "bedrooms": 6,
+        "majlis": 2,
+        "baths": 9,
+        "kitchens": 2,
+        "halls": 1,
+        "dining": 1
+      },
+      "error": {
+        "code": "FIT_IMPOSSIBLE",
+        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 11.7 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت ا"
+      },
+      "diagnosis": {
+        "net": {
+          "width": 11.700000000000001,
+          "depth": 20.200000000000003,
+          "area": 236.34000000000006
+        },
+        "required": 322,
+        "share": 1.36,
+        "areaBound": {
+          "status": "NOT_EXCLUDED_BY_AREA",
+          "atDefault": 289,
+          "atMinimum": 212,
+          "available": 236,
+          "floors": 1,
+          "note": "قبل الجدران والممرات؛ حدّ أدنى بمقاسات المحرك لا حدّ نظامي."
+        },
+        "hallSearch": [
+          {
+            "level": 1,
+            "state": "NONE",
+            "ms": 138,
+            "code": "ERR"
+          },
+          {
+            "level": 2,
+            "state": "NONE",
+            "ms": 120,
+            "code": "ERR"
+          },
+          {
+            "level": 3,
+            "state": "NONE",
+            "ms": 96,
+            "code": "ERR"
+          },
+          {
+            "level": 4,
+            "state": "NONE",
+            "ms": 89,
+            "code": "ERR"
+          },
+          {
+            "level": 5,
+            "state": "NONE",
+            "ms": 103,
+            "code": "ERR"
+          }
+        ],
+        "verifiedOptions": [],
+        "triedOptions": 9
+      },
+      "state": "UNRESOLVED",
+      "hallRelaxFound": false,
+      "ms": 6550
+    }
+  ],
+  "note": "UNRESOLVED means the search found nothing; it is not a proof that no design exists. Hall relaxation is capped at the owner-set 1:5 and gated by the measured plan.",
+  "capturedAt": "2026-12-01T02:31:10.337Z"
+}

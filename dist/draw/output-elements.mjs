@@ -3,7 +3,9 @@
 // itself (DXF entities, SVG polygons, rendered triangles after the real world matrix), never from the
 // source document. Every class declares its own tolerance and its own scope; unmeasured classes stay
 // NOT_EVALUATED in the caller's summary.
-import {cleanRing, sameRing, toNumber as num, parseAttrs, pointKey} from './output-parity.mjs';
+import {cleanRing, sameRing, toNumber as num, parseAttrs, pointKey, ringIssue} from './output-parity.mjs';
+import {analyzeDoc} from './digest.mjs';
+import {isOutdoorKind} from './catalog.mjs';
 
 export const ELEMENT_TOLERANCE_M = Object.freeze({
   stair: .004,      // tread/landing rectangles are emitted from one layout: same export tolerance as rooms
@@ -24,7 +26,9 @@ export const WALL_LIMITS_M = Object.freeze({plan: .004, renderedCrossAxis: .004,
  *  symmetrically, never less. Cross-wall position and thickness are not evaluated for openings: the host wall
  *  comparison covers them. */
 export const OPENING_LIMITS_M = Object.freeze({plan: .004, renderedUndershoot: .004, renderedCentre: .01, renderedOvershoot: .12, renderedBelow: .05, renderedAbove: .12});
-export const RENDERED_FIXTURE_LIMITS_M = Object.freeze({undershoot: .004, centre: .08, overshoot: 1});
+// partialCover: the rendered WC mesh is a generic model whose footprint sits up to 1.9 cm short of the plan's tank rectangle on two
+// orientations (measured on flow-30x20-doc); 3 cm is that measurement plus margin, not a design tolerance.
+export const RENDERED_FIXTURE_LIMITS_M = Object.freeze({undershoot: .004, centre: .08, overshoot: 1, partialCover: .03});
 
 /** Parse every LWPOLYLINE of a DXF text with its layer, closed flag and Mizan source ids (XDATA 1000). */
 export function dxfPolylines(text) {
@@ -176,6 +180,7 @@ export function compareRingOutputs(outputs, {kind, tolerance = ELEMENT_TOLERANCE
   if (!kind || !Number.isFinite(tolerance) || tolerance <= 0 || tolerance > .01) throw Error('INVALID_PARITY_TOLERANCE');
   const entries = Object.entries(outputs), errors = [];
   if (entries.length < 2 || !entries[0][1].length) return {status: 'UNKNOWN', kind, errors: ['NO_EXTRACTED_GEOMETRY']};
+  for (const [name, rows] of entries) for (const item of rows) for (const ring of item.rings || []) { const issue = ringIssue(ring); if (issue) errors.push(name + ':INVALID_RING:' + issue + ':' + item.id); }
   const base = keyed(entries[0][1], errors);
   for (const [name, rows] of entries.slice(1)) {
     const actual = keyed(rows, errors);
@@ -190,10 +195,13 @@ const centreOf = ring => [ring.reduce((a, p) => a + p[0], 0) / ring.length, ring
 /** Fixtures: CAD and SVG outlines must agree exactly; the rendered footprint must cover the outline, stay
  *  centred on it and not overshoot beyond the measured class limit. Rendered-only ids are reported, not failed
  *  (outdoor and site pieces are legitimately absent from plan sheets). */
-export function compareFixtureOutputs({CAD, SVG, rendered}, {tolerance = ELEMENT_TOLERANCE_M.fixture, limits = RENDERED_FIXTURE_LIMITS_M} = {}) {
+/** `partial` (Set of 'level:id') names fixtures whose plan symbol has no outline (a WC): CAD and SVG agree on the tagged part, and the
+ *  rendered footprint must only COVER that part; centring and overshoot are not evaluated for them and are listed in the result. */
+export function compareFixtureOutputs({CAD, SVG, rendered}, {tolerance = ELEMENT_TOLERANCE_M.fixture, limits = RENDERED_FIXTURE_LIMITS_M, partial = new Set()} = {}) {
   if (!Array.isArray(CAD) || !Array.isArray(SVG) || !Array.isArray(rendered) || !CAD.length) return {status: 'UNKNOWN', kind: 'fixture', errors: ['NO_EXTRACTED_GEOMETRY']};
   const planCheck = compareRingOutputs({CAD, SVG}, {kind: 'fixture', tolerance}), errors = [...planCheck.errors];
   const found = keyed(rendered, errors);
+  let partialShortfall = 0;
   for (const item of CAD) {
     const k = item.level + ':' + item.id, r = found.get(k);
     if (!r) { errors.push('rendered:MISSING:' + k); continue; }
@@ -203,13 +211,19 @@ export function compareFixtureOutputs({CAD, SVG, rendered}, {tolerance = ELEMENT
     if (!r.points?.length) { errors.push('rendered:EMPTY:' + k); continue; }
     const a = r.points.map(p => (p[0] - c[0]) * u[0] + (p[1] - c[1]) * u[1]), b = r.points.map(p => (p[0] - c[0]) * v[0] + (p[1] - c[1]) * v[1]);
     const w = Math.max(...a) - Math.min(...a), d = Math.max(...b) - Math.min(...b), shift = Math.hypot((Math.max(...a) + Math.min(...a)) / 2, (Math.max(...b) + Math.min(...b)) / 2);
+    if (partial.has(k)) {
+      const shortfall = Math.max(0, Math.min(...a) + width / 2, width / 2 - Math.max(...a), Math.min(...b) + depth / 2, depth / 2 - Math.max(...b));
+      partialShortfall = Math.max(partialShortfall, shortfall);
+      if (shortfall > limits.partialCover) errors.push('rendered:DOES_NOT_COVER_PART:' + k);
+      continue;
+    }
     if (w < width - limits.undershoot || d < depth - limits.undershoot) errors.push('rendered:UNDERSHOOT:' + k);
     if (shift > limits.centre) errors.push('rendered:CENTRE:' + k);
     if (w > width + limits.overshoot || d > depth + limits.overshoot) errors.push('rendered:OVERSHOOT:' + k);
   }
   const ids = new Set(CAD.map(x => x.level + ':' + x.id));
   return {status: errors.length ? 'FAIL' : 'MATCHED', kind: 'fixture', elements: ids.size, toleranceM: tolerance, renderedLimitsM: limits, errors,
-    renderedOnly: [...found.keys()].filter(k => !ids.has(k))};
+    renderedOnly: [...found.keys()].filter(k => !ids.has(k)), partialIds: [...partial].filter(k => ids.has(k)), partialNotEvaluated: partial.size ? ['centre', 'overshoot', 'full footprint'] : [], partialMaxShortfallM: Math.round(partialShortfall * 1000) / 1000};
 }
 
 // ---------------------------------------------------------------- walls
@@ -383,4 +397,55 @@ export function checkOpeningHeights(rendered, expected, {limits = OPENING_LIMITS
     if (o.renderedElevation.max < e.top - limits.renderedUndershoot || o.renderedElevation.max > e.top + limits.renderedAbove) errors.push('HEAD:' + o.level + ':' + o.id);
   }
   return {status: errors.length ? 'FAIL' : 'MATCHED', kind: 'opening-height', openings: rendered.length, errors, notEvaluated};
+}
+
+/** Source manifest: the ids that MUST appear in every output, read from the document itself, never from the caller's expectation. */
+export function sourceManifest(doc) {
+  const levels = new Set((doc?.levels || []).map(l => l.id));
+  const ids = list => new Set((list || []).filter(x => x && x.id != null).map(x => (x.level ?? [...levels][0]) + ':' + x.id));
+  // Rooms are derived by the document analysis (the same one every output is built from), not stored in the document.
+  const analysis = analyzeDoc(doc), rooms = new Set();
+  for (const l of doc?.levels || []) for (const r of analysis.levelById.get(l.id)?.rooms || []) if (r.net && r.net.length >= 3) rooms.add(l.id + ':' + r.id);
+  return {room: rooms, wall: ids(doc?.walls), opening: ids(doc?.openings), stair: ids(doc?.stairs), fixture: ids(doc?.fixtures)};
+}
+/** Documented, justified absences only: outdoor pieces belong to the site plan, not the floor plan or its sheet. */
+export const outdoorFixtureAllowance = doc => {
+  const outdoor = new Set((doc?.fixtures || []).filter(f => isOutdoorKind(f.kind)).map(f => (f.level ?? doc.levels[0].id) + ':' + f.id));
+  return (cls, output, key) => cls === 'fixture' && (output === 'CAD' || output === 'SVG') && outdoor.has(key);
+};
+/**
+ * Completeness against the source manifest, independent of what the outputs agree on: an element absent from all three outputs
+ * is invisible to cross-output comparison, so it is checked here. `allowed(cls, output, key)` lists documented, justified
+ * absences (for example outdoor pieces that a plan sheet legitimately omits); everything else is reported.
+ */
+export function checkManifestCompleteness(manifest, extracted, {allowed = () => false} = {}) {
+  const missing = [], extra = [];
+  for (const [cls, expected] of Object.entries(manifest)) {
+    if (!extracted[cls]) { missing.push({cls, output: '*', key: '*', reason: 'CLASS_NOT_EXTRACTED'}); continue; }
+    for (const [output, rows] of Object.entries(extracted[cls])) {
+      const got = new Set(rows.map(r => r.level + ':' + r.id));
+      for (const key of expected) if (!got.has(key) && !allowed(cls, output, key)) missing.push({cls, output, key});
+      for (const key of got) if (!expected.has(key)) extra.push({cls, output, key});
+    }
+  }
+  return {status: missing.length || extra.length ? 'FAIL' : 'MATCHED', missing, extra, expected: Object.fromEntries(Object.entries(manifest).map(([k, v]) => [k, v.size]))};
+}
+
+/**
+ * Independence is checked on the evidence, never accepted as a flag: every output must come from a different emitted artifact of the
+ * format it claims (DXF text has entity sections, SVG text is an <svg> document, the scene is a THREE group), and no two outputs
+ * may share the same bytes. `sources`: {CAD:{kind:'dxf',text}, SVG:{kind:'svg',text}, rendered:{kind:'scene',object}}.
+ */
+export function checkSourceIndependence(sources, hash) {
+  const errors = [], seen = new Map(), expected = {CAD: 'dxf', SVG: 'svg', rendered: 'scene'};
+  for (const [name, kind] of Object.entries(expected)) {
+    const s = sources?.[name];
+    if (!s) { errors.push(name + ':SOURCE_MISSING'); continue; }
+    if (s.kind !== kind) errors.push(`${name}:WRONG_KIND:${s.kind}`);
+    if (kind === 'dxf' && !(typeof s.text === 'string' && /\bSECTION\b/.test(s.text) && /\bENTITIES\b/.test(s.text))) errors.push(name + ':NOT_DXF_CONTENT');
+    if (kind === 'svg' && !(typeof s.text === 'string' && /^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(s.text))) errors.push(name + ':NOT_SVG_CONTENT');
+    if (kind === 'scene' && !(s.object && typeof s.object.traverse === 'function')) errors.push(name + ':NOT_A_SCENE');
+    if (typeof s.text === 'string') { const h = hash(s.text); if (seen.has(h)) errors.push(`${name}:IDENTICAL_TO:${seen.get(h)}`); else seen.set(h, name); }
+  }
+  return {status: errors.length ? 'FAIL' : 'INDEPENDENT', errors};
 }

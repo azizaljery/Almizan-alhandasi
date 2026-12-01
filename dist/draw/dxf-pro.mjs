@@ -321,7 +321,8 @@ export function planDxf(doc, opts = {}) {
 function drawFixture(D, layer, fx) {
   const sym = fixtureSymbol(fx);
   if (sym.outline) { D.poly(layer, sym.outline, true); D.sourceIds(['fixture:' + fx.id]); }
-  for (const r of sym.rects) D.poly(layer, r, true);
+  // Symbols drawn without an outline (a WC) are identified by their first rectangle so the element is still traceable to its source id.
+  sym.rects.forEach((r, i) => { D.poly(layer, r, true); if (!sym.outline && i === 0) D.sourceIds(['fixture:' + fx.id]); });
   for (const [a, c] of sym.lines) D.line(layer, a, c);
   for (const e of sym.ellipses) D.ellipse(layer, e.c, e.rx, e.ry, e.rot || 0);
 }

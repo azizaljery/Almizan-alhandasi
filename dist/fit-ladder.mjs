@@ -129,17 +129,19 @@ export function floorsAsked(land, req) {
  * attempt(req, { floors, probe }) → نتيجة التوليد أو null (لم يجد). يعيد { out, applied, floors, auto } أو null إن لم ينجح شيء.
  * hint: درجات مجرّبة سابقًا لهذا الطلب نفسه (تُجرَّب مباشرة بلا مشي ولا ردّ).
  */
-export async function climb(req0, land, attempt, { hint = null, budgetMs = 4500, now = () => Date.now(), reasonOf = null } = {}) {
-  // Confirmed client requests and explicit dimensions cannot be relaxed by
-  // the automatic fit search. The client may revise the brief explicitly.
-  const fa = floorsAsked(land, req0), steps0 = ladderSteps(req0).filter(step => !step.asked), trace = [];
+export async function climb(req0, land, attempt, { hint = null, budgetMs = 4500, now = () => Date.now(), reasonOf = null, allowAsked = false } = {}) {
+  // Confirmed client requests and explicit dimensions are never relaxed by the automatic fit search. The only exception is
+  // allowAsked, used (a) to build an ISOLATED proposal that is never installed as the result, and (b) after the client approved
+  // that exact proposal for that exact land and programme (see home-flow generateInitialDesign / narrow-search readApprovals).
+  const keepStep = step => allowAsked || !step.asked;
+  const fa = floorsAsked(land, req0), steps0 = ladderSteps(req0).filter(keepStep), trace = [];
   // سجل المحاولات: كل محاولة تجربة فعلية على المولّد (ما طُبّق، والنتيجة، وسبب الرفض إن أعطاه المولّد)
   const tryIt = async (ids, floors, probe, label) => { const out = await attempt(applySteps(req0, ids, { floors }), { floors, probe }); if (!probe || !out) trace.push({ n: trace.length + 1, kind: label, floors, steps: ids.map(i => steps0.find(s => s.id === i)?.label || i), stepIds: [...ids], ok: !!out, reason: out ? '' : (reasonOf?.() || '') }); return out; };
   const allowedIds = new Set(steps0.map(step => step.id));
-  const safeHint = Array.isArray(hint?.ids) && hint.ids.every(id => allowedIds.has(id)) && (!fa.specified || hint.floors === fa.floors);
+  const safeHint = Array.isArray(hint?.ids) && hint.ids.every(id => allowedIds.has(id)) && (allowAsked || !fa.specified || hint.floors === fa.floors);
   if (safeHint) { const out = await attempt(applySteps(req0, hint.ids, { floors: hint.floors }), { floors: hint.floors, probe: false }); if (out) return { out, applied: steps0.filter(s => hint.ids.includes(s.id)).map(s => ({ ...s, tried: false })), floors: hint.floors, asked: fa }; }
   // الفروع: الأدوار كما طُلبت أولًا؛ بلا تحديد يُجرَّب الدوران قبل أي تخفيف؛ مخالفة عدد أدوار محدد آخر الحلول (وتُعلن)
-  const branches = fa.specified ? [fa.floors] : [2, 1];
+  const branches = fa.specified ? (allowAsked ? [fa.floors, fa.floors === 2 ? 1 : 2] : [fa.floors]) : [2, 1];
   const walk = async steps => {
   for (const floors of branches) {
     const ids = []; let out = floors !== fa.floors ? await tryIt(ids, floors, false, 'floors') : null;
@@ -165,7 +167,7 @@ export async function climb(req0, land, attempt, { hint = null, budgetMs = 4500,
   const coreLoss = r => r ? r.applied.filter(x => x.tier === 'core' && x.kind === 'drop').length : 99;
   const A = await walk(steps0);
   if (A && coreLoss(A) > 0) {
-    const B = await walk(ladderSteps(req0, { shrinkFirst: false }).filter(step => !step.asked));
+    const B = await walk(ladderSteps(req0, { shrinkFirst: false }).filter(keepStep));
     if (B && (coreLoss(B) < coreLoss(A) || (coreLoss(B) === coreLoss(A) && B.applied.length < A.applied.length))) return B;
   }
   return A;
@@ -192,6 +194,13 @@ export function fitStatement(doc, req = {}, { land = null, fit = null } = {}) {
   };
   const acts = key => (keep.has(key) ? [] : [{ id: 'keep:' + key, label: `أعِد ${KEY_LABEL[key] ? '«' + KEY_LABEL[key] + '»' : 'هذا'} وخفّف غيره` }]);
   const push = (key, kind, o) => items.push({ id: 'F-' + key, key, kind, asked: isAsked(req, key), byLadder: !!stepOf(key), why: whyOf(key, o.fallback), actions: stepOf(key) ? acts(key) : [], ...o });
+  // Approved relaxation of the hall limits (quality limit, chosen by the client for this programme): reported with measured numbers.
+  if (fit?.hallRelax?.approved) {
+    const h = fit.hallRelax, w = h.worst;
+    items.push({ id: 'F-hall-relax', key: 'hall-relax', kind: 'relax', byLadder: false, asked: false, approved: true, what: 'نسبة الصالة', from: '1:' + h.usual.ratio, to: w ? '1:' + r1(w.ratio) : '1:' + (h.applied?.ratio ?? ''), unit: '',
+      text: w ? `الصالة ${r1(w.w)} × ${r1(w.l)} م بنسبة 1:${r1(w.ratio)} بدل المعتاد (نسبة ≤ 1:${h.usual.ratio}، عرض صافٍ ≥ ${h.usual.minNetW} م)` : 'حدود الصالة مخفَّفة باعتمادك',
+      why: 'اعتمدتَ تخفيف حدود الصالة وحدها لتبقى كل غرفك كما طلبتها؛ لم يُحذف ولم يُصغَّر أي فراغ من برنامجك.', actions: [] });
+  }
   // الأدوار
   const fa = floorsAsked(land, req);
   if (nLv !== fa.floors) {

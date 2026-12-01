@@ -156,7 +156,7 @@ export function planSheet(doc, opts = {}) {
     const sym = fixtureSymbol(f), thin = `fill="none" stroke="#000" stroke-width="${LW.thin}"`;
     if (sym.outline) fixG.push(poly(sym.outline, `data-fixture-id="${esc(f.id)}" fill="#ffffff" fill-opacity=".7" stroke="#000" stroke-width="${LW.thin}"`));
     for (const q of sym.tints || []) fixG.push(poly(q, `fill="${BRONZE}" fill-opacity=".14" stroke="none" class="fx-tint"`));
-    for (const r of sym.rects) fixG.push(poly(r, thin));
+    sym.rects.forEach((r, i) => fixG.push(poly(r, !sym.outline && i === 0 ? `data-fixture-id="${esc(f.id)}" ${thin}` : thin)));
     for (const [a, c] of sym.lines) fixG.push(line({ x: X(a.x), y: Y(a.y) }, { x: X(c.x), y: Y(c.y) }, thin));
     for (const e of sym.ellipses) fixG.push(`<ellipse cx="${n1(X(e.c.x))}" cy="${n1(Y(e.c.y))}" rx="${n1(e.rx * k)}" ry="${n1(e.ry * k)}" transform="rotate(${n1(-e.rot * 180 / Math.PI)} ${n1(X(e.c.x))} ${n1(Y(e.c.y))})" ${thin}/>`);
     if (!sym.soft) fixBoxes.push({ x: f.x, y: f.y, w: Math.max(f.w, f.d), h: Math.max(f.w, f.d), soft: true });

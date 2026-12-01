@@ -23,7 +23,9 @@ export const OPS = {
 };
 /** النتيجة بيانات صِرفة كما تُحفظ في التخزين (JSON)، فتطابق ما تقرؤه الصفحات بعد الحفظ حرفيًا. */
 export const plain = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
-export const errorData = e => ({ message: e?.message || String(e), code: e?.code || null, unclear: e?.unclear || null, v3Findings: e?.v3Findings || null, spatial: e?.spatial || null, name: e?.name || 'Error' });
+/** The proposal crosses to the page without the heavy design object: what it relaxes, with numbers, and the signature to approve. */
+const proposalData = p => (p ? { state: p.state, signature: p.signature, applied: p.applied, relaxedAsked: p.relaxedAsked, floorsChanged: p.floorsChanged, floors: p.floors, floorsAsked: p.floorsAsked, statement: p.statement } : null);
+export const errorData = e => ({ message: e?.message || String(e), code: e?.code || null, unclear: e?.unclear || null, v3Findings: e?.v3Findings || null, spatial: e?.spatial || null, proposal: proposalData(e?.proposal), name: e?.name || 'Error' });
 
 if (typeof self !== 'undefined' && typeof self.postMessage === 'function' && typeof document === 'undefined') {
   self.addEventListener('message', async ev => {

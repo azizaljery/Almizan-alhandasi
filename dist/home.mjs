@@ -11,6 +11,7 @@ import { loadThreeRuntime } from './three-runtime.mjs';
 import { createArchitecturalScene } from './cinematic-entry.mjs';
 import { saveSession, loadSession, carryOver, sameLand } from './design-session.mjs';
 import { normalizeLand, interpretFree, friendlyBuildError, landPreviewSvg, SIDE_LABELS } from './home-flow.mjs';
+import { approvalSignature } from './narrow-search.mjs';
 import { generateInWorker, diagnoseInWorker, warm as warmGenerator, ticking } from './design-client.mjs';
 import { createDesignSeed } from './delivery-ui.mjs';
 import { HOME_KEY } from './journey-nav.mjs';
@@ -512,7 +513,10 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const m1 = v => (Number.isFinite(v) ? (Math.round(v * 100) / 100).toString() : '—');
 function row(table, cells, head) { const tr = el('tr'); for (const c of cells) { const td = el(head ? 'th' : 'td'); if (c instanceof Node) td.append(c); else td.textContent = c; tr.append(td); } table.append(tr); return tr; }
 
+// An approval is bound to the land and programme it was given for; build() drops it if either changed.
+let hallApproval = null, proposalApproval = null;
 function applyOption(o) {
+  proposalApproval = null; hallApproval = o.kind === 'hall' && o.level ? { hall: o.level, signature: o.signature } : null;
   session.countOverrides = { ...o.counts }; session.counts = { ...o.counts }; if (session.requirements) session.requirements = { ...session.requirements, counts: { ...o.counts } }; confirmedLand = o.land;
   $('landLength').value = o.land.length; $('landWidth').value = o.land.width;
   land.entries = new Set(o.land.entries);
@@ -520,8 +524,23 @@ function applyOption(o) {
   refreshLand(); build();
 }
 
+/** Isolated proposal: a design WAS produced, but it relaxes something the client asked for, so it is shown as a proposal and installed only on approval. */
+function renderProposal(p) {
+  const box = $('buildReport'); box.replaceChildren(); box.hidden = false; box.dataset.proposal = p.state;
+  box.append(el('h3', '', 'صمّمتُ لك تصميمًا مقترحًا، لكنه يخفّف شيئًا طلبتَه فلم أعتمده'));
+  const why = el('ul', 'proposal-changes');
+  for (const label of p.relaxedAsked || []) why.append(el('li', '', 'يخفّف ما طلبتَه: ' + label));
+  if (p.floorsChanged) why.append(el('li', '', `يغيّر عدد الأدوار من ${p.floorsAsked} إلى ${p.floors}`));
+  for (const x of (p.applied || []).filter(x => !x.asked)) why.append(el('li', '', 'يخفّف ما لم تطلبه صراحة: ' + x.label));
+  box.append(why);
+  for (const i of p.statement?.items || []) if (i.why) box.append(el('p', 'hint', i.why));
+  const approve = el('button', 'cta', 'أعتمد هذا التخفيف وأعرض التصميم'); approve.type = 'button'; approve.dataset.proposalApprove = '1';
+  approve.addEventListener('click', () => { proposalApproval = { signature: approvalSignature(session.adaptive ? session.projection.land : confirmedLand, session.counts) }; hallApproval = null; build(); });
+  box.append(approve, el('p', 'hint', 'لا يُعتمد هذا التصميم من تلقاء نفسه، ولا يصير جزءًا من طلبك إلا باعتمادك لهذه الأرض وهذا البرنامج. إن غيّرتَ أيًّا منهما سقط الاعتماد.'));
+}
+
 function renderReport({ facts: f, options }, err) {
-  const box = $('buildReport'); box.replaceChildren(); box.hidden = false;
+  const box = $('buildReport'); if (!box.dataset.proposal) box.replaceChildren(); box.hidden = false;
   box.append(el('h3', '', 'لماذا تعذّر التوليد؟'));
   const facts = el('table', 'rtable');
   row(facts, ['البند', 'القيمة'], true);
@@ -542,8 +561,8 @@ function renderReport({ facts: f, options }, err) {
   const opts = el('table', 'rtable');
   row(opts, ['التعديل', 'النتيجة', ''], true);
   for (const o of options) {
-    const act = el('button', 'cta ghost', 'طبّق هذا الخيار'); act.type = 'button'; act.addEventListener('click', () => applyOption(o));
-    row(opts, [o.label, o.ok ? 'وُجد تصميم تجريبي' : 'لم يُعثر على حل في هذه التجربة', o.ok && !session.adaptive ? act : '']);
+    const act = el('button', 'cta ghost', o.requiresApproval ? 'أعتمد هذا التخفيف' : 'طبّق هذا الخيار'); act.type = 'button'; act.addEventListener('click', () => applyOption(o));
+    row(opts, [o.label, o.ok ? (o.requiresApproval ? 'وُجد تصميم تجريبي يبقي كل غرفك؛ لا يُطبَّق إلا باعتمادك' : 'وُجد تصميم تجريبي') : 'لم يُعثر على حل في هذه التجربة', o.ok && !session.adaptive ? act : '']);
   }
   box.append(opts);
   box.append(el('p', 'hint', 'هذه تجارب محدودة وليست دليلًا على استحالة الحل أو اكتمال التحقق الهندسي. لم أغيّر برنامجك؛ راجع خياراتك في شرعاء، ولا يُطبَّق أي تعديل إلا بقرارك.'));
@@ -555,13 +574,16 @@ let building = false;
 async function build() {
   if (session?.generationReady && !session.generationReady()) return fail(Error('احسم القرارات المطلوبة في شرعاء أولًا.'));
   if (building) return; building = true;
-  show('Build'); setError($('buildError'), ''); $('buildRetry').hidden = true; $('buildReport').hidden = true; $('buildBusy').hidden = false;
+  show('Build'); setError($('buildError'), ''); $('buildRetry').hidden = true; { const r = $('buildReport'); r.hidden = true; r.replaceChildren(); delete r.dataset.proposal; } $('buildBusy').hidden = false;
   // التوليد يجري في عامل خارج الخيط الرئيسي: الصفحة تبقى حيّة والمؤشر يعدّ الثواني الفعلية
   let stop = ticking($('buildText'), 'يبحث المحرك بين البدائل ويختار الأنسب لقيودك…');
   session.requirements.tweaks ||= {};
   session.requirements.tweaks.designSeed ||= createDesignSeed();
   const generationLand = session.adaptive ? session.projection.land : confirmedLand;
-  const input = { land: generationLand, rooms: session.rooms(), discovery: session.discovery(), idea: session.idea, counts: session.counts, requirements: session.requirements, ...(session.adaptive ? { keep: session.adaptive.facts['budget.count']?.value || 3 } : {}) };
+  const signature = approvalSignature(generationLand, session.counts);
+  const approved = hallApproval && hallApproval.signature === signature ? { approvedRelaxations: hallApproval }
+    : proposalApproval && proposalApproval.signature === signature ? { approvedRelaxations: { proposal: true, signature } } : {};
+  const input = { land: generationLand, rooms: session.rooms(), discovery: session.discovery(), idea: session.idea, counts: session.counts, requirements: session.requirements, ...approved, ...(session.adaptive ? { keep: session.adaptive.facts['budget.count']?.value || 3 } : {}) };
   const prev = regen ? designSession() : null;
   const concept=$('buildConcept');concept.hidden=true;
   try {
@@ -586,6 +608,7 @@ async function build() {
       for (const item of err.v3Findings || []) { const p = document.createElement('p'); p.textContent = item.title + ': ' + item.reason; report.append(p); }
       return;
     }
+    if (err.proposal) renderProposal(err.proposal);
     stop = ticking($('buildText'), 'أحلّل الصعوبات وأجرّب الخيارات على المحرك…');
     try { renderReport(await diagnoseInWorker({ land: generationLand, counts: session.counts, requirements: session.requirements, discovery: input.discovery, idea: input.idea }), err); stop(); $('buildText').textContent = ''; }
     catch (e2) { stop(); $('buildText').textContent = 'تعذّر التحليل التفصيلي.'; console.warn(e2); }
