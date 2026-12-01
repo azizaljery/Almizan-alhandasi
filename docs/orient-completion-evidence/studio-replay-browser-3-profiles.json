@@ -1,0 +1,56 @@
+{
+  "schema": "orient-studio-replay-browser/1",
+  "browser": "Chromium (Safari/WebKit not run)",
+  "results": [
+    {
+      "profile": "desktop",
+      "viewport": "1440x1100",
+      "status": "PASS",
+      "evidence": [
+        "edit through visible controls committed one revision",
+        "plan, 3D and quantities consume the committed revision after the edit",
+        "undo restores exact rooms",
+        "saved file reopened with identical rooms and openings",
+        "reopened project starts a fresh history (undo disabled)"
+      ],
+      "revisionAfterReopen": 3,
+      "errors": [],
+      "failures": [],
+      "undoDisabledAfterReopen": true
+    },
+    {
+      "profile": "tablet",
+      "viewport": "768x1024",
+      "status": "PASS",
+      "evidence": [
+        "edit through visible controls committed one revision",
+        "plan, 3D and quantities consume the committed revision after the edit",
+        "undo restores exact rooms",
+        "saved file reopened with identical rooms and openings",
+        "reopened project starts a fresh history (undo disabled)"
+      ],
+      "revisionAfterReopen": 3,
+      "errors": [],
+      "failures": [],
+      "undoDisabledAfterReopen": true
+    },
+    {
+      "profile": "phone",
+      "viewport": "390x844",
+      "status": "PASS",
+      "evidence": [
+        "edit through visible controls committed one revision",
+        "plan, 3D and quantities consume the committed revision after the edit",
+        "undo restores exact rooms",
+        "saved file reopened with identical rooms and openings",
+        "reopened project starts a fresh history (undo disabled)"
+      ],
+      "revisionAfterReopen": 3,
+      "errors": [],
+      "failures": [],
+      "undoDisabledAfterReopen": true
+    }
+  ],
+  "overall": "PASS",
+  "capturedAt": "2026-12-01T01:54:27.831Z"
+}
