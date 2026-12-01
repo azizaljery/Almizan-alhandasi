@@ -345,7 +345,7 @@ export async function mergeDesigns(session, a, b, { generate = generateInitialDe
 }
 
 /** درجات سلّم الاتساع التي نجح بها تصميم معروض (تلميح لإعادة التوليد بالطلب نفسه). */
-export function hintOf(d) { return d?.fit && (d.fit.applied?.length || d.fit.floors) ? { ids: (d.fit.applied || []).map(x => x.id), floors: d.fit.floors || null } : null; }
+export function hintOf(d) { return d?.fit && (d.fit.applied?.length || d.fit.floors) ? { ids: (d.fit.applied || []).map(x => x.id), floors: d.fit.floors || null, ...(d.fit.proposalApproved && d.fit.approvalSignature ? { approvalSignature: d.fit.approvalSignature } : {}) } : null; }
 /** بيان ما تغيّر عن طلب العميل في التصميم المعروض، مقيسًا من المستند نفسه (انظر fit-ladder.mjs). */
 export function fitFor(session, doc = currentDoc(session)) {
   try { return fitStatement(doc, session.input.requirements || {}, { land: session.input.land, fit: session.designs[session.current]?.fit || null }); } catch { return { facts: null, need: null, items: [], decisions: [] }; }

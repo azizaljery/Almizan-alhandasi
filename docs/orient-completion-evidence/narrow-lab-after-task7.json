@@ -5,10 +5,11 @@
     "cases": 30,
     "SATISFIED_DEFAULT": 21,
     "SATISFIED_WITH_LADDER": 0,
-    "NEEDS_CLIENT_DECISION": 1,
-    "UNRESOLVED": 8,
+    "NEEDS_CLIENT_DECISION": 9,
+    "UNRESOLVED": 0,
     "UNEXPECTED_ERROR": 0,
-    "hallRelaxOffered": 0
+    "hallRelaxOffered": 0,
+    "proposalOffered": 9
   },
   "rows": [
     {
@@ -25,7 +26,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد "
       },
       "diagnosis": {
         "net": {
@@ -47,40 +48,52 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 65,
+            "ms": 54,
             "code": "ERR"
           },
           {
             "level": 2,
             "state": "NONE",
-            "ms": 35,
+            "ms": 31,
             "code": "ERR"
           },
           {
             "level": 3,
             "state": "NONE",
-            "ms": 25,
+            "ms": 22,
             "code": "ERR"
           },
           {
             "level": 4,
             "state": "NONE",
-            "ms": 21,
+            "ms": 26,
             "code": "ERR"
           },
           {
             "level": 5,
             "state": "NONE",
-            "ms": 18,
+            "ms": 17,
             "code": "ERR"
           }
         ],
-        "verifiedOptions": [],
-        "triedOptions": 8
+        "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: غرفة الطعام، المجلس",
+            "requiresApproval": true
+          }
+        ],
+        "triedOptions": 9
       },
-      "state": "UNRESOLVED",
+      "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 644
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "غرفة الطعام",
+        "المجلس"
+      ],
+      "ms": 1544
     },
     {
       "id": "n10x22-f2-b3",
@@ -96,7 +109,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد "
       },
       "diagnosis": {
         "net": {
@@ -118,40 +131,53 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 85,
+            "ms": 96,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 2,
             "state": "NONE",
-            "ms": 83,
+            "ms": 76,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 3,
             "state": "NONE",
-            "ms": 82,
+            "ms": 72,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 4,
             "state": "NONE",
-            "ms": 77,
+            "ms": 74,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 5,
             "state": "NONE",
-            "ms": 70,
+            "ms": 77,
             "code": "MULTI_GROUND_FAILED"
           }
         ],
-        "verifiedOptions": [],
-        "triedOptions": 8
+        "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: حمام خاص لكل غرفة نوم، المجلس، غرف النوم",
+            "requiresApproval": true
+          }
+        ],
+        "triedOptions": 9
       },
-      "state": "UNRESOLVED",
+      "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 3178
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "حمام خاص لكل غرفة نوم",
+        "المجلس",
+        "غرف النوم"
+      ],
+      "ms": 5094
     },
     {
       "id": "n12.5x25-f1-b3",
@@ -167,7 +193,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد "
       },
       "diagnosis": {
         "net": {
@@ -189,35 +215,41 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 79,
+            "ms": 112,
             "code": "ERR"
           },
           {
             "level": 2,
             "state": "NONE",
-            "ms": 76,
+            "ms": 83,
             "code": "ERR"
           },
           {
             "level": 3,
             "state": "NONE",
-            "ms": 69,
+            "ms": 81,
             "code": "ERR"
           },
           {
             "level": 4,
             "state": "NONE",
-            "ms": 79,
+            "ms": 81,
             "code": "ERR"
           },
           {
             "level": 5,
             "state": "NONE",
-            "ms": 107,
+            "ms": 81,
             "code": "ERR"
           }
         ],
         "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: غرف النوم",
+            "requiresApproval": true
+          },
           {
             "kind": "reduce",
             "field": "bedrooms",
@@ -237,11 +269,15 @@
             "requiresApproval": false
           }
         ],
-        "triedOptions": 8
+        "triedOptions": 9
       },
       "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 6527
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "غرف النوم"
+      ],
+      "ms": 11179
     },
     {
       "id": "n12.5x25-f2-b4m",
@@ -257,7 +293,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد "
       },
       "diagnosis": {
         "net": {
@@ -279,13 +315,13 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 129,
+            "ms": 122,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 2,
             "state": "NONE",
-            "ms": 122,
+            "ms": 116,
             "code": "MULTI_GROUND_FAILED"
           },
           {
@@ -297,13 +333,13 @@
           {
             "level": 4,
             "state": "NONE",
-            "ms": 113,
+            "ms": 112,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 5,
             "state": "NONE",
-            "ms": 173,
+            "ms": 106,
             "code": "HALL_EXCEEDS_APPLIED_LIMIT",
             "measured": {
               "ratio": 5.12,
@@ -313,12 +349,23 @@
             }
           }
         ],
-        "verifiedOptions": [],
-        "triedOptions": 8
+        "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: حمام خاص لكل غرفة نوم",
+            "requiresApproval": true
+          }
+        ],
+        "triedOptions": 9
       },
-      "state": "UNRESOLVED",
+      "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 10406
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "حمام خاص لكل غرفة نوم"
+      ],
+      "ms": 10465
     },
     {
       "id": "n12.5x25-f2-b3w",
@@ -335,7 +382,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 697
+      "ms": 581
     },
     {
       "id": "n12.5x30-f1-b3",
@@ -352,7 +399,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": null,
-      "ms": 234
+      "ms": 246
     },
     {
       "id": "n12.5x30-f2-b4m",
@@ -368,7 +415,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 25.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 25.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد "
       },
       "diagnosis": {
         "net": {
@@ -390,31 +437,31 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 900,
+            "ms": 763,
             "code": "MULTI_NO_ALIGNED_PAIR"
           },
           {
             "level": 2,
             "state": "NONE",
-            "ms": 844,
+            "ms": 906,
             "code": "MULTI_NO_ALIGNED_PAIR"
           },
           {
             "level": 3,
             "state": "NONE",
-            "ms": 801,
+            "ms": 877,
             "code": "MULTI_NO_ALIGNED_PAIR"
           },
           {
             "level": 4,
             "state": "NONE",
-            "ms": 880,
+            "ms": 824,
             "code": "MULTI_NO_ALIGNED_PAIR"
           },
           {
             "level": 5,
             "state": "NONE",
-            "ms": 196,
+            "ms": 144,
             "code": "HALL_EXCEEDS_APPLIED_LIMIT",
             "measured": {
               "ratio": 5.12,
@@ -424,12 +471,23 @@
             }
           }
         ],
-        "verifiedOptions": [],
-        "triedOptions": 8
+        "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: حمام خاص لكل غرفة نوم",
+            "requiresApproval": true
+          }
+        ],
+        "triedOptions": 9
       },
-      "state": "UNRESOLVED",
+      "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 20856
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "حمام خاص لكل غرفة نوم"
+      ],
+      "ms": 21905
     },
     {
       "id": "n12.5x30-f2-b5p",
@@ -446,7 +504,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 168
+      "ms": 188
     },
     {
       "id": "r15x25-f1-b3",
@@ -463,7 +521,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": null,
-      "ms": 1305
+      "ms": 1277
     },
     {
       "id": "r15x25-f2-b4w",
@@ -480,7 +538,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 905
+      "ms": 984
     },
     {
       "id": "r15x25-f2-b5md",
@@ -497,7 +555,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 364
+      "ms": 396
     },
     {
       "id": "r20x20-f1-b3",
@@ -514,7 +572,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": null,
-      "ms": 1557
+      "ms": 1497
     },
     {
       "id": "r20x20-f2-b4m",
@@ -531,7 +589,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 1428
+      "ms": 1598
     },
     {
       "id": "r20x30-f1-b4m",
@@ -548,7 +606,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": null,
-      "ms": 4383
+      "ms": 3767
     },
     {
       "id": "r20x30-f2-b5mp",
@@ -565,7 +623,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 3890
+      "ms": 2905
     },
     {
       "id": "r20x30-f2-b6j",
@@ -582,7 +640,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 5118
+      "ms": 4551
     },
     {
       "id": "r25x30-f1-b4w",
@@ -599,7 +657,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": null,
-      "ms": 5675
+      "ms": 5663
     },
     {
       "id": "r25x30-f2-b5m",
@@ -616,7 +674,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 3110
+      "ms": 2588
     },
     {
       "id": "r25x30-f2-b6mp",
@@ -633,7 +691,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 3706
+      "ms": 3655
     },
     {
       "id": "l30x30-f1-b5",
@@ -650,7 +708,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": null,
-      "ms": 5566
+      "ms": 5206
     },
     {
       "id": "l30x30-f2-b6mdp",
@@ -667,7 +725,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 6809
+      "ms": 7000
     },
     {
       "id": "c20x25-f1-b3",
@@ -684,7 +742,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": null,
-      "ms": 1445
+      "ms": 1574
     },
     {
       "id": "c20x25-f2-b4we",
@@ -701,7 +759,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 2020
+      "ms": 1707
     },
     {
       "id": "c25x25-f2-b5m",
@@ -718,7 +776,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 2768
+      "ms": 2529
     },
     {
       "id": "s22x24-f1-b3",
@@ -735,7 +793,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": null,
-      "ms": 1403
+      "ms": 1506
     },
     {
       "id": "s22x24-f2-b4mp",
@@ -752,7 +810,7 @@
       "state": "SATISFIED_DEFAULT",
       "reductions": [],
       "floorsDelivered": 2,
-      "ms": 1949
+      "ms": 1906
     },
     {
       "id": "x12.5x25-f1-b6j",
@@ -768,7 +826,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد "
       },
       "diagnosis": {
         "net": {
@@ -790,7 +848,7 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 89,
+            "ms": 31,
             "code": "ERR"
           },
           {
@@ -802,28 +860,43 @@
           {
             "level": 3,
             "state": "NONE",
-            "ms": 26,
+            "ms": 25,
             "code": "ERR"
           },
           {
             "level": 4,
             "state": "NONE",
-            "ms": 25,
+            "ms": 24,
             "code": "ERR"
           },
           {
             "level": 5,
             "state": "NONE",
-            "ms": 28,
+            "ms": 26,
             "code": "ERR"
           }
         ],
-        "verifiedOptions": [],
-        "triedOptions": 8
+        "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: مجلس النساء، غرف النوم، غرف النوم، غرف النوم، غرف النوم",
+            "requiresApproval": true
+          }
+        ],
+        "triedOptions": 9
       },
-      "state": "UNRESOLVED",
+      "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 831
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "مجلس النساء",
+        "غرف النوم",
+        "غرف النوم",
+        "غرف النوم",
+        "غرف النوم"
+      ],
+      "ms": 5321
     },
     {
       "id": "x10x22-f1-b5mj",
@@ -839,7 +912,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 6.7 × 17.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد "
       },
       "diagnosis": {
         "net": {
@@ -861,25 +934,25 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 23,
+            "ms": 31,
             "code": "ERR"
           },
           {
             "level": 2,
             "state": "NONE",
-            "ms": 24,
+            "ms": 28,
             "code": "ERR"
           },
           {
             "level": 3,
             "state": "NONE",
-            "ms": 22,
+            "ms": 24,
             "code": "ERR"
           },
           {
             "level": 4,
             "state": "NONE",
-            "ms": 24,
+            "ms": 23,
             "code": "ERR"
           },
           {
@@ -889,12 +962,29 @@
             "code": "ERR"
           }
         ],
-        "verifiedOptions": [],
-        "triedOptions": 8
+        "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: غرفة الخادمة، غرفة الطعام، مجلس النساء، حمام خاص لكل غرفة نوم، غرف النوم، غرف النوم، المجلس",
+            "requiresApproval": true
+          }
+        ],
+        "triedOptions": 9
       },
-      "state": "UNRESOLVED",
+      "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 452
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "غرفة الخادمة",
+        "غرفة الطعام",
+        "مجلس النساء",
+        "حمام خاص لكل غرفة نوم",
+        "غرف النوم",
+        "غرف النوم",
+        "المجلس"
+      ],
+      "ms": 1853
     },
     {
       "id": "x12.5x25-f2-b6mdj",
@@ -910,7 +1000,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت اس"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 9.2 × 20.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد "
       },
       "diagnosis": {
         "net": {
@@ -932,40 +1022,55 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 195,
+            "ms": 232,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 2,
             "state": "NONE",
-            "ms": 169,
+            "ms": 200,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 3,
             "state": "NONE",
-            "ms": 169,
+            "ms": 199,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 4,
             "state": "NONE",
-            "ms": 168,
+            "ms": 194,
             "code": "MULTI_GROUND_FAILED"
           },
           {
             "level": 5,
             "state": "NONE",
-            "ms": 167,
+            "ms": 197,
             "code": "MULTI_GROUND_FAILED"
           }
         ],
-        "verifiedOptions": [],
-        "triedOptions": 9
+        "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: المطبخ التحضيري، غرفة الخادمة، مجلس النساء، حمام خاص لكل غرفة نوم، غرف النوم",
+            "requiresApproval": true
+          }
+        ],
+        "triedOptions": 10
       },
-      "state": "UNRESOLVED",
+      "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 8086
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "المطبخ التحضيري",
+        "غرفة الخادمة",
+        "مجلس النساء",
+        "حمام خاص لكل غرفة نوم",
+        "غرف النوم"
+      ],
+      "ms": 11727
     },
     {
       "id": "x15x25-f1-b6jmp",
@@ -981,7 +1086,7 @@
       },
       "error": {
         "code": "FIT_IMPOSSIBLE",
-        "message": "لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 11.7 × 20.2 م. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت ا"
+        "message": "لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح؛ المسطح القابل للبناء بعد الارتدادات 11.7 × 20.2 م. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد"
       },
       "diagnosis": {
         "net": {
@@ -1003,42 +1108,55 @@
           {
             "level": 1,
             "state": "NONE",
-            "ms": 138,
+            "ms": 173,
             "code": "ERR"
           },
           {
             "level": 2,
             "state": "NONE",
-            "ms": 120,
+            "ms": 135,
             "code": "ERR"
           },
           {
             "level": 3,
             "state": "NONE",
-            "ms": 96,
+            "ms": 128,
             "code": "ERR"
           },
           {
             "level": 4,
             "state": "NONE",
-            "ms": 89,
+            "ms": 91,
             "code": "ERR"
           },
           {
             "level": 5,
             "state": "NONE",
-            "ms": 103,
+            "ms": 80,
             "code": "ERR"
           }
         ],
-        "verifiedOptions": [],
-        "triedOptions": 9
+        "verifiedOptions": [
+          {
+            "kind": "proposal",
+            "field": "proposal",
+            "label": "اعتماد تصميم مقترح جاهز يخفّف: المطبخ التحضيري، غرفة الخادمة، مجلس النساء",
+            "requiresApproval": true
+          }
+        ],
+        "triedOptions": 10
       },
-      "state": "UNRESOLVED",
+      "state": "NEEDS_CLIENT_DECISION",
       "hallRelaxFound": false,
-      "ms": 6550
+      "proposalOffered": true,
+      "proposalRelaxes": [
+        "المطبخ التحضيري",
+        "غرفة الخادمة",
+        "مجلس النساء"
+      ],
+      "ms": 17071
     }
   ],
   "note": "UNRESOLVED means the search found nothing; it is not a proof that no design exists. Hall relaxation is capped at the owner-set 1:5 and gated by the measured plan.",
-  "capturedAt": "2026-12-01T02:31:10.337Z"
+  "capturedAt": "2026-12-01T02:55:53.139Z"
 }

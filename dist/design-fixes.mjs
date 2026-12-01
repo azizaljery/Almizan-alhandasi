@@ -117,12 +117,22 @@ export async function applyFix(session, id = 'all', { generate = generateInitial
  * بالمسار نفسه (سلّم الاتساع يعيد الحساب حول القرار)، ويضيف التصميم الجديد إلى الجلسة مع رد يقول ما تغيّر فعلًا في البيان.
  * إن لم يوجد تصميم سليم يحقق القرار: لا يتغير شيء، ويعاد السبب. يعيد { session, changed, reply }.
  */
-export async function applyFitDecision(session, id, { generate = generateInitialDesign } = {}) {
+export async function applyFitDecision(session, id, { generate = generateInitialDesign, approveProposal = false } = {}) {
   const s = clone(session), cur = s.designs[s.current], doc0 = parseDoc(cur.doc), before = statementOf(s, doc0);
   const known = [...before.items.flatMap(i => i.actions || []), ...(before.decisions || [])].find(a => a.id === id);
   if (!known) return { session, changed: false, reply: { decision: null, failed: [{ text: 'قرار غير متاح لهذا التصميم', why: 'حدّث الصفحة واختر من القرارات المعروضة.' }] } };
   let { req, label } = applyDecision(s.input.requirements || {}, id);
-  const run = r => generate({ land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: r.counts, requirements: r });
+  const args = r => ({ land: s.input.land, rooms: null, discovery: s.input.discovery, idea: s.input.idea, counts: r.counts, requirements: r });
+  // The decision is the client's; anything ELSE the client asked for is relaxed only through an explicit approval of that exact proposal (845abfb9).
+  let proposal = null;
+  const run = async r => {
+    try { return await generate(args(r)); }
+    catch (e) {
+      if (e.code !== 'FIT_IMPOSSIBLE' || !e.proposal) throw e;
+      if (!approveProposal) { proposal = e.proposal; throw e; }
+      return generate({ ...args(r), approvedRelaxations: { proposal: true, signature: e.proposal.signature } });
+    }
+  };
   // هل تحقق القرار في المخطط الناتج؟ (يُقاس، لا يُفترض)
   const met = (r, o) => { try { if (id.startsWith('floors:')) return o.doc.levels.length === Number(id.slice(7)); if (id.startsWith('keep:')) return !fitStatement(o.doc, r, { land: s.input.land, fit: o.fit || null }).items.some(i => i.key === id.slice(5)); return true; } catch { return false; } };
   const NOT = 'لم أجد تصميمًا سليمًا يحقق هذا القرار مع بقية طلباتك على هذه الأرض، حتى بتخفيف كل ما عداه.';
@@ -134,7 +144,10 @@ export async function applyFitDecision(session, id, { generate = generateInitial
     const r2 = clone(req); r2.fit.keep = r2.fit.keep.filter(k => !older.includes(k));
     try { const o2 = await run(r2); if (met(r2, o2)) { out = o2; req = r2; undone = older; err = null; } } catch (e) { err = err || e; }
   }
-  if (!out) return { session, changed: false, reply: { decision: label, failed: [{ text: label, why: (err?.code === 'FIT_IMPOSSIBLE' ? NOT + ' ' : '') + (err?.message || '') }] } };
+  if (!out) {
+    const offer = proposal ? { relaxedAsked: proposal.relaxedAsked, floorsChanged: proposal.floorsChanged, floors: proposal.floors, floorsAsked: proposal.floorsAsked, needsApproval: true } : null;
+    return { session, changed: false, reply: { decision: label, failed: [{ text: label, why: (err?.code === 'FIT_IMPOSSIBLE' ? NOT + ' ' : '') + (err?.message || '') }], ...(offer ? { proposal: offer } : {}) } };
+  }
   if (!met(req, out)) return { session, changed: false, reply: { decision: label, failed: [{ text: label, why: NOT }] } };
   s.input.requirements = req;
   s.designs.push({ doc: serialize(out.doc), pat: out.pat || null, summary: out.summary || '', notes: out.notes || [], floors: out.floors || 1, engine: out.engine || out.strategy || '', ledger: null, mirror: out.mirror ?? null, fit: out.fit || null, feedback: null });

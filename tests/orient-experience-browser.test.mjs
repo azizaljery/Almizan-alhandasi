@@ -14,7 +14,7 @@ test('native experience comparison is readable and switches real stored designs 
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
   const doc=sampleVilla(),bare=structuredClone(doc);bare.fixtures=[];
   const session=createSession({land:{width:16,length:20,floors:1,streets:['s'],entries:['s']},counts:{bedrooms:2},requirements:{counts:{bedrooms:2},prefs:{},rules:[]},result:{doc,notes:[]}});
   session.designs.push({...structuredClone(session.designs[0]),doc:serialize(bare),score:null});

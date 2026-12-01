@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildBrief } from '../dist/shara/brief-engine.mjs';
-import { generateInitialDesign } from '../dist/home-flow.mjs';
+import { designWithApproval } from './helpers/approved-design.mjs';
 import { createSession, extendSession, exhaustedMessage, fallbackLabel } from '../dist/design-session.mjs';
 import { visualSig, visualSim, macroSig, macroSim, VISUAL_LIMIT, MACRO_LIMIT, HALL_LIMITS, HALL_RELAX, setHallRelax, planMetrics } from '../dist/villa-layout.mjs';
 import { reviewGate, ctxOfSession } from '../dist/design-review.mjs';
@@ -14,7 +14,7 @@ import { parseDoc } from '../dist/draw/doc.mjs';
 globalThis.__noProbe = true;
 const fx = JSON.parse(readFileSync(new URL('./fixtures/qa-cases.json', import.meta.url), 'utf8')), C = id => fx.cases.find(c => c.id === id);
 async function start(id) {
-  const c = C(id), b = buildBrief(c.text, { land: c.land }), result = await generateInitialDesign({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
+  const c = C(id), b = buildBrief(c.text, { land: c.land }), result = await designWithApproval({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
   return createSession({ land: c.land, counts: b.counts, requirements: b.requirements, discovery: b.discovery, idea: c.text, result });
 }
 async function pressNext(s) {

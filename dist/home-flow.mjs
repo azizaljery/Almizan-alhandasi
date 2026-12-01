@@ -335,25 +335,32 @@ async function generateInitialDesignCore(args) {
   const disc = normalizeDiscovery(a.discovery);
   const c0 = a.counts && Object.values(a.counts).some(v => Number.isInteger(v) && v > 0) ? a.counts : countsFromRooms(a.rooms || []);
   const req0 = { ...(a.requirements || extractRequirements(a.idea || '', { counts: c0, discovery: disc })) }; req0.counts = { ...(req0.counts || {}), ...c0 };
+  // A design the client approved as a proposal may be extended (more alternatives, fixes) under the same approval, but only for the same land and programme.
+  const approvalSig = approvalSignature(a.land, c0);
+  const approved = approvedProposal || (!!fitHint?.approvalSignature && fitHint.approvalSignature === approvalSig);
   let last = first;
   const attempt = async (req, { probe }) => {
     try { return await generateExact({ ...a, rooms: safeRooms(req.counts), counts: req.counts, requirements: req, engine: 'villa', keep: probe ? 1 : undefined }); }
     catch (err) { if (PASS_CODES.includes(err.code)) throw err; last = err; return null; }
   };
-  const got = await climb(req0, a.land, attempt, { hint: fitHint, allowAsked: approvedProposal, reasonOf: () => String(last?.message || '').slice(0, 160) });
+  const got = await climb(req0, a.land, attempt, { hint: fitHint, allowAsked: approved, reasonOf: () => String(last?.message || '').slice(0, 160) });
   if (!got) {
-    if (fitHint) return generateInitialDesign({ ...a, strict: false });
+    if (fitHint) return generateInitialDesignCore({ ...a, strict: false, approvedProposal: approved });
     // Owner rule: always produce a design, then explain. A design that relaxes what the client asked for is produced here only as an
     // isolated PROPOSAL (never the result); installing it needs the client's approval bound to this land and programme.
     let proposal = null; const cause = last;
-    if (!approvedProposal) try { proposal = await buildProposal({ req0, a, c0, attempt, reasonOf: () => String(last?.message || '').slice(0, 160), first }); } catch { proposal = null; } finally { last = cause; }
+    if (!approved) try { proposal = await buildProposal({ req0, a, c0, attempt, reasonOf: () => String(last?.message || '').slice(0, 160), first }); } catch { proposal = null; } finally { last = cause; }
     let f = null; try { f = fitFacts(a.land); } catch { /* بلا حقائق */ }
-    const err = Error(`لم أجد تصميمًا يحقق برنامجك ضمن البحث المتاح${f ? `؛ المسطح القابل للبناء بعد الارتدادات ${f.W} × ${f.D} م` : ''}. راجع الافتراضات أو عدّل متطلباتك إن رغبت؛ هذه النتيجة لا تثبت استحالة البناء.`);
+    // With a proposal: the programme as asked did not fit, but a (not installed) proposal exists. Without one, even the smallest programme
+    // (one bedroom, kitchen, hall) was tried with the asked items relaxed, so the statement can be specific, with the generator's numbers.
+    const err = Error(proposal
+      ? `لم أجد تصميمًا يحقق برنامجك كما طلبته ضمن البحث المتاح${f ? `؛ المسطح القابل للبناء بعد الارتدادات ${f.W} × ${f.D} م` : ''}. أعددتُ تصميمًا مقترحًا يخفّف بعض ما طلبته، ولا يُعتمد إلا بقرارك؛ هذه النتيجة لا تثبت استحالة البناء.`
+      : `لم أجد تصميمًا سليمًا لهذه الأرض حتى بأصغر برنامج (غرفة نوم ومطبخ وصالة) ضمن البحث المتاح${f ? `: المسطح القابل للبناء بعد الارتدادات ${f.W} × ${f.D} م، وأصغر ما يدعمه المولّد حاليًا عرض ${NARROW.trainMinW} م وعمق ${NARROW.slimMinD} م` : ''}. هذا حدّ في المولّد لا حكم على أرضك؛ يمكنك الرسم يدويًا في المرسم.`);
     err.code = 'FIT_IMPOSSIBLE'; err.cause = last; if(first?.spatial) err.spatial=first.spatial; if (proposal) err.proposal = proposal; throw err;
   }
   const out = got.out, f = (() => { try { return fitFacts(a.land); } catch { return null; } })();
   out.fit = { applied: got.applied, trace: got.trace || [], floors: got.floors, floorsAsked: got.asked, facts: f, need: programNeed(req0), firstError: String(first?.message || '').slice(0, 300) };
-  if (approvedProposal) out.fit.proposalApproved = true;
+  if (approved) { out.fit.proposalApproved = true; out.fit.approvalSignature = approvalSig; }
   if (got.applied.length || got.floors !== got.asked.floors) out.notes = ['لم أجد توزيعًا سليمًا للبرنامج كاملًا على هذه الأرض؛ صمّمت أقرب ما يتسع، والتفاصيل في «بيان ما تغيّر عن طلبك» مع خيارات تقررها أنت.', ...(out.notes || [])];
   for (const alt of out.alternatives || []) alt.fit = out.fit;
   return out;
@@ -520,6 +527,16 @@ export async function diagnoseFit({ land, counts, discovery, requirements = null
     options.push(level ? { kind: 'hall', field: 'hall', level, label: `إبقاء كل غرفك مع صالة أضيق من المعتاد (نسبة حتى 1:${HALL_RELAX[level].ratio}، عرض صافٍ ≥ ${HALL_RELAX[level].minNetW} م)`, counts, land, ok: true, requiresApproval: true, hallRelax: measured, signature: approvalSignature(land, counts) }
       : { kind: 'hall', field: 'hall', label: 'إبقاء كل غرفك مع تخفيف نسبة الصالة (5 مستويات)', counts, land, ok: false, requiresApproval: true, tried: hallSearch.trace.length });
   } catch { /* the hall search never blocks the other diagnostics */ }
+  // The isolated proposal (what the site would offer after a refusal), verified by a real generation, as an option that needs the client's approval.
+  try {
+    const baseReq = requirements ? { ...structuredClone(requirements), counts: { ...counts } } : null;
+    await generateInitialDesign({ land, rooms: defaultRooms(counts), discovery, idea, counts, requirements: baseReq, engine });
+  } catch (e) {
+    if (e.code === 'FIT_IMPOSSIBLE' && e.proposal) {
+      const p = e.proposal, what = [...p.relaxedAsked, ...(p.floorsChanged ? [`عدد الأدوار ${p.floorsAsked} ← ${p.floors}`] : [])];
+      options.push({ kind: 'proposal', field: 'proposal', label: `اعتماد تصميم مقترح جاهز يخفّف: ${what.join('، ') || 'بنودًا لم تطلبها صراحة'}`, counts, land, ok: true, requiresApproval: true, signature: p.signature, relaxedAsked: p.relaxedAsked, floorsChanged: p.floorsChanged, statement: p.statement?.items?.map(i => i.why).filter(Boolean) || [] });
+    }
+  }
   for (const f of COUNT_FIELDS) {
     if (counts[f.id] <= floor[f.id]) continue;
     const to = { ...counts, [f.id]: counts[f.id] - 1 };

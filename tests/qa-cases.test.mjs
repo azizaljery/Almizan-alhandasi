@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildBrief } from '../dist/shara/brief-engine.mjs';
 import { normalizeLand, generateInitialDesign, diagnoseFit } from '../dist/home-flow.mjs';
+import { designWithApproval } from './helpers/approved-design.mjs'; // لا يتسع: تصميم مقترح معزول ثم اعتماد العميل (845abfb9)
 import { generateVillaDesigns, generateVillaTwoFloors } from '../dist/villa-layout.mjs';
 import { reviewDesign } from '../dist/design-review.mjs';
 import { parseDoc } from '../dist/draw/doc.mjs';
@@ -51,30 +52,30 @@ test('الحالات المتعارضة: طبقة المحرك لا تُنتج �
 });
 test('الموقع في الحالة المتعارضة: يعيد بيان ما تغيّر (fit) ولا يخرج تصميم بلا بيان', { timeout: 120000 }, async () => {
   const c = C('x15x25-f1-b6jmp'), b = buildBrief(c.text, { land: c.land });
-  const r = await generateInitialDesign({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
+  const r = await designWithApproval({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
   assert.ok(r.fit && Array.isArray(r.fit.applied), 'بيان fit'); assert.ok(r.fit.applied.length > 0 && r.notes.some(n => /بيان ما تغيّر/.test(n)));
 });
 
 // --- عيوب مكتشفة (docs/qa-30-cases.md): السلوك المرغوب فيه، todo حتى تُعالج ---
-test('D1 طبقة المحرك تنتج تصميمًا لأرض 12.5×25 بدور واحد و3 غرف نوم', { todo: 'D1: VILLA_NO_FIT في المحركات الثلاثة' }, () => { assert.ok(gen(C('n12.5x25-f1-b3')).out.designs.length >= 1); });
+test('D1 طبقة المحرك تنتج تصميمًا لأرض 12.5×25 بدور واحد و3 غرف نوم', { todo: 'D1 مفتوح: لا حل يحقق كل الطلب ضمن حدود المحرك (البحث الموسّع في docs/orient-completion-evidence/narrow-lab-*.json لا يثبت الاستحالة)؛ مسار الموقع يعرض تصميمًا مقترحًا بعد اعتماد العميل (tests/narrow-proposal.test.mjs)' }, () => { assert.ok(gen(C('n12.5x25-f1-b3')).out.designs.length >= 1); });
 test('D4 الموقع لا يخفض 6 غرف نوم بصمت: التخفيض يُعلن للعميل بسببه بالأرقام (قرار المالك: شفافية لا موافقة مسبقة)', { timeout: 120000 }, async () => {
   const c = C('x12.5x25-f1-b6j'), b = buildBrief(c.text, { land: c.land });
-  const r = await generateInitialDesign({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
+  const r = await designWithApproval({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
   const beds = r.doc.labels.filter(l => l.type === 'bedroom' || l.type === 'master').length;
   assert.ok(beds < 6, 'الأرض لا تتسع لستٍّ: يُخفَّض العدد');
   const m = azizPanelModel(createSession({ land: c.land, counts: b.counts, requirements: b.requirements, discovery: b.discovery, idea: c.text, result: r }), parseDoc(JSON.stringify(r.doc)), {});
   const row = m.rows.find(x => x.key === 'bedrooms');
   assert.ok(row && row.asked === 6 && row.got === beds && row.status === 'cut' && /\d+ م²/.test(row.reason), 'لوحة عزيز تعلن التخفيض بالأرقام');
 });
-test('D5 تشخيص الحالة المتعارضة يقدّم خيارًا واحدًا على الأقل ينجح فعلًا', { todo: 'D5: كل الخيارات لا تنجح', timeout: 300000 }, async () => {
+test('D5 تشخيص الحالة المتعارضة يقدّم خيارًا واحدًا على الأقل ينجح فعلًا', { timeout: 300000 }, async () => {
   const c = C('x15x25-f1-b6jmp'), b = buildBrief(c.text, { land: c.land }), dg = await diagnoseFit({ land: c.land, counts: b.counts, discovery: b.discovery, idea: c.text });
   assert.ok(dg.options.some(o => o.ok));
 });
-test('D8 تصميم مرجعي بدورين: الوصول إلى الدور الأول قابل للقياس (مرتكز الدرج داخل غرفته)', { todo: 'D8: no-seed على الدور الأول' }, () => {
+test('D8 تصميم مرجعي بدورين: الوصول إلى الدور الأول قابل للقياس (مرتكز الدرج داخل غرفته)', { timeout: 120000 }, () => {
   const c = C('c20x25-f2-b4we'), { b, out } = gen(c, 'reference'), rep = reviewDesign(parseDoc(typeof out.designs[0].doc === 'string' ? out.designs[0].doc : JSON.stringify(out.designs[0].doc)), { requirements: b.requirements, land: c.land });
   assert.ok(!rep.findings.some(f => /^access:no-seed/.test(f.id)));
 });
-test('D7 تصاميم legacy بلا مخالفة عزيز INVALID_SCHEMA (جدران بفارق 1 سم)', { todo: 'D7: خزانة ملابس بمضلع منحرف' }, () => {
+test('D7 تصاميم legacy بلا مخالفة عزيز INVALID_SCHEMA (جدران بفارق 1 سم)', { timeout: 120000 }, () => {
   const c = C('r15x25-f1-b3'), { b, out } = gen(c, 'legacy');
   for (const d of out.designs) { const rep = reviewDesign(parseDoc(typeof d.doc === 'string' ? d.doc : JSON.stringify(d.doc)), { requirements: b.requirements, land: c.land }); assert.ok(!rep.findings.some(f => /aziz:INVALID_SCHEMA/.test(f.id) && f.state === 'violated')); }
 });

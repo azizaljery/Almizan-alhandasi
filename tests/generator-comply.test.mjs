@@ -3,7 +3,8 @@
 // لكل حالة: كل بديل مولَّد (لا الأول فقط) ← لا «مخالف» في بنود الارتداد ولا السترة ولا نسبة البناء، وفروق المولّد كلها ≥ 0.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateInitialDesign, SharaSession } from '../dist/home-flow.mjs';
+import { SharaSession } from '../dist/home-flow.mjs';
+import { designWithApproval } from './helpers/approved-design.mjs'; // لا يتسع: تصميم مقترح معزول ثم اعتماد العميل (845abfb9)
 import { checkDoc, generatorFootprint, EXT_WALL } from '../dist/villa-layout.mjs';
 import { checkMunicipal, generatorSetbackGaps, requiredSetbacks, buildEnvelope, ruleById } from '../dist/municipal-rules.mjs';
 import { createDoc, parseDoc, ROOF_PARAPET_DEFAULT } from '../dist/draw/doc.mjs';
@@ -41,7 +42,7 @@ function ask(l, text) { const s = new SharaSession({ land: l }); s.start(); s.an
 
 for (const [name, l, text, floors] of CASES) test(`مطابقة من الأصل — ${name}`, async () => {
   const s = ask(l, text);
-  const out = await generateInitialDesign({ land: l, rooms: s.rooms(), discovery: s.discovery(), idea: s.idea, counts: s.counts, requirements: s.requirements });
+  const out = await designWithApproval({ land: l, rooms: s.rooms(), discovery: s.discovery(), idea: s.idea, counts: s.counts, requirements: s.requirements });
   const docs = (out.alternatives?.length ? out.alternatives.map(a => a.doc) : [out.doc]).map(d => (typeof d === 'string' ? parseDoc(d) : d));
   assert.ok(docs.length >= 1); assert.match(out.strategy, /^villa/, 'المولّد المهني لا المحرك السابق');
   assert.equal(docs[0].levels.length, floors, 'عدد الأدوار');

@@ -42,3 +42,12 @@ test('proposal: a land that fits is untouched — no proposal, no ladder, no app
  assert.ok(checkDoc(o.doc).ok);assert.equal(o.fit,undefined);
  assert.deepEqual(readApprovals({proposal:true,signature:approvalSignature(a.land,a.counts)},a),{proposal:true});
 });
+
+test('proposal: the open narrow cases never end in a silent reduction — each is refused with a proposal that names exactly what it relaxes',{timeout:600000},async()=>{
+ for(const id of ['n12.5x25-f1-b3','x12.5x25-f1-b6j','x15x25-f1-b6jmp']){
+  const a=caseOf(id),e=await refused(a);
+  assert.equal(e?.code,'FIT_IMPOSSIBLE',id+': the default path does not deliver a reduced design');assert.ok(e.proposal?.relaxedAsked.length>0||e.proposal?.floorsChanged,id+': the proposal names what it relaxes');
+  const ok=await generateInitialDesign({...structuredClone(a),approvedRelaxations:{proposal:true,signature:e.proposal.signature}});
+  assert.ok(checkDoc(ok.doc).ok,id);assert.equal(ok.fit.proposalApproved,true,id);
+ }
+});

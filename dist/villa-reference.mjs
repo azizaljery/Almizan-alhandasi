@@ -79,7 +79,8 @@ export function buildDocFor(cand, { land, plot, fp, entry, mirror, title }, kit)
     const r = applyCommand(doc, { type: 'add-level', name: 'الدور الأول' }); doc = r.doc;
     doc = kit.drawLevel(doc, levelLayout(levels[1], env, { mode: 'ref:' + cand.ref.id }), { level: r.ids[0], T });
     const sr = levels[0].rooms.find(x => x.id === 'stair');
-    if (sr) doc = kit.addStair(doc, sr, T, 'L1');
+    // The stair anchor must lie INSIDE the stair room on both levels (it seeds access on the upper one): start 0.1 m in from the nominal edge, as the main generator does.
+    if (sr) doc = kit.addStair(doc, { ...sr, y0: sr.y0 + .1 }, T, 'L1');
   }
   return { doc, layout: gl, notes };
 }

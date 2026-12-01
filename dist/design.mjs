@@ -240,13 +240,23 @@ function renderFit(st) {
     el('p', { class: 'sub hint' }, 'كل بند هنا مقيس من المخطط المعروض نفسه. «لم أجد توزيعًا» تعني أن مولّد الميزان لم يجد، لا أن أرضك لا تصلح؛ ويمكنك دائمًا التعديل بيدك في المرسم.'));
 }
 /** قرار العميل: يعيد الموقع التوليد حوله ويحدّث البيان؛ إن تعذّر لا يتغير التصميم ويُذكر السبب. */
-async function runDecision(id) {
+async function runDecision(id, approve = false) {
   const st = $('fitStatus'), btns = [...document.querySelectorAll('#fitCard button')];
   btns.forEach(b => { b.disabled = true; }); if (st) st.textContent = 'أعيد التصميم حول قرارك…';
   await new Promise(r => setTimeout(r, 30));
   try {
-    const out = await applyFitDecision(session, id);
-    if (!out.changed) { if (st) st.textContent = 'لم أغيّر تصميمك: ' + out.reply.failed.map(f => `${f.text} — ${f.why}`).join(' '); btns.forEach(b => { b.disabled = false; }); return; }
+    const out = await applyFitDecision(session, id, { approveProposal: approve });
+    if (!out.changed) {
+      if (st) {
+        st.textContent = 'لم أغيّر تصميمك: ' + out.reply.failed.map(f => `${f.text} — ${f.why}`).join(' ');
+        const pr = out.reply.proposal;
+        if (pr?.needsApproval) {
+          st.append(' ', el('span', {}, 'هذا القرار لا يتسع مع بقية طلباتك إلا بتخفيف: ' + [...(pr.relaxedAsked || []), ...(pr.floorsChanged ? [`عدد الأدوار من ${pr.floorsAsked} إلى ${pr.floors}`] : [])].join('، ') + '.'),
+            el('button', { type: 'button', class: 'btn gold', 'data-proposal-approve': id, onclick: () => runDecision(id, true) }, 'أعتمد هذا التخفيف وأعِد التصميم'));
+        }
+      }
+      btns.forEach(b => { b.disabled = false; }); return;
+    }
     session = out.session; saveSession(localStorage, session); show(session.current);
     toast('نفّذت قرارك — التفاصيل أعلى الصفحة'); scrollTo({ top: 0, behavior: 'smooth' });
   } catch (e) { if (st) st.textContent = 'تعذّر تنفيذ القرار: ' + (e.message || 'خطأ غير معروف') + ' لم أغيّر تصميمك.'; btns.forEach(b => { b.disabled = false; }); }

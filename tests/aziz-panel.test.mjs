@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, extname, normalize, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildBrief } from '../dist/shara/brief-engine.mjs';
-import { generateInitialDesign } from '../dist/home-flow.mjs';
+import { designWithApproval } from './helpers/approved-design.mjs'; // الطلب الذي لا يتسع: تصميم مقترح معزول ثم اعتماد العميل (845abfb9)
 import { createSession, currentDoc, SESSION_KEY } from '../dist/design-session.mjs';
 import { azizPanelModel, WHO_AZIZ, PANEL_DISCLAIMER, PANEL_TITLE } from '../dist/aziz-panel.mjs';
 import { ladderSteps } from '../dist/fit-ladder.mjs';
@@ -16,7 +16,7 @@ const fx = JSON.parse(readFileSync(new URL('./fixtures/qa-cases.json', import.me
 const L = (width, length) => ({ width, length, floors: 1, floorsExplicit: true, streets: ['s'], entries: ['s'] });
 const CUSTOM = { shrink28: { id: 'shrink28', land: L(12.5, 28), text: '3 غرف نوم ومجلس رجال ومطبخ وصالة' } };
 async function build(c) {
-  const b = buildBrief(c.text, { land: c.land }), out = await generateInitialDesign({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
+  const b = buildBrief(c.text, { land: c.land }), out = await designWithApproval({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
   const session = createSession({ land: c.land, counts: b.counts, requirements: b.requirements, discovery: b.discovery, idea: c.text, result: out });
   return { out, session, doc: currentDoc(session), b };
 }

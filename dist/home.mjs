@@ -516,7 +516,7 @@ function row(table, cells, head) { const tr = el('tr'); for (const c of cells) {
 // An approval is bound to the land and programme it was given for; build() drops it if either changed.
 let hallApproval = null, proposalApproval = null;
 function applyOption(o) {
-  proposalApproval = null; hallApproval = o.kind === 'hall' && o.level ? { hall: o.level, signature: o.signature } : null;
+  proposalApproval = o.kind === 'proposal' && o.signature ? { signature: o.signature } : null; hallApproval = o.kind === 'hall' && o.level ? { hall: o.level, signature: o.signature } : null;
   session.countOverrides = { ...o.counts }; session.counts = { ...o.counts }; if (session.requirements) session.requirements = { ...session.requirements, counts: { ...o.counts } }; confirmedLand = o.land;
   $('landLength').value = o.land.length; $('landWidth').value = o.land.width;
   land.entries = new Set(o.land.entries);
@@ -562,7 +562,7 @@ function renderReport({ facts: f, options }, err) {
   row(opts, ['التعديل', 'النتيجة', ''], true);
   for (const o of options) {
     const act = el('button', 'cta ghost', o.requiresApproval ? 'أعتمد هذا التخفيف' : 'طبّق هذا الخيار'); act.type = 'button'; act.addEventListener('click', () => applyOption(o));
-    row(opts, [o.label, o.ok ? (o.requiresApproval ? 'وُجد تصميم تجريبي يبقي كل غرفك؛ لا يُطبَّق إلا باعتمادك' : 'وُجد تصميم تجريبي') : 'لم يُعثر على حل في هذه التجربة', o.ok && !session.adaptive ? act : '']);
+    row(opts, [o.label, o.ok ? (o.kind === 'proposal' ? 'صُمِّم فعلًا ويخفّف ما ذُكر؛ لا يُطبَّق إلا باعتمادك' : o.requiresApproval ? 'وُجد تصميم تجريبي يبقي كل غرفك؛ لا يُطبَّق إلا باعتمادك' : 'وُجد تصميم تجريبي') : 'لم يُعثر على حل في هذه التجربة', o.ok && !session.adaptive ? act : '']);
   }
   box.append(opts);
   box.append(el('p', 'hint', 'هذه تجارب محدودة وليست دليلًا على استحالة الحل أو اكتمال التحقق الهندسي. لم أغيّر برنامجك؛ راجع خياراتك في شرعاء، ولا يُطبَّق أي تعديل إلا بقرارك.'));

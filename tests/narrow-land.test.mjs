@@ -81,7 +81,9 @@ const LANDS = {
   '12×20': { length: 20, width: 12, streets: ['s'], entries: ['s'] },
 };
 function ask(land, text) { const s = new SharaSession({ land }); s.start(); s.answer('mode', 'free'); s.answer('free', text); return s; }
-const gen = (land, s) => generateInitialDesign({ land, rooms: s.rooms(), discovery: s.discovery(), idea: s.idea, counts: s.counts, requirements: s.requirements });
+import { designWithApproval } from './helpers/approved-design.mjs';
+// الطلب الذي لا يتسع يصل العميل تصميمًا مقترحًا معزولًا (845abfb9)، ولا يُركَّب إلا باعتماده؛ الاختبارات تتبع الخطوتين نفسيهما
+const gen = (land, s) => designWithApproval({ land, rooms: s.rooms(), discovery: s.discovery(), idea: s.idea, counts: s.counts, requirements: s.requirements });
 const EXTRA_NAME = { maid: 'غرفة الخادمة', driver: 'غرفة السائق', office: 'المكتب', prayer: 'المصلى', laundry: 'غرفة الغسيل', storage: 'المخزن', guestRoom: 'غرفة الضيوف' };
 
 /** صدق البيان: يُقاس المستند باستقلال (summarizeDoc) ويُقارن بكل بند في البيان، وبالعكس: كل نقص عن الطلب مذكور في البيان وفي سجل التنفيذ. */
@@ -144,7 +146,7 @@ test('strict يبقي السلوك الدقيق (رفض بلا تخفيف) لل�
   const land = { length: 25, width: 10, streets: ['s'], entries: ['s'] }, s = ask(land, PROGRAMS[4]);
   const args = { land, rooms: s.rooms(), discovery: s.discovery(), idea: s.idea, counts: s.counts, requirements: s.requirements };
   await assert.rejects(() => generateInitialDesign({ ...args, strict: true }));
-  const out = await generateInitialDesign(args);
+  const out = await designWithApproval(args); // بدون strict يُصمَّم: مقترحًا معزولًا ثم باعتماد العميل (845abfb9)
   assert.ok(checkDoc(out.doc).ok && out.fit.applied.length > 0);
   assert.deepEqual(s.requirements.counts, args.requirements.counts, 'طلب العميل الأصلي لا يُعدَّل');
   const d = await diagnoseFit({ land, counts: s.counts, discovery: s.discovery(), maxGrow: 1 });
@@ -172,7 +174,9 @@ test('قرار العميل: «أعِد» يعيد البند ويخفّف غي�
   const maid = st0.items.find(i => i.key === 'maid'); assert.ok(maid && maid.actions.some(a => a.id === 'keep:maid'), 'زر إعادة غرفة الخادمة');
   // ما خفّفه السلّم لا يُعرض ثانيةً في مقترحات الإصلاح بزر لا علاج له
   assert.ok(!fixProposals(ses).some(p => ['L:C-bed', 'L:X-maid'].includes(p.id)));
-  const r1 = await applyFitDecision(ses, 'keep:maid');
+  // قراري ليس اعتمادًا لتخفيف غيره: إن لم يتسع القرار إلا بتخفيف آخر ما طلبتُه، يُعرض اقتراحًا ولا يتغير التصميم
+  let r1 = await applyFitDecision(ses, 'keep:maid');
+  if (!r1.changed && r1.reply.proposal) { assert.equal(r1.reply.proposal.needsApproval, true); assert.equal(ses.designs.length, r1.session.designs.length, 'لا تصميم جديد قبل الاعتماد'); r1 = await applyFitDecision(ses, 'keep:maid', { approveProposal: true }); }
   if (r1.changed) {
     ses = r1.session; const doc = currentDoc(ses), st = fitFor(ses);
     assert.ok(checkDoc(doc).ok);
@@ -181,7 +185,8 @@ test('قرار العميل: «أعِد» يعيد البند ويخفّف غي�
     assert.ok(ses.designs[ses.current].feedback.reply.back.includes('غرفة الخادمة'));
     assertHonest(doc, ses.input.requirements, land, ses.designs[ses.current].fit, 'بعد إعادة الخادمة');
   } else assert.ok(r1.reply.failed.length && r1.reply.failed[0].why, 'إن تعذّر القرار يُذكر السبب ولا يتغير التصميم');
-  const before = ses.designs.length, r2 = await applyFitDecision(ses, 'floors:2');
+  const before = ses.designs.length; let r2 = await applyFitDecision(ses, 'floors:2');
+  if (!r2.changed && r2.reply.proposal) { assert.equal(r2.reply.proposal.needsApproval, true); assert.equal(r2.session.designs.length, before, 'لا تصميم جديد قبل الاعتماد'); r2 = await applyFitDecision(ses, 'floors:2', { approveProposal: true }); }
   assert.ok(r2.changed, 'دور ثانٍ'); ses = r2.session;
   assert.equal(ses.designs.length, before + 1); assert.equal(currentDoc(ses).levels.length, 2); assert.ok(checkDoc(currentDoc(ses)).ok);
   assert.equal(ses.input.requirements.prefs.floors, 2);
