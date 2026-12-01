@@ -1,0 +1,66 @@
+[
+ {
+  "case": "r15x25-f1-b3",
+  "idx": 2,
+  "service": "PRIVACY_BLOCKED",
+  "pairs": 1,
+  "proposals": 0,
+  "integrity": "PASS_IN_DECLARED_SCOPE"
+ },
+ {
+  "case": "r20x20-f2-b4m",
+  "idx": 0,
+  "service": "PRIVACY_BLOCKED",
+  "pairs": 1,
+  "proposals": 0,
+  "integrity": "REVIEW_REQUIRED"
+ },
+ {
+  "case": "r25x30-f2-b5m",
+  "idx": 2,
+  "service": "PRIVACY_BLOCKED",
+  "pairs": 1,
+  "proposals": 0,
+  "integrity": "REVIEW_REQUIRED"
+ },
+ {
+  "case": "c25x25-f2-b5m",
+  "idx": 2,
+  "service": "PRIVACY_BLOCKED",
+  "pairs": 1,
+  "proposals": 0,
+  "integrity": "REVIEW_REQUIRED"
+ },
+ {
+  "case": "s22x24-f1-b3",
+  "idx": 2,
+  "service": "PRIVACY_BLOCKED",
+  "pairs": 1,
+  "proposals": 0,
+  "integrity": "REVIEW_REQUIRED"
+ },
+ {
+  "case": "s22x24-f2-b4mp",
+  "idx": 1,
+  "service": "PRIVACY_BLOCKED",
+  "pairs": 2,
+  "proposals": 4,
+  "integrity": "PASS_IN_DECLARED_SCOPE"
+ },
+ {
+  "case": "oc4-narrow-east",
+  "idx": 0,
+  "service": "PRIVACY_BLOCKED",
+  "pairs": 1,
+  "proposals": 0,
+  "integrity": "PASS_IN_DECLARED_SCOPE"
+ },
+ {
+  "case": "oc4-corner-nw",
+  "idx": 1,
+  "service": "PRIVACY_BLOCKED",
+  "pairs": 1,
+  "proposals": 0,
+  "integrity": "PASS_IN_DECLARED_SCOPE"
+ }
+]

@@ -1,0 +1,23 @@
+{
+  "heads": {
+    "base": "56b9c85778d6206a02e7610e6545064142f2cace",
+    "candidate": "ee45a059a445a422b8d756297a79ce7ad89f6279"
+  },
+  "qa": "ec3cb839115bb51ea8cbd17936109a1c330037056f6ba2080b711658cf3414ea",
+  "holdout": "f8e44cfcbeea91ec00d78c7b8fb9397744971ed9ee32fd0b5b33ac18abff40b2",
+  "policy": "69604d7209019636a61991e5d17adbc828243ce229edfa6b524bbaa6857f33d3",
+  "cases": "c7c1d34412bc380556fcd4c409a23a8c3af59b449b08b2732dc27ecf78b54a5d",
+  "sets": {
+    "original": 30,
+    "noConflictSubset": 26,
+    "holdout": 9,
+    "total": 65,
+    "distinctInputs": 65,
+    "overlap": "الـ26 = حالات !conflict من الـ30 مع إضافة طلب شكل L الصريح (عبارة lreq.mjs الأصلية)؛ ليست تكرارًا للمدخل"
+  },
+  "config": {
+    "keep": 3,
+    "spatial": true,
+    "matching": "native rank index; missing ranks block"
+  }
+}
