@@ -7,6 +7,7 @@ import { wallRect } from './review.mjs';
 import { swingSectors } from './review.mjs';
 import { analyzeDoc } from './digest.mjs';
 import { exteriorWallIds } from './topology.mjs';
+import { buildingModel } from './building-model.mjs';
 import { docBounds } from './editor/render2d.mjs';
 import { sub, add, mul, norm, perp, dist } from './geom.mjs';
 import { isOutdoorKind } from './catalog.mjs';
@@ -73,7 +74,17 @@ export function planSheet(doc, opts = {}) {
   const levelWalls = doc.walls.filter(w => w.level === levelId);
   const ends = new Map(), key = p => Math.round(p.x * 200) + ',' + Math.round(p.y * 200);
   for (const w of levelWalls) for (const e of [w.a, w.b]) ends.set(key(e), (ends.get(key(e)) || 0) + 1);
-  const wallPoly = w => { const u = norm(sub(w.b, w.a)), n = mul(perp(u), w.t / 2), ea = ends.get(key(w.a)) > 1 ? w.t / 2 : 0, eb = ends.get(key(w.b)) > 1 ? w.t / 2 : 0; const a = sub(w.a, mul(u, ea)), c = add(w.b, mul(u, eb)); return [add(a, n), add(c, n), sub(c, n), sub(a, n)]; };
+  // مصدر هندسة الجدار واحد: قطاعات نموذج المبنى نفسها التي يرسمها DXF ويبنيها المجسم (زوايا مشطوفة عند العُقد). الامتداد القديم t/2 عند كل عقدة
+  // بها أكثر من جدار كان يطيل جدران العقد الثلاثية عن DXF والمجسم (أسباب جذرية لاختلاف w1/w2/w12/w13/w24 في flow-court). يبقى القديم احتياطًا لجدار بلا قطاع.
+  const levelSegs = (() => { try { return buildingModel(doc).levels.find(L => L.id === levelId)?.solids.segments || []; } catch { return []; } })();
+  const quadOf = w => {
+    const segs = levelSegs.filter(sg => (sg.wallIds || [sg.wallId]).includes(w.id) && sg.quad?.length >= 3); if (!segs.length) return null;
+    const u = norm(sub(w.b, w.a)), nv = perp(u), pt = p => Array.isArray(p) ? { x: p[0], y: p[1] } : p, along = p => (p.x - w.a.x) * u.x + (p.y - w.a.y) * u.y, side = p => (p.x - w.a.x) * nv.x + (p.y - w.a.y) * nv.y;
+    if (segs.length === 1) return segs[0].quad.map(pt);
+    const all = segs.flatMap(sg => sg.quad.map(pt)), left = all.filter(p => side(p) > 0).sort((a, b) => along(a) - along(b)), right = all.filter(p => side(p) <= 0).sort((a, b) => along(b) - along(a));
+    return [...left, ...right];
+  };
+  const wallPoly = w => { const q = quadOf(w); if (q) return q;  const u = norm(sub(w.b, w.a)), n = mul(perp(u), w.t / 2), ea = ends.get(key(w.a)) > 1 ? w.t / 2 : 0, eb = ends.get(key(w.b)) > 1 ? w.t / 2 : 0; const a = sub(w.a, mul(u, ea)), c = add(w.b, mul(u, eb)); return [add(a, n), add(c, n), sub(c, n), sub(a, n)]; };
   const wallG = [];
   for (const w of levelWalls) {
     const cls = classes.byId.get(w.id);
@@ -84,8 +95,9 @@ export function planSheet(doc, opts = {}) {
   // ------------------------------------------------------------------ الفتحات: قطع الجدار، باب بقوس، نافذة بخط مزدوج
   const wallById = new Map(levelWalls.map(w => [w.id, w])), openG = [];
   let entryMark = null;
+  const droppedIds = new Set((buildingModel(doc).levels.find(L => L.id === levelId)?.solids.droppedOpenings || []).map(d => d.id));
   for (const o of doc.openings) {
-    if (o.level !== levelId) continue; const w = wallById.get(o.wall); if (!w) continue;
+    if (o.level !== levelId || droppedIds.has(o.id)) continue; const w = wallById.get(o.wall); if (!w) continue;
     const u = norm(sub(w.b, w.a)), n = perp(u), p0 = add(w.a, mul(u, o.at - o.w / 2)), p1 = add(w.a, mul(u, o.at + o.w / 2)), hw = w.t / 2;
     openG.push(poly([add(p0, mul(n, hw + .004)), add(p1, mul(n, hw + .004)), sub(p1, mul(n, hw + .004)), sub(p0, mul(n, hw + .004))], `data-opening-id="${esc(o.id)}" fill="#fff" stroke="none"`));
     const jamb = `stroke="#000" stroke-width="${LW.medium}"`;

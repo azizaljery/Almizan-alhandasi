@@ -11,6 +11,7 @@ import { analyzeDoc } from './draw/digest.mjs';
 import { reviewDoc } from './draw/review.mjs';
 import { getById, parseDoc } from './draw/doc.mjs';
 import { checkDoc, quality, PLAN_LIMITS } from './villa-layout.mjs';
+import { buildingModel } from './draw/building-model.mjs';
 import { verifyRequest } from './rules.mjs';
 import { checkMunicipal } from './municipal-rules.mjs';
 import { evaluatePrivacyKind, PRIVACY_KINDS } from './privacy-geometry.mjs';
@@ -260,6 +261,13 @@ export function reviewDesign(doc, ctx = {}) {
       if (heavy.length) add('drawing', 'ratio-reject', SEVERITY.MANDATORY, STATE.VIOLATED, 'نسبة غرفة فوق حد الرفض', heavy.map(h => `«${h.name}» نسبة الطول إلى العرض ${num(h.ratio)} (الحد ${PLAN_LIMITS.rejectRatio})`).join('؛ ') + '.', { heavy }, L.loc({ roomIds: heavy.map(h => L.roomIdByName(h.name, h.level)).filter(Boolean), label: 'نسبة الغرفة' }));
       else if (q.reject && !mandatoryFromReview) add('drawing', 'quality-reject', SEVERITY.MANDATORY, STATE.VIOLATED, 'حد الرفض في جودة المخطط', 'تجاوز المخطط حد الرفض في مقياس الجودة، ولا سبب منفرد معروف الموقع.', { reject: true }, planLoc('المخطط كله'));
       else if (!q.reject) add('drawing', 'quality-reject', SEVERITY.MANDATORY, STATE.VERIFIED, 'حد الرفض في جودة المخطط', 'لا تجاوز لحدود الرفض (نسب الغرف، عروض الغرف الرئيسية، نوافذ غرف النوم).', { reject: false }, planLoc('المخطط كله'));
+    });
+
+    // 6ب) كل فتحة في الوثيقة لها موضع صالح في المجسم الهندسي نفسه الذي تصدّره المخرجات الثلاثة؛ ما لا موضع له يُسقط من CAD/2D/3D معًا ويُبلَّغ هنا
+    guard('drawing', 'مواضع الفتحات', SEVERITY.WARNING, () => {
+      const dropped = buildingModel(doc).levels.flatMap(lv => (lv.solids.droppedOpenings || []).map(d => ({ ...d, level: lv.id })));
+      if (dropped.length) add('drawing', 'opening-placement', SEVERITY.WARNING, STATE.VIOLATED, 'فتحات بلا موضع صالح', dropped.map(d => `${d.id} على ${d.wallId} (${d.reason})`).join('؛ ') + '. أُسقطت من المخططات والمجسم معًا.', { dropped }, planLoc('مواضع الفتحات'));
+      else add('drawing', 'opening-placement', SEVERITY.WARNING, STATE.VERIFIED, 'فتحات بلا موضع صالح', 'لكل فتحة موضع صالح في الجدار.', { dropped: [] }, planLoc('مواضع الفتحات'));
     });
 
     // 7) الدرج: أحكام SBC 201 العامة (الاستثناءات غير متحقق منها فلا يُجعل شيء منها إلزاميًا)

@@ -92,15 +92,13 @@ test('walls and openings: flow-30x20 agrees across DXF, SVG and rendered output,
   const wrong=structuredClone(expected);const first=Object.keys(wrong).find(k=>wrong[k].top);wrong[first].top+=.4;assert.equal(checkOpeningHeights(o.rendered,wrong).status,'FAIL','a head height that disagrees with the source');
  }finally{built.dispose();}
 });
-test('known output discrepancies on flow-court are reported exactly, not hidden',()=>{
+test('flow-court: the earlier SVG wall extension and the 2D-only opening o22 are resolved at the root (one wall geometry, model-dropped openings drawn nowhere)',()=>{
  const doc=fixture('flow-court-doc.json'),built=buildBuildingScene(doc,THREE,{textures:true,interior:true});
  try{
-  const w=wallOutputs(doc,built),wr=compareWallOutputs(w);
-  // Where walls meet the fence w24 the SVG extends each end by half a wall thickness (0.125 m); the CAD keeps the plan length.
-  assert.equal(wr.status,'FAIL');assert.deepEqual(wr.errors.filter(e=>e.startsWith('SVG:GEOMETRY')).sort(),['SVG:GEOMETRY:L1:w1','SVG:GEOMETRY:L1:w12','SVG:GEOMETRY:L1:w13','SVG:GEOMETRY:L1:w2','SVG:GEOMETRY:L1:w24']);
-  assert.deepEqual(wr.errors.filter(e=>!e.startsWith('SVG:GEOMETRY')).sort(),[],'rendered walls and fence agree with the plan');
-  // The source declares window o22 on w9, which the building model rejects; only the 2D sheet draws it.
+  // Before: plan-sheet extended every end shared by >1 wall by t/2 (w1,w2,w12,w13,w24 were 0.125 m longer than CAD); now it draws the building-model segments CAD and 3D use.
+  const w=wallOutputs(doc,built),wr=compareWallOutputs(w);assert.equal(wr.status,'MATCHED',JSON.stringify(wr.errors));
+  // The model rejects window o22 on w9 (it overlaps the door before it once slid clear of the T-junction); no output draws it any more, and the review reports it.
   const o=openingOutputs(doc,built),or=compareOpeningOutputs(o,{hostAngle:hostAngle(doc,w)});
-  assert.equal(or.status,'FAIL');assert.deepEqual(or.errors,['SVG:EXTRA:L1:o22']);
+  assert.equal(or.status,'MATCHED',JSON.stringify(or.errors));assert.ok(![...o.CAD,...o.SVG,...o.rendered].some(x=>x.id==='o22'));
  }finally{built.dispose();}
 });

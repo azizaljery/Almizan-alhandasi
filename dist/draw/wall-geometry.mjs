@@ -139,7 +139,7 @@ export function buildWallSolids(walls, openings = [], opts = {}) {
   }
 
   // 5. openings -> segments -> pieces ----------------------------------------------------------------
-  const openingsOut = [];
+  const openingsOut = [], droppedOpenings = []; // فتحة لا تجد موضعًا صالحًا تُسجَّل هنا بسببها ولا تُرسم في أي مخرج (CAD/2D/3D) بدل أن تظهر في بعضها فقط
   const bySource = new Map();
   for (const seg of segments) for (const s of seg.sources) { if (!bySource.has(s.wall.id)) bySource.set(s.wall.id, []); bySource.get(s.wall.id).push({ seg, ...s }); }
   for (const seg of segments) seg.openings = [];
@@ -152,26 +152,26 @@ export function buildWallSolids(walls, openings = [], opts = {}) {
       const overlap = Math.min(o.at + o.w / 2, s.s1) - Math.max(o.at - o.w / 2, s.s0);
       if (overlap > .1 && (!best || overlap > best.overlap)) best = { s, overlap };
     }
-    if (!best) continue;
+    if (!best) { droppedOpenings.push({ id: o.id, wallId: o.wall, reason: 'NO_SEGMENT_OVERLAP' }); continue; }
     const { s } = best, seg = s.seg, L = s.s1 - s.s0;
     let c = o.at - s.s0; if (s.reversed) c = L - c;
     const lo = Math.max(seg.cap.aL, seg.cap.aR, 0) + .03, hi = Math.min(seg.cap.bL, seg.cap.bR, seg.length) - .03;
     let w = o.w, x0 = c - w / 2;
     if (w > hi - lo) { w = hi - lo; x0 = lo; } else x0 = Math.max(lo, Math.min(hi - w, x0));
-    if (w < .1) continue;
+    if (w < .1) { droppedOpenings.push({ id: o.id, wallId: o.wall, reason: 'NO_CLEAR_WIDTH_BETWEEN_JOINTS' }); continue; }
     const x1 = x0 + w, H = seg.h, z0 = Math.max(0, o.sill ?? 0), z1 = Math.min(H, z0 + (o.h ?? 2.1));
-    if (z1 - z0 < .05) continue;
+    if (z1 - z0 < .05) { droppedOpenings.push({ id: o.id, wallId: o.wall, reason: 'NO_CLEAR_HEIGHT' }); continue; }
     seg.openings.push({ id: o.id, wallId: o.wall, segId: seg.id, kind: o.kind, x0, x1, c: (x0 + x1) / 2, w, z0, z1, h: z1 - z0, sill: z0,
       swing: o.swing || null, hinge: s.reversed ? (o.hinge === 'right' ? 'left' : 'right') : (o.hinge || 'left'), entry: !!o.entry,
       adjusted: Math.abs(x0 - (c - o.w / 2)) > 1e-6 || Math.abs(w - o.w) > 1e-6, reversedSource: !!s.reversed,
       t: seg.t, dir: seg.dir, left: seg.left, center: add(seg.a, mul(seg.dir, (x0 + x1) / 2)) });
   }
 
-  const solids = { nodes: index.nodes, segments, joints, openings: openingsOut, polygons: [] };
+  const solids = { nodes: index.nodes, segments, joints, openings: openingsOut, droppedOpenings, polygons: [] };
   for (const seg of segments) {
     seg.openings.sort((p, q) => p.x0 - q.x0);
     // drop overlaps (later one loses)
-    seg.openings = seg.openings.filter((o, i, arr) => i === 0 || o.x0 >= arr[i - 1].x1 - 1e-6);
+    seg.openings = seg.openings.filter((o, i, arr) => { const keep = i === 0 || o.x0 >= arr[i - 1].x1 - 1e-6; if (!keep) droppedOpenings.push({ id: o.id, wallId: o.wallId, reason: 'OVERLAPS_PREVIOUS_OPENING' }); return keep; });
     seg.pieces = piecesOf(seg);
     for (const o of seg.openings) openingsOut.push(o);
     solids.polygons.push({ segId: seg.id, poly: seg.quad });
