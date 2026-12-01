@@ -1,0 +1,23 @@
+{
+  "heads": {
+    "base": "56b9c85778d6206a02e7610e6545064142f2cace",
+    "candidate": "92b57f1da31d1bc9a81b5fd173a04a78827f05e7"
+  },
+  "qa": "ec3cb839115bb51ea8cbd17936109a1c330037056f6ba2080b711658cf3414ea",
+  "holdout": "f8e44cfcbeea91ec00d78c7b8fb9397744971ed9ee32fd0b5b33ac18abff40b2",
+  "policy": "69604d7209019636a61991e5d17adbc828243ce229edfa6b524bbaa6857f33d3",
+  "cases": "82bfc9b27f1f7725d21f18871b832b453fdd22ffd5ba4321288b3b155f51ade9",
+  "sets": {
+    "original": 30,
+    "noConflictSubset": 26,
+    "holdout": 9,
+    "total": 65,
+    "distinctInputs": 39,
+    "overlap": "nc26 ⊂ qa (نفس المدخلات؛ تُحتسب مرتين عمدًا وتُعلن)"
+  },
+  "config": {
+    "keep": 3,
+    "spatial": true,
+    "matching": "native rank index; missing ranks block"
+  }
+}

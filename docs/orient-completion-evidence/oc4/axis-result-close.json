@@ -1,0 +1,693 @@
+{
+  "input": {
+    "heads": {
+      "base": "56b9c85778d6206a02e7610e6545064142f2cace",
+      "candidate": "92b57f1da31d1bc9a81b5fd173a04a78827f05e7"
+    },
+    "qa": "ec3cb839115bb51ea8cbd17936109a1c330037056f6ba2080b711658cf3414ea",
+    "holdout": "f8e44cfcbeea91ec00d78c7b8fb9397744971ed9ee32fd0b5b33ac18abff40b2",
+    "policy": "69604d7209019636a61991e5d17adbc828243ce229edfa6b524bbaa6857f33d3",
+    "cases": "82bfc9b27f1f7725d21f18871b832b453fdd22ffd5ba4321288b3b155f51ade9",
+    "sets": {
+      "original": 30,
+      "noConflictSubset": 26,
+      "holdout": 9,
+      "total": 65,
+      "distinctInputs": 39,
+      "overlap": "nc26 ⊂ qa (نفس المدخلات؛ تُحتسب مرتين عمدًا وتُعلن)"
+    },
+    "config": {
+      "keep": 3,
+      "spatial": true,
+      "matching": "native rank index; missing ranks block"
+    }
+  },
+  "report": [
+    {
+      "id": "qa/n10x22-f1-b2",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/n10x22-f2-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/n12.5x25-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/n12.5x25-f2-b4m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/n12.5x25-f2-b3w",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/n12.5x30-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/n12.5x30-f2-b4m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/n12.5x30-f2-b5p",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r15x25-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r15x25-f2-b4w",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r15x25-f2-b5md",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r20x20-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r20x20-f2-b4m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r20x30-f1-b4m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r20x30-f2-b5mp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r20x30-f2-b6j",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r25x30-f1-b4w",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r25x30-f2-b5m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/r25x30-f2-b6mp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/l30x30-f1-b5",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/l30x30-f2-b6mdp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/c20x25-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/c20x25-f2-b4we",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/c25x25-f2-b5m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/s22x24-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/s22x24-f2-b4mp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/x12.5x25-f1-b6j",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/x10x22-f1-b5mj",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/x12.5x25-f2-b6mdj",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "qa/x15x25-f1-b6jmp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/n10x22-f1-b2",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/n10x22-f2-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/n12.5x25-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/n12.5x25-f2-b4m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/n12.5x25-f2-b3w",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/n12.5x30-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/n12.5x30-f2-b4m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/n12.5x30-f2-b5p",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r15x25-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r15x25-f2-b4w",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r15x25-f2-b5md",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r20x20-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r20x20-f2-b4m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r20x30-f1-b4m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r20x30-f2-b5mp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r20x30-f2-b6j",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r25x30-f1-b4w",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r25x30-f2-b5m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/r25x30-f2-b6mp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/l30x30-f1-b5",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/l30x30-f2-b6mdp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/c20x25-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/c20x25-f2-b4we",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/c25x25-f2-b5m",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/s22x24-f1-b3",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "nc26/s22x24-f2-b4mp",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/independent-east-compact",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/independent-west-family",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/independent-north-court",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/oc4-narrow-east",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/oc4-narrow-west",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/oc4-square-north",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/oc4-corner-se",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/oc4-corner-nw",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:output-parity",
+        "UNKNOWN:service-route",
+        "UNKNOWN:output-parity",
+        "UNKNOWN:output-parity"
+      ]
+    },
+    {
+      "id": "holdout/oc4-shallow-south",
+      "status": "REVIEW_REQUIRED",
+      "issues": [
+        "UNKNOWN:service-route",
+        "UNKNOWN:guest-privacy",
+        "UNKNOWN:useful-net",
+        "UNKNOWN:furnishing",
+        "UNKNOWN:windowless-habitable",
+        "UNKNOWN:ventilation",
+        "UNKNOWN:semantic-diversity",
+        "UNKNOWN:output-parity"
+      ]
+    }
+  ],
+  "axisEligible": false,
+  "eligible": false,
+  "engineeringApproval": false
+}
