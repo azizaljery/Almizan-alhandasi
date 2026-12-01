@@ -1,0 +1,575 @@
+{
+ "source": "969da7c7b98d591633345cf8ed9e063da5c103d1",
+ "cpus": 2,
+ "mem": 8413327360,
+ "node": "v22.23.4",
+ "results": [
+  {
+   "repeat": 0,
+   "concurrency": 1,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 79813,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 83958,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 43982,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "d7b20a8f0327f68cec16f971654abad652ec70e458a145c65cdf5907e7f41b6e"
+  },
+  {
+   "repeat": 0,
+   "concurrency": 2,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 152788,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 160290,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 69741,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 154476,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 160399,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 67963,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "f1cd360a01b5589e7034537a4e9965ef42ed5b40aed2bc7f182f8c4cefd8c8af"
+  },
+  {
+   "repeat": 0,
+   "concurrency": 4,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 330676,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 338878,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 136755,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 331794,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 338737,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 128589,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 328373,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 339123,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 132604,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 329952,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 338612,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 137003,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "84962ed5ed8e3ddb502ee5384d9d585a5acfa174371d050eeaa7305078e2aafe"
+  },
+  {
+   "repeat": 1,
+   "concurrency": 1,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 80776,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 83876,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 43144,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "d7b20a8f0327f68cec16f971654abad652ec70e458a145c65cdf5907e7f41b6e"
+  },
+  {
+   "repeat": 1,
+   "concurrency": 2,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 166195,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 172386,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 75592,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 166224,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 171410,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 72625,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "f1cd360a01b5589e7034537a4e9965ef42ed5b40aed2bc7f182f8c4cefd8c8af"
+  },
+  {
+   "repeat": 1,
+   "concurrency": 4,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 345358,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 355789,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 146685,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 344779,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 355640,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 149712,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 346390,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 356942,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 146869,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 345469,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 356096,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 149077,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "84962ed5ed8e3ddb502ee5384d9d585a5acfa174371d050eeaa7305078e2aafe"
+  },
+  {
+   "repeat": 2,
+   "concurrency": 1,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 78626,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 81449,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 39684,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "d7b20a8f0327f68cec16f971654abad652ec70e458a145c65cdf5907e7f41b6e"
+  },
+  {
+   "repeat": 2,
+   "concurrency": 2,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 166935,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 171939,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 72795,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 166572,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 171869,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 74097,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "f1cd360a01b5589e7034537a4e9965ef42ed5b40aed2bc7f182f8c4cefd8c8af"
+  },
+  {
+   "repeat": 2,
+   "concurrency": 4,
+   "runs": [
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 352241,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 360930,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 151725,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 353545,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 359435,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 143431,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 349528,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 361250,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 141341,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-approval.test.mjs",
+     "code": 0,
+     "ms": 349608,
+     "pass": 7,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/narrow-fallback.test.mjs",
+     "code": 0,
+     "ms": 360603,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    },
+    {
+     "file": "tests/mobile-ui.test.mjs",
+     "code": 0,
+     "ms": 147557,
+     "pass": 6,
+     "fail": 0,
+     "todo": 0
+    }
+   ],
+   "semantic": "84962ed5ed8e3ddb502ee5384d9d585a5acfa174371d050eeaa7305078e2aafe"
+  }
+ ]
+}

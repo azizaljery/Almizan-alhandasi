@@ -1,0 +1,32 @@
+{
+ "case": "n12.5x25-f1-b3",
+ "fixtureSha256": "ec3cb839115bb51ea8cbd17936109a1c330037056f6ba2080b711658cf3414ea",
+ "text": "3 غرف نوم ومجلس رجال ومطبخ وصالة",
+ "counts": {
+  "bedrooms": 3,
+  "majlis": 1,
+  "baths": 4,
+  "kitchens": 1,
+  "halls": 1,
+  "dining": 1
+ },
+ "result": {
+  "code": "VILLA_NO_FIT",
+  "need": 162.4,
+  "available": 185.84000000000006
+ },
+ "triesByMode": {
+  "side": 8
+ },
+ "rejectedByMode": {
+  "side": 8
+ },
+ "rejectionReasons": {
+  "searchMs": 8,
+  "majlis-small": 4,
+  "suite-narrow": 2,
+  "overflow": 2
+ },
+ "otherDiag": {},
+ "semanticDigest": "3022cee6197d4a4f345730d3111a43748e3a4b98111199103911871573aac00e"
+}
