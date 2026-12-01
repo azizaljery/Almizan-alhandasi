@@ -22,11 +22,10 @@
   "side": 8
  },
  "rejectionReasons": {
-  "searchMs": 8,
   "majlis-small": 4,
   "suite-narrow": 2,
   "overflow": 2
  },
  "otherDiag": {},
- "semanticDigest": "3022cee6197d4a4f345730d3111a43748e3a4b98111199103911871573aac00e"
+ "semanticDigest": "a4c1671d92062e9f8b599df3e3e2f1bb886e682c42c1814f345262910f5dfc0b"
 }
