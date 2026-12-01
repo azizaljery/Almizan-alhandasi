@@ -1,6 +1,7 @@
 // «تصميم آخر»: صدق النفاد المبكر بالأرقام، واستعادة درجات السلّم عند «توزيع مختلف»، وبقاء بوابات التمايز كما هي (لا تخفيف).
 // القياس الموثّق في docs/more-alternatives.md: أرض 12.5 (صافي 9.2 م) لا تتسع إلا لفكرة تنظيم واحدة بالمولّد الحالي؛ لا يُدّعى هنا بلوغ سبعة تصاميم لها.
 import test from 'node:test';
+globalThis.__mizanNoDeadline = true; // ميزانية البحث بوحدات عمل لا بزمن الجهاز (Completion-03)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildBrief } from '../dist/shara/brief-engine.mjs';
