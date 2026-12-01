@@ -1,0 +1,108 @@
+{
+  "schema": "orient-output-parity/1",
+  "source": "flow-court-doc.json",
+  "interior": true,
+  "classes": {
+    "room": {
+      "status": "MATCHED",
+      "scope": "ROOM_HORIZONTAL_BOUNDARIES",
+      "rooms": 19,
+      "toleranceM": 0.004,
+      "errors": [],
+      "wallOpeningParity": "NOT_EVALUATED",
+      "verticalParity": "NOT_EVALUATED",
+      "engineeringApproval": false
+    },
+    "wall": {
+      "status": "FAIL",
+      "kind": "wall",
+      "elements": 24,
+      "limitsM": {
+        "plan": 0.004,
+        "renderedCrossAxis": 0.004,
+        "renderedAngleDeg": 0.2,
+        "renderedEndTrim": 0.3,
+        "renderedLonger": 0.004
+      },
+      "errors": [
+        "SVG:GEOMETRY:L1:w1",
+        "SVG:GEOMETRY:L1:w2",
+        "SVG:GEOMETRY:L1:w12",
+        "SVG:GEOMETRY:L1:w13",
+        "SVG:GEOMETRY:L1:w24"
+      ]
+    },
+    "wallHeight": {
+      "status": "MATCHED",
+      "kind": "wall-height",
+      "walls": 24,
+      "errors": []
+    },
+    "opening": {
+      "status": "FAIL",
+      "kind": "opening",
+      "elements": 45,
+      "limitsM": {
+        "plan": 0.004,
+        "renderedUndershoot": 0.004,
+        "renderedCentre": 0.01,
+        "renderedOvershoot": 0.12,
+        "renderedBelow": 0.05,
+        "renderedAbove": 0.12
+      },
+      "errors": [
+        "SVG:EXTRA:L1:o22"
+      ]
+    },
+    "openingHeight": {
+      "status": "MATCHED",
+      "kind": "opening-height",
+      "openings": 45,
+      "errors": [],
+      "notEvaluated": [
+        "L1:o15",
+        "L1:o13",
+        "L1:o3",
+        "L1:o4",
+        "L1:o2",
+        "L1:o19"
+      ]
+    },
+    "stair": {
+      "status": "NOT_APPLICABLE",
+      "kind": "stair",
+      "reason": "no stairs in document"
+    },
+    "fixture": {
+      "status": "MATCHED",
+      "kind": "fixture",
+      "elements": 34,
+      "toleranceM": 0.004,
+      "renderedLimitsM": {
+        "undershoot": 0.004,
+        "centre": 0.08,
+        "overshoot": 1
+      },
+      "errors": [],
+      "renderedOnly": [
+        "L1:f8",
+        "L1:f14",
+        "L1:f20",
+        "L1:f28",
+        "L1:f37",
+        "L1:f41",
+        "L1:f42"
+      ]
+    }
+  },
+  "notEvaluated": [
+    "structural columns",
+    "roof and parapet geometry",
+    "stairwell cuts in upper floors (see output-room-parity test)",
+    "door swing direction",
+    "material/finish identity",
+    "arch opening head height (no rendered head)"
+  ],
+  "engineeringApproval": false,
+  "overall": "DISCREPANCIES_REPORTED"
+}

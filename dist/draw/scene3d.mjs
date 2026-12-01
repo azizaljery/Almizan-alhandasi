@@ -463,7 +463,7 @@ export function buildBuildingScene(doc, THREE, options = {}) {
       const door = o.entry ? 'closed' : opt.doors;
       // interior doors take the theme's leaf / frame / handle; entry and façade openings keep their exterior materials
       let keys; if (IV && seg.ext === 0 && !o.entry) { const D = IV.T.door; keys = { leaf: (D.style === 'wood' ? 'iv:door:' : 'iv:doorp:') + hexKey(D.leaf), leafWhite: 'iv:doorp:' + hexKey(D.leaf), frame: 'iv:trim:' + hexKey(D.frame), handle: 'iv:metal:' + D.metal, sill: 'iv:trim:' + hexKey(D.frame) }; }
-      emitOpening(O, o, { E, ext: seg.ext, door: seg.ext !== 0 ? 'closed' : door, ...(keys ? { keys } : {}) });
+      tagGrowth(O, () => emitOpening(O, o, { E, ext: seg.ext, door: seg.ext !== 0 ? 'closed' : door, ...(keys ? { keys } : {}) }), { kind: 'opening', id: o.id, level: L.id });
       if (IV && seg.ext !== 0 && (o.kind === 'window' || o.kind === 'window2' || o.kind === 'slider')) { // room-side casing (architrave + stool) and curtains
         const roomSide = -seg.ext, rs = roomSide > 0 ? seg.sideL : seg.sideR, tk = 'iv:trim:' + hexKey(rs?.fin?.trim || IV.T.trim);
         if (rs && rs.fin) {

@@ -245,14 +245,14 @@ export function planDxf(doc, opts = {}) {
     const swing = o.reversedSource ? (o.swing === 'out' ? 'in' : 'out') : o.swing;
     const secs = swingSectors({ o: { kind: o.kind, at: o.c, w: o.w, swing, hinge: o.hinge }, wall: { a: seg.a, b: seg.b } });
     for (const s of secs) {
-      D.line('A-DOOR', s.hinge, add(s.hinge, mul(s.side, s.r)));
+      D.line('A-DOOR', s.hinge, add(s.hinge, mul(s.side, s.r))); D.sourceIds(['door:' + o.id]);
       const a0 = deg(s.closed), a1 = deg(s.side), ccw = s.closed.x * s.side.y - s.closed.y * s.side.x > 0;
-      D.arc('A-DOOR', s.hinge, s.r, ccw ? a0 : a1, ccw ? a1 : a0); meta.arcs++;
+      D.arc('A-DOOR', s.hinge, s.r, ccw ? a0 : a1, ccw ? a1 : a0); D.sourceIds(['door:' + o.id]); meta.arcs++;
     }
     if (!secs.length) {
-      if (o.kind === 'slider') { D.line('A-DOOR', P(o.x0, hw * .35), P(o.c + .1, hw * .35)); D.line('A-DOOR', P(o.c - .1, -hw * .35), P(o.x1, -hw * .35)); }
-      else if (o.kind === 'arch') { D.line('A-DOOR', P(o.x0, hw), P(o.x1, hw), 'DASHED'); D.line('A-DOOR', P(o.x0, -hw), P(o.x1, -hw), 'DASHED'); }
-      else D.line('A-DOOR', P(o.x0, 0), P(o.x1, 0));
+      if (o.kind === 'slider') { D.line('A-DOOR', P(o.x0, hw * .35), P(o.c + .1, hw * .35)); D.sourceIds(['door:' + o.id]); D.line('A-DOOR', P(o.c - .1, -hw * .35), P(o.x1, -hw * .35)); D.sourceIds(['door:' + o.id]); }
+      else if (o.kind === 'arch') { D.line('A-DOOR', P(o.x0, hw), P(o.x1, hw), 'DASHED'); D.sourceIds(['door:' + o.id]); D.line('A-DOOR', P(o.x0, -hw), P(o.x1, -hw), 'DASHED'); D.sourceIds(['door:' + o.id]); }
+      else { D.line('A-DOOR', P(o.x0, 0), P(o.x1, 0)); D.sourceIds(['door:' + o.id]); }
     }
     const side = swing === 'out' ? -1 : 1;
     D.text('A-DOOR-IDEN', P(o.c, -side * (hw + .22)), .14, 'D' + String(++dn).padStart(2, '0')); D.sourceIds([o.id]); meta.doors++;

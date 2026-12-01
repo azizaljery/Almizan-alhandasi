@@ -52,3 +52,49 @@ test('fixture and stair extraction fail closed without frames, ids or tolerance'
  const svg=planSheet(fixture('flow-court-doc.json')).svg;
  assert.throws(()=>fixturesFromSvg(svg.replace('<g class="walls">','<g class="walls" transform="translate(1,0)"><g class="x">')),/./);
 });
+
+// ---------------------------------------------------------------- walls and openings
+import {wallsFromDxf,wallsFromSvg,wallsFromScene,compareWallOutputs,checkWallHeights,openingsFromDxf,openingsFromSvg,openingsFromScene,compareOpeningOutputs,checkOpeningHeights} from '../dist/draw/output-elements.mjs';
+import {buildingModel} from '../dist/draw/building-model.mjs';
+const wallOutputs=(doc,built)=>({CAD:doc.levels.flatMap(l=>wallsFromDxf(planDxf(doc,{levelId:l.id}).text,l.id)),SVG:doc.levels.flatMap(l=>wallsFromSvg(planSheet(doc,{levelId:l.id}).svg).map(r=>({...r,level:l.id}))),rendered:wallsFromScene(built.group)});
+const openingOutputs=(doc,built)=>({CAD:doc.levels.flatMap(l=>openingsFromDxf(planDxf(doc,{levelId:l.id}).text,l.id)),SVG:doc.levels.flatMap(l=>openingsFromSvg(planSheet(doc,{levelId:l.id}).svg).map(r=>({...r,level:l.id}))),rendered:openingsFromScene(built.group)});
+const hostAngle=(doc,walls)=>{const boxes=new Map(walls.CAD.map(w=>[w.level+':'+w.id,w.box]));return (id,level)=>boxes.get(level+':'+doc.openings.find(o=>o.id===id&&o.level===level)?.wall)?.angle;};
+
+test('walls and openings: flow-30x20 agrees across DXF, SVG and rendered output, and common mutations are detected',()=>{
+ const doc=fixture('flow-30x20-doc.json'),built=buildBuildingScene(doc,THREE,{textures:false,interior:false});
+ try{
+  const w=wallOutputs(doc,built),wr=compareWallOutputs(w);
+  assert.equal(wr.status,'MATCHED',JSON.stringify(wr.errors));assert.equal(wr.elements,doc.walls.length);
+  const model=buildingModel(doc),levels=Object.fromEntries(model.levels.map(L=>[L.id,{base:L.E,top:L.E+L.H,belowGrade:.6}]));
+  assert.equal(checkWallHeights(w.rendered,levels).status,'MATCHED');
+  // mutations in exactly one output
+  const thick=structuredClone(w.SVG);thick[0].box.thickness+=.02;assert.equal(compareWallOutputs({...w,SVG:thick}).status,'FAIL','wall thickness changed in the SVG');
+  const moved=structuredClone(w.CAD);moved[2].box.centre[0]+=.02;assert.equal(compareWallOutputs({...w,CAD:moved}).status,'FAIL','wall moved 2 cm in the CAD');
+  assert.equal(compareWallOutputs({...w,rendered:w.rendered.slice(1)}).status,'FAIL','wall missing from 3D');
+  const longer=structuredClone(w.rendered);longer[0].box.length+=.3;assert.equal(compareWallOutputs({...w,rendered:longer}).status,'FAIL','rendered wall longer than plan');
+  const part=built.levels[0].parts.walls;part.position.z+=.02;assert.equal(compareWallOutputs({...w,rendered:wallsFromScene(built.group)}).status,'FAIL','rendered translation across the walls');part.position.z-=.02;
+  const low=structuredClone(w.rendered);low[0].renderedElevation.max-=1;assert.equal(checkWallHeights(low,levels).status,'FAIL','wall shorter than its level');
+  const o=openingOutputs(doc,built),or=compareOpeningOutputs(o,{hostAngle:hostAngle(doc,w)});
+  assert.equal(or.status,'MATCHED',JSON.stringify(or.errors));assert.equal(or.elements,doc.openings.length);
+  const host=hostAngle(doc,w),svgShift=structuredClone(o.SVG);const wall=doc.openings[0].wall,ang=host(doc.openings[0].id,doc.openings[0].level);
+  svgShift[0].points=svgShift[0].points.map(p=>[p[0]+.02*Math.cos(ang),p[1]+.02*Math.sin(ang)]);assert.equal(compareOpeningOutputs({...o,SVG:svgShift},{hostAngle:host}).status,'FAIL','opening moved 2 cm along its wall in the SVG');
+  assert.equal(compareOpeningOutputs({...o,CAD:o.CAD.slice(1)},{hostAngle:host}).status,'FAIL','opening missing from the CAD');
+  assert.equal(compareOpeningOutputs({...o,rendered:o.rendered.slice(1)},{hostAngle:host}).status,'FAIL','opening missing from 3D');
+  const op=built.levels[0].parts.openings;op.position.x+=.05;assert.equal(compareOpeningOutputs({...o,rendered:openingsFromScene(built.group)},{hostAngle:host}).status,'FAIL','rendered openings translated 5 cm');op.position.x-=.05;
+  const expected={};for(const L of model.levels)for(const seg of L.solids.segments)for(const q of seg.openings)expected[L.id+':'+q.id]=q.kind==='arch'?{measurable:false}:{base:L.E+q.z0,top:L.E+q.z0+q.h};
+  const hr=checkOpeningHeights(o.rendered,expected);assert.equal(hr.status,'MATCHED',JSON.stringify(hr.errors));assert.ok(hr.notEvaluated.length>0,'archways are reported as not evaluated, not as passed');
+  const wrong=structuredClone(expected);const first=Object.keys(wrong).find(k=>wrong[k].top);wrong[first].top+=.4;assert.equal(checkOpeningHeights(o.rendered,wrong).status,'FAIL','a head height that disagrees with the source');
+ }finally{built.dispose();}
+});
+test('known output discrepancies on flow-court are reported exactly, not hidden',()=>{
+ const doc=fixture('flow-court-doc.json'),built=buildBuildingScene(doc,THREE,{textures:true,interior:true});
+ try{
+  const w=wallOutputs(doc,built),wr=compareWallOutputs(w);
+  // Where walls meet the fence w24 the SVG extends each end by half a wall thickness (0.125 m); the CAD keeps the plan length.
+  assert.equal(wr.status,'FAIL');assert.deepEqual(wr.errors.filter(e=>e.startsWith('SVG:GEOMETRY')).sort(),['SVG:GEOMETRY:L1:w1','SVG:GEOMETRY:L1:w12','SVG:GEOMETRY:L1:w13','SVG:GEOMETRY:L1:w2','SVG:GEOMETRY:L1:w24']);
+  assert.deepEqual(wr.errors.filter(e=>!e.startsWith('SVG:GEOMETRY')).sort(),[],'rendered walls and fence agree with the plan');
+  // The source declares window o22 on w9, which the building model rejects; only the 2D sheet draws it.
+  const o=openingOutputs(doc,built),or=compareOpeningOutputs(o,{hostAngle:hostAngle(doc,w)});
+  assert.equal(or.status,'FAIL');assert.deepEqual(or.errors,['SVG:EXTRA:L1:o22']);
+ }finally{built.dispose();}
+});
