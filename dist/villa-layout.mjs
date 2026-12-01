@@ -1,6 +1,7 @@
 import {inspectDrawingFootprint} from './aziz-spatial/drawing-footprint.mjs';
 import {conceptStudy} from './aziz-spatial/study.mjs';
 import {scorePlan} from './plan-score.mjs';
+import {preferServing} from './service-route.mjs';
 import {solarSite} from './geo-land.mjs';
 import {critiqueDoc} from './design-critic-select.mjs';
 import {reviewDesign} from './design-review.mjs';
@@ -1811,7 +1812,8 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   designs.sort((a, b) => a.fails - b.fails || (a.newestFail || 0) - (b.newestFail || 0) || (blend ? b.blend - a.blend : 0) || a.quality - b.quality);
   if (globalThis.__villaDebug) globalThis.__villaDebug.all = designs;
   if (globalThis.__villaDebug) globalThis.__villaDebug.built = designs.map(d => ({ mode: d.mode, quality: d.quality, penalty: d.penalty, env: d.env, bad: (d.ledger || []).filter(x => !x.ok).map(x => x.id + ":" + (x.text || x.label || "").slice(0, 40)), fails: d.fails, pat: d.pat, issues: d.issues }));
-  const picked = blend ? designs.slice(0, keep) : diversify(designs, pick || keep, { prefer: preferModes, seed: !prefPat && !shown.length ? tw.designSeed : null });
+  const servable = blend || prefPat ? designs : preferServing(designs, Math.min(3, keep));
+  const picked = blend ? designs.slice(0, keep) : diversify(servable, pick || keep, { prefer: preferModes, seed: !prefPat && !shown.length ? tw.designSeed : null });
   if (picked[0]?.macro > MACRO_LIMIT.strict) picked[0].notes.push(macroNote(picked[0].macro));
   if (visRelaxed) picked[0]?.notes.push('لم يبقَ توزيع يختلف عمّا عُرض بأكثر من 40٪؛ هذا أكثر التوزيعات الباقية اختلافًا (يختلف بـ ' + Math.round((1 - (picked[0]?.visual || 0)) * 100) + '٪ على الأقل).');
   if (shapeFallback && shapeExhausted) picked[0]?.notes.push(`عُرضت عليك كل توزيعات «${MODE_AR[wantMode] || wantMode}» المختلفة لهذه الأرض؛ هذا بديل بنمط آخر.`);
@@ -2080,7 +2082,8 @@ function generateVillaTwoFloorsLegacy({ land, counts, requirements = {}, keep = 
   // فراغات لم يطلبها العميل في الدورين معًا = غلاف أوسع من حاجة الدورين: يُحجب متى وُجد للنمط نفسه بديل سليم بغلاف أصغر،
   // ولا يعود إلا لإكمال ثلاثة بدائل (ويُعلن في ملاحظاته)
   const dbl = d => d.fill && d.fill[0] > 0 && d.fill[1] > 0, leanModes = new Set(designs.filter(d => !dbl(d)).map(d => d.mode));
-  const lean = blend || prefPat ? designs : designs.filter(d => !(dbl(d) && leanModes.has(d.mode)));
+  const lean0 = blend || prefPat ? designs : designs.filter(d => !(dbl(d) && leanModes.has(d.mode)));
+  const lean = blend || prefPat ? lean0 : preferServing(lean0, Math.min(3, keep));
   const picked2 = blend ? designs.slice(0, keep) : diversify(lean, pick || keep, { prefer: preferModes, seed: !prefPat && !shown.length ? requirements.tweaks?.designSeed : null });
   if (!blend && lean.length < designs.length && picked2.length < Math.min(3, keep)) for (const d of diversify(designs, keep, { prefer: preferModes })) { if (picked2.length >= Math.min(3, keep)) break; if (!picked2.includes(d)) picked2.push(d); }
   if (picked2[0]?.macro > MACRO_LIMIT.strict) picked2[0].notes.push(macroNote(picked2[0].macro));
