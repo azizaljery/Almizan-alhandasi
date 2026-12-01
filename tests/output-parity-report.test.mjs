@@ -38,11 +38,9 @@ test('ارتفاع جدار معلن مخالف يُكشف، والسياج ال
   assert.deepEqual(checkWallHeights([fence],levels,{wallHeights:{'L1:f':.9}}).errors,['WALL_HEIGHT_MISMATCH:L1:f']);
   assert.deepEqual(checkWallHeights([fence],levels).errors,['SHORT_WALL:L1:f'],'بلا ارتفاع معلن يبقى الحد على ارتفاع الدور');
 });
-test('إمكانية التهوية: نسبة فتحات النوافذ والأبواب الزجاجية للغرف السكنية، بلا ادعاء أداء هوائي',()=>{
+test('إمكانية التهوية: هندسة النوافذ الاسمية فقط؛ الأبواب غير الموثّقة تترك الحكم مجهولًا، ولا ادعاء نظاميًا أو هوائيًا',()=>{
   const v=ventilationPossibility(analyzeDesign(doc('flow-court-doc.json')));
-  assert.equal(v.status,'MEASURED');assert.equal(v.evaluated,7);assert.equal(v.share,1);assert.match(v.limits,/لا أداء هوائيًا/);
-  const living=v.rooms.find(r=>r.type==='living');assert.deepEqual(living.glazedDoors.length>0,true,'الصالة تُهوّى عبر باب زجاجي على الحديقة الداخلية');
-  const d=structuredClone(doc('flow-court-doc.json'));d.openings=d.openings.filter(o=>!['window','window2'].includes(o.kind)||o.wall!=='w10');
-  const v2=ventilationPossibility(analyzeDesign(d));assert.ok(v2.share<=v.share);
+  assert.ok(['MEASURED_NOMINAL','REVIEW_REQUIRED'].includes(v.status));assert.equal(v.legalCompliance,'NOT_EVALUATED');assert.equal(v.airflowPerformance,'NOT_EVALUATED');assert.equal(v.criterionSource,'ENGINE_HEURISTIC_UNVERIFIED');
+  for(const r of v.rooms){assert.ok(!('glazedDoors' in r));if(r.meetsNominalHeuristic===null)assert.ok(r.unverifiedDoorOpenings.length>0,'المجهول سببه باب غير موثّق فقط');}
   assert.equal(ventilationPossibility({rooms:[],windows:[],doors:[],byId:new Map()}).status,'NOT_APPLICABLE');
 });

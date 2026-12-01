@@ -301,8 +301,10 @@ const EDITS = [
 async function probeEdits(s, generate, { budgetMs = 2500, now = () => Date.now() } = {}) {
   budgetMs = deadlineMs(budgetMs);
   const req = s.input.requirements, floors = req.prefs?.floors ?? s.input.land?.floors ?? 1, t0 = now(), found = [];
+  found.stop = 'COMPLETE'; // COMPLETE | ENOUGH | DEADLINE: توقف الساعة يُعلن ولا يُخفى (الحلقة محدودة هيكليًا بـEDITS وPROBE_MAX)
   for (const ed of EDITS) {
-    if (now() - t0 > budgetMs || found.length >= 2) break;
+    if (found.length >= 2) { found.stop = 'ENOUGH'; break; }
+    if (now() - t0 > budgetMs) { found.stop = 'DEADLINE'; break; }
     const r2 = clone(req); r2.prefs ||= {}; r2.extras ||= {}; r2.counts ||= {}; r2.tweaks ||= {};
     if (!ed.can(r2)) continue;
     const label = ed.label(r2); ed.apply(r2);

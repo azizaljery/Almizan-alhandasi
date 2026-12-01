@@ -215,17 +215,20 @@ export function verticalOverlap(model, upperId, lowerId) {
  *  - نسبة مساحة فتحات النوافذ الكاملة إلى مساحة الغرفة (بحد أدنى `minRatio`، 4% افتراضيًا كحد ملاءمة شائع لا بند نظام معتمد هنا)؛ قابلية الفتح الفعلية للنافذة غير معروفة فتُحسب مساحتها كاملة.
  *  - إمكانية تهوية متقاطعة: فتحتان على الأقل باتجاهين مختلفين بزاوية فوق 45° بين اتجاه كل منهما نحو الخارج.
  *  لا سرعات رياح ولا فروق ضغط ولا اتجاه رياح سائد ولا ربط بالممرات والأبواب: الناتج شرط هندسي لازم لا كافٍ. */
-export function ventilationPossibility(model, { minRatio = .04, types = ['bedroom', 'master', 'living', 'majlis', 'dining'] } = {}) {
+export function ventilationPossibility(model, { minRatio = .04, criterionSource = 'ENGINE_HEURISTIC_UNVERIFIED', types = ['bedroom', 'master', 'living', 'majlis', 'dining'] } = {}) {
+  // هندسة الفتحات الاسمية فقط. لا يُفترض أن الباب المزدوج زجاجي أو قابل للفتح، ولا يُفترض له ارتفاع؛ ولا تُعدّ 4% اشتراطًا نظاميًا (هدف هندسي غير موثّق).
+  const OUT = /court|garden|terrace|balcon|patio|yard|outdoor|roof/;
   const rooms = model.rooms.filter(r => types.includes(r.type) && r.labeled !== false && r.area > 0).map(r => {
-    const wins = model.windows.filter(w => w.room === r.id), OUT = /court|garden|terrace|balcon|patio|yard|outdoor|roof/;
-    // أبواب زجاجية مزدوجة (door2) تفتح على الخارج أو فراغ مكشوف تُحسب فتحات بارتفاع افتراضي 2.1 م (الارتفاع الفعلي غير مقروء هنا)
-    const glazed = model.doors.filter(d => d.kind === 'door2' && d.rooms?.includes(r.id) && (d.exterior || d.rooms.some(id => id !== r.id && OUT.test(model.byId.get(id)?.type || ''))));
-    const openingAreaM2 = wins.reduce((s, w) => s + w.widthM * w.heightM, 0) + glazed.reduce((s, d) => s + d.widthM * 2.1, 0);
+    const wins = model.windows.filter(w => w.room === r.id);
+    const doors = model.doors.filter(d => d.kind === 'door2' && d.rooms?.includes(r.id) && (d.exterior || d.rooms.some(id => id !== r.id && OUT.test(model.byId.get(id)?.type || '')))).map(d => d.id);
+    const windowAreaM2 = wins.reduce((s, w) => s + w.widthM * w.heightM, 0);
     let cross = false; for (let i = 0; i < wins.length && !cross; i++) for (let j = i + 1; j < wins.length; j++) { const a = wins[i].normal, b = wins[j].normal; if (a.x * b.x + a.y * b.y < Math.SQRT1_2 - 1e-9) { cross = true; break; } }
-    const ratio = openingAreaM2 / r.area;
-    return { id: r.id, type: r.type, level: r.level, floorAreaM2: round(r.area), windows: wins.map(w => w.id), glazedDoors: glazed.map(d => d.id), openingAreaM2: round(openingAreaM2), ratio: round(ratio), meetsRatio: ratio >= minRatio, crossPossible: cross };
+    const ratio = windowAreaM2 / r.area, meets = ratio >= minRatio;
+    // كفاية النوافذ وحدها تثبت الحدّ الأدنى؛ أما قصورها مع وجود أبواب خارجية غير موثّقة الدور فمجهول لا فشل.
+    return { id: r.id, type: r.type, level: r.level, floorAreaM2: round(r.area), windows: wins.map(w => w.id), unverifiedDoorOpenings: doors, windowAreaM2: round(windowAreaM2), ratio: round(ratio), meetsNominalHeuristic: meets ? true : doors.length ? null : false, crossOpeningPotential: cross ? true : doors.length ? null : false };
   });
-  const ok = rooms.filter(r => r.meetsRatio);
-  return { status: rooms.length ? 'MEASURED' : 'NOT_APPLICABLE', minRatio, rooms, evaluated: rooms.length, meeting: ok.length, share: rooms.length ? round(ok.length / rooms.length) : null, crossPossible: rooms.filter(r => r.crossPossible).length,
-    limits: 'نسبة هندسية لنوافذ الوثيقة فقط: لا أداء هوائيًا ولا قابلية فتح فعلية ولا بيانات رياح. شرط لازم لا كافٍ.' };
+  const yes = rooms.filter(r => r.meetsNominalHeuristic === true), unknown = rooms.filter(r => r.meetsNominalHeuristic === null);
+  return { status: !rooms.length ? 'NOT_APPLICABLE' : unknown.length ? 'REVIEW_REQUIRED' : 'MEASURED_NOMINAL', minRatio, criterionSource, rooms, evaluated: rooms.length, meeting: yes.length, unknown: unknown.length, share: rooms.length ? round(yes.length / rooms.length) : null, crossPossible: rooms.filter(r => r.crossOpeningPotential === true).length,
+    legalCompliance: 'NOT_EVALUATED', airflowPerformance: 'NOT_EVALUATED', freeOpenableArea: 'UNVERIFIED', engineeringApproval: false,
+    limits: 'هندسة نوافذ الوثيقة الاسمية فقط: الباب المزدوج غير مثبت كفتحة تهوية، لا مساحة فتح حرة موثّقة، 4% هدف هندسي غير موثّق نظاميًا، لا أداء هوائيًا ولا بيانات رياح.' };
 }
