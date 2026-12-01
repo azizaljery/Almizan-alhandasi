@@ -1,0 +1,2744 @@
+{
+  "schema": "orient-case-compare/1",
+  "summary": {
+    "legacy": {
+      "cases": 30,
+      "generatedBefore": 21,
+      "generatedAfter": 21,
+      "designsBefore": 76,
+      "designsAfter": 76,
+      "SAME": 21,
+      "GAIN": 0,
+      "REGRESSION": 0,
+      "GAINED_SOLUTION": 0,
+      "LOST_SOLUTION": 0,
+      "UNRESOLVED": 9,
+      "UNKNOWN": 0,
+      "UNMATCHED": 0
+    },
+    "hybrid": {
+      "cases": 30,
+      "generatedBefore": 21,
+      "generatedAfter": 21,
+      "designsBefore": 86,
+      "designsAfter": 86,
+      "SAME": 21,
+      "GAIN": 0,
+      "REGRESSION": 0,
+      "GAINED_SOLUTION": 0,
+      "LOST_SOLUTION": 0,
+      "UNRESOLVED": 9,
+      "UNKNOWN": 0,
+      "UNMATCHED": 0
+    },
+    "reference": {
+      "cases": 30,
+      "generatedBefore": 14,
+      "generatedAfter": 14,
+      "designsBefore": 28,
+      "designsAfter": 28,
+      "SAME": 14,
+      "GAIN": 0,
+      "REGRESSION": 0,
+      "GAINED_SOLUTION": 0,
+      "LOST_SOLUTION": 0,
+      "UNRESOLVED": 16,
+      "UNKNOWN": 0,
+      "UNMATCHED": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "c20x25-f1-b3",
+      "engine": "legacy",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 2,
+        "ms": 911
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 2,
+        "ms": 1002
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "c20x25-f1-b3",
+      "engine": "hybrid",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 1446
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 1396
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "c20x25-f1-b3",
+      "engine": "reference",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 0,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 576
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 0,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 594
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "c20x25-f2-b4we",
+      "engine": "legacy",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 4,
+        "distinctSig": 3,
+        "distinctMacro": 3,
+        "ms": 1367
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 4,
+        "distinctSig": 3,
+        "distinctMacro": 3,
+        "ms": 1171
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "c20x25-f2-b4we",
+      "engine": "hybrid",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 3,
+        "ms": 1843
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 3,
+        "ms": 1730
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "c20x25-f2-b4we",
+      "engine": "reference",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 6,
+        "fewestDefects": 3,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 309
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 6,
+        "fewestDefects": 3,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 299
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "c25x25-f2-b5m",
+      "engine": "legacy",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 1751
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 1708
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "c25x25-f2-b5m",
+      "engine": "hybrid",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 3133
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 2817
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "c25x25-f2-b5m",
+      "engine": "reference",
+      "group": "corner",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 6,
+        "fewestDefects": 2,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 1121
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 6,
+        "fewestDefects": 2,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 1195
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "l30x30-f1-b5",
+      "engine": "legacy",
+      "group": "large",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 3569
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 3057
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "l30x30-f1-b5",
+      "engine": "hybrid",
+      "group": "large",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 4424
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 4922
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "l30x30-f1-b5",
+      "engine": "reference",
+      "group": "large",
+      "before": {
+        "state": "GENERATED",
+        "designs": 2,
+        "reviewed": 2,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 2,
+        "distinctMacro": 2,
+        "ms": 1674
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 2,
+        "reviewed": 2,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 2,
+        "distinctMacro": 2,
+        "ms": 1564
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "l30x30-f2-b6mdp",
+      "engine": "legacy",
+      "group": "large",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 6,
+        "distinctSig": 4,
+        "distinctMacro": 3,
+        "ms": 4684
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 6,
+        "distinctSig": 4,
+        "distinctMacro": 3,
+        "ms": 5218
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "l30x30-f2-b6mdp",
+      "engine": "hybrid",
+      "group": "large",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 5,
+        "distinctMacro": 5,
+        "ms": 7119
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 5,
+        "distinctMacro": 5,
+        "ms": 8640
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "l30x30-f2-b6mdp",
+      "engine": "reference",
+      "group": "large",
+      "before": {
+        "state": "GENERATED",
+        "designs": 2,
+        "reviewed": 2,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 2,
+        "distinctMacro": 2,
+        "ms": 2101
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 2,
+        "reviewed": 2,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 2,
+        "distinctMacro": 2,
+        "ms": 2363
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "n10x22-f1-b2",
+      "engine": "legacy",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f1-b2",
+      "engine": "hybrid",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f1-b2",
+      "engine": "reference",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f2-b3",
+      "engine": "legacy",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م)."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م)."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f2-b3",
+      "engine": "hybrid",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م)."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (6.7 × 17.2 م)."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f2-b3",
+      "engine": "reference",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f1-b3",
+      "engine": "legacy",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f1-b3",
+      "engine": "hybrid",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f1-b3",
+      "engine": "reference",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f2-b3w",
+      "engine": "legacy",
+      "group": "narrow",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 1376
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 1118
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "n12.5x25-f2-b3w",
+      "engine": "hybrid",
+      "group": "narrow",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 1870
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 871
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "n12.5x25-f2-b3w",
+      "engine": "reference",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f2-b4m",
+      "engine": "legacy",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f2-b4m",
+      "engine": "hybrid",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f2-b4m",
+      "engine": "reference",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f1-b3",
+      "engine": "legacy",
+      "group": "narrow",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 658
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 252
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "n12.5x30-f1-b3",
+      "engine": "hybrid",
+      "group": "narrow",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 231
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 259
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "n12.5x30-f1-b3",
+      "engine": "reference",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f2-b4m",
+      "engine": "legacy",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م)."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م)."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f2-b4m",
+      "engine": "hybrid",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م)."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 25.2 م)."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f2-b4m",
+      "engine": "reference",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f2-b5p",
+      "engine": "legacy",
+      "group": "narrow",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 7,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 301
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 7,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 112
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "n12.5x30-f2-b5p",
+      "engine": "hybrid",
+      "group": "narrow",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 7,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 501
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 7,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 336
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "n12.5x30-f2-b5p",
+      "engine": "reference",
+      "group": "narrow",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r15x25-f1-b3",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 2008
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 981
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r15x25-f1-b3",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 2316
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 1000
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r15x25-f1-b3",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r15x25-f2-b4w",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 6,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 1907
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 6,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 1288
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r15x25-f2-b4w",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 2949
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 2574
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r15x25-f2-b4w",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 2,
+        "reviewed": 2,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 2,
+        "distinctMacro": 1,
+        "ms": 1080
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 2,
+        "reviewed": 2,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 2,
+        "distinctMacro": 1,
+        "ms": 656
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r15x25-f2-b5md",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 8,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 610
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 8,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 345
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r15x25-f2-b5md",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 8,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 783
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 8,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 707
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r15x25-f2-b5md",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r20x20-f1-b3",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 3245
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 1245
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x20-f1-b3",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 5923
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 1628
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x20-f1-b3",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r20x20-f2-b4m",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 4569
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 1681
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x20-f2-b4m",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 5849
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 1768
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x20-f2-b4m",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r20x30-f1-b4m",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 4,
+        "distinctMacro": 3,
+        "ms": 10103
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 4,
+        "distinctMacro": 3,
+        "ms": 3672
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x30-f1-b4m",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 1,
+        "ms": 12609
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 1,
+        "ms": 4915
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x30-f1-b4m",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 3,
+        "distinctMacro": 1,
+        "ms": 4793
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 3,
+        "distinctMacro": 1,
+        "ms": 2261
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x30-f2-b5mp",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 4,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 4224
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 4,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 2677
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x30-f2-b5mp",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 11021
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 4333
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x30-f2-b5mp",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 2,
+        "reviewed": 2,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 2,
+        "distinctMacro": 1,
+        "ms": 3564
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 2,
+        "reviewed": 2,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 3,
+        "distinctSig": 2,
+        "distinctMacro": 1,
+        "ms": 1449
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x30-f2-b6j",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 7,
+        "distinctSig": 5,
+        "distinctMacro": 2,
+        "ms": 6738
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 7,
+        "distinctSig": 5,
+        "distinctMacro": 2,
+        "ms": 3823
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x30-f2-b6j",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 5,
+        "ms": 8450
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 5,
+        "ms": 5731
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r20x30-f2-b6j",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 3,
+        "distinctMacro": 3,
+        "ms": 4774
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 3,
+        "distinctMacro": 3,
+        "ms": 2679
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f1-b4w",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 2,
+        "ms": 5456
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 2,
+        "ms": 3008
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f1-b4w",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 4,
+        "ms": 5229
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 4,
+        "ms": 4541
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f1-b4w",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 2102
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 1989
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f2-b5m",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 2259
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 3,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 1974
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f2-b5m",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 3254
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 2758
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f2-b5m",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 1105
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 1064
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f2-b6mp",
+      "engine": "legacy",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 6,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 2680
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 4,
+        "reviewed": 4,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 6,
+        "distinctSig": 4,
+        "distinctMacro": 2,
+        "ms": 2896
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f2-b6mp",
+      "engine": "hybrid",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 2930
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 3621
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "r25x30-f2-b6mp",
+      "engine": "reference",
+      "group": "normal",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 988
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 694
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "s22x24-f1-b3",
+      "engine": "legacy",
+      "group": "semisq",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 1,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 997
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 1,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 961
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "s22x24-f1-b3",
+      "engine": "hybrid",
+      "group": "semisq",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 2277
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 1622
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "s22x24-f1-b3",
+      "engine": "reference",
+      "group": "semisq",
+      "before": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 1584
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 3,
+        "reviewed": 3,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 0,
+        "distinctSig": 3,
+        "distinctMacro": 2,
+        "ms": 756
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "s22x24-f2-b4mp",
+      "engine": "legacy",
+      "group": "semisq",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 2288
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 5,
+        "distinctSig": 5,
+        "distinctMacro": 3,
+        "ms": 1665
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "s22x24-f2-b4mp",
+      "engine": "hybrid",
+      "group": "semisq",
+      "before": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 4,
+        "ms": 5646
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 5,
+        "reviewed": 5,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 4,
+        "fewestDefects": 2,
+        "distinctSig": 5,
+        "distinctMacro": 4,
+        "ms": 2696
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "s22x24-f2-b4mp",
+      "engine": "reference",
+      "group": "semisq",
+      "before": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 1794
+      },
+      "after": {
+        "state": "GENERATED",
+        "designs": 1,
+        "reviewed": 1,
+        "anyMandatoryMet": true,
+        "anyRequestMet": true,
+        "fewestMandatoryUnverified": 5,
+        "fewestDefects": 2,
+        "distinctSig": 1,
+        "distinctMacro": 1,
+        "ms": 690
+      },
+      "facts": [],
+      "status": "SAME"
+    },
+    {
+      "id": "x10x22-f1-b5mj",
+      "engine": "legacy",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 247 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 247 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x10x22-f1-b5mj",
+      "engine": "hybrid",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 247 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (6.7 × 17.2 م = 115 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 247 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x10x22-f1-b5mj",
+      "engine": "reference",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f1-b6j",
+      "engine": "legacy",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 256 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 256 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f1-b6j",
+      "engine": "hybrid",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 256 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 256 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f1-b6j",
+      "engine": "reference",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f2-b6mdj",
+      "engine": "legacy",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f2-b6mdj",
+      "engine": "hybrid",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لدورين داخل المساحة القابلة للبناء (9.2 × 20.2 م)."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f2-b6mdj",
+      "engine": "reference",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x15x25-f1-b6jmp",
+      "engine": "legacy",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (11.7 × 20.2 م = 236 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 277 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (11.7 × 20.2 م = 236 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 277 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x15x25-f1-b6jmp",
+      "engine": "hybrid",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (11.7 × 20.2 م = 236 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 277 م²."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (11.7 × 20.2 م = 236 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 277 م²."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x15x25-f1-b6jmp",
+      "engine": "reference",
+      "group": "conflict",
+      "before": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "after": {
+        "state": "NONE",
+        "error": "VILLA_NO_FIT",
+        "message": "لم يصلح أي مرجع لهذه الأرض."
+      },
+      "status": "UNRESOLVED",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    }
+  ],
+  "status": "COMPARED_NO_REGRESSION",
+  "unresolvedKept": [
+    {
+      "id": "n10x22-f1-b2",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f1-b2",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f1-b2",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f2-b3",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f2-b3",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n10x22-f2-b3",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f1-b3",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f1-b3",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f1-b3",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f2-b3w",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f2-b4m",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f2-b4m",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x25-f2-b4m",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f1-b3",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f2-b4m",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f2-b4m",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f2-b4m",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "n12.5x30-f2-b5p",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r15x25-f1-b3",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r15x25-f2-b5md",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r20x20-f1-b3",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "r20x20-f2-b4m",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x10x22-f1-b5mj",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x10x22-f1-b5mj",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x10x22-f1-b5mj",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f1-b6j",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f1-b6j",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f1-b6j",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f2-b6mdj",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f2-b6mdj",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x12.5x25-f2-b6mdj",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x15x25-f1-b6jmp",
+      "engine": "legacy",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x15x25-f1-b6jmp",
+      "engine": "hybrid",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    },
+    {
+      "id": "x15x25-f1-b6jmp",
+      "engine": "reference",
+      "errors": [
+        "VILLA_NO_FIT",
+        "VILLA_NO_FIT"
+      ]
+    }
+  ],
+  "note": "UNRESOLVED means the case fails in both runs; it is not a pass. Generation and alternative quality are separate rows. No weights or gates are involved."
+}
