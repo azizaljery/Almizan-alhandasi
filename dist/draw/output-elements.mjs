@@ -310,13 +310,17 @@ export function compareWallOutputs({CAD, SVG, rendered}, {limits = WALL_LIMITS_M
   return {status: errors.length ? 'FAIL' : 'MATCHED', kind: 'wall', elements: base.size, limitsM: limits, errors};
 }
 /** Rendered wall heights against the level extents supplied from the source model (not measured from outputs). */
-export function checkWallHeights(rendered, levels, {tolerance = .01} = {}) {
+/** `wallHeights`: ارتفاع الجدار المعلن في الوثيقة (سياج/جدار منخفض) بمفتاح level:id؛ ما بلا ارتفاع معلن يُقارن بارتفاع الدور. */
+export function checkWallHeights(rendered, levels, {tolerance = .01, wallHeights = {}} = {}) {
   const errors = [];
   for (const wall of rendered) {
     const level = levels[wall.level];
     if (!level) { errors.push('NO_LEVEL:' + wall.level); continue; }
     if (wall.renderedElevation.min < level.base - (level.belowGrade ?? 0) - tolerance || wall.renderedElevation.max > level.top + tolerance) errors.push('OUTSIDE_LEVEL:' + wall.level + ':' + wall.id);
-    if (wall.renderedElevation.max - wall.renderedElevation.min < (level.top - level.base) * .9) errors.push('SHORT_WALL:' + wall.level + ':' + wall.id);
+    const own = wallHeights[wall.level + ':' + wall.id], height = wall.renderedElevation.max - wall.renderedElevation.min;
+    // الجدار المنخفض يمتد تحت منسوب الأرض (تأسيس) فتُقارن قمته بارتفاعه المعلن فوق منسوب الدور، لا الامتداد الكلي
+    if (Number.isFinite(own)) { if (Math.abs(wall.renderedElevation.max - (level.base + own)) > Math.max(tolerance, .02)) errors.push('WALL_HEIGHT_MISMATCH:' + wall.level + ':' + wall.id); }
+    else if (height < (level.top - level.base) * .9) errors.push('SHORT_WALL:' + wall.level + ':' + wall.id);
   }
   return {status: errors.length ? 'FAIL' : 'MATCHED', kind: 'wall-height', walls: rendered.length, errors};
 }

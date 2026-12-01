@@ -25,3 +25,24 @@ test('الفتحة المسقطة o22: تُعلن في التقرير ولا ت�
   const f=reviewDesign(d,{}).findings.find(x=>x.id==='drawing:opening-placement');assert.equal(f.state,'violated');assert.equal(f.severity,'warning');
   const ok=reviewDesign(doc('flow-30x20-doc.json'),{}).findings.find(x=>x.id==='drawing:opening-placement');assert.equal(ok.state,'verified');
 });
+import {analyzeDesign,ventilationPossibility} from '../dist/sharaa-v3/relations.mjs';
+test('وثيقة مولَّدة (15×25): فتحات تُزاح عن العقدة وسياج بارتفاع معلن 0.45 م تتطابق في المخرجات الثلاثة',()=>{
+  const r=parityReport(doc('parity-r15-doc.json'),{THREE,interior:true});
+  assert.equal(r.classes.opening.status,'MATCHED',JSON.stringify(r.classes.opening.errors));
+  assert.equal(r.classes.wallHeight.status,'MATCHED',JSON.stringify(r.classes.wallHeight.errors));assert.equal(r.overall,'MATCHED_WITHIN_DECLARED_SCOPE');
+});
+import {checkWallHeights} from '../dist/draw/output-elements.mjs';
+test('ارتفاع جدار معلن مخالف يُكشف، والسياج المنخفض لا يُحاسب على ارتفاع الدور',()=>{
+  const levels={L1:{base:0,top:3.2,belowGrade:.6}},fence={id:'f',level:'L1',renderedElevation:{min:-.53,max:.45}};
+  assert.deepEqual(checkWallHeights([fence],levels,{wallHeights:{'L1:f':.45}}).errors,[]);
+  assert.deepEqual(checkWallHeights([fence],levels,{wallHeights:{'L1:f':.9}}).errors,['WALL_HEIGHT_MISMATCH:L1:f']);
+  assert.deepEqual(checkWallHeights([fence],levels).errors,['SHORT_WALL:L1:f'],'بلا ارتفاع معلن يبقى الحد على ارتفاع الدور');
+});
+test('إمكانية التهوية: نسبة فتحات النوافذ والأبواب الزجاجية للغرف السكنية، بلا ادعاء أداء هوائي',()=>{
+  const v=ventilationPossibility(analyzeDesign(doc('flow-court-doc.json')));
+  assert.equal(v.status,'MEASURED');assert.equal(v.evaluated,7);assert.equal(v.share,1);assert.match(v.limits,/لا أداء هوائيًا/);
+  const living=v.rooms.find(r=>r.type==='living');assert.deepEqual(living.glazedDoors.length>0,true,'الصالة تُهوّى عبر باب زجاجي على الحديقة الداخلية');
+  const d=structuredClone(doc('flow-court-doc.json'));d.openings=d.openings.filter(o=>!['window','window2'].includes(o.kind)||o.wall!=='w10');
+  const v2=ventilationPossibility(analyzeDesign(d));assert.ok(v2.share<=v.share);
+  assert.equal(ventilationPossibility({rooms:[],windows:[],doors:[],byId:new Map()}).status,'NOT_APPLICABLE');
+});

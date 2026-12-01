@@ -210,3 +210,22 @@ export function verticalOverlap(model, upperId, lowerId) {
   for (let x = b.x0 + step / 2; x < b.x1; x += step) for (let y = b.y0 + step / 2; y < b.y1; y += step) if (pointInPolygon({ x, y }, U.net) && pointInPolygon({ x, y }, L.net)) n++;
   return { status: 'MEASURED', overlapM2: round(n * step * step), upperAreaM2: round(U.area), source: { kind: 'polygon', levels: [U.level, L.level] } };
 }
+
+/** إمكانية التهوية الطبيعية من الهندسة الفعلية (نوافذ كل غرفة سكنية في model.windows)، ولا تقيس أداءً هوائيًا:
+ *  - نسبة مساحة فتحات النوافذ الكاملة إلى مساحة الغرفة (بحد أدنى `minRatio`، 4% افتراضيًا كحد ملاءمة شائع لا بند نظام معتمد هنا)؛ قابلية الفتح الفعلية للنافذة غير معروفة فتُحسب مساحتها كاملة.
+ *  - إمكانية تهوية متقاطعة: فتحتان على الأقل باتجاهين مختلفين بزاوية فوق 45° بين اتجاه كل منهما نحو الخارج.
+ *  لا سرعات رياح ولا فروق ضغط ولا اتجاه رياح سائد ولا ربط بالممرات والأبواب: الناتج شرط هندسي لازم لا كافٍ. */
+export function ventilationPossibility(model, { minRatio = .04, types = ['bedroom', 'master', 'living', 'majlis', 'dining'] } = {}) {
+  const rooms = model.rooms.filter(r => types.includes(r.type) && r.labeled !== false && r.area > 0).map(r => {
+    const wins = model.windows.filter(w => w.room === r.id), OUT = /court|garden|terrace|balcon|patio|yard|outdoor|roof/;
+    // أبواب زجاجية مزدوجة (door2) تفتح على الخارج أو فراغ مكشوف تُحسب فتحات بارتفاع افتراضي 2.1 م (الارتفاع الفعلي غير مقروء هنا)
+    const glazed = model.doors.filter(d => d.kind === 'door2' && d.rooms?.includes(r.id) && (d.exterior || d.rooms.some(id => id !== r.id && OUT.test(model.byId.get(id)?.type || ''))));
+    const openingAreaM2 = wins.reduce((s, w) => s + w.widthM * w.heightM, 0) + glazed.reduce((s, d) => s + d.widthM * 2.1, 0);
+    let cross = false; for (let i = 0; i < wins.length && !cross; i++) for (let j = i + 1; j < wins.length; j++) { const a = wins[i].normal, b = wins[j].normal; if (a.x * b.x + a.y * b.y < Math.SQRT1_2 - 1e-9) { cross = true; break; } }
+    const ratio = openingAreaM2 / r.area;
+    return { id: r.id, type: r.type, level: r.level, floorAreaM2: round(r.area), windows: wins.map(w => w.id), glazedDoors: glazed.map(d => d.id), openingAreaM2: round(openingAreaM2), ratio: round(ratio), meetsRatio: ratio >= minRatio, crossPossible: cross };
+  });
+  const ok = rooms.filter(r => r.meetsRatio);
+  return { status: rooms.length ? 'MEASURED' : 'NOT_APPLICABLE', minRatio, rooms, evaluated: rooms.length, meeting: ok.length, share: rooms.length ? round(ok.length / rooms.length) : null, crossPossible: rooms.filter(r => r.crossPossible).length,
+    limits: 'نسبة هندسية لنوافذ الوثيقة فقط: لا أداء هوائيًا ولا قابلية فتح فعلية ولا بيانات رياح. شرط لازم لا كافٍ.' };
+}

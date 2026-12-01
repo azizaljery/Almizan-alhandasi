@@ -95,9 +95,11 @@ export function planSheet(doc, opts = {}) {
   // ------------------------------------------------------------------ الفتحات: قطع الجدار، باب بقوس، نافذة بخط مزدوج
   const wallById = new Map(levelWalls.map(w => [w.id, w])), openG = [];
   let entryMark = null;
-  const droppedIds = new Set((buildingModel(doc).levels.find(L => L.id === levelId)?.solids.droppedOpenings || []).map(d => d.id));
-  for (const o of doc.openings) {
-    if (o.level !== levelId || droppedIds.has(o.id)) continue; const w = wallById.get(o.wall); if (!w) continue;
+  const lvSolids = buildingModel(doc).levels.find(L => L.id === levelId)?.solids, droppedIds = new Set((lvSolids?.droppedOpenings || []).map(d => d.id)), modelOpen = new Map((lvSolids?.openings || []).map(m => [m.id, m]));
+  for (const o0 of doc.openings) {
+    if (o0.level !== levelId || droppedIds.has(o0.id)) continue; const w = wallById.get(o0.wall); if (!w) continue;
+    // الموضع والعرض كما ضبطهما المجسم الهندسي (فتحة تُزاح بعيدًا عن العقدة): هو نفسه في DXF والمجسم، لا الموضع الاسمي في الوثيقة
+    const mo = modelOpen.get(o0.id), uw = norm(sub(w.b, w.a)), o = mo ? { ...o0, w: mo.w, at: (mo.center.x - w.a.x) * uw.x + (mo.center.y - w.a.y) * uw.y } : o0;
     const u = norm(sub(w.b, w.a)), n = perp(u), p0 = add(w.a, mul(u, o.at - o.w / 2)), p1 = add(w.a, mul(u, o.at + o.w / 2)), hw = w.t / 2;
     openG.push(poly([add(p0, mul(n, hw + .004)), add(p1, mul(n, hw + .004)), sub(p1, mul(n, hw + .004)), sub(p0, mul(n, hw + .004))], `data-opening-id="${esc(o.id)}" fill="#fff" stroke="none"`));
     const jamb = `stroke="#000" stroke-width="${LW.medium}"`;
