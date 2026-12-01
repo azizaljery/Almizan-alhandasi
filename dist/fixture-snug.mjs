@@ -1,3 +1,4 @@
+import { clearOpeningPositions } from './draw/opening-clear.mjs';
 // تثبيت الأدوات الصحية والثلاجة داخل صافي الجدار بعد اكتمال التوليد والاختيار.
 // المشكلة: مواضع الأدوات في المولّد تُحسب من محور الجدار فيتداخل ظهر القطعة 3–10 سم مع الجدار.
 // الحل بالترتيب: (1) إزاحة القطعة إلى الداخل بمقدار التجاوز بأبعادها الحقيقية، إن لم تُنتج مشكلة جديدة في مراجعة المستند (فتح باب، تداخل، مساحة)؛
@@ -98,7 +99,7 @@ function snugPass(doc) {
 
 /** يطبّق التثبيت على نتيجة مولّد (designs: [{doc}]) وينسخ عدد المعدّل في design.snugged. */
 export function snugResult(res) {
-  for (const d of res?.designs || []) { try { const doc = typeof d.doc === 'string' ? null : d.doc; const k = doc ? snugFixtures(doc) : 0; if (k) d.snugged = k; } catch { /* يبقى التصميم كما هو */ } }
+  for (const d of res?.designs || []) { try { const doc = typeof d.doc === 'string' ? null : d.doc; const k = doc ? snugFixtures(doc) : 0; if (k) d.snugged = k; const c = doc ? clearOpeningPositions(doc) : 0; if (c) d.openingsCleared = c; } catch { /* يبقى التصميم كما هو */ } }
   return res;
 }
 export default { snugFixtures, snugResult, SNUG_KINDS, SNUG_MAX_M };
