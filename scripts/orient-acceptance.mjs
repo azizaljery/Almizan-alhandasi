@@ -45,8 +45,11 @@ function sourceState() {
     digest: sha(files.map(p => p + ':' + sha(fs.readFileSync(path.join(root, p)))).join('\n')) };
 }
 const before = sourceState();
-const browserCache = path.resolve(option('--browser-cache', path.join(root, '..', 'verification', 'pw-browsers')));
-if (path.relative('/workspace', browserCache).startsWith('..')) throw Error('Browser cache must stay inside /workspace');
+// --installed-browsers <dir>: use browsers that Playwright already installed there (no binding, nothing written); otherwise bind the real browser inside /workspace.
+const installedBrowsers = option('--installed-browsers', null);
+const browserCache = path.resolve(installedBrowsers || option('--browser-cache', path.join(root, '..', 'verification', 'pw-browsers')));
+if (!installedBrowsers && path.relative('/workspace', browserCache).startsWith('..')) throw Error('Browser cache must stay inside /workspace');
+if (installedBrowsers && !fs.existsSync(browserCache)) throw Error('Installed browsers directory not found');
 const preload = path.join(root, 'scripts', 'orient-acceptance-preload.mjs');
 const env = { ...process.env, CHROMIUM_PATH: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
   PLAYWRIGHT_BROWSERS_PATH: browserCache, MIZAN_REQUIRE_BROWSER_TESTS: '1', FORCE_COLOR: '0', NO_COLOR: '1',
@@ -90,8 +93,9 @@ try {
   // Bind both Playwright's Chromium and headless-shell expected locations to
   // the existing real browser. Never download or write outside the workspace.
   summary.browserLinks = [];
+  if (installedBrowsers) summary.browserLinks.push({ installed: browserCache });
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'node_modules/playwright-core/browsers.json')));
-  for (const browser of registry.browsers.filter(b => ['chromium', 'chromium-headless-shell'].includes(b.name))) {
+  for (const browser of installedBrowsers ? [] : registry.browsers.filter(b => ['chromium', 'chromium-headless-shell'].includes(b.name))) {
     const file = path.join(browserCache, browser.name.replace(/-/g, '_') + '-' + browser.revision, 'chrome-linux', browser.name === 'chromium' ? 'chrome' : 'headless_shell');
     fs.mkdirSync(path.dirname(file), { recursive: true });
     if (fs.existsSync(file) || fs.lstatSync(path.dirname(file)).isSymbolicLink()) {
