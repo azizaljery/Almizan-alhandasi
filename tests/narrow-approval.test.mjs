@@ -65,6 +65,9 @@ test('where the search finds nothing it says so with numbers and offers no relax
  const a=caseOf('n10x22-f1-b2'),d=await diagnoseFit({land:a.land,counts:a.counts,requirements:a.requirements});
  const hall=d.options.find(o=>o.kind==='hall');assert.equal(hall.ok,false);assert.equal(d.facts.hallSearch.length,MAX_HALL_LEVEL);assert.ok(d.facts.hallSearch.every(t=>t.state==='NONE'));
  assert.ok(['NOT_EXCLUDED_BY_AREA','EXCEEDS_AT_ENGINE_MINIMUM'].includes(d.facts.areaBound.status));assert.ok(d.facts.areaBound.available>0);
- assert.ok(!d.options.some(o=>o.ok&&o.requiresApproval),'no approval-gated option is offered without a verified design');
+ // Approval-gated options exist only when a real generation verified them: the hall search found nothing, so no hall option is offered;
+ // the isolated proposal is the one verified option, it relaxes only what it names, and it is bound to this land and programme.
+ const gated=d.options.filter(o=>o.ok&&o.requiresApproval);assert.ok(gated.every(o=>o.kind==='proposal'),'only the verified proposal is offered');
+ for(const o of gated){assert.equal(o.signature,approvalSignature(a.land,a.counts));assert.ok(o.relaxedAsked.length>0||o.floorsChanged,'it names what it relaxes');}
  await assert.rejects(generateInitialDesign({...a}),{code:'FIT_IMPOSSIBLE'});
 });
