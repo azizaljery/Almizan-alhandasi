@@ -6,6 +6,7 @@
 import { DESIGN_TARGETS, buildProgram, NARROW, ENV_MIN, generatorFootprint } from './villa-layout.mjs';
 import { validatePlot } from './planner.mjs';
 import { docRooms, ROOM_OF, verifyRequest } from './rules.mjs';
+import { deadlineMs } from './narrow-search.mjs';
 
 const clone = v => JSON.parse(JSON.stringify(v));
 const r1 = v => Math.round(v * 10) / 10;
@@ -154,7 +155,7 @@ export async function climb(req0, land, attempt, { hint = null, budgetMs = 4500,
     // الردّ: نحاول إعادة كل ما خُفّف، الأهم (آخر ما مُسّ) أولًا، ما دام التصميم يبقى سليمًا
     const t0 = now(), tried = new Set(); let restored = false;
     for (const id of [...ids].reverse()) {
-      if (now() - t0 > budgetMs) break;
+      if (now() - t0 > deadlineMs(budgetMs)) break;
       const less = ids.filter(x => x !== id); tried.add(id);
       if (await attempt(applySteps(req0, less, { floors }), { floors, probe: true })) { ids.splice(ids.indexOf(id), 1); restored = true; trace.push({ n: trace.length + 1, kind: 'restore', floors, steps: [steps.find(s => s.id === id)?.label || id], stepIds: [id], ok: true, reason: '' }); }
     }
