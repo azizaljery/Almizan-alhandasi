@@ -447,7 +447,7 @@ function orderPairs(L, R) {
   return out;
 }
 /** يولّد الترتيبات المرشحة لكل الأنماط ويرتبها. */
-export function searchLayouts(program, W, D, { keep = 8, stair = null, upper = null, relaxL = false, only = null, perMode = 0, noFiller = false, bands = false, ext = false, rowsStair = false } = {}) {
+export function searchLayouts(program, W, D, { keep = 8, stair = null, upper = null, relaxL = false, only = null, perMode = 0, noFiller = false, bands = false, ext = false, rowsStair = false, narrowHub = false } = {}) {
   if (upper) return searchUpper(program, W, D, upper, keep);
   const T = DESIGN_TARGETS, out = [];
   // أرضي الدورين: الفائض عن احتياجه (حين يكون العلوي أكبر برنامجًا) يأخذ «جلسة عائلية»؛ الفناء يستوعب فائضه بحديقته فيبقى بلا إضافة
@@ -464,12 +464,14 @@ export function searchLayouts(program, W, D, { keep = 8, stair = null, upper = n
   // المحور الأعرض يعطي صالة بصافي ≥ 4.5 م؛ الأضيق يبقى للأراضي التي لا تتسع لغيره
   // العميل حدّد موضع الصالة (مثلًا «على الحوش الخلفي»): لا يُقسم المحور؛ طلبه يتقدم على التناسب الافتراضي، ويُعلن قصور الصالة بالأرقام
   const splitOk = !(program.rules || []).some(r => r.a === 'hall' || r.b === 'hall');
-  const hubWidths = (stair ? [4.8, 5.2, 5.6] : [3.6, 4.2, 4.8, 5.4]).filter(h => W - h >= 7.2).slice(-3);
+  // narrowHub (مسار احتياطي لا يُستعمل إلا حين لا يعطي البحث المعتاد شيئًا): عرض بناء 9 إلى 10.8 م؛ صالة محور أضيق (2.4–3.2) وجناحان لا يقلان عن 3.4 (مقاس صافي الجناح 2.75 م بعد الجدران)
+  const WING_MIN = narrowHub ? NARROW_HUB.wing : 3.6;
+  const hubWidths = narrowHub ? (stair ? [] : NARROW_HUB.hubs.filter(h => W - h >= 2 * WING_MIN - 1e-6)) : (stair ? [4.8, 5.2, 5.6] : [3.6, 4.2, 4.8, 5.4]).filter(h => W - h >= 7.2).slice(-3);
 
   // (1) صالة مركزية بين جناحين، و(2) شكل T: جناحان + ممر عرضي + صف خلفي
-  if ((allow('center') || allow('tee')) && blocks.length <= 15) for (const wh of hubWidths) for (const sp of ext ? [.5, .42, .58, .34, .66] : [.5, .42, .58]) {
+  if ((allow('center') || allow('tee')) && blocks.length <= 15) for (const wh of hubWidths) for (const sp of narrowHub ? [.5, .46, .54, .42, .58, .38, .62] : ext ? [.5, .42, .58, .34, .66] : [.5, .42, .58]) {
     const wl = snap((W - wh) * sp), wr = W - wh - wl;
-    if (wl < 3.6 || wr < 3.6) continue;
+    if (wl < WING_MIN - 1e-6 || wr < WING_MIN - 1e-6) continue;
     for (let kBack = 0; kBack <= (stair ? Math.max(3, Math.min(suites.length + 1, 4)) : Math.min(suites.length + 1, 4)); kBack++) {
       // الصف الخلفي: الرئيسية ثم بقية الأجنحة (وقد تضاف العائلية)
       const fam = blocks.find(b => b.kind === 'family');
@@ -1669,6 +1671,8 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
     // البحث يتضاعف مع كل كتلة: يُكتفى بثلاثة أغلفة، وبالبرامج التي لا تتجاوز 10 كتل
     if (program.blocks.length <= 10) for (const env of envP) for (const c of searchLayouts(progP, env.w, env.d, { keep: 3, perMode: 1, only: env.only })) cands.push(wrapCand(env, c));
   }
+  // مسار احتياطي للأرض بين 8.6 و10.8 م عرض بناء: لا يعمل إلا حين لا يُنتج البحث المعتاد مرشحًا واحدًا، فلا يغيّر نتيجة أي حالة تُحلّ اليوم
+  if (!cands.length && W >= NARROW_HUB_MIN_W && W < 10.8) for (const env of envelopes) for (const c of searchLayouts(program, env.w, env.d, { keep: Math.max(keep * 3, POOL_KEEP), perMode: 2, only: env.only || null, narrowHub: true })) cands.push(wrapCand(env, { ...c, narrowHub: true }));
   if (globalThis.__villaDebug) globalThis.__villaDebug.searchMs = Date.now() - __t0;
   // شكل L لم يتسع بالمقاسات الأولى على أي مسطح: نجرّب مقاسات الأرض الضيقة، وتُضاف منها كتل L فقط
   // (تُضاف دائمًا عند طلب L: ترتيبات المقاسات الأولى قد تظهر ولا تُبنى سليمة، فلا تحجب مقاسات الأرض الضيقة)
@@ -2346,6 +2350,8 @@ export const BANDS_MAX_W = 12.4;
 const ROWS_STAIR_MIN_W = 11.5;
 export const ENV_MIN = Object.freeze({ w: 8.5, d: 9, d2: 10 });
 /** الأرض الضيقة (مسطحها دون NARROW.w عرضًا): صالة جانبية أضيق من المعتاد؛ والقليلة العمق (دون NARROW.d): صفّان أقل عمقًا. تُعلن في ملاحظات الصالة. */
+export const NARROW_HUB_MIN_W = 8.6;
+export const NARROW_HUB = Object.freeze({ wing: 3.4, hubs: [3.2, 3.4, 3.6] });
 export const NARROW = Object.freeze({ w: 8.2, sideHalls: [3.4, 3.6], wing: 2.95, barD: 9, barMinD: 7.5, barW: 14, trainW: 6.35, trainMinW: 4.55, rowMinD: 5.9, slimMinD: 4.7, slimFoyerW: 2.4, slimCapW: 7.0 });
 /** عروض أغلفة ثابتة تتسع للفناء الداخلي (محور ≥ 7.6 م وجناحان ≥ 3.6 م). */
 const COURT_WIDTHS = Object.freeze([15.5, 17, 18.5]);
