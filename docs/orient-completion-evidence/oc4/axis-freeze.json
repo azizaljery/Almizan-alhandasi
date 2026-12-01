@@ -1,0 +1,16 @@
+{
+  "heads": {
+    "base": "56b9c85778d6206a02e7610e6545064142f2cace",
+    "candidate": "e12a568c68919da0ab01e00215013b5ff3a17cce"
+  },
+  "qa": "ec3cb839115bb51ea8cbd17936109a1c330037056f6ba2080b711658cf3414ea",
+  "L": "6f66d07ff28fce02312239e52d5841cc3dcfae7ce9ec32bafdd291704005fe12",
+  "holdout": "f8e44cfcbeea91ec00d78c7b8fb9397744971ed9ee32fd0b5b33ac18abff40b2",
+  "policy": "69604d7209019636a61991e5d17adbc828243ce229edfa6b524bbaa6857f33d3",
+  "cases": "f8985e578c047dea3c98b86320676dfbb00b8c023aae4b6a0799808a6420444b",
+  "config": {
+    "keep": 3,
+    "spatial": true,
+    "matching": "native rank index; missing ranks block"
+  }
+}

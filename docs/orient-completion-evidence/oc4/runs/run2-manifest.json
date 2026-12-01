@@ -1,0 +1,1704 @@
+{
+  "schema": "orient-acceptance/1",
+  "startedAt": "2026-12-01T12:34:08.626Z",
+  "running": true,
+  "mode": "BUILD_AND_TEST",
+  "scope": "RECURSIVE_FULL_SUITE",
+  "node": "v22.23.4",
+  "browserPath": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
+  "browserCache": "/opt/pw-browsers",
+  "frameworkAlias": "/opt/npm-tools/node_modules/playwright/index.mjs -> project node_modules/playwright/index.mjs",
+  "sourceBefore": {
+    "head": "e12a568c68919da0ab01e00215013b5ff3a17cce",
+    "status": "",
+    "digest": "40306b65d9ce085a94432278fe2054cbd71188cd1139c735da3ba519a16df1a4"
+  },
+  "testFiles": [
+    {
+      "file": "tests/3d-quality.test.mjs",
+      "sha256": "5d217148a459918abed65c02321d2df1678e7e900fb8e31504744248fa6e4ac8"
+    },
+    {
+      "file": "tests/admin.test.mjs",
+      "sha256": "ff680f4f2959cedbc0b0a5e879ac63e9dbea7de94a152c423b6ccc9aaa4b9cb3"
+    },
+    {
+      "file": "tests/ai-requirements.test.mjs",
+      "sha256": "8a27d4a3dec0ad6462411635fc0275b55732ad8a6f983b408e38fa3b58aa8d8c"
+    },
+    {
+      "file": "tests/alternatives-no-repeat.test.mjs",
+      "sha256": "77f7566e59f8e4499894594f5598f570c7ab81a0d78e69480d2c3c7cde7fc847"
+    },
+    {
+      "file": "tests/ambient-cycle-contrast.test.mjs",
+      "sha256": "306bfdb4c1735734463b24743e3b9c50750fcbaa04854191889b56248b9f9abd"
+    },
+    {
+      "file": "tests/ambient-cycle-pages.test.mjs",
+      "sha256": "ef92ac07d80786f2864d4bd716e9723144e8633e62df0ee1ed19de9cff72caf6"
+    },
+    {
+      "file": "tests/ambient-cycle.test.mjs",
+      "sha256": "12e8223e094169d0aab62ef8777889d622279eb9c3c0475359c2597861af522f"
+    },
+    {
+      "file": "tests/ambient-motion-mobile.test.mjs",
+      "sha256": "42781f9e324a01ad053c5e0af6294d074d92885f5b8689b6a53aba799ebf0003"
+    },
+    {
+      "file": "tests/ar-export.test.mjs",
+      "sha256": "6f59fc5365a996fff7109cc418b90531fff40db89d9132ff7f660128ba90eff5"
+    },
+    {
+      "file": "tests/architectural-materials.test.mjs",
+      "sha256": "f398c65ba00dc9b6b713698c488abf5790faec8c054c850462278ab5407341f9"
+    },
+    {
+      "file": "tests/archive-canonical.test.mjs",
+      "sha256": "6edbc3aa03b8805d72393b6da474383bb706791171accbd2b59ac4420f2058a1"
+    },
+    {
+      "file": "tests/archive-consent-client.test.mjs",
+      "sha256": "7f6e5b8daa68bee5df5d20db096e1e951219dd77cab7f3b19108fcb42a0dff13"
+    },
+    {
+      "file": "tests/archive-request.test.mjs",
+      "sha256": "68dc7f2f7b2748d12d89b3cbc5ad1e3f0694951008a60bda090894e39ecb62b5"
+    },
+    {
+      "file": "tests/axis-c-3d.test.mjs",
+      "sha256": "1cacc74caf60b3c21ae40b2be9f5d92d30575048cd8021dc08bfb3b25f5dcddd"
+    },
+    {
+      "file": "tests/aziz-collision.test.mjs",
+      "sha256": "6b5ebdacd91cc2961935558aede12542329795e8ef8d7a8a0448e3a30a84cb1e"
+    },
+    {
+      "file": "tests/aziz-inset-regression.test.mjs",
+      "sha256": "dad04c5ed9b302417d9284e8f65c58c98c6aaff14d6b2cb50ef288776d7e41cd"
+    },
+    {
+      "file": "tests/aziz-panel.test.mjs",
+      "sha256": "bcf5980a8c5571c45449e6a24e27cd7d36d6e720cee1396199df6b5f2c212e4d"
+    },
+    {
+      "file": "tests/aziz-spatial.test.mjs",
+      "sha256": "68a82f307e6531e0f8466ece14d8f5a4a7a6617bbf94075dc1f36264151ad1c3"
+    },
+    {
+      "file": "tests/brief-contract.test.mjs",
+      "sha256": "abba32c21ac490a8190815444fa5db8cb303178b62f5bddbdd00a42ca2605df0"
+    },
+    {
+      "file": "tests/browser-compat.test.mjs",
+      "sha256": "94b2179171a033fb095d1e31d46cb3b1336dfb84058c86f3309da5cead67b9c3"
+    },
+    {
+      "file": "tests/cad-mode-contract.test.mjs",
+      "sha256": "4b5e0888065edca1b240c4cb2562b6c01ffc85dd8ac0bcbc256f5b9c3448b417"
+    },
+    {
+      "file": "tests/cad-plan.test.mjs",
+      "sha256": "4ef3785736136edc93cb3fd228edfdd6368a1c6911dd46fcf61950cd1ad7ceab"
+    },
+    {
+      "file": "tests/city-tathlith.test.mjs",
+      "sha256": "ef03f4232116bd56de28a263f6b7ca9f1201d3ae0d20fd347a59dc7bff3fc560"
+    },
+    {
+      "file": "tests/claude-integration.test.mjs",
+      "sha256": "23175c8c87db2e259f7153f44f0ea88cd3535739afbd6f5aacc7dd632a3615ae"
+    },
+    {
+      "file": "tests/client-brief.test.mjs",
+      "sha256": "a64dee87f4ef88f15a88e41f73fd83f1047895f2a5bba36f060e95e8a726b385"
+    },
+    {
+      "file": "tests/client-request.test.mjs",
+      "sha256": "61c71530dddd8c48d7df0b88b9157ed84e6da908ce1618dc863ad18604df9f4b"
+    },
+    {
+      "file": "tests/client-tools.test.mjs",
+      "sha256": "93c91d1089acc21724ece5f2c5ee50fefbb3566d7fba2770afde72aa6632fb59"
+    },
+    {
+      "file": "tests/client-understanding.test.mjs",
+      "sha256": "36b6619e11274916e58ba289ecd849a4bb906c29826e16f8ac4cbe6887edc64a"
+    },
+    {
+      "file": "tests/compare3d.test.mjs",
+      "sha256": "50c01bfc89162ecb13437abb1230116b7a3087ed91a0449a6aaa97333d9ef6fb"
+    },
+    {
+      "file": "tests/completion03-lib.test.mjs",
+      "sha256": "2d7631e78ba323b39edfb9c9046369449b047e376358de864dc0d246822e9609"
+    },
+    {
+      "file": "tests/daily-life.test.mjs",
+      "sha256": "37f9330748d0dbd7036d66f23ddf72a2f4de48a0dd9294145efbfb6f0a31497b"
+    },
+    {
+      "file": "tests/delivery-registry.test.mjs",
+      "sha256": "ca03b63cef9d054650c0b10e5b06249247ce41d96671e87eb932a65bc1dc8f3a"
+    },
+    {
+      "file": "tests/design-client-cancel.test.mjs",
+      "sha256": "0af224f1d25a7562dd73232c3d6145b7e477dd0b3f3c32955462e24f432b8ab1"
+    },
+    {
+      "file": "tests/design-constraints.test.mjs",
+      "sha256": "9db9909d27876caa131a6c259252dfebf8f033f5b613f6f7ee1cef2887076435"
+    },
+    {
+      "file": "tests/design-contrast-tone.test.mjs",
+      "sha256": "9e0d3795ee73cd4eba3d91693c08f700a64a3b1c5a43e5b6f8716466299397ee"
+    },
+    {
+      "file": "tests/design-contrast.test.mjs",
+      "sha256": "dbb450d16ee4fc92ee8ccf00b62f53b381ba77881582a6b3004cfb13d0d04c29"
+    },
+    {
+      "file": "tests/design-dialog.test.mjs",
+      "sha256": "93917bd1aca2cee424396b70f9e0a99330fce7df8d103bfd415415ca1e68a2fa"
+    },
+    {
+      "file": "tests/design-distinct.test.mjs",
+      "sha256": "7b472a3f0614856747fedb64f502ca6718baf466e2c930d8717965f02f56a65b"
+    },
+    {
+      "file": "tests/design-dna.test.mjs",
+      "sha256": "eeeb0fd33ec4d1c1823794126a38f33423d5ed59001c84101f69110e51da3db9"
+    },
+    {
+      "file": "tests/design-exploration.test.mjs",
+      "sha256": "9b09a0380613dbc24926999a51d6ed9d9c79da45c032122135099ab647d18cc4"
+    },
+    {
+      "file": "tests/design-fixes.test.mjs",
+      "sha256": "669f99d0f8105ee14870f4249349e40fd21f856ee3f41eeb6bebaf079bac5d9d"
+    },
+    {
+      "file": "tests/design-identity-quality.test.mjs",
+      "sha256": "06c4f3306657d40145513ab2b99a48a4c08d0491820250be49e8bd78aa8a3acf"
+    },
+    {
+      "file": "tests/design-insights.test.mjs",
+      "sha256": "49b8f497fd5556c1735c968b181a39e14295a23ed6707118b6534db7aabf1617"
+    },
+    {
+      "file": "tests/design-lock-impact.test.mjs",
+      "sha256": "6a2bdfe0935bf22ec9ec51a0daf6420f4eaf26dd9747e1588b5ac256d4164da9"
+    },
+    {
+      "file": "tests/design-lock-ui.test.mjs",
+      "sha256": "2701836bde4d7ff2340a3ce4d56547c0ee62e321e95eeb78b62ae87a8e7823c9"
+    },
+    {
+      "file": "tests/design-page-program.test.mjs",
+      "sha256": "24bfc7280f5a1b7f194aad189f3bc6eb9b3a3a5d470fc89335bd8794fb59d759"
+    },
+    {
+      "file": "tests/design-refine.test.mjs",
+      "sha256": "42dad57dcf2d01fac75341c60a8443879bd682036c30a90bbc9acdae9fe73160"
+    },
+    {
+      "file": "tests/design-review.test.mjs",
+      "sha256": "1ca7bcc5e8599e9905d910f034e007e0a315d4859f85ffc569a742e16c5318d9"
+    },
+    {
+      "file": "tests/design-session.test.mjs",
+      "sha256": "6bce8039e7f1b9b28e1beec6a995cce4b5d593b8758d80433960fc63b264e512"
+    },
+    {
+      "file": "tests/design-twenty.test.mjs",
+      "sha256": "162b8309664fbcc167aeae5af59c0e49683c75ad2a5f0459fff0df6c9b9fe378"
+    },
+    {
+      "file": "tests/diversity-report.test.mjs",
+      "sha256": "79ce1d4052641ac393e17b21685720192a551c06a61ca96097ac4f5150a328c1"
+    },
+    {
+      "file": "tests/diversity.test.mjs",
+      "sha256": "a300dfe93841ff8cf8569ed672feb956d7b72691dba1626f8ef992c455b73c0f"
+    },
+    {
+      "file": "tests/draw-ai-finish.test.mjs",
+      "sha256": "3674015c8477401db7646f1cdfcb8d490b293e4b79d32d6a9563174c920733e5"
+    },
+    {
+      "file": "tests/draw-assistant-client.test.mjs",
+      "sha256": "859acca982f59ed7a8c1480bbcb64ca84385bb6b4cbbaf46e7b8ee5d878cf2a8"
+    },
+    {
+      "file": "tests/draw-assistant-local.test.mjs",
+      "sha256": "b26b416abd9da23205ce9e7b25fea82a822947fdcb889cba3974b8e21f0199ad"
+    },
+    {
+      "file": "tests/draw-assistant-worker.test.mjs",
+      "sha256": "308dca7de244bb08e2a900e86ad11d8ba5d25ff0b53b666b8929200e11fd8c3d"
+    },
+    {
+      "file": "tests/draw-digest.test.mjs",
+      "sha256": "7a321290a9fd381625d08d12e6c11905cd69d56137f8d17a9c47a721ed7b606b"
+    },
+    {
+      "file": "tests/draw-doc.test.mjs",
+      "sha256": "12b3d5c25d1b8a4302b5f7348d147271ebdce2cd48a4b16ba3f7ea5da6c6e656"
+    },
+    {
+      "file": "tests/draw-editor.test.mjs",
+      "sha256": "921997d3c578963069cd0383e7b98debe3866c559a762b329c42911f5f13c5e6"
+    },
+    {
+      "file": "tests/draw-export-legacy.test.mjs",
+      "sha256": "51d181c4416c4df6453fd5af01c26836a2f271583bcd5f26aad6b9479a516f62"
+    },
+    {
+      "file": "tests/draw-finish.test.mjs",
+      "sha256": "e9ea29c774d797fe4b3e3b66c269d127c2e09865038c0c39c880ba2148b1c36f"
+    },
+    {
+      "file": "tests/draw-fixtures3d.test.mjs",
+      "sha256": "bf9615f27841148e4f07602ba48fca21ddf9fcdfe84b5c1fb2139e64656d603f"
+    },
+    {
+      "file": "tests/draw-geom.test.mjs",
+      "sha256": "167e81dc7a70657be18327a236e31ccd1016837bf926e5dbc54571077d3b026d"
+    },
+    {
+      "file": "tests/draw-handoff.test.mjs",
+      "sha256": "a8eeb5a78e5c42eab83bf6c780bd892d1de0f56dfd52451a235d414c04a7a782"
+    },
+    {
+      "file": "tests/draw-import-legacy.test.mjs",
+      "sha256": "89663e969f97c7b8f09b232765f9dc3dcb197334f363fcd091acc538dcdf675e"
+    },
+    {
+      "file": "tests/draw-meshbuilder.test.mjs",
+      "sha256": "8cbb4e08a22067d55f970e231de39bac5271372313aaee6523777569b2be0f7c"
+    },
+    {
+      "file": "tests/draw-plot-sides.test.mjs",
+      "sha256": "ef1a14b370c0571dbdb63ed0b2743d8cf733669d3f021af0a02e5b10b6eecf97"
+    },
+    {
+      "file": "tests/draw-review.test.mjs",
+      "sha256": "c10538049af32658d1b9f6e3b6782fb856e9ba0d2533cfc6d5aaa269056682c7"
+    },
+    {
+      "file": "tests/draw-samples.test.mjs",
+      "sha256": "1bf3725fa3ef04184b4d653a49893bae73af3c0634478d32ffaef56ee2b6e41e"
+    },
+    {
+      "file": "tests/draw-scene3d.test.mjs",
+      "sha256": "25dc72b514d18ce0b0c142efe3b01fccc02524a94e0b2cd004987c2ef8170713"
+    },
+    {
+      "file": "tests/draw-structure.test.mjs",
+      "sha256": "68e47813cd161c0b5a600d7e3c7cd8defce6411bf8b9b5b80dca5db9eb212fb8"
+    },
+    {
+      "file": "tests/draw-topology.test.mjs",
+      "sha256": "755697e21c7d53d7ea3c20c38d8034cd1e0bb0325416cb59925358bec876c725"
+    },
+    {
+      "file": "tests/draw-tour.test.mjs",
+      "sha256": "cfeb1911b6d72dd067c565af2c2309e970af0e1042f3884527e0965253609c93"
+    },
+    {
+      "file": "tests/draw-wall-geometry.test.mjs",
+      "sha256": "4dbf66e61c704cbc8b1e5f5c7d5615b6474b7bc6dfb618b3bc6eb8a9a3944ecf"
+    },
+    {
+      "file": "tests/draw-webm-fix.test.mjs",
+      "sha256": "58f179c2064e3ed29d17401182bd1949e8738f1943ff42627cbf84062beed4cf"
+    },
+    {
+      "file": "tests/drawing-annot.test.mjs",
+      "sha256": "509e5bd2a8f4efe4e2c1028fcd2088210954a2763b415366e0b2c30720a31eb5"
+    },
+    {
+      "file": "tests/drawing-sheet.test.mjs",
+      "sha256": "c0ccb2b714e68f865955587c262ccf6d4f6a2e49b8c81e55f637b38efddf6432"
+    },
+    {
+      "file": "tests/editor-connectivity-validation.test.mjs",
+      "sha256": "f4366564e5a6ec1add2cf158b1457277d96dde87359db6696862398cc1f395c8"
+    },
+    {
+      "file": "tests/editor-door-routing.test.mjs",
+      "sha256": "e4e42001604e7b3db4e80a832f3663959b14c9257d153745a388692e89030097"
+    },
+    {
+      "file": "tests/editor-persistence.test.mjs",
+      "sha256": "6fc7b5064a1d539c39007f2571a06d98e27137166a439911129276d51da38429"
+    },
+    {
+      "file": "tests/elevation-section.test.mjs",
+      "sha256": "208694107e87b6c6dc3b9c8492a83c3fff82bfa7794c4b209cac01ca59cb769c"
+    },
+    {
+      "file": "tests/elevator.test.mjs",
+      "sha256": "2cd38ec76d7b119ab6ca3f04c239b9237d17959b00c8f4f2b08c57a96bbd5778"
+    },
+    {
+      "file": "tests/engineer-pack.test.mjs",
+      "sha256": "a43f7179bf3f30c2a977532cf99aed008ea430561f5e5390f6e821182d9a6a48"
+    },
+    {
+      "file": "tests/ensuite.test.mjs",
+      "sha256": "55a5e5a1874cfdf43ed6bee2c790406afde01cbbb103f1aba02dfae820d06d8b"
+    },
+    {
+      "file": "tests/export-manifest.test.mjs",
+      "sha256": "9ee1cdec2ceb863538de4785948b895c719d97a1543cacf761a5c60926a0ff0a"
+    },
+    {
+      "file": "tests/export-studio.test.mjs",
+      "sha256": "ac8ead466dc8eb37686e7add7d43270b64d8208d3330616ec068cce94861953c"
+    },
+    {
+      "file": "tests/exterior-brief.test.mjs",
+      "sha256": "57e58ffd29ff2a3597377a55d259e9ab0e74ba9f608d51230ebae187cd01366b"
+    },
+    {
+      "file": "tests/f002-area-truth.test.mjs",
+      "sha256": "7ea1106099d31de19d541fdf2a04dafab20e57490157e09a5be6484ffbc4403b"
+    },
+    {
+      "file": "tests/facade-diversity.test.mjs",
+      "sha256": "6690d9a3603b7e09c4edabcc154f55282d231f7e790fb3d359a5fb2e434a3eda"
+    },
+    {
+      "file": "tests/facade-floors.test.mjs",
+      "sha256": "4c1c2d7a985a1db094e66a65d116672d2f4667f15b029806b218b2b1d176f022"
+    },
+    {
+      "file": "tests/facade-massing.test.mjs",
+      "sha256": "d222c33da3cbf848d827e53be9eb82503a9b85578d439a8f02f900db043f0b89"
+    },
+    {
+      "file": "tests/facade-matrix.test.mjs",
+      "sha256": "568e95e8fba7e32d9e3483f34fd135b8a337d03d3a65af762cac1c36d56f371b"
+    },
+    {
+      "file": "tests/facade-photo.test.mjs",
+      "sha256": "7eaca02055da90fcc53fd12f55ffcc16bdd6e75988988bd5fe9d596bb7f4dc7f"
+    },
+    {
+      "file": "tests/facade-templates.test.mjs",
+      "sha256": "68e7ca1e7903b040c301c8b0a3a295a5e038d7524fc94481c5dc0f1736d70892"
+    },
+    {
+      "file": "tests/facade-upper.test.mjs",
+      "sha256": "f925bcd2aeab52ca619ccb3f28649ea95821783bd472d91277d8ee4af17b789c"
+    },
+    {
+      "file": "tests/facilities.test.mjs",
+      "sha256": "b45280e096a36526a6ae2ea8588f3180a416971e0e7b9a23e307a7e74b3f3670"
+    },
+    {
+      "file": "tests/final-outputs.test.mjs",
+      "sha256": "6f37662337640c9ece20e0be24597f59c76cbbc9deee504bdee88202a8bb3b95"
+    },
+    {
+      "file": "tests/fit-diagnostic-context.test.mjs",
+      "sha256": "d848c43829e39bc957505d36ab9f0a37683fae96d3746f94416574d353780210"
+    },
+    {
+      "file": "tests/fit-integrity.test.mjs",
+      "sha256": "2e3b705b4c75b6a223857bb5116b294f0de054f97057c0e522e936eff14724dd"
+    },
+    {
+      "file": "tests/frontend.test.mjs",
+      "sha256": "6bdc8ce137228239665a5017cc28248cee149f98d0b1779ccefdb13cc8628456"
+    },
+    {
+      "file": "tests/garden.test.mjs",
+      "sha256": "dbf7f4ded5480ad5bb471dc5bf5f40d5414e56becbad7e272f3ed501c5bfc19a"
+    },
+    {
+      "file": "tests/generator-comply.test.mjs",
+      "sha256": "8a5a85cca043f76fa17ae0675e2299edcacc83aac2eaa4bb8d27ea913a069f70"
+    },
+    {
+      "file": "tests/geo-input.test.mjs",
+      "sha256": "30edfb30d9ec0c2e2ed0d565a2e4fa1c787fa8da4cc1277397f35c91c4ac4d45"
+    },
+    {
+      "file": "tests/geometry-editor.test.mjs",
+      "sha256": "ef652fc93aa66464e69b7afcf1b99317a28ba45de51c18378db26a40bf875cf7"
+    },
+    {
+      "file": "tests/geometry-room-editing.test.mjs",
+      "sha256": "31495252613be1673b204ec8b505522e07a1699c8a64ad4e3fc642471fe1258e"
+    },
+    {
+      "file": "tests/geometry-session.test.mjs",
+      "sha256": "4d8ca521f206157bcfa46dbd7cce9b74b6ba02aa243dece8fb8089395587bade"
+    },
+    {
+      "file": "tests/home-design-engine.test.mjs",
+      "sha256": "bc528d9aee28849310a6db8f67621487379c7841874a93aa11ffeae368707b0f"
+    },
+    {
+      "file": "tests/home-fit.test.mjs",
+      "sha256": "179ee2103e7d916a3e04fee04c0209509c358ffce7b676f1985e49adf451b297"
+    },
+    {
+      "file": "tests/home-flow.test.mjs",
+      "sha256": "0cec35cabb6e05e69dec043ca030e3b972fac7397a4a1afcfe2686320368049e"
+    },
+    {
+      "file": "tests/home-page.test.mjs",
+      "sha256": "1ea667290f2a9ef5f9aecc8919a3a761017ecacd2905f6ac46a7dd473ea91565"
+    },
+    {
+      "file": "tests/identity.test.mjs",
+      "sha256": "e97c08064c2f7f89ce946de754e0322965f9507052e46c6773dd7d7f8d7690d7"
+    },
+    {
+      "file": "tests/integrated-geometry-editor.test.mjs",
+      "sha256": "114abc853ce9e7633adcc37ebc04cc7daae25a26a2c4fd0f4f8369831bd221f1"
+    },
+    {
+      "file": "tests/intel-climate.test.mjs",
+      "sha256": "eccfd05f72f94a0f2e0201514a63fec4628fbc4ccc0bab34581a11925f736702"
+    },
+    {
+      "file": "tests/intel-optimizer.test.mjs",
+      "sha256": "700542cb6ea07a49be5238ca5f3a2a8796577d8edcccba3e742aee51ed9d085b"
+    },
+    {
+      "file": "tests/intel-privacy.test.mjs",
+      "sha256": "e2b184f6042a30d009a5b8f9c2c6d0348f4c6556f3ccfff6ac1030e383bb5739"
+    },
+    {
+      "file": "tests/intelligence-concave.test.mjs",
+      "sha256": "6829ff40c56af46d74641eba4a5dca02e2d6da4157e0e95f2e86e198ef1bb1a4"
+    },
+    {
+      "file": "tests/intelligence-usability.test.mjs",
+      "sha256": "5e6f62ca3b0261e19bdd99033d19cc5b1d50881949f21c0b356468321345bdf3"
+    },
+    {
+      "file": "tests/intelligence-v02-native.test.mjs",
+      "sha256": "9d1959fbd3f80badc445ec78c8a9fdf181a4e99ffbdf058a4954a6f53f7f44a4"
+    },
+    {
+      "file": "tests/interior-finish.test.mjs",
+      "sha256": "ed2cf095f048a8b4b1f56b2065812fe57a36ed271cdaa5710cd8d5e8e682b5c5"
+    },
+    {
+      "file": "tests/interior-furniture.test.mjs",
+      "sha256": "83f815a8140ed46fff15d7c617c1a4acc381679c9eb5b4edfa07611a32086d61"
+    },
+    {
+      "file": "tests/interior-palette.test.mjs",
+      "sha256": "95f8598956d77072b72871229ab7ca89562ab38d62d3dcd167d59c98fdea19be"
+    },
+    {
+      "file": "tests/journey-nav.test.mjs",
+      "sha256": "2aec2e8076c19a83d596b17155a4a744525276c0f72cbd7f34a4f5b24f116e7b"
+    },
+    {
+      "file": "tests/land-survey.test.mjs",
+      "sha256": "c8cf6ce2cdccc88d3981534563d0adb587bfbca294162a09d50ba1e20bec7bef"
+    },
+    {
+      "file": "tests/local-nlp-understanding.test.mjs",
+      "sha256": "216579b34e7e9ae988fa70d6c3a27d434dfc38e200086fcb4039f0282532da8f"
+    },
+    {
+      "file": "tests/mep-auto.test.mjs",
+      "sha256": "4152022d81bc6059061c1377fa5ddcc96c48a38332293200a57eab4388163c1f"
+    },
+    {
+      "file": "tests/mep-consistency.test.mjs",
+      "sha256": "05cb056b690287d3fb0c0e84b9e08f4280347ad7f373a742247e979fd4e28732"
+    },
+    {
+      "file": "tests/mizan-score.test.mjs",
+      "sha256": "270ba80d2eb369e53e46e84a47876be844b3e7ca22d797c37b80f8f8f1023c32"
+    },
+    {
+      "file": "tests/mobile-lite.test.mjs",
+      "sha256": "4c0a634b683391773ee3dee269f46a45b7714c303353fda84968852501a643df"
+    },
+    {
+      "file": "tests/mobile-plan-lines.test.mjs",
+      "sha256": "2fa788a8800689eaa52dfcf18185f4890c20b06212b0f889ed13f627853f3157"
+    },
+    {
+      "file": "tests/mobile-ui.test.mjs",
+      "sha256": "e9189f565419533f81e82f394863049d637a66177007c778a4451ca3ec737c00"
+    },
+    {
+      "file": "tests/more-alternatives.test.mjs",
+      "sha256": "6fc6ab743fdf49f8ecb5dd358ce098b88b84631d64623fc9110bd92c9cbf053f"
+    },
+    {
+      "file": "tests/multi-engine.test.mjs",
+      "sha256": "bc377d24df0b13cd31dbf1a57dd837fea37a641a62611b8a9ec0570ec90ac723"
+    },
+    {
+      "file": "tests/multi-floor.test.mjs",
+      "sha256": "847a0c686a371c088adb97c9d42f9d5aa1e528e45a3897e57a29626f356aee5b"
+    },
+    {
+      "file": "tests/narrow-approval.test.mjs",
+      "sha256": "3c8e3b18589be9967ee90c2aae2fc92ea45c4253ba4028558d8b0fe10f6eb4e5"
+    },
+    {
+      "file": "tests/narrow-bands.test.mjs",
+      "sha256": "91ed20263b3c20f370e7f2348c13ab149d9117a3db81c9e22652a983ebd9406a"
+    },
+    {
+      "file": "tests/narrow-fallback.test.mjs",
+      "sha256": "0738d5b84c179428376dc5dc776627a78cfffcdfc849c787059a2546831fd482"
+    },
+    {
+      "file": "tests/narrow-hub.test.mjs",
+      "sha256": "1598a911f7460cc46989ae1d6c94e644fcb54459df2b12f1b07f1b019ef71bd2"
+    },
+    {
+      "file": "tests/narrow-land.test.mjs",
+      "sha256": "20a362266ca22699abde320ffcd14778003ffbc086f5186ad7d3cd93b222fce5"
+    },
+    {
+      "file": "tests/narrow-proposal.test.mjs",
+      "sha256": "7c52e177590fb3d1080fce0de40f2d3db1b1cbaebee7a7db53a8480dd9507dd8"
+    },
+    {
+      "file": "tests/native-clustered-topology.test.mjs",
+      "sha256": "a51af84a6357f3a62d651e249e1526e7ee2ecb149e48230ce90cb452ef141860"
+    },
+    {
+      "file": "tests/open-location-code.test.mjs",
+      "sha256": "842148cb98ee0e21c83364731dd6918f2d6382b6e0c68f9c3699a5a9ee0f0457"
+    },
+    {
+      "file": "tests/opening-aware.test.mjs",
+      "sha256": "dcb2bf4900e519aff4e5ad7c70afe45e4a2c1a3146f4dc92b2457fea296e7cfd"
+    },
+    {
+      "file": "tests/ops-rollback.test.mjs",
+      "sha256": "13bb67fb262e0e09de0c60d97b145c5a9ff62ac94c9a681cf5940c2c5d0f5f24"
+    },
+    {
+      "file": "tests/orient-architectural-experience.test.mjs",
+      "sha256": "366d6cbd8223b4e7b9bb231d5ee2c01fdbc6e5e0f9bc4df8d85e4b36dd966720"
+    },
+    {
+      "file": "tests/orient-case-compare.test.mjs",
+      "sha256": "4a6d03150cb6719805e84733abbe17f3fd34a3f237b967369e904a186734e989"
+    },
+    {
+      "file": "tests/orient-defects-closed.test.mjs",
+      "sha256": "208fa67a9b2365b29cc7fe3441e8c1c3866644924d26fe5844c5902bc550a105"
+    },
+    {
+      "file": "tests/orient-evidence-check.test.mjs",
+      "sha256": "ab46ed610d835c59d465fc8cebf308b03a672fae35cbde71f4d7c5ff8d90b6ba"
+    },
+    {
+      "file": "tests/orient-experience-browser.test.mjs",
+      "sha256": "b844eb6f5d0a2466d944c5ba39631dcd0b6d3fbd9c467967d64c7862e0356104"
+    },
+    {
+      "file": "tests/orient-journey-browser.test.mjs",
+      "sha256": "db8d3ab2bcc518a426897ddb5cd3116ed195f1b0b1a5cf96601233264ca6cb43"
+    },
+    {
+      "file": "tests/orient-matrix-eval.test.mjs",
+      "sha256": "66ddc7ccd5a253c41baa013f64ffb07da9ce0e26609197c972794a6625f46ae4"
+    },
+    {
+      "file": "tests/orient-native-oblique-refinement.test.mjs",
+      "sha256": "5fa3df2daea55958c3f76aa08b85711d34003413203b8aebef0533daa77d92cf"
+    },
+    {
+      "file": "tests/orient-oc4-core.test.mjs",
+      "sha256": "0b04254d588533dc7e6206d59fd0f99dc351bf062d275409de9baecdd5d40d89"
+    },
+    {
+      "file": "tests/orient-oc4-native-contract.test.mjs",
+      "sha256": "a276bbe0a79126f0241e878ed20f5070c9907ab8e03f4defadb7d212ab94761b"
+    },
+    {
+      "file": "tests/orient-perf-stats.test.mjs",
+      "sha256": "3468e0ce3eaa857870894bbf51a761921ae3ea0b53fd12bb5e32688fc98c7e65"
+    },
+    {
+      "file": "tests/orient-quality-calibration.test.mjs",
+      "sha256": "33b1409f6bbd935aac49b06a24ea04190afef6518b1b94215053c914a2b4967b"
+    },
+    {
+      "file": "tests/orient-view3d-browser.test.mjs",
+      "sha256": "100ede6684831019a8330630993be027bad730451405ee3a4dcb53f60ef54534"
+    },
+    {
+      "file": "tests/output-capture-timeout.test.mjs",
+      "sha256": "c5722c18f475e792693de4cc15bccf704c3e8b9f0bda7ba37e461130536bfe78"
+    },
+    {
+      "file": "tests/output-elements-parity.test.mjs",
+      "sha256": "5d85915bfabcec9fe94826f18a16aa32a98b240309583c3242fe9f8ef354f160"
+    },
+    {
+      "file": "tests/output-room-parity.test.mjs",
+      "sha256": "e25d1af76be914849055155038e9b08dee22967cdeee8805c55731f831cc3ea2"
+    },
+    {
+      "file": "tests/pavilion-generation.test.mjs",
+      "sha256": "a07b562b81807f31aeff2d22b66a1adf5e1d9db513ce10f66a29f82de5bc0e98"
+    },
+    {
+      "file": "tests/phase1-critic-and-fixtures.test.mjs",
+      "sha256": "318dd6fa46f40b30b2f2f67247d6de79f2d937bc2356b69dc4417140087cc0fc"
+    },
+    {
+      "file": "tests/photo-interior.test.mjs",
+      "sha256": "7aaf6d09307d5f5e245cbaa0ab01d4e37eba29225791898805f2630a3e45150e"
+    },
+    {
+      "file": "tests/photo-matrix.test.mjs",
+      "sha256": "9aa9561a355fe146b5d31d3895fde51ae0789faecd882458b8b72e94a29df6f8"
+    },
+    {
+      "file": "tests/photo-pro.test.mjs",
+      "sha256": "309acfc13993f5e3469e46c7075e106e8f303179f60142b18d423730df0aefce"
+    },
+    {
+      "file": "tests/plan-evidence.test.mjs",
+      "sha256": "274018b6b1b719976361d199afd74a1a34a3606d29921afd3fe4471ca16feecc"
+    },
+    {
+      "file": "tests/plan-ideas.test.mjs",
+      "sha256": "ea410c4a0df1218e64f79e6b3e9518ff6b7da136cee69b4c93c7e398ca2f4552"
+    },
+    {
+      "file": "tests/plan-proportions.test.mjs",
+      "sha256": "d5a8b19ebda06d4b4db4232185d9106eb3936342f0e03bf24f3c979cfb5c6702"
+    },
+    {
+      "file": "tests/plan-quality.test.mjs",
+      "sha256": "91e8d0866e10444b54d2c77c2f42d9b15a86269b3229ad4770d215230bedc022"
+    },
+    {
+      "file": "tests/plan-score.test.mjs",
+      "sha256": "a528d711d1c38e9657f92d8cf2b5c7b3496ea2bbce1d99ed5486b7fc9253c7e4"
+    },
+    {
+      "file": "tests/planner.test.mjs",
+      "sha256": "9426b2e85ff1a09211b6938da4305011bac45b8de219f7e872d409a5f88fc66a"
+    },
+    {
+      "file": "tests/portal-navigation.test.mjs",
+      "sha256": "7b815c7ce66ffedfbb8be40917c1ad02de7f13d86e92c75567ca29a1835f06dc"
+    },
+    {
+      "file": "tests/preference-evidence.test.mjs",
+      "sha256": "1d51d2df8295f3aa3c51921577d176f5e94c186703cb90875cc1f978a9530ad6"
+    },
+    {
+      "file": "tests/presentation-board.test.mjs",
+      "sha256": "f4afce096b0154b4b274fdc9e751f7f8c6e26f8603cf72c375bb967180a1192e"
+    },
+    {
+      "file": "tests/presentation-quality.test.mjs",
+      "sha256": "47686b8f9abd0089b0c016ca59102a1680c6ee4a1cdbf520c699bba4f26878c1"
+    },
+    {
+      "file": "tests/program-relationship-contract.test.mjs",
+      "sha256": "3a2b696bb1ed2b4fb8ea11d8c17f274e311148586ee3be8c3c5d2faf0be07ba4"
+    },
+    {
+      "file": "tests/project-context.test.mjs",
+      "sha256": "766e155d601f6a4b1ed92b8f7b70b65e96ee000b4497a003b382cb8f4d3aa0a6"
+    },
+    {
+      "file": "tests/project-lifecycle.test.mjs",
+      "sha256": "6962908ee68bfe1c6e0c3bb7dc253e494a2823ab212fb4bfd738e350a16dc239"
+    },
+    {
+      "file": "tests/qa-cases.test.mjs",
+      "sha256": "082391eef6370799ea33f4e86950f636a0366310daf627f85d3716d3f7cc52a8"
+    },
+    {
+      "file": "tests/refinement-geometry.test.mjs",
+      "sha256": "76eacb75d8f27b0fc17def78cc0c33b4e8c032719e213f2ec0493f882e0b82f3"
+    },
+    {
+      "file": "tests/refinement-regression.test.mjs",
+      "sha256": "dd0bb3c68bd1fe01ed9fd7bb054a77d095550cbbbe4442417e62f80ec4926a76"
+    },
+    {
+      "file": "tests/regs-sun.test.mjs",
+      "sha256": "28f6e524e8ee2b9f6b9037ebe214b7a80a38624ae35a553cd51d0dd44f21720f"
+    },
+    {
+      "file": "tests/regulatory-checks.test.mjs",
+      "sha256": "d9c12d9a2ce39f831b61a49cd908d6abac227b713ee0d7a1f3988c915997ca83"
+    },
+    {
+      "file": "tests/relational-integration.test.mjs",
+      "sha256": "af57008c1e360a3825e443c577660d1464c95676960999b55766638396f48a44"
+    },
+    {
+      "file": "tests/relational-solver.test.mjs",
+      "sha256": "d7392de53ffa7cb5442b501c4062a5a20997f39c3acd64e5dc48650a73b67d0b"
+    },
+    {
+      "file": "tests/release-consistency.test.mjs",
+      "sha256": "187b207685bc55c61c43758fcdbbe411a40fbd0a1af299abfcfe3227b7022b75"
+    },
+    {
+      "file": "tests/release-fingerprint.test.mjs",
+      "sha256": "8b88f04ed9584adce299f3d317875244fc5361e0142d735e659290c667e505cd"
+    },
+    {
+      "file": "tests/rendering-app-lifecycle.test.mjs",
+      "sha256": "c28ee1c19f6b35e6a549f3f31c7e5096357a66c2db7087d0a6d6290fccde27f8"
+    },
+    {
+      "file": "tests/rendering-ui-state.test.mjs",
+      "sha256": "e6266aa7daf87bf0576388b940353eeb652af515b11f9dbef1d716b25bc958c1"
+    },
+    {
+      "file": "tests/requirement-evidence.test.mjs",
+      "sha256": "8ab8e6082f3958982709eb3c9bfd82bbd8bb44549a2cf947143251e583011904"
+    },
+    {
+      "file": "tests/requirement-integrity-kit.test.mjs",
+      "sha256": "d1db15423ad7e07bc82ec5009c4ec02efd4d0156dbc1909320662c0e75bd2c7b"
+    },
+    {
+      "file": "tests/requirement-tiers.test.mjs",
+      "sha256": "4d4134faca7c2333dfbf3294fa2a05dfcf9880c6e9237bd6ccd7044dcb7980c2"
+    },
+    {
+      "file": "tests/requirements-engine.test.mjs",
+      "sha256": "4c929dc7e4f76c72fd937d562356e42327781a6396b77e87f2d80e78fdc053bf"
+    },
+    {
+      "file": "tests/restore-identity.test.mjs",
+      "sha256": "b17e7dfbdc49c1bf860c1820c823c39e1ddbee1d71ede83c6c49beb5affa9628"
+    },
+    {
+      "file": "tests/room-caps.test.mjs",
+      "sha256": "1bb528db0b599645fb0a5dc12e8325f10a52f3af1142d1bab2114916471f9da5"
+    },
+    {
+      "file": "tests/room-key-labels.test.mjs",
+      "sha256": "721208fd72e57d6947a9bf6c81c733e17ded07cf243da4d9f53a448515dd3c85"
+    },
+    {
+      "file": "tests/rules.test.mjs",
+      "sha256": "c4b950bd058bcb296ee9cdf10d0ea237cadbed4d938f552057df3d7854a18c17"
+    },
+    {
+      "file": "tests/sbc-checks.test.mjs",
+      "sha256": "ffcd07fc3f284e381b5bc24997a13ae01f71f029ba8e9fcae543b51d7d8fd32a"
+    },
+    {
+      "file": "tests/server.test.mjs",
+      "sha256": "7fa4dcf212e8b8f5fb4411601ac0dc19dbf596dc96f04f91d8992678519b9f53"
+    },
+    {
+      "file": "tests/shara-ai.test.mjs",
+      "sha256": "4695c1f16b7e3a7fbb56f76f3829586ea427af3c67cdce0f929455cdcb21ba10"
+    },
+    {
+      "file": "tests/shara-assistant.test.mjs",
+      "sha256": "9c77039e979645dbea09244c634abffbd0c4f94a661cf1f8dc330e0ee51dc8de"
+    },
+    {
+      "file": "tests/shara-brief.test.mjs",
+      "sha256": "5837dfc6b9a75a28a824bf487eb8b201b77f752bc3c40a5bddd19e1e6d9492e7"
+    },
+    {
+      "file": "tests/shara-dialect-round.test.mjs",
+      "sha256": "cc152a0a549657f8307b370b5245a64831fbf01cfaff04b89ce26eca57bd047a"
+    },
+    {
+      "file": "tests/shara-dialog.test.mjs",
+      "sha256": "0897f64450d2238fc4cdae1aa3908e008c0175808e7a70fba4d09f091269f969"
+    },
+    {
+      "file": "tests/shara-eval.test.mjs",
+      "sha256": "d61e7b0946d352f8d65d81b8923ec88a1ade69a3ef225095ed92b03db1cd6c78"
+    },
+    {
+      "file": "tests/shara-persona.test.mjs",
+      "sha256": "15cd2f083d91e16bb4c7794561651b685a50b61f6f6db32a0ad8ebe9c7a326bb"
+    },
+    {
+      "file": "tests/shara-session.test.mjs",
+      "sha256": "471b1f69605fe71a0736d37065bc8af24660344e0f09615ff8d00fd7c61dce8f"
+    },
+    {
+      "file": "tests/sharaa-v3.test.mjs",
+      "sha256": "799305b20b98f606ea14adb948b7bfc7b7efdb655858ec7094910a9812b476b8"
+    },
+    {
+      "file": "tests/sharaa-v3/blockers.test.mjs",
+      "sha256": "9171c24140be9f4028a976f6d29eecc83543216e63dedc751b9030d81c29d09a"
+    },
+    {
+      "file": "tests/sharaa-v3/core.test.mjs",
+      "sha256": "4c94b69e04cad77bd3f941d5fbee6db195521a552bf210438a7236c12a305ca2"
+    },
+    {
+      "file": "tests/sharaa-v3/design-quality.test.mjs",
+      "sha256": "9d26717e98a40df68d0250d3c8c68a299365a8166bfa982eb629555760cb8411"
+    },
+    {
+      "file": "tests/sharaa-v3/engine.test.mjs",
+      "sha256": "d8308f3001db026d1abac3498ca1aeb01544a615427bd9577db15b013b2f87f8"
+    },
+    {
+      "file": "tests/sharaa-v3/quality.test.mjs",
+      "sha256": "67212dda7d3359d2228344e9e9f57ba70bfbad254d93fc6f8878c79fbe5df0ac"
+    },
+    {
+      "file": "tests/sharaa-v3/relations.test.mjs",
+      "sha256": "591fac7635d5c253f61f9f00bd410b6861ee3ab9182315b90171ae99a60e4321"
+    },
+    {
+      "file": "tests/sharaa-v3/scenarios.test.mjs",
+      "sha256": "3ae3eb7fe3bb61e3df508e5f65cb399f1ede752d53beefec25b46f18ee3360f0"
+    },
+    {
+      "file": "tests/site-archive.test.mjs",
+      "sha256": "3393d65d37bc7334a10da36c9b8fbae964a4b0df0b7f6e97cba69b08cdaa9ffd"
+    },
+    {
+      "file": "tests/site-solar-reference.test.mjs",
+      "sha256": "bb10364e368aafdf3d58bbd823c9754fde6fc57745d2b474579c65ec9fa928fc"
+    },
+    {
+      "file": "tests/site-solar.test.mjs",
+      "sha256": "18f077fc0f213df1ae3e40fb52e99da2682fbbf445f24f2571e94a4992f9f0c7"
+    },
+    {
+      "file": "tests/solar-contract.test.mjs",
+      "sha256": "b26cf4b8fdea7c8b2ea2badb9afc1a2aeb1c84ed258146a3e59009c81887fdb0"
+    },
+    {
+      "file": "tests/solar-integration.test.mjs",
+      "sha256": "26e48432eb56ec55264b499a6eb38452314ccb2da069ab6d7843840bb898e891"
+    },
+    {
+      "file": "tests/solar-path.test.mjs",
+      "sha256": "70dda3e233d59fcfb15e04728868792f0aaadf0bd258cd8226df8f9cfb2ec837"
+    },
+    {
+      "file": "tests/solar-plan.test.mjs",
+      "sha256": "6a06baddd9ad0af1def65404b1f58f166688c2047f2b4bfcd83da0d910845d50"
+    },
+    {
+      "file": "tests/spatial-drawing-identity.test.mjs",
+      "sha256": "e59fc7e8b0aa07f3ef307137a28e9ff4c44508a4f25513d9b61e233844729ebb"
+    },
+    {
+      "file": "tests/spatial-refine-identity.test.mjs",
+      "sha256": "79a346be0edba261051cbcaf3ef4dd72462e545c9049a27ab3f72f350cefbd89"
+    },
+    {
+      "file": "tests/spatial-relations.test.mjs",
+      "sha256": "c39cf84d7d0b7d045c4db870d7503aa703e737478026d3f158c7de84c9400d2f"
+    },
+    {
+      "file": "tests/spatial-upper-column.test.mjs",
+      "sha256": "0a24ba299f9603e0ab5827a4cecb16ba6fc59726043ba39a4c11801005d1357f"
+    },
+    {
+      "file": "tests/strategy-session.test.mjs",
+      "sha256": "938db37a340a24d9870e8672635f6db897b8dbce67cee985c79904489963ff84"
+    },
+    {
+      "file": "tests/structure-sheet.test.mjs",
+      "sha256": "757dd96e8060b98cec9b0c5cfa7a7f3fc301eaf508eef216e02af5dfb15180ff"
+    },
+    {
+      "file": "tests/studio-context-actions.test.mjs",
+      "sha256": "e36a45ea924d9f618b5c4268103789e47a3744518f904dd02cc6f1e7b9c38cf5"
+    },
+    {
+      "file": "tests/studio-conversation-ui.test.mjs",
+      "sha256": "7fd50a02372772d02502bbf3ffda4c1e37d91bc81b720be339c7559c99a77732"
+    },
+    {
+      "file": "tests/studio-geometry-replay.test.mjs",
+      "sha256": "5badf94b31f86999a19b8d651c5a4810d514e4e9f38b98623e536f3cf12b7632"
+    },
+    {
+      "file": "tests/studio-message-cap.test.mjs",
+      "sha256": "7cc6c36afc6e2f628b8f3feb3f632a5c4b5fc90183e6222ed3941a5013c69481"
+    },
+    {
+      "file": "tests/studio-operation-guards.test.mjs",
+      "sha256": "4495e4f5c1a80a516601543fb6baa955a7b6484c9747a88b58341ab0fb0a4ae6"
+    },
+    {
+      "file": "tests/studio-project.test.mjs",
+      "sha256": "8a7485f898cd4cee3aa14f9b14c7c106ddf4e73be0abb1c41d0c0bd5fa1975b1"
+    },
+    {
+      "file": "tests/studio-replay-browser.test.mjs",
+      "sha256": "63bb4e726619ee4554ba40545995e3acecc8a7d890f03880c202053097aef26e"
+    },
+    {
+      "file": "tests/studio-room-merge-browser.test.mjs",
+      "sha256": "999313a32a73f993f9a4915972382a2f88fa42ec2e7b207fb03e94f2ccd24626"
+    },
+    {
+      "file": "tests/studio-room-merge.test.mjs",
+      "sha256": "7540d3a62264ac795e81eb2979013582dbadc1c29cbf441b835cf1980fda68c0"
+    },
+    {
+      "file": "tests/studio-session.test.mjs",
+      "sha256": "779dd16dcfcf478c283e5da6f9ccd9e169c04520a9c9b56d6a133304fa290e88"
+    },
+    {
+      "file": "tests/studio-stale-errors.test.mjs",
+      "sha256": "0bceaa978f0385771134be959a5f42cc575e001d1c437953567962c57eda6d5a"
+    },
+    {
+      "file": "tests/studio-targeted-edit.test.mjs",
+      "sha256": "f1ad7c64a7b11ab99a9095f97053d451f85e03818307c7bd9ca2685b04efc626"
+    },
+    {
+      "file": "tests/studio-touch-handles.test.mjs",
+      "sha256": "7a02512b77f21b6966aa69152ab9fe4c27b93541ce4ed120ca508e2ab35a8cfd"
+    },
+    {
+      "file": "tests/studio-transaction.test.mjs",
+      "sha256": "78c8c87ad48d08c05d344a1d46f625f34799e707126b7cac387385d6347f4517"
+    },
+    {
+      "file": "tests/studio-tutorial.test.mjs",
+      "sha256": "cbb2bb419b9d13da08058557836ea17c50b94b5e39e21004cc37dba7fd5636bb"
+    },
+    {
+      "file": "tests/sun-day.test.mjs",
+      "sha256": "005f8a012e31f1518ee201e1addfc6d3f4458fde6a5a15984652a8746dc81e4c"
+    },
+    {
+      "file": "tests/taste.test.mjs",
+      "sha256": "9f1b2e41a610022782ec01248157e5bbbafb582ee7d919daf40048df40d0cfa8"
+    },
+    {
+      "file": "tests/tour-recorder.test.mjs",
+      "sha256": "f26d0e487ab7dea0a3fa79b450534877134f85efe9314651895eb127a28e0574"
+    },
+    {
+      "file": "tests/transparency.test.mjs",
+      "sha256": "ecec6e2b790a79ac1f8016cf762a1915854bb918e93be38137dd477c05eb47af"
+    },
+    {
+      "file": "tests/two-floor-modes.test.mjs",
+      "sha256": "bc685d7db601a1beeed908cdddeba8e195b76a1ea38e6783894aa8843cb24a3c"
+    },
+    {
+      "file": "tests/ui-compact-studio.test.mjs",
+      "sha256": "3919e5c4ac96819ef1c55ba6f88d525d337b6a8647a422ebe172e46983a7289a"
+    },
+    {
+      "file": "tests/unified-workspace-contract.test.mjs",
+      "sha256": "f12314329653755c1d9955ff60cd736f9725a81bc18f98636862f36494d2c7a2"
+    },
+    {
+      "file": "tests/ux-fixes.test.mjs",
+      "sha256": "327415d384005ef06bdb52cf2fee0b20ff2f1cfeb6e9b35ab9e3c95808dc316f"
+    },
+    {
+      "file": "tests/v51-brief-compat.test.mjs",
+      "sha256": "2795f4e770aca0413c3cd28a4d6a3829503a8301079c81a471e5ceceafae4d7a"
+    },
+    {
+      "file": "tests/v51-dialog-compat.test.mjs",
+      "sha256": "7d26c45e0128600e8b88bac251acbc3d61c9ccb8c2d14fb9603b62bcd59433de"
+    },
+    {
+      "file": "tests/v51-pipeline-compat.test.mjs",
+      "sha256": "21ffb38f11e75189bfe833e78eacfce965e53f4fdb1deea67c6612c50350c102"
+    },
+    {
+      "file": "tests/v51-rotation-normalization.test.mjs",
+      "sha256": "c4fd3fa311e59acc99452edefe47e1c2e868ac5973a829aee34690d0d7cd125a"
+    },
+    {
+      "file": "tests/v51-streets-compat.test.mjs",
+      "sha256": "91632f14f2ac7db81b7e387f0ca460d4b813ee858679f01a804d7080540a7de0"
+    },
+    {
+      "file": "tests/view-projection.test.mjs",
+      "sha256": "d877091af9f299ffb1a09fcb922517f7de64cf07b544308de32cebdd84ca64b9"
+    },
+    {
+      "file": "tests/viewer3d.test.mjs",
+      "sha256": "9d200d7a1719fed514db238f9fe0b7030e390f7fdc20506dd99a6d5c60f99240"
+    },
+    {
+      "file": "tests/villa-court.test.mjs",
+      "sha256": "d9b68db8f7fff9f6ec929b064d3ee18445481a2f2bcd4742b335e9f4db9a7369"
+    },
+    {
+      "file": "tests/villa-layout.test.mjs",
+      "sha256": "4163c4deb99347df8025fdf9ebc00b8f9a48cc6f6ad9a6646757c7c4ecdc98c1"
+    },
+    {
+      "file": "tests/villa-reference.test.mjs",
+      "sha256": "5fac1a65e53fbb4f2827a3917d65b3ea5fe205c0c2d224bfef4cd3579859e890"
+    },
+    {
+      "file": "tests/villa-shapes.test.mjs",
+      "sha256": "a2a4260dea4f6bb468aff9d822b1ff6d5ea0d9424d4dc8948f3ddb50863d38c4"
+    },
+    {
+      "file": "tests/visualizer.test.mjs",
+      "sha256": "acf038543874dcc0df7ae4ed36a7bf834c67e7101be415d6c8404d300c504e33"
+    },
+    {
+      "file": "tests/wadi-sections-facade-guide.test.mjs",
+      "sha256": "852be92e18dffa42bdaf3b145a5792415b2532247c66d64fd3b9ac8d29c5a098"
+    },
+    {
+      "file": "tests/window-junctions.test.mjs",
+      "sha256": "b7b30c1f7bbb0fcc89dbb3fab9bacd22e814ad09ff4191d3a0c6f0e21d417b8d"
+    },
+    {
+      "file": "tests/worker-geo.test.mjs",
+      "sha256": "dbc2e434e58dcd90c4ec140f3d25374309cbee4bfb017ce32149de2899ed37a8"
+    },
+    {
+      "file": "tests/worker-index.test.mjs",
+      "sha256": "ce70892349f37bff40b44b3249d04ae85a2417217cc41dc2ea6e3c8f0d1bceb7"
+    },
+    {
+      "file": "tests/worker-routing-admin.test.mjs",
+      "sha256": "30e8ba2e1f70ed51d4937a25c595a51ddd48a9f123956db3201d0e4d48bccd44"
+    },
+    {
+      "file": "tests/workflow.test.mjs",
+      "sha256": "bcf753a5395b7bb71861ccdd49f21d1710b70a1a00e4a4a2cd47a6de3b49cf75"
+    }
+  ],
+  "discoveredFileCount": 268,
+  "selectedFileCount": 268,
+  "groups": {
+    "node": [
+      "tests/3d-quality.test.mjs",
+      "tests/admin.test.mjs",
+      "tests/ai-requirements.test.mjs",
+      "tests/alternatives-no-repeat.test.mjs",
+      "tests/ambient-cycle-contrast.test.mjs",
+      "tests/ambient-cycle.test.mjs",
+      "tests/ar-export.test.mjs",
+      "tests/architectural-materials.test.mjs",
+      "tests/archive-canonical.test.mjs",
+      "tests/archive-consent-client.test.mjs",
+      "tests/archive-request.test.mjs",
+      "tests/axis-c-3d.test.mjs",
+      "tests/aziz-collision.test.mjs",
+      "tests/aziz-inset-regression.test.mjs",
+      "tests/aziz-spatial.test.mjs",
+      "tests/brief-contract.test.mjs",
+      "tests/browser-compat.test.mjs",
+      "tests/cad-mode-contract.test.mjs",
+      "tests/cad-plan.test.mjs",
+      "tests/city-tathlith.test.mjs",
+      "tests/claude-integration.test.mjs",
+      "tests/client-brief.test.mjs",
+      "tests/client-request.test.mjs",
+      "tests/client-tools.test.mjs",
+      "tests/client-understanding.test.mjs",
+      "tests/compare3d.test.mjs",
+      "tests/completion03-lib.test.mjs",
+      "tests/daily-life.test.mjs",
+      "tests/delivery-registry.test.mjs",
+      "tests/design-client-cancel.test.mjs",
+      "tests/design-constraints.test.mjs",
+      "tests/design-dialog.test.mjs",
+      "tests/design-distinct.test.mjs",
+      "tests/design-dna.test.mjs",
+      "tests/design-exploration.test.mjs",
+      "tests/design-fixes.test.mjs",
+      "tests/design-identity-quality.test.mjs",
+      "tests/design-insights.test.mjs",
+      "tests/design-lock-impact.test.mjs",
+      "tests/design-page-program.test.mjs",
+      "tests/design-refine.test.mjs",
+      "tests/design-review.test.mjs",
+      "tests/design-session.test.mjs",
+      "tests/design-twenty.test.mjs",
+      "tests/diversity-report.test.mjs",
+      "tests/diversity.test.mjs",
+      "tests/draw-ai-finish.test.mjs",
+      "tests/draw-assistant-client.test.mjs",
+      "tests/draw-assistant-local.test.mjs",
+      "tests/draw-assistant-worker.test.mjs",
+      "tests/draw-digest.test.mjs",
+      "tests/draw-doc.test.mjs",
+      "tests/draw-editor.test.mjs",
+      "tests/draw-export-legacy.test.mjs",
+      "tests/draw-finish.test.mjs",
+      "tests/draw-fixtures3d.test.mjs",
+      "tests/draw-geom.test.mjs",
+      "tests/draw-handoff.test.mjs",
+      "tests/draw-import-legacy.test.mjs",
+      "tests/draw-meshbuilder.test.mjs",
+      "tests/draw-plot-sides.test.mjs",
+      "tests/draw-review.test.mjs",
+      "tests/draw-samples.test.mjs",
+      "tests/draw-scene3d.test.mjs",
+      "tests/draw-structure.test.mjs",
+      "tests/draw-topology.test.mjs",
+      "tests/draw-tour.test.mjs",
+      "tests/draw-wall-geometry.test.mjs",
+      "tests/draw-webm-fix.test.mjs",
+      "tests/drawing-annot.test.mjs",
+      "tests/drawing-sheet.test.mjs",
+      "tests/editor-connectivity-validation.test.mjs",
+      "tests/editor-door-routing.test.mjs",
+      "tests/editor-persistence.test.mjs",
+      "tests/elevation-section.test.mjs",
+      "tests/elevator.test.mjs",
+      "tests/ensuite.test.mjs",
+      "tests/export-manifest.test.mjs",
+      "tests/export-studio.test.mjs",
+      "tests/exterior-brief.test.mjs",
+      "tests/f002-area-truth.test.mjs",
+      "tests/facade-diversity.test.mjs",
+      "tests/facade-floors.test.mjs",
+      "tests/facade-massing.test.mjs",
+      "tests/facade-matrix.test.mjs",
+      "tests/facade-photo.test.mjs",
+      "tests/facade-templates.test.mjs",
+      "tests/facade-upper.test.mjs",
+      "tests/facilities.test.mjs",
+      "tests/final-outputs.test.mjs",
+      "tests/fit-diagnostic-context.test.mjs",
+      "tests/fit-integrity.test.mjs",
+      "tests/frontend.test.mjs",
+      "tests/garden.test.mjs",
+      "tests/generator-comply.test.mjs",
+      "tests/geo-input.test.mjs",
+      "tests/geometry-editor.test.mjs",
+      "tests/geometry-room-editing.test.mjs",
+      "tests/geometry-session.test.mjs",
+      "tests/home-design-engine.test.mjs",
+      "tests/home-fit.test.mjs",
+      "tests/home-flow.test.mjs",
+      "tests/home-page.test.mjs",
+      "tests/identity.test.mjs",
+      "tests/integrated-geometry-editor.test.mjs",
+      "tests/intel-climate.test.mjs",
+      "tests/intel-optimizer.test.mjs",
+      "tests/intel-privacy.test.mjs",
+      "tests/intelligence-concave.test.mjs",
+      "tests/intelligence-usability.test.mjs",
+      "tests/intelligence-v02-native.test.mjs",
+      "tests/interior-finish.test.mjs",
+      "tests/interior-furniture.test.mjs",
+      "tests/interior-palette.test.mjs",
+      "tests/journey-nav.test.mjs",
+      "tests/land-survey.test.mjs",
+      "tests/local-nlp-understanding.test.mjs",
+      "tests/mep-auto.test.mjs",
+      "tests/mep-consistency.test.mjs",
+      "tests/mizan-score.test.mjs",
+      "tests/mobile-lite.test.mjs",
+      "tests/mobile-plan-lines.test.mjs",
+      "tests/more-alternatives.test.mjs",
+      "tests/multi-engine.test.mjs",
+      "tests/multi-floor.test.mjs",
+      "tests/narrow-approval.test.mjs",
+      "tests/narrow-bands.test.mjs",
+      "tests/narrow-fallback.test.mjs",
+      "tests/narrow-hub.test.mjs",
+      "tests/narrow-land.test.mjs",
+      "tests/narrow-proposal.test.mjs",
+      "tests/native-clustered-topology.test.mjs",
+      "tests/open-location-code.test.mjs",
+      "tests/opening-aware.test.mjs",
+      "tests/ops-rollback.test.mjs",
+      "tests/orient-architectural-experience.test.mjs",
+      "tests/orient-case-compare.test.mjs",
+      "tests/orient-defects-closed.test.mjs",
+      "tests/orient-evidence-check.test.mjs",
+      "tests/orient-matrix-eval.test.mjs",
+      "tests/orient-native-oblique-refinement.test.mjs",
+      "tests/orient-oc4-core.test.mjs",
+      "tests/orient-oc4-native-contract.test.mjs",
+      "tests/orient-perf-stats.test.mjs",
+      "tests/orient-quality-calibration.test.mjs",
+      "tests/output-capture-timeout.test.mjs",
+      "tests/output-elements-parity.test.mjs",
+      "tests/output-room-parity.test.mjs",
+      "tests/pavilion-generation.test.mjs",
+      "tests/phase1-critic-and-fixtures.test.mjs",
+      "tests/photo-interior.test.mjs",
+      "tests/photo-matrix.test.mjs",
+      "tests/photo-pro.test.mjs",
+      "tests/plan-evidence.test.mjs",
+      "tests/plan-ideas.test.mjs",
+      "tests/plan-proportions.test.mjs",
+      "tests/plan-quality.test.mjs",
+      "tests/plan-score.test.mjs",
+      "tests/planner.test.mjs",
+      "tests/portal-navigation.test.mjs",
+      "tests/preference-evidence.test.mjs",
+      "tests/presentation-board.test.mjs",
+      "tests/presentation-quality.test.mjs",
+      "tests/program-relationship-contract.test.mjs",
+      "tests/project-context.test.mjs",
+      "tests/project-lifecycle.test.mjs",
+      "tests/qa-cases.test.mjs",
+      "tests/refinement-geometry.test.mjs",
+      "tests/refinement-regression.test.mjs",
+      "tests/regs-sun.test.mjs",
+      "tests/regulatory-checks.test.mjs",
+      "tests/relational-integration.test.mjs",
+      "tests/relational-solver.test.mjs",
+      "tests/release-consistency.test.mjs",
+      "tests/release-fingerprint.test.mjs",
+      "tests/rendering-app-lifecycle.test.mjs",
+      "tests/rendering-ui-state.test.mjs",
+      "tests/requirement-evidence.test.mjs",
+      "tests/requirement-integrity-kit.test.mjs",
+      "tests/requirement-tiers.test.mjs",
+      "tests/requirements-engine.test.mjs",
+      "tests/restore-identity.test.mjs",
+      "tests/room-caps.test.mjs",
+      "tests/room-key-labels.test.mjs",
+      "tests/rules.test.mjs",
+      "tests/sbc-checks.test.mjs",
+      "tests/server.test.mjs",
+      "tests/shara-ai.test.mjs",
+      "tests/shara-assistant.test.mjs",
+      "tests/shara-brief.test.mjs",
+      "tests/shara-dialect-round.test.mjs",
+      "tests/shara-dialog.test.mjs",
+      "tests/shara-eval.test.mjs",
+      "tests/shara-persona.test.mjs",
+      "tests/shara-session.test.mjs",
+      "tests/sharaa-v3.test.mjs",
+      "tests/sharaa-v3/blockers.test.mjs",
+      "tests/sharaa-v3/core.test.mjs",
+      "tests/sharaa-v3/design-quality.test.mjs",
+      "tests/sharaa-v3/engine.test.mjs",
+      "tests/sharaa-v3/quality.test.mjs",
+      "tests/sharaa-v3/relations.test.mjs",
+      "tests/sharaa-v3/scenarios.test.mjs",
+      "tests/site-archive.test.mjs",
+      "tests/site-solar-reference.test.mjs",
+      "tests/site-solar.test.mjs",
+      "tests/solar-contract.test.mjs",
+      "tests/solar-integration.test.mjs",
+      "tests/solar-path.test.mjs",
+      "tests/solar-plan.test.mjs",
+      "tests/spatial-drawing-identity.test.mjs",
+      "tests/spatial-refine-identity.test.mjs",
+      "tests/spatial-relations.test.mjs",
+      "tests/spatial-upper-column.test.mjs",
+      "tests/strategy-session.test.mjs",
+      "tests/structure-sheet.test.mjs",
+      "tests/studio-conversation-ui.test.mjs",
+      "tests/studio-geometry-replay.test.mjs",
+      "tests/studio-message-cap.test.mjs",
+      "tests/studio-operation-guards.test.mjs",
+      "tests/studio-project.test.mjs",
+      "tests/studio-room-merge.test.mjs",
+      "tests/studio-session.test.mjs",
+      "tests/studio-stale-errors.test.mjs",
+      "tests/studio-targeted-edit.test.mjs",
+      "tests/studio-touch-handles.test.mjs",
+      "tests/studio-transaction.test.mjs",
+      "tests/sun-day.test.mjs",
+      "tests/taste.test.mjs",
+      "tests/tour-recorder.test.mjs",
+      "tests/transparency.test.mjs",
+      "tests/two-floor-modes.test.mjs",
+      "tests/ui-compact-studio.test.mjs",
+      "tests/unified-workspace-contract.test.mjs",
+      "tests/ux-fixes.test.mjs",
+      "tests/v51-brief-compat.test.mjs",
+      "tests/v51-dialog-compat.test.mjs",
+      "tests/v51-pipeline-compat.test.mjs",
+      "tests/v51-rotation-normalization.test.mjs",
+      "tests/v51-streets-compat.test.mjs",
+      "tests/view-projection.test.mjs",
+      "tests/viewer3d.test.mjs",
+      "tests/villa-court.test.mjs",
+      "tests/villa-layout.test.mjs",
+      "tests/villa-reference.test.mjs",
+      "tests/villa-shapes.test.mjs",
+      "tests/visualizer.test.mjs",
+      "tests/wadi-sections-facade-guide.test.mjs",
+      "tests/window-junctions.test.mjs",
+      "tests/worker-geo.test.mjs",
+      "tests/worker-index.test.mjs",
+      "tests/worker-routing-admin.test.mjs",
+      "tests/workflow.test.mjs"
+    ],
+    "browser": [
+      "tests/ambient-cycle-pages.test.mjs",
+      "tests/ambient-motion-mobile.test.mjs",
+      "tests/aziz-panel.test.mjs",
+      "tests/design-contrast-tone.test.mjs",
+      "tests/design-contrast.test.mjs",
+      "tests/design-lock-ui.test.mjs",
+      "tests/engineer-pack.test.mjs",
+      "tests/mobile-ui.test.mjs",
+      "tests/orient-experience-browser.test.mjs",
+      "tests/orient-journey-browser.test.mjs",
+      "tests/orient-view3d-browser.test.mjs",
+      "tests/studio-context-actions.test.mjs",
+      "tests/studio-replay-browser.test.mjs",
+      "tests/studio-room-merge-browser.test.mjs",
+      "tests/studio-tutorial.test.mjs"
+    ],
+    "browserReasons": {
+      "tests/ambient-cycle-pages.test.mjs": [
+        "tests/ambient-cycle-pages.test.mjs"
+      ],
+      "tests/ambient-motion-mobile.test.mjs": [
+        "tests/ambient-motion-mobile.test.mjs"
+      ],
+      "tests/aziz-panel.test.mjs": [
+        "tests/aziz-panel.test.mjs"
+      ],
+      "tests/design-contrast-tone.test.mjs": [
+        "tests/design-contrast-tone.test.mjs"
+      ],
+      "tests/design-contrast.test.mjs": [
+        "tests/design-contrast.test.mjs"
+      ],
+      "tests/design-lock-ui.test.mjs": [
+        "tests/design-lock-ui.test.mjs"
+      ],
+      "tests/engineer-pack.test.mjs": [
+        "tests/engineer-pack.test.mjs"
+      ],
+      "tests/mobile-ui.test.mjs": [
+        "tests/mobile-ui.test.mjs"
+      ],
+      "tests/orient-experience-browser.test.mjs": [
+        "tests/orient-experience-browser.test.mjs"
+      ],
+      "tests/orient-journey-browser.test.mjs": [
+        "tests/orient-journey-browser.test.mjs"
+      ],
+      "tests/orient-view3d-browser.test.mjs": [
+        "tests/orient-view3d-browser.test.mjs"
+      ],
+      "tests/studio-context-actions.test.mjs": [
+        "tests/studio-context-actions.test.mjs"
+      ],
+      "tests/studio-replay-browser.test.mjs": [
+        "tests/studio-replay-browser.test.mjs"
+      ],
+      "tests/studio-room-merge-browser.test.mjs": [
+        "tests/studio-room-merge-browser.test.mjs"
+      ],
+      "tests/studio-tutorial.test.mjs": [
+        "tests/studio-tutorial.test.mjs"
+      ]
+    }
+  },
+  "commands": {
+    "browserPreflight": [
+      "/opt/node22/bin/node",
+      "/tmp/claude-0/oc2/scripts/orient-acceptance-browser-check.mjs"
+    ],
+    "build": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "nodeTests": [
+      "/opt/node22/bin/node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=4",
+      "tests/3d-quality.test.mjs",
+      "tests/admin.test.mjs",
+      "tests/ai-requirements.test.mjs",
+      "tests/alternatives-no-repeat.test.mjs",
+      "tests/ambient-cycle-contrast.test.mjs",
+      "tests/ambient-cycle.test.mjs",
+      "tests/ar-export.test.mjs",
+      "tests/architectural-materials.test.mjs",
+      "tests/archive-canonical.test.mjs",
+      "tests/archive-consent-client.test.mjs",
+      "tests/archive-request.test.mjs",
+      "tests/axis-c-3d.test.mjs",
+      "tests/aziz-collision.test.mjs",
+      "tests/aziz-inset-regression.test.mjs",
+      "tests/aziz-spatial.test.mjs",
+      "tests/brief-contract.test.mjs",
+      "tests/browser-compat.test.mjs",
+      "tests/cad-mode-contract.test.mjs",
+      "tests/cad-plan.test.mjs",
+      "tests/city-tathlith.test.mjs",
+      "tests/claude-integration.test.mjs",
+      "tests/client-brief.test.mjs",
+      "tests/client-request.test.mjs",
+      "tests/client-tools.test.mjs",
+      "tests/client-understanding.test.mjs",
+      "tests/compare3d.test.mjs",
+      "tests/completion03-lib.test.mjs",
+      "tests/daily-life.test.mjs",
+      "tests/delivery-registry.test.mjs",
+      "tests/design-client-cancel.test.mjs",
+      "tests/design-constraints.test.mjs",
+      "tests/design-dialog.test.mjs",
+      "tests/design-distinct.test.mjs",
+      "tests/design-dna.test.mjs",
+      "tests/design-exploration.test.mjs",
+      "tests/design-fixes.test.mjs",
+      "tests/design-identity-quality.test.mjs",
+      "tests/design-insights.test.mjs",
+      "tests/design-lock-impact.test.mjs",
+      "tests/design-page-program.test.mjs",
+      "tests/design-refine.test.mjs",
+      "tests/design-review.test.mjs",
+      "tests/design-session.test.mjs",
+      "tests/design-twenty.test.mjs",
+      "tests/diversity-report.test.mjs",
+      "tests/diversity.test.mjs",
+      "tests/draw-ai-finish.test.mjs",
+      "tests/draw-assistant-client.test.mjs",
+      "tests/draw-assistant-local.test.mjs",
+      "tests/draw-assistant-worker.test.mjs",
+      "tests/draw-digest.test.mjs",
+      "tests/draw-doc.test.mjs",
+      "tests/draw-editor.test.mjs",
+      "tests/draw-export-legacy.test.mjs",
+      "tests/draw-finish.test.mjs",
+      "tests/draw-fixtures3d.test.mjs",
+      "tests/draw-geom.test.mjs",
+      "tests/draw-handoff.test.mjs",
+      "tests/draw-import-legacy.test.mjs",
+      "tests/draw-meshbuilder.test.mjs",
+      "tests/draw-plot-sides.test.mjs",
+      "tests/draw-review.test.mjs",
+      "tests/draw-samples.test.mjs",
+      "tests/draw-scene3d.test.mjs",
+      "tests/draw-structure.test.mjs",
+      "tests/draw-topology.test.mjs",
+      "tests/draw-tour.test.mjs",
+      "tests/draw-wall-geometry.test.mjs",
+      "tests/draw-webm-fix.test.mjs",
+      "tests/drawing-annot.test.mjs",
+      "tests/drawing-sheet.test.mjs",
+      "tests/editor-connectivity-validation.test.mjs",
+      "tests/editor-door-routing.test.mjs",
+      "tests/editor-persistence.test.mjs",
+      "tests/elevation-section.test.mjs",
+      "tests/elevator.test.mjs",
+      "tests/ensuite.test.mjs",
+      "tests/export-manifest.test.mjs",
+      "tests/export-studio.test.mjs",
+      "tests/exterior-brief.test.mjs",
+      "tests/f002-area-truth.test.mjs",
+      "tests/facade-diversity.test.mjs",
+      "tests/facade-floors.test.mjs",
+      "tests/facade-massing.test.mjs",
+      "tests/facade-matrix.test.mjs",
+      "tests/facade-photo.test.mjs",
+      "tests/facade-templates.test.mjs",
+      "tests/facade-upper.test.mjs",
+      "tests/facilities.test.mjs",
+      "tests/final-outputs.test.mjs",
+      "tests/fit-diagnostic-context.test.mjs",
+      "tests/fit-integrity.test.mjs",
+      "tests/frontend.test.mjs",
+      "tests/garden.test.mjs",
+      "tests/generator-comply.test.mjs",
+      "tests/geo-input.test.mjs",
+      "tests/geometry-editor.test.mjs",
+      "tests/geometry-room-editing.test.mjs",
+      "tests/geometry-session.test.mjs",
+      "tests/home-design-engine.test.mjs",
+      "tests/home-fit.test.mjs",
+      "tests/home-flow.test.mjs",
+      "tests/home-page.test.mjs",
+      "tests/identity.test.mjs",
+      "tests/integrated-geometry-editor.test.mjs",
+      "tests/intel-climate.test.mjs",
+      "tests/intel-optimizer.test.mjs",
+      "tests/intel-privacy.test.mjs",
+      "tests/intelligence-concave.test.mjs",
+      "tests/intelligence-usability.test.mjs",
+      "tests/intelligence-v02-native.test.mjs",
+      "tests/interior-finish.test.mjs",
+      "tests/interior-furniture.test.mjs",
+      "tests/interior-palette.test.mjs",
+      "tests/journey-nav.test.mjs",
+      "tests/land-survey.test.mjs",
+      "tests/local-nlp-understanding.test.mjs",
+      "tests/mep-auto.test.mjs",
+      "tests/mep-consistency.test.mjs",
+      "tests/mizan-score.test.mjs",
+      "tests/mobile-lite.test.mjs",
+      "tests/mobile-plan-lines.test.mjs",
+      "tests/more-alternatives.test.mjs",
+      "tests/multi-engine.test.mjs",
+      "tests/multi-floor.test.mjs",
+      "tests/narrow-approval.test.mjs",
+      "tests/narrow-bands.test.mjs",
+      "tests/narrow-fallback.test.mjs",
+      "tests/narrow-hub.test.mjs",
+      "tests/narrow-land.test.mjs",
+      "tests/narrow-proposal.test.mjs",
+      "tests/native-clustered-topology.test.mjs",
+      "tests/open-location-code.test.mjs",
+      "tests/opening-aware.test.mjs",
+      "tests/ops-rollback.test.mjs",
+      "tests/orient-architectural-experience.test.mjs",
+      "tests/orient-case-compare.test.mjs",
+      "tests/orient-defects-closed.test.mjs",
+      "tests/orient-evidence-check.test.mjs",
+      "tests/orient-matrix-eval.test.mjs",
+      "tests/orient-native-oblique-refinement.test.mjs",
+      "tests/orient-oc4-core.test.mjs",
+      "tests/orient-oc4-native-contract.test.mjs",
+      "tests/orient-perf-stats.test.mjs",
+      "tests/orient-quality-calibration.test.mjs",
+      "tests/output-capture-timeout.test.mjs",
+      "tests/output-elements-parity.test.mjs",
+      "tests/output-room-parity.test.mjs",
+      "tests/pavilion-generation.test.mjs",
+      "tests/phase1-critic-and-fixtures.test.mjs",
+      "tests/photo-interior.test.mjs",
+      "tests/photo-matrix.test.mjs",
+      "tests/photo-pro.test.mjs",
+      "tests/plan-evidence.test.mjs",
+      "tests/plan-ideas.test.mjs",
+      "tests/plan-proportions.test.mjs",
+      "tests/plan-quality.test.mjs",
+      "tests/plan-score.test.mjs",
+      "tests/planner.test.mjs",
+      "tests/portal-navigation.test.mjs",
+      "tests/preference-evidence.test.mjs",
+      "tests/presentation-board.test.mjs",
+      "tests/presentation-quality.test.mjs",
+      "tests/program-relationship-contract.test.mjs",
+      "tests/project-context.test.mjs",
+      "tests/project-lifecycle.test.mjs",
+      "tests/qa-cases.test.mjs",
+      "tests/refinement-geometry.test.mjs",
+      "tests/refinement-regression.test.mjs",
+      "tests/regs-sun.test.mjs",
+      "tests/regulatory-checks.test.mjs",
+      "tests/relational-integration.test.mjs",
+      "tests/relational-solver.test.mjs",
+      "tests/release-consistency.test.mjs",
+      "tests/release-fingerprint.test.mjs",
+      "tests/rendering-app-lifecycle.test.mjs",
+      "tests/rendering-ui-state.test.mjs",
+      "tests/requirement-evidence.test.mjs",
+      "tests/requirement-integrity-kit.test.mjs",
+      "tests/requirement-tiers.test.mjs",
+      "tests/requirements-engine.test.mjs",
+      "tests/restore-identity.test.mjs",
+      "tests/room-caps.test.mjs",
+      "tests/room-key-labels.test.mjs",
+      "tests/rules.test.mjs",
+      "tests/sbc-checks.test.mjs",
+      "tests/server.test.mjs",
+      "tests/shara-ai.test.mjs",
+      "tests/shara-assistant.test.mjs",
+      "tests/shara-brief.test.mjs",
+      "tests/shara-dialect-round.test.mjs",
+      "tests/shara-dialog.test.mjs",
+      "tests/shara-eval.test.mjs",
+      "tests/shara-persona.test.mjs",
+      "tests/shara-session.test.mjs",
+      "tests/sharaa-v3.test.mjs",
+      "tests/sharaa-v3/blockers.test.mjs",
+      "tests/sharaa-v3/core.test.mjs",
+      "tests/sharaa-v3/design-quality.test.mjs",
+      "tests/sharaa-v3/engine.test.mjs",
+      "tests/sharaa-v3/quality.test.mjs",
+      "tests/sharaa-v3/relations.test.mjs",
+      "tests/sharaa-v3/scenarios.test.mjs",
+      "tests/site-archive.test.mjs",
+      "tests/site-solar-reference.test.mjs",
+      "tests/site-solar.test.mjs",
+      "tests/solar-contract.test.mjs",
+      "tests/solar-integration.test.mjs",
+      "tests/solar-path.test.mjs",
+      "tests/solar-plan.test.mjs",
+      "tests/spatial-drawing-identity.test.mjs",
+      "tests/spatial-refine-identity.test.mjs",
+      "tests/spatial-relations.test.mjs",
+      "tests/spatial-upper-column.test.mjs",
+      "tests/strategy-session.test.mjs",
+      "tests/structure-sheet.test.mjs",
+      "tests/studio-conversation-ui.test.mjs",
+      "tests/studio-geometry-replay.test.mjs",
+      "tests/studio-message-cap.test.mjs",
+      "tests/studio-operation-guards.test.mjs",
+      "tests/studio-project.test.mjs",
+      "tests/studio-room-merge.test.mjs",
+      "tests/studio-session.test.mjs",
+      "tests/studio-stale-errors.test.mjs",
+      "tests/studio-targeted-edit.test.mjs",
+      "tests/studio-touch-handles.test.mjs",
+      "tests/studio-transaction.test.mjs",
+      "tests/sun-day.test.mjs",
+      "tests/taste.test.mjs",
+      "tests/tour-recorder.test.mjs",
+      "tests/transparency.test.mjs",
+      "tests/two-floor-modes.test.mjs",
+      "tests/ui-compact-studio.test.mjs",
+      "tests/unified-workspace-contract.test.mjs",
+      "tests/ux-fixes.test.mjs",
+      "tests/v51-brief-compat.test.mjs",
+      "tests/v51-dialog-compat.test.mjs",
+      "tests/v51-pipeline-compat.test.mjs",
+      "tests/v51-rotation-normalization.test.mjs",
+      "tests/v51-streets-compat.test.mjs",
+      "tests/view-projection.test.mjs",
+      "tests/viewer3d.test.mjs",
+      "tests/villa-court.test.mjs",
+      "tests/villa-layout.test.mjs",
+      "tests/villa-reference.test.mjs",
+      "tests/villa-shapes.test.mjs",
+      "tests/visualizer.test.mjs",
+      "tests/wadi-sections-facade-guide.test.mjs",
+      "tests/window-junctions.test.mjs",
+      "tests/worker-geo.test.mjs",
+      "tests/worker-index.test.mjs",
+      "tests/worker-routing-admin.test.mjs",
+      "tests/workflow.test.mjs"
+    ],
+    "browserTests": [
+      "/opt/node22/bin/node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/ambient-cycle-pages.test.mjs",
+      "tests/ambient-motion-mobile.test.mjs",
+      "tests/aziz-panel.test.mjs",
+      "tests/design-contrast-tone.test.mjs",
+      "tests/design-contrast.test.mjs",
+      "tests/design-lock-ui.test.mjs",
+      "tests/engineer-pack.test.mjs",
+      "tests/mobile-ui.test.mjs",
+      "tests/orient-experience-browser.test.mjs",
+      "tests/orient-journey-browser.test.mjs",
+      "tests/orient-view3d-browser.test.mjs",
+      "tests/studio-context-actions.test.mjs",
+      "tests/studio-replay-browser.test.mjs",
+      "tests/studio-room-merge-browser.test.mjs",
+      "tests/studio-tutorial.test.mjs"
+    ]
+  }
+}

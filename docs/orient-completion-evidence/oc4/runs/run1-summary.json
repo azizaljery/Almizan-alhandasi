@@ -1,0 +1,110 @@
+{
+  "schema": "orient-acceptance/1",
+  "mode": "BUILD_AND_TEST",
+  "scope": "RECURSIVE_FULL_SUITE",
+  "startedAt": "2026-12-01T09:26:24.819Z",
+  "acceptanceEligible": false,
+  "browserLinks": [
+    {
+      "installed": "/opt/pw-browsers"
+    }
+  ],
+  "browserPreflight": {
+    "code": 0,
+    "signal": null
+  },
+  "browser": {
+    "installedPlaywright": "1.63.0",
+    "systemExecutable": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
+    "browserCache": "/opt/pw-browsers",
+    "legacyFrameworkAlias": "/opt/npm-tools/node_modules/playwright/index.mjs -> project node_modules/playwright/index.mjs",
+    "launches": [
+      {
+        "mode": "EXPLICIT_SYSTEM_EXECUTABLE",
+        "framework": "playwright",
+        "version": "153.0.8010.12",
+        "launch": "PASS",
+        "defaultExecutablePath": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
+        "webgl": true
+      },
+      {
+        "mode": "DEFAULT_HEADLESS_LAUNCH",
+        "framework": "playwright",
+        "version": "153.0.8010.12",
+        "launch": "PASS",
+        "defaultExecutablePath": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
+        "webgl": true
+      },
+      {
+        "mode": "DEFAULT_CHROMIUM_CHANNEL",
+        "framework": "playwright",
+        "version": "153.0.8010.12",
+        "launch": "PASS",
+        "defaultExecutablePath": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
+        "webgl": true
+      },
+      {
+        "mode": "LEGACY_FRAMEWORK_PATH",
+        "framework": "/opt/npm-tools/node_modules/playwright/index.mjs",
+        "version": "153.0.8010.12",
+        "launch": "PASS",
+        "defaultExecutablePath": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
+        "webgl": true
+      }
+    ]
+  },
+  "build": {
+    "code": 0,
+    "signal": null
+  },
+  "testGroups": {
+    "node": {
+      "code": 0,
+      "signal": null,
+      "fileCount": 253,
+      "counts": {
+        "tests": 2318,
+        "pass": 2317,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 1
+      },
+      "incompleteTests": [
+        "not ok 1388 - D1 طبقة المحرك تنتج تصميمًا لأرض 12.5×25 بدور واحد و3 غرف نوم # TODO D1 مفتوح: لا حل يحقق كل الطلب ضمن حدود المحرك (البحث الموسّع في docs/orient-completion-evidence/narrow-lab-*.json لا يثبت الاستحالة)؛ مسار الموقع يعرض تصميمًا مقترحًا بعد اعتماد العميل (tests/narrow-proposal.test.mjs)"
+      ]
+    },
+    "browser": {
+      "code": 0,
+      "signal": null,
+      "fileCount": 15,
+      "counts": {
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "incompleteTests": []
+    }
+  },
+  "counts": {
+    "tests": 2365,
+    "pass": 2364,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 1
+  },
+  "finishedAt": "2026-12-01T10:08:45.823Z",
+  "interrupted": false,
+  "timedOut": false,
+  "sourceAfter": {
+    "head": "e12a568c68919da0ab01e00215013b5ff3a17cce",
+    "status": "",
+    "digest": "40306b65d9ce085a94432278fe2054cbd71188cd1139c735da3ba519a16df1a4"
+  },
+  "sourceStable": true,
+  "suitePassed": true
+}

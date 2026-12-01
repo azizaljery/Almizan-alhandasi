@@ -1,0 +1,1484 @@
+{
+  "head": "e12a568c68919da0ab01e00215013b5ff3a17cce",
+  "rows": [
+    {
+      "id": 1,
+      "title": "نقر مزدوج وقوائم سياق",
+      "status": "PARTIAL",
+      "missing": [
+        "لم تُلتقط صور قبل/بعد جديدة على الإيداع النهائي في هذا التفويض",
+        "لوحة المفاتيح واللمس على هندسة محددة لم تُعد قياسهما هنا"
+      ],
+      "checks": [
+        {
+          "id": 1,
+          "checks": [
+            {
+              "path": "tests/studio-context-actions.test.mjs",
+              "sha256": "e36a45ea924d9f618b5c4268103789e47a3744518f904dd02cc6f1e7b9c38cf5",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/studio-mobile-merge.png",
+              "sha256": "8facc651b677df4a8e1b4f47bc91794365dc09a3669f5c9b606694cc1e77ecad",
+              "kind": "evidence",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/studio-mobile-split-preview.png",
+              "sha256": "9a33518b5ae78f5b35c8e0b7fe613e07416d70214e2b3be9fc0d3a8a7788f3ca",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "checks": [
+            {
+              "path": "tests/studio-context-actions.test.mjs",
+              "sha256": "e36a45ea924d9f618b5c4268103789e47a3744518f904dd02cc6f1e7b9c38cf5",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/studio-mobile-merge.png",
+              "sha256": "8facc651b677df4a8e1b4f47bc91794365dc09a3669f5c9b606694cc1e77ecad",
+              "kind": "evidence",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/studio-mobile-split-preview.png",
+              "sha256": "9a33518b5ae78f5b35c8e0b7fe613e07416d70214e2b3be9fc0d3a8a7788f3ca",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "سحب وأبعاد",
+      "status": "PARTIAL",
+      "missing": [
+        "لم تُعد سيناريوهات القفل والالتصاق على الإيداع النهائي"
+      ],
+      "checks": [
+        {
+          "id": 2,
+          "checks": [
+            {
+              "path": "tests/studio-targeted-edit.test.mjs",
+              "sha256": "f1ad7c64a7b11ab99a9095f97053d451f85e03818307c7bd9ca2685b04efc626",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-transaction.test.mjs",
+              "sha256": "78c8c87ad48d08c05d344a1d46f625f34799e707126b7cac387385d6347f4517",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-operation-guards.test.mjs",
+              "sha256": "4495e4f5c1a80a516601543fb6baa955a7b6484c9747a88b58341ab0fb0a4ae6",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/studio-mobile-split-preview.png",
+              "sha256": "9a33518b5ae78f5b35c8e0b7fe613e07416d70214e2b3be9fc0d3a8a7788f3ca",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "checks": [
+            {
+              "path": "tests/studio-targeted-edit.test.mjs",
+              "sha256": "f1ad7c64a7b11ab99a9095f97053d451f85e03818307c7bd9ca2685b04efc626",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-transaction.test.mjs",
+              "sha256": "78c8c87ad48d08c05d344a1d46f625f34799e707126b7cac387385d6347f4517",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-operation-guards.test.mjs",
+              "sha256": "4495e4f5c1a80a516601543fb6baa955a7b6484c9747a88b58341ab0fb0a4ae6",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/studio-mobile-split-preview.png",
+              "sha256": "9a33518b5ae78f5b35c8e0b7fe613e07416d70214e2b3be9fc0d3a8a7788f3ca",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "تنظيم الاستوديو",
+      "status": "PARTIAL",
+      "missing": [
+        "مراجعة بصرية لتجميع الأدوات وحدود التمرير لم تُجدَّد"
+      ],
+      "checks": [
+        {
+          "id": 3,
+          "checks": [
+            {
+              "path": "tests/ui-compact-studio.test.mjs",
+              "sha256": "3919e5c4ac96819ef1c55ba6f88d525d337b6a8647a422ebe172e46983a7289a",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/mobile-ui.test.mjs",
+              "sha256": "e9189f565419533f81e82f394863049d637a66177007c778a4451ca3ec737c00",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/studio-mobile-merge.png",
+              "sha256": "8facc651b677df4a8e1b4f47bc91794365dc09a3669f5c9b606694cc1e77ecad",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "checks": [
+            {
+              "path": "tests/ui-compact-studio.test.mjs",
+              "sha256": "3919e5c4ac96819ef1c55ba6f88d525d337b6a8647a422ebe172e46983a7289a",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/mobile-ui.test.mjs",
+              "sha256": "e9189f565419533f81e82f394863049d637a66177007c778a4451ca3ec737c00",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/studio-mobile-merge.png",
+              "sha256": "8facc651b677df4a8e1b4f47bc91794365dc09a3669f5c9b606694cc1e77ecad",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "تحرير ذكي",
+      "status": "PARTIAL",
+      "missing": [
+        "تعديلات المضلعات الأصلية غير المنتظمة وأثرها المقيس لم تُغطَّ بالكامل"
+      ],
+      "checks": [
+        {
+          "id": 4,
+          "checks": [
+            {
+              "path": "tests/design-refine.test.mjs",
+              "sha256": "42dad57dcf2d01fac75341c60a8443879bd682036c30a90bbc9acdae9fe73160",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/design-lock-impact.test.mjs",
+              "sha256": "6a2bdfe0935bf22ec9ec51a0daf6420f4eaf26dd9747e1588b5ac256d4164da9",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-geometry-replay.test.mjs",
+              "sha256": "5badf94b31f86999a19b8d651c5a4810d514e4e9f38b98623e536f3cf12b7632",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json",
+              "sha256": "df5437b7e3748790534f8981b88f4478a655ca836b150389e742ce9b83c80eec",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "checks": [
+            {
+              "path": "tests/design-refine.test.mjs",
+              "sha256": "42dad57dcf2d01fac75341c60a8443879bd682036c30a90bbc9acdae9fe73160",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/design-lock-impact.test.mjs",
+              "sha256": "6a2bdfe0935bf22ec9ec51a0daf6420f4eaf26dd9747e1588b5ac256d4164da9",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-geometry-replay.test.mjs",
+              "sha256": "5badf94b31f86999a19b8d651c5a4810d514e4e9f38b98623e536f3cf12b7632",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json",
+              "sha256": "df5437b7e3748790534f8981b88f4478a655ca836b150389e742ce9b83c80eec",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "مفاهيم",
+      "status": "PARTIAL",
+      "missing": [
+        "بدائل L/U/فناء/أجنحة عبر كل البرامج المتطابقة والدورين لم تُستكمل؛ تسع حالات ضيقة لا حل يحقق كل طلبها (D1 مفتوح)"
+      ],
+      "checks": [
+        {
+          "id": 5,
+          "checks": [
+            {
+              "path": "tests/aziz-spatial.test.mjs",
+              "sha256": "68a82f307e6531e0f8466ece14d8f5a4a7a6617bbf94075dc1f36264151ad1c3",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/villa-shapes.test.mjs",
+              "sha256": "a2a4260dea4f6bb468aff9d822b1ff6d5ea0d9424d4dc8948f3ddb50863d38c4",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/villa-court.test.mjs",
+              "sha256": "d9b68db8f7fff9f6ec929b064d3ee18445481a2f2bcd4742b335e9f4db9a7369",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json",
+              "sha256": "e4fbeccac496d877b2824e8681f15213055f3db286f2c99df6821d98a3ed610b",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "checks": [
+            {
+              "path": "tests/aziz-spatial.test.mjs",
+              "sha256": "68a82f307e6531e0f8466ece14d8f5a4a7a6617bbf94075dc1f36264151ad1c3",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/villa-shapes.test.mjs",
+              "sha256": "a2a4260dea4f6bb468aff9d822b1ff6d5ea0d9424d4dc8948f3ddb50863d38c4",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/villa-court.test.mjs",
+              "sha256": "d9b68db8f7fff9f6ec929b064d3ee18445481a2f2bcd4742b335e9f4db9a7369",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json",
+              "sha256": "e4fbeccac496d877b2824e8681f15213055f3db286f2c99df6821d98a3ed610b",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "جودة التوزيع",
+      "status": "PARTIAL",
+      "missing": [
+        "لا تصميم يحقق كل الطلب في 9 حالات ضيقة؛ لكل منها تصميم مقترح مُتحقَّق يخفّف بنودًا ويحتاج اعتماد العميل",
+        "لا إثبات لاستحالة أي حالة"
+      ],
+      "checks": [
+        {
+          "id": 6,
+          "checks": [
+            {
+              "path": "tests/narrow-land.test.mjs",
+              "sha256": "20a362266ca22699abde320ffcd14778003ffbc086f5186ad7d3cd93b222fce5",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/narrow-approval.test.mjs",
+              "sha256": "3c8e3b18589be9967ee90c2aae2fc92ea45c4253ba4028558d8b0fe10f6eb4e5",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/narrow-proposal.test.mjs",
+              "sha256": "7c52e177590fb3d1080fce0de40f2d3db1b1cbaebee7a7db53a8480dd9507dd8",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/plan-quality.test.mjs",
+              "sha256": "91e8d0866e10444b54d2c77c2f42d9b15a86269b3229ad4770d215230bedc022",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/narrow-lab-after-task7.json",
+              "sha256": "acfaa1ca314d1f448085258919573dc0ddcce074abe87ec72663935e65e78fbf",
+              "kind": "evidence",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/failing-classification.md",
+              "sha256": "bf02b2a77a0e0cd1003009d90dbe7232c19af6338667e5ede2081e7ba9dd5899",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "checks": [
+            {
+              "path": "tests/narrow-land.test.mjs",
+              "sha256": "20a362266ca22699abde320ffcd14778003ffbc086f5186ad7d3cd93b222fce5",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/narrow-approval.test.mjs",
+              "sha256": "3c8e3b18589be9967ee90c2aae2fc92ea45c4253ba4028558d8b0fe10f6eb4e5",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/narrow-proposal.test.mjs",
+              "sha256": "7c52e177590fb3d1080fce0de40f2d3db1b1cbaebee7a7db53a8480dd9507dd8",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/plan-quality.test.mjs",
+              "sha256": "91e8d0866e10444b54d2c77c2f42d9b15a86269b3229ad4770d215230bedc022",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/narrow-lab-after-task7.json",
+              "sha256": "acfaa1ca314d1f448085258919573dc0ddcce074abe87ec72663935e65e78fbf",
+              "kind": "evidence",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/failing-classification.md",
+              "sha256": "bf02b2a77a0e0cd1003009d90dbe7232c19af6338667e5ede2081e7ba9dd5899",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "الهوية السعودية",
+      "status": "PARTIAL",
+      "missing": [
+        "سيناريوهات خصوصية الضيوف والعائلة والخدمة على كل بديل مختار لم تُشغَّل كلها"
+      ],
+      "checks": [
+        {
+          "id": 7,
+          "checks": [
+            {
+              "path": "tests/sharaa-v3/relations.test.mjs",
+              "sha256": "591fac7635d5c253f61f9f00bd410b6861ee3ab9182315b90171ae99a60e4321",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/sharaa-v3/design-quality.test.mjs",
+              "sha256": "9d26717e98a40df68d0250d3c8c68a299365a8166bfa982eb629555760cb8411",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-quality-calibration/evidence/results.json",
+              "sha256": "e082f306c8a06646f05ad4bfd28e86099b40c48d2be2f9eaa07ca7ee1068578f",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "checks": [
+            {
+              "path": "tests/sharaa-v3/relations.test.mjs",
+              "sha256": "591fac7635d5c253f61f9f00bd410b6861ee3ab9182315b90171ae99a60e4321",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/sharaa-v3/design-quality.test.mjs",
+              "sha256": "9d26717e98a40df68d0250d3c8c68a299365a8166bfa982eb629555760cb8411",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-quality-calibration/evidence/results.json",
+              "sha256": "e082f306c8a06646f05ad4bfd28e86099b40c48d2be2f9eaa07ca7ee1068578f",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "الفخامة",
+      "status": "PARTIAL",
+      "missing": [
+        "ليس حكمًا مستقلًا على الفخامة الكلية"
+      ],
+      "checks": [
+        {
+          "id": 8,
+          "checks": [
+            {
+              "path": "tests/design-insights.test.mjs",
+              "sha256": "49b8f497fd5556c1735c968b181a39e14295a23ed6707118b6534db7aabf1617",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/design-identity-quality.test.mjs",
+              "sha256": "06c4f3306657d40145513ab2b99a48a4c08d0491820250be49e8bd78aa8a3acf",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-quality-calibration/evidence/results.json",
+              "sha256": "e082f306c8a06646f05ad4bfd28e86099b40c48d2be2f9eaa07ca7ee1068578f",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "checks": [
+            {
+              "path": "tests/design-insights.test.mjs",
+              "sha256": "49b8f497fd5556c1735c968b181a39e14295a23ed6707118b6534db7aabf1617",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/design-identity-quality.test.mjs",
+              "sha256": "06c4f3306657d40145513ab2b99a48a4c08d0491820250be49e8bd78aa8a3acf",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-quality-calibration/evidence/results.json",
+              "sha256": "e082f306c8a06646f05ad4bfd28e86099b40c48d2be2f9eaa07ca7ee1068578f",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "ناقد وإصلاح",
+      "status": "PARTIAL",
+      "missing": [
+        "السبب→العملية→إعادة القياس موثّق في مواضع؛ لم يُجمَّع في لقطات مرئية جديدة"
+      ],
+      "checks": [
+        {
+          "id": 9,
+          "checks": [
+            {
+              "path": "tests/refinement-regression.test.mjs",
+              "sha256": "dd0bb3c68bd1fe01ed9fd7bb054a77d095550cbbbe4442417e62f80ec4926a76",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/spatial-refine-identity.test.mjs",
+              "sha256": "79a346be0edba261051cbcaf3ef4dd72462e545c9049a27ab3f72f350cefbd89",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/design-client-cancel.test.mjs",
+              "sha256": "0af224f1d25a7562dd73232c3d6145b7e477dd0b3f3c32955462e24f432b8ab1",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/perf-lab-sample-3runs.json",
+              "sha256": "93df70e65dd924f39d949984bce1b4033909a8c8b5302560767c911428f5ed6e",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "checks": [
+            {
+              "path": "tests/refinement-regression.test.mjs",
+              "sha256": "dd0bb3c68bd1fe01ed9fd7bb054a77d095550cbbbe4442417e62f80ec4926a76",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/spatial-refine-identity.test.mjs",
+              "sha256": "79a346be0edba261051cbcaf3ef4dd72462e545c9049a27ab3f72f350cefbd89",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/design-client-cancel.test.mjs",
+              "sha256": "0af224f1d25a7562dd73232c3d6145b7e477dd0b3f3c32955462e24f432b8ab1",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/perf-lab-sample-3runs.json",
+              "sha256": "93df70e65dd924f39d949984bce1b4033909a8c8b5302560767c911428f5ed6e",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "التنوع",
+      "status": "PARTIAL",
+      "missing": [
+        "فروق طوبولوجيا المدخل والفراغ والمسارات الدلالية لم تُقَس بمجموعة مستقلة"
+      ],
+      "checks": [
+        {
+          "id": 10,
+          "checks": [
+            {
+              "path": "tests/alternatives-no-repeat.test.mjs",
+              "sha256": "77f7566e59f8e4499894594f5598f570c7ab81a0d78e69480d2c3c7cde7fc847",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/design-distinct.test.mjs",
+              "sha256": "7b472a3f0614856747fedb64f502ca6718baf466e2c930d8717965f02f56a65b",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/facade-diversity.test.mjs",
+              "sha256": "6690d9a3603b7e09c4edabcc154f55282d231f7e790fb3d359a5fb2e434a3eda",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json",
+              "sha256": "e4fbeccac496d877b2824e8681f15213055f3db286f2c99df6821d98a3ed610b",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "checks": [
+            {
+              "path": "tests/alternatives-no-repeat.test.mjs",
+              "sha256": "77f7566e59f8e4499894594f5598f570c7ab81a0d78e69480d2c3c7cde7fc847",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/design-distinct.test.mjs",
+              "sha256": "7b472a3f0614856747fedb64f502ca6718baf466e2c930d8717965f02f56a65b",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/facade-diversity.test.mjs",
+              "sha256": "6690d9a3603b7e09c4edabcc154f55282d231f7e790fb3d359a5fb2e434a3eda",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json",
+              "sha256": "e4fbeccac496d877b2824e8681f15213055f3db286f2c99df6821d98a3ed610b",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "مصدر هندسي واحد",
+      "status": "EVIDENCE_PRESENT_SCOPED",
+      "missing": [
+        "وثيقة الفناء: جدران w1,w2,w12,w13,w24 غائبة أو مختلفة في SVG، والفتحة o22 غائبة من CAD والمشهد (FAIL ظاهر)",
+        "شبكة WC المرسومة أقصر حتى 1.9 سم من مستطيل الخزان (الحد 3 سم)",
+        "لا يغطي كل وثائق المنتج"
+      ],
+      "checks": [
+        {
+          "id": 11,
+          "checks": [
+            {
+              "path": "tests/output-elements-parity.test.mjs",
+              "sha256": "5d85915bfabcec9fe94826f18a16aa32a98b240309583c3242fe9f8ef354f160",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/output-room-parity.test.mjs",
+              "sha256": "e25d1af76be914849055155038e9b08dee22967cdeee8805c55731f831cc3ea2",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/orient-defects-closed.test.mjs",
+              "sha256": "208fa67a9b2365b29cc7fe3441e8c1c3866644924d26fe5844c5902bc550a105",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/parity-flow-30x20-doc.json",
+              "sha256": "79b4e1ba0cf7f8acaf2e26749f339607be800bcaa216491680952c0f3673c16c",
+              "kind": "evidence",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/parity-flow-court-doc.json",
+              "sha256": "0ee4f197a38beb7d8d24371397e45e0ccfe19ccd1c0e190496705e5bb6ab959e",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "checks": [
+            {
+              "path": "tests/output-elements-parity.test.mjs",
+              "sha256": "5d85915bfabcec9fe94826f18a16aa32a98b240309583c3242fe9f8ef354f160",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/output-room-parity.test.mjs",
+              "sha256": "e25d1af76be914849055155038e9b08dee22967cdeee8805c55731f831cc3ea2",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/orient-defects-closed.test.mjs",
+              "sha256": "208fa67a9b2365b29cc7fe3441e8c1c3866644924d26fe5844c5902bc550a105",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/parity-flow-30x20-doc.json",
+              "sha256": "79b4e1ba0cf7f8acaf2e26749f339607be800bcaa216491680952c0f3673c16c",
+              "kind": "evidence",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/parity-flow-court-doc.json",
+              "sha256": "0ee4f197a38beb7d8d24371397e45e0ccfe19ccd1c0e190496705e5bb6ab959e",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "EVIDENCE_PRESENT_SCOPED",
+        "EVIDENCE_PRESENT_SCOPED"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "كتل 3D",
+      "status": "PARTIAL",
+      "missing": [
+        "فجوات وتراجعات وسلالم وارتفاعات مضاعفة من المستند لم تُقَس كلها بمقارنة مستقلة"
+      ],
+      "checks": [
+        {
+          "id": 12,
+          "checks": [
+            {
+              "path": "tests/facade-massing.test.mjs",
+              "sha256": "d222c33da3cbf848d827e53be9eb82503a9b85578d439a8f02f900db043f0b89",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/facade-floors.test.mjs",
+              "sha256": "4c1c2d7a985a1db094e66a65d116672d2f4667f15b029806b218b2b1d176f022",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/axis-c-3d.test.mjs",
+              "sha256": "1cacc74caf60b3c21ae40b2be9f5d92d30575048cd8021dc08bfb3b25f5dcddd",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/native-3d-day.png",
+              "sha256": "ee560f61f115cf701ce457c2896592cc8be1f41e85ff8539ceccd712a3aff9c4",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "checks": [
+            {
+              "path": "tests/facade-massing.test.mjs",
+              "sha256": "d222c33da3cbf848d827e53be9eb82503a9b85578d439a8f02f900db043f0b89",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/facade-floors.test.mjs",
+              "sha256": "4c1c2d7a985a1db094e66a65d116672d2f4667f15b029806b218b2b1d176f022",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/axis-c-3d.test.mjs",
+              "sha256": "1cacc74caf60b3c21ae40b2be9f5d92d30575048cd8021dc08bfb3b25f5dcddd",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/native-3d-day.png",
+              "sha256": "ee560f61f115cf701ce457c2896592cc8be1f41e85ff8539ceccd712a3aff9c4",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 13,
+      "title": "صفحة 3D",
+      "status": "PARTIAL",
+      "missing": [
+        "أوضاع المحرك الحقيقية على ثلاث فئات أجهزة لم تُجدَّد"
+      ],
+      "checks": [
+        {
+          "id": 13,
+          "checks": [
+            {
+              "path": "tests/viewer3d.test.mjs",
+              "sha256": "9d200d7a1719fed514db238f9fe0b7030e390f7fdc20506dd99a6d5c60f99240",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/view-projection.test.mjs",
+              "sha256": "d877091af9f299ffb1a09fcb922517f7de64cf07b544308de32cebdd84ca64b9",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/native-3d-night.png",
+              "sha256": "9b3bfb1c88c94cbed68fe0864fd8dd824efe6e76a1c16ba765f3f6bdf93e7507",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "checks": [
+            {
+              "path": "tests/viewer3d.test.mjs",
+              "sha256": "9d200d7a1719fed514db238f9fe0b7030e390f7fdc20506dd99a6d5c60f99240",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/view-projection.test.mjs",
+              "sha256": "d877091af9f299ffb1a09fcb922517f7de64cf07b544308de32cebdd84ca64b9",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/native-3d-night.png",
+              "sha256": "9b3bfb1c88c94cbed68fe0864fd8dd824efe6e76a1c16ba765f3f6bdf93e7507",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 14,
+      "title": "جودة المخرجات",
+      "status": "PARTIAL",
+      "missing": [
+        "قياس زمن الالتقاط على GPU حقيقي غير متحقق؛ المقاييس من برمجي (SwiftShader/headless)"
+      ],
+      "checks": [
+        {
+          "id": 14,
+          "checks": [
+            {
+              "path": "tests/3d-quality.test.mjs",
+              "sha256": "5d217148a459918abed65c02321d2df1678e7e900fb8e31504744248fa6e4ac8",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/architectural-materials.test.mjs",
+              "sha256": "f398c65ba00dc9b6b713698c488abf5790faec8c054c850462278ab5407341f9",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/draw-fixtures3d.test.mjs",
+              "sha256": "bf9615f27841148e4f07602ba48fca21ddf9fcdfe84b5c1fb2139e64656d603f",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/perf-lab-sample-3runs.json",
+              "sha256": "93df70e65dd924f39d949984bce1b4033909a8c8b5302560767c911428f5ed6e",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "checks": [
+            {
+              "path": "tests/3d-quality.test.mjs",
+              "sha256": "5d217148a459918abed65c02321d2df1678e7e900fb8e31504744248fa6e4ac8",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/architectural-materials.test.mjs",
+              "sha256": "f398c65ba00dc9b6b713698c488abf5790faec8c054c850462278ab5407341f9",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/draw-fixtures3d.test.mjs",
+              "sha256": "bf9615f27841148e4f07602ba48fca21ddf9fcdfe84b5c1fb2139e64656d603f",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/perf-lab-sample-3runs.json",
+              "sha256": "93df70e65dd924f39d949984bce1b4033909a8c8b5302560767c911428f5ed6e",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 15,
+      "title": "المزامنة",
+      "status": "EVIDENCE_PRESENT_SCOPED",
+      "missing": [
+        "WebKit/Safari غير مقاس",
+        "الصفحات الكاملة لم تُدفع عبر هذا التسلسل بل ربط جلسة الهندسة بالمخرجات"
+      ],
+      "checks": [
+        {
+          "id": 15,
+          "checks": [
+            {
+              "path": "tests/studio-geometry-replay.test.mjs",
+              "sha256": "5badf94b31f86999a19b8d651c5a4810d514e4e9f38b98623e536f3cf12b7632",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-replay-browser.test.mjs",
+              "sha256": "63bb4e726619ee4554ba40545995e3acecc8a7d890f03880c202053097aef26e",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/geometry-session.test.mjs",
+              "sha256": "4d8ca521f206157bcfa46dbd7cce9b74b6ba02aa243dece8fb8089395587bade",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json",
+              "sha256": "df5437b7e3748790534f8981b88f4478a655ca836b150389e742ce9b83c80eec",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "checks": [
+            {
+              "path": "tests/studio-geometry-replay.test.mjs",
+              "sha256": "5badf94b31f86999a19b8d651c5a4810d514e4e9f38b98623e536f3cf12b7632",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-replay-browser.test.mjs",
+              "sha256": "63bb4e726619ee4554ba40545995e3acecc8a7d890f03880c202053097aef26e",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/geometry-session.test.mjs",
+              "sha256": "4d8ca521f206157bcfa46dbd7cce9b74b6ba02aa243dece8fb8089395587bade",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json",
+              "sha256": "df5437b7e3748790534f8981b88f4478a655ca836b150389e742ce9b83c80eec",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "EVIDENCE_PRESENT_SCOPED",
+        "EVIDENCE_PRESENT_SCOPED"
+      ]
+    },
+    {
+      "id": 16,
+      "title": "الهوية البصرية",
+      "status": "PARTIAL",
+      "missing": [
+        "مقارنة بصرية لكل الصفحات على الأجهزة الثلاثة لم تُجدَّد"
+      ],
+      "checks": [
+        {
+          "id": 16,
+          "checks": [
+            {
+              "path": "tests/orient-experience-browser.test.mjs",
+              "sha256": "b844eb6f5d0a2466d944c5ba39631dcd0b6d3fbd9c467967d64c7862e0356104",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/home-mobile.png",
+              "sha256": "ba6b6befed87c0dbfc66bbb3ecb477f7dc2a7756e321a20f52ae08a0d3b7d7c7",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "checks": [
+            {
+              "path": "tests/orient-experience-browser.test.mjs",
+              "sha256": "b844eb6f5d0a2466d944c5ba39631dcd0b6d3fbd9c467967d64c7862e0356104",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/home-mobile.png",
+              "sha256": "ba6b6befed87c0dbfc66bbb3ecb477f7dc2a7756e321a20f52ae08a0d3b7d7c7",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 17,
+      "title": "نظام التصميم",
+      "status": "PARTIAL",
+      "missing": [
+        "حالات الإضاءة المحيطة والتركيز والهدف اللمسي ولوحة التابلت لم تُجدَّد"
+      ],
+      "checks": [
+        {
+          "id": 17,
+          "checks": [
+            {
+              "path": "tests/aziz-panel.test.mjs",
+              "sha256": "bcf5980a8c5571c45449e6a24e27cd7d36d6e720cee1396199df6b5f2c212e4d",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/architectural-comparison-mobile.png",
+              "sha256": "ada60280b34bb08139a2ac13bc333ab334d4a77f0ddc5a26de0200eb2c0a08a6",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "checks": [
+            {
+              "path": "tests/aziz-panel.test.mjs",
+              "sha256": "bcf5980a8c5571c45449e6a24e27cd7d36d6e720cee1396199df6b5f2c212e4d",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/architectural-comparison-mobile.png",
+              "sha256": "ada60280b34bb08139a2ac13bc333ab334d4a77f0ddc5a26de0200eb2c0a08a6",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 18,
+      "title": "النص",
+      "status": "PARTIAL",
+      "missing": [
+        "مراجعة معمارية كاملة للنص في الرحلة الجارية لم تُنجز"
+      ],
+      "checks": [
+        {
+          "id": 18,
+          "checks": [
+            {
+              "path": "tests/shara-persona.test.mjs",
+              "sha256": "15cd2f083d91e16bb4c7794561651b685a50b61f6f6db32a0ad8ebe9c7a326bb",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/shara-dialog.test.mjs",
+              "sha256": "0897f64450d2238fc4cdae1aa3908e008c0175808e7a70fba4d09f091269f969",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/book-readback.json",
+              "sha256": "985754aefc1f7a1be6afa35faabe3849362b2dd58b21f2bf458c73d7d9592e02",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "checks": [
+            {
+              "path": "tests/shara-persona.test.mjs",
+              "sha256": "15cd2f083d91e16bb4c7794561651b685a50b61f6f6db32a0ad8ebe9c7a326bb",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/shara-dialog.test.mjs",
+              "sha256": "0897f64450d2238fc4cdae1aa3908e008c0175808e7a70fba4d09f091269f969",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/book-readback.json",
+              "sha256": "985754aefc1f7a1be6afa35faabe3849362b2dd58b21f2bf458c73d7d9592e02",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 19,
+      "title": "الرحلة",
+      "status": "PARTIAL",
+      "missing": [
+        "الرحلة الكاملة على الإيداع النهائي لم تُعد"
+      ],
+      "checks": [
+        {
+          "id": 19,
+          "checks": [
+            {
+              "path": "tests/journey-nav.test.mjs",
+              "sha256": "2aec2e8076c19a83d596b17155a4a744525276c0f72cbd7f34a4f5b24f116e7b",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/workflow.test.mjs",
+              "sha256": "bcf753a5395b7bb71861ccdd49f21d1710b70a1a00e4a4a2cd47a6de3b49cf75",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/home-flow.test.mjs",
+              "sha256": "0cec35cabb6e05e69dec043ca030e3b972fac7397a4a1afcfe2686320368049e",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/local-e2e-journey.json",
+              "sha256": "7f55e11f52086b186506720f5dd670e1614b637b3208f807b7ad17ae36d85c25",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "checks": [
+            {
+              "path": "tests/journey-nav.test.mjs",
+              "sha256": "2aec2e8076c19a83d596b17155a4a744525276c0f72cbd7f34a4f5b24f116e7b",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/workflow.test.mjs",
+              "sha256": "bcf753a5395b7bb71861ccdd49f21d1710b70a1a00e4a4a2cd47a6de3b49cf75",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/home-flow.test.mjs",
+              "sha256": "0cec35cabb6e05e69dec043ca030e3b972fac7397a4a1afcfe2686320368049e",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-product-evidence/local-e2e-journey.json",
+              "sha256": "7f55e11f52086b186506720f5dd670e1614b637b3208f807b7ad17ae36d85c25",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 20,
+      "title": "فحوص الأجهزة",
+      "status": "PARTIAL",
+      "missing": [
+        "إيماءات وحالات حفظ على أجهزة حقيقية غير متحققة؛ المتصفح رأسي في الحاوية"
+      ],
+      "checks": [
+        {
+          "id": 20,
+          "checks": [
+            {
+              "path": "tests/orient-experience-browser.test.mjs",
+              "sha256": "b844eb6f5d0a2466d944c5ba39631dcd0b6d3fbd9c467967d64c7862e0356104",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-replay-browser.test.mjs",
+              "sha256": "63bb4e726619ee4554ba40545995e3acecc8a7d890f03880c202053097aef26e",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json",
+              "sha256": "df5437b7e3748790534f8981b88f4478a655ca836b150389e742ce9b83c80eec",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "checks": [
+            {
+              "path": "tests/orient-experience-browser.test.mjs",
+              "sha256": "b844eb6f5d0a2466d944c5ba39631dcd0b6d3fbd9c467967d64c7862e0356104",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/studio-replay-browser.test.mjs",
+              "sha256": "63bb4e726619ee4554ba40545995e3acecc8a7d890f03880c202053097aef26e",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json",
+              "sha256": "df5437b7e3748790534f8981b88f4478a655ca836b150389e742ce9b83c80eec",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "PARTIAL",
+        "PARTIAL"
+      ]
+    },
+    {
+      "id": 21,
+      "title": "30 حالة",
+      "status": "PARTIAL",
+      "missing": [
+        "D1 TODO مفتوح",
+        "تسع حالات تحتاج اعتماد العميل لتصميم مقترح مخفِّف",
+        "مجموعات holdout والضحلة لم تُوسَّع",
+        "نتيجة الفحص الأصلي غير متحققة",
+        "D1 TODO معلن؛ لا قبول للصف حتى حل البرنامج الأصلي"
+      ],
+      "checks": [
+        {
+          "id": 21,
+          "checks": [
+            {
+              "path": "tests/qa-cases.test.mjs",
+              "sha256": "082391eef6370799ea33f4e86950f636a0366310daf627f85d3716d3f7cc52a8",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json",
+              "sha256": "e4fbeccac496d877b2824e8681f15213055f3db286f2c99df6821d98a3ed610b",
+              "kind": "evidence",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/narrow-lab-after-task7.json",
+              "sha256": "acfaa1ca314d1f448085258919573dc0ddcce074abe87ec72663935e65e78fbf",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "checks": [
+            {
+              "path": "tests/qa-cases.test.mjs",
+              "sha256": "082391eef6370799ea33f4e86950f636a0366310daf627f85d3716d3f7cc52a8",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json",
+              "sha256": "e4fbeccac496d877b2824e8681f15213055f3db286f2c99df6821d98a3ed610b",
+              "kind": "evidence",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/narrow-lab-after-task7.json",
+              "sha256": "acfaa1ca314d1f448085258919573dc0ddcce074abe87ec72663935e65e78fbf",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "REJECTED",
+        "REJECTED"
+      ]
+    },
+    {
+      "id": 22,
+      "title": "فحوص شاملة",
+      "status": "OPEN",
+      "missing": [
+        "تبقى مفتوحة ما دام D1 TODO (الأهلية تشترط todo=0)",
+        "مراجعة مستقلة نهائية لم تحدث بعد",
+        "تشغيلتان كاملتان مؤهلتان غير متحققتين",
+        "مراجعة مستقلة من المالك ومراجعة الأجهزة غير متحققة"
+      ],
+      "checks": [
+        {
+          "id": 22,
+          "checks": [
+            {
+              "path": "tests/orient-matrix-eval.test.mjs",
+              "sha256": "66ddc7ccd5a253c41baa013f64ffb07da9ce0e26609197c972794a6625f46ae4",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/orient-evidence-check.test.mjs",
+              "sha256": "ab46ed610d835c59d465fc8cebf308b03a672fae35cbde71f4d7c5ff8d90b6ba",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/failing-classification.md",
+              "sha256": "bf02b2a77a0e0cd1003009d90dbe7232c19af6338667e5ede2081e7ba9dd5899",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "checks": [
+            {
+              "path": "tests/orient-matrix-eval.test.mjs",
+              "sha256": "66ddc7ccd5a253c41baa013f64ffb07da9ce0e26609197c972794a6625f46ae4",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "tests/orient-evidence-check.test.mjs",
+              "sha256": "ab46ed610d835c59d465fc8cebf308b03a672fae35cbde71f4d7c5ff8d90b6ba",
+              "kind": "test",
+              "verified": true
+            },
+            {
+              "path": "docs/orient-completion-evidence/failing-classification.md",
+              "sha256": "bf02b2a77a0e0cd1003009d90dbe7232c19af6338667e5ede2081e7ba9dd5899",
+              "kind": "evidence",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "nativeStatuses": [
+        "OPEN",
+        "OPEN"
+      ]
+    }
+  ],
+  "fullRunsEligible": false,
+  "softwareAcceptanceEligible": false,
+  "engineeringApproval": false
+}
