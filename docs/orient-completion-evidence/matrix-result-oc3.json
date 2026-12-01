@@ -1,0 +1,450 @@
+{
+  "schema": "orient-matrix/1",
+  "rows": [
+    {
+      "id": 1,
+      "title": "نقر مزدوج وقوائم سياق",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "اختبارات محرر الاستوديو الأصلية + سيناريوهات المتصفح السابقة (390/834/1440)",
+      "evidence": [
+        "docs/orient-product-evidence/studio-mobile-merge.png",
+        "docs/orient-product-evidence/studio-mobile-split-preview.png"
+      ],
+      "tests": [
+        "tests/studio-context-actions.test.mjs"
+      ],
+      "gaps": [
+        "لم تُلتقط صور قبل/بعد جديدة على الإيداع النهائي في هذا التفويض",
+        "لوحة المفاتيح واللمس على هندسة محددة لم تُعد قياسهما هنا"
+      ],
+      "problems": []
+    },
+    {
+      "id": 2,
+      "title": "سحب وأبعاد",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "اختبارات المعاملات والحراس؛ سيناريوهات سابقة بثلاثة مقاسات",
+      "evidence": [
+        "docs/orient-product-evidence/studio-mobile-split-preview.png"
+      ],
+      "tests": [
+        "tests/studio-targeted-edit.test.mjs",
+        "tests/studio-transaction.test.mjs",
+        "tests/studio-operation-guards.test.mjs"
+      ],
+      "gaps": [
+        "لم تُعد سيناريوهات القفل والالتصاق على الإيداع النهائي"
+      ],
+      "problems": []
+    },
+    {
+      "id": 3,
+      "title": "تنظيم الاستوديو",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "اختبارات الواجهة المدمجة والجوال",
+      "evidence": [
+        "docs/orient-product-evidence/studio-mobile-merge.png"
+      ],
+      "tests": [
+        "tests/ui-compact-studio.test.mjs",
+        "tests/mobile-ui.test.mjs"
+      ],
+      "gaps": [
+        "مراجعة بصرية لتجميع الأدوات وحدود التمرير لم تُجدَّد"
+      ],
+      "problems": []
+    },
+    {
+      "id": 4,
+      "title": "تحرير ذكي",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "المحسِّن وقفل التعديل بقياس الأثر",
+      "evidence": [
+        "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json"
+      ],
+      "tests": [
+        "tests/design-refine.test.mjs",
+        "tests/design-lock-impact.test.mjs",
+        "tests/studio-geometry-replay.test.mjs"
+      ],
+      "gaps": [
+        "تعديلات المضلعات الأصلية غير المنتظمة وأثرها المقيس لم تُغطَّ بالكامل"
+      ],
+      "problems": []
+    },
+    {
+      "id": 5,
+      "title": "مفاهيم",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "مولّد المفاهيم الفضائية والأشكال",
+      "evidence": [
+        "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json"
+      ],
+      "tests": [
+        "tests/aziz-spatial.test.mjs",
+        "tests/villa-shapes.test.mjs",
+        "tests/villa-court.test.mjs"
+      ],
+      "gaps": [
+        "بدائل L/U/فناء/أجنحة عبر كل البرامج المتطابقة والدورين لم تُستكمل؛ تسع حالات ضيقة لا حل يحقق كل طلبها (D1 مفتوح)"
+      ],
+      "problems": []
+    },
+    {
+      "id": 6,
+      "title": "جودة التوزيع",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "سياسة الأرض الضيقة: بحث، تشخيص رقمي، خيارات معزولة، اعتماد مربوط بالتوقيع",
+      "evidence": [
+        "docs/orient-completion-evidence/narrow-lab-after-task7.json",
+        "docs/orient-completion-evidence/failing-classification.md"
+      ],
+      "tests": [
+        "tests/narrow-land.test.mjs",
+        "tests/narrow-approval.test.mjs",
+        "tests/narrow-proposal.test.mjs",
+        "tests/plan-quality.test.mjs"
+      ],
+      "gaps": [
+        "لا تصميم يحقق كل الطلب في 9 حالات ضيقة؛ لكل منها تصميم مقترح مُتحقَّق يخفّف بنودًا ويحتاج اعتماد العميل",
+        "لا إثبات لاستحالة أي حالة"
+      ],
+      "problems": []
+    },
+    {
+      "id": 7,
+      "title": "الهوية السعودية",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "قياس مسارات الأبواب والعلاقات المكانية",
+      "evidence": [
+        "docs/orient-quality-calibration/evidence/results.json"
+      ],
+      "tests": [
+        "tests/sharaa-v3/relations.test.mjs",
+        "tests/sharaa-v3/design-quality.test.mjs"
+      ],
+      "gaps": [
+        "سيناريوهات خصوصية الضيوف والعائلة والخدمة على كل بديل مختار لم تُشغَّل كلها"
+      ],
+      "problems": []
+    },
+    {
+      "id": 8,
+      "title": "الفخامة",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "معايرة حساسية هندسية (أزواج جيدة/سيئة) بلا تغيير أوزان الميزان",
+      "evidence": [
+        "docs/orient-quality-calibration/evidence/results.json"
+      ],
+      "tests": [
+        "tests/design-insights.test.mjs",
+        "tests/design-identity-quality.test.mjs"
+      ],
+      "gaps": [
+        "ليس حكمًا مستقلًا على الفخامة الكلية"
+      ],
+      "problems": []
+    },
+    {
+      "id": 9,
+      "title": "ناقد وإصلاح",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "المصقّل الفضائي وإلغاء العمل الفعلي في العامل (إنهاء العامل المشغول وإعادة المنتظر)",
+      "evidence": [
+        "docs/orient-completion-evidence/perf-lab-sample-3runs.json"
+      ],
+      "tests": [
+        "tests/refinement-regression.test.mjs",
+        "tests/spatial-refine-identity.test.mjs",
+        "tests/design-client-cancel.test.mjs"
+      ],
+      "gaps": [
+        "السبب→العملية→إعادة القياس موثّق في مواضع؛ لم يُجمَّع في لقطات مرئية جديدة"
+      ],
+      "problems": []
+    },
+    {
+      "id": 10,
+      "title": "التنوع",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "بصمات هندسية وهيكلية وترتيب التفضيل",
+      "evidence": [
+        "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json"
+      ],
+      "tests": [
+        "tests/alternatives-no-repeat.test.mjs",
+        "tests/design-distinct.test.mjs",
+        "tests/facade-diversity.test.mjs"
+      ],
+      "gaps": [
+        "فروق طوبولوجيا المدخل والفراغ والمسارات الدلالية لم تُقَس بمجموعة مستقلة"
+      ],
+      "problems": []
+    },
+    {
+      "id": 11,
+      "title": "مصدر هندسي واحد",
+      "claim": "EVIDENCE_PRESENT_SCOPED",
+      "status": "EVIDENCE_PRESENT_SCOPED",
+      "scope": "استخراج مستقل من DXF وSVG والمشهد المرسوم للجدران والفتحات والسلالم والتجهيزات (WC مشمولة) والغرف، وكشف التغيير بالطفرات؛ العيوب المعروفة تظهر ولا تُخفى",
+      "evidence": [
+        "docs/orient-completion-evidence/parity-flow-30x20-doc.json",
+        "docs/orient-completion-evidence/parity-flow-court-doc.json"
+      ],
+      "tests": [
+        "tests/output-elements-parity.test.mjs",
+        "tests/output-room-parity.test.mjs",
+        "tests/orient-defects-closed.test.mjs"
+      ],
+      "gaps": [
+        "وثيقة الفناء: جدران w1,w2,w12,w13,w24 غائبة أو مختلفة في SVG، والفتحة o22 غائبة من CAD والمشهد (FAIL ظاهر)",
+        "شبكة WC المرسومة أقصر حتى 1.9 سم من مستطيل الخزان (الحد 3 سم)",
+        "لا يغطي كل وثائق المنتج"
+      ],
+      "problems": []
+    },
+    {
+      "id": 12,
+      "title": "كتل 3D",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "نموذج المبنى الأصلي",
+      "evidence": [
+        "docs/orient-product-evidence/native-3d-day.png"
+      ],
+      "tests": [
+        "tests/facade-massing.test.mjs",
+        "tests/facade-floors.test.mjs",
+        "tests/axis-c-3d.test.mjs"
+      ],
+      "gaps": [
+        "فجوات وتراجعات وسلالم وارتفاعات مضاعفة من المستند لم تُقَس كلها بمقارنة مستقلة"
+      ],
+      "problems": []
+    },
+    {
+      "id": 13,
+      "title": "صفحة 3D",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "عارض 3D وأوضاعه",
+      "evidence": [
+        "docs/orient-product-evidence/native-3d-night.png"
+      ],
+      "tests": [
+        "tests/viewer3d.test.mjs",
+        "tests/view-projection.test.mjs"
+      ],
+      "gaps": [
+        "أوضاع المحرك الحقيقية على ثلاث فئات أجهزة لم تُجدَّد"
+      ],
+      "problems": []
+    },
+    {
+      "id": 14,
+      "title": "جودة المخرجات",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "مواد ومشهد وتوقيت التقاط",
+      "evidence": [
+        "docs/orient-completion-evidence/perf-lab-sample-3runs.json"
+      ],
+      "tests": [
+        "tests/3d-quality.test.mjs",
+        "tests/architectural-materials.test.mjs",
+        "tests/draw-fixtures3d.test.mjs"
+      ],
+      "gaps": [
+        "قياس زمن الالتقاط على GPU حقيقي غير متحقق؛ المقاييس من برمجي (SwiftShader/headless)"
+      ],
+      "problems": []
+    },
+    {
+      "id": 15,
+      "title": "المزامنة",
+      "claim": "EVIDENCE_PRESENT_SCOPED",
+      "status": "EVIDENCE_PRESENT_SCOPED",
+      "scope": "إعادة تشغيل تسلسل تحرير/تراجع/إعادة/إلغاء/حفظ/إعادة فتح على جلسة الهندسة الحقيقية مع تطابق المخرجات بعد كل خطوة، في متصفح ثلاثة ملفات",
+      "evidence": [
+        "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json"
+      ],
+      "tests": [
+        "tests/studio-geometry-replay.test.mjs",
+        "tests/studio-replay-browser.test.mjs",
+        "tests/geometry-session.test.mjs"
+      ],
+      "gaps": [
+        "WebKit/Safari غير مقاس",
+        "الصفحات الكاملة لم تُدفع عبر هذا التسلسل بل ربط جلسة الهندسة بالمخرجات"
+      ],
+      "problems": []
+    },
+    {
+      "id": 16,
+      "title": "الهوية البصرية",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "رموز Orient على صفحات المنتج",
+      "evidence": [
+        "docs/orient-product-evidence/home-mobile.png"
+      ],
+      "tests": [
+        "tests/orient-experience-browser.test.mjs"
+      ],
+      "gaps": [
+        "مقارنة بصرية لكل الصفحات على الأجهزة الثلاثة لم تُجدَّد"
+      ],
+      "problems": []
+    },
+    {
+      "id": 17,
+      "title": "نظام التصميم",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "تباين AA واختبارات الواجهة",
+      "evidence": [
+        "docs/orient-product-evidence/architectural-comparison-mobile.png"
+      ],
+      "tests": [
+        "tests/aziz-panel.test.mjs"
+      ],
+      "gaps": [
+        "حالات الإضاءة المحيطة والتركيز والهدف اللمسي ولوحة التابلت لم تُجدَّد"
+      ],
+      "problems": []
+    },
+    {
+      "id": 18,
+      "title": "النص",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "نص عربي لشرعاء والصفحات",
+      "evidence": [
+        "docs/orient-product-evidence/book-readback.json"
+      ],
+      "tests": [
+        "tests/shara-persona.test.mjs",
+        "tests/shara-dialog.test.mjs"
+      ],
+      "gaps": [
+        "مراجعة معمارية كاملة للنص في الرحلة الجارية لم تُنجز"
+      ],
+      "problems": []
+    },
+    {
+      "id": 19,
+      "title": "الرحلة",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "رحلة محلية فعلية حتى الحجز وتنزيل الكتاب",
+      "evidence": [
+        "docs/orient-product-evidence/local-e2e-journey.json"
+      ],
+      "tests": [
+        "tests/journey-nav.test.mjs",
+        "tests/workflow.test.mjs",
+        "tests/home-flow.test.mjs"
+      ],
+      "gaps": [
+        "الرحلة الكاملة على الإيداع النهائي لم تُعد"
+      ],
+      "problems": []
+    },
+    {
+      "id": 20,
+      "title": "فحوص الأجهزة",
+      "claim": "PARTIAL",
+      "status": "PARTIAL",
+      "scope": "اختبارات المتصفح تُشغَّل بـ MIZAN_REQUIRE_BROWSER_TESTS؛ لا تخطٍّ",
+      "evidence": [
+        "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json"
+      ],
+      "tests": [
+        "tests/orient-experience-browser.test.mjs",
+        "tests/studio-replay-browser.test.mjs"
+      ],
+      "gaps": [
+        "إيماءات وحالات حفظ على أجهزة حقيقية غير متحققة؛ المتصفح رأسي في الحاوية"
+      ],
+      "problems": []
+    },
+    {
+      "id": 21,
+      "title": "30 حالة",
+      "claim": "PARTIAL",
+      "status": "REJECTED",
+      "scope": "مقارنة متطابقة 30 حالة مع فصل التوليد عن جودة البدائل + مختبر الأراضي الضيقة",
+      "evidence": [
+        "docs/orient-completion-evidence/case-compare-32dc70c-vs-56b9c85.json",
+        "docs/orient-completion-evidence/narrow-lab-after-task7.json"
+      ],
+      "tests": [
+        "tests/qa-cases.test.mjs"
+      ],
+      "gaps": [
+        "D1 TODO مفتوح",
+        "تسع حالات تحتاج اعتماد العميل لتصميم مقترح مخفِّف",
+        "مجموعات holdout والضحلة لم تُوسَّع"
+      ],
+      "problems": [
+        "TEST_NOT_IN_PASSING_RUN:tests/qa-cases.test.mjs"
+      ]
+    },
+    {
+      "id": 22,
+      "title": "فحوص شاملة",
+      "claim": "OPEN",
+      "status": "OPEN",
+      "scope": "تشغيل كامل متكرر للاختبارات والبناء والمتصفح",
+      "evidence": [
+        "docs/orient-completion-evidence/failing-classification.md"
+      ],
+      "tests": [
+        "tests/orient-matrix-eval.test.mjs",
+        "tests/orient-evidence-check.test.mjs"
+      ],
+      "gaps": [
+        "تبقى مفتوحة ما دام D1 TODO (الأهلية تشترط todo=0)",
+        "مراجعة مستقلة نهائية لم تحدث بعد"
+      ],
+      "problems": []
+    }
+  ],
+  "summary": {
+    "items": 22,
+    "ACCEPTED": 0,
+    "EVIDENCE_PRESENT_SCOPED": 2,
+    "PARTIAL": 18,
+    "OPEN": 1,
+    "REJECTED": 1,
+    "UNVERIFIED_RUN": 0,
+    "matrixComplete": false,
+    "runEligible": false
+  },
+  "run": {
+    "head": "29937e369b9b32ca132803853734f2b2ddbd5eaa",
+    "sourceStable": true,
+    "counts": {
+      "tests": 2341,
+      "pass": 2340,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 1
+    },
+    "suitePassed": true,
+    "acceptanceEligible": false,
+    "build": 0
+  },
+  "capturedAt": "2026-12-01T06:32:14.703Z"
+}
