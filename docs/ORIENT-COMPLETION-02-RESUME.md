@@ -26,3 +26,9 @@ no engineering/structural approval is claimed anywhere.
 - 7: the 25 failing + 4 TODO of the baseline run (see `docs/orient-completion-evidence/failing-classification.md` when written).
 - 8: 22-item matrix with evidence files, full recursive run, build, browser, lab on the final commit, final review.
 - Not measured: real-GPU capture time, WebKit/Safari, worker round trip in a browser.
+
+## Final state (code commit b8cdd8c4)
+- Task 7 and 8 done; evidence in `docs/orient-completion-evidence/` (`failing-classification.md`, `matrix-items.json`, `matrix-result.json`, `final-run/`).
+- Full run 1 (9b78bfc9): 2334 tests, 2332 pass, 1 fail (my own stale test, fixed), 1 TODO (D1), browser 47/47, 0 skipped, build ok.
+- Full run 2 (b8cdd8c4): 2334 tests, 2330 pass, 3 fail, 1 TODO. The 3 failures (narrow-approval level-5, narrow-fallback n12.5x25-f2-b3w, mobile-ui walk panel) pass when run alone; they are load-sensitive under 4-way concurrency on 2 cores (wall-clock search budgets). No run is acceptance-eligible: D1 stays TODO and run 2 has failures.
+- Not claimed: acceptance, engineering/structural approval, WebKit, real GPU. No merge to main, no deploy, no publish.
