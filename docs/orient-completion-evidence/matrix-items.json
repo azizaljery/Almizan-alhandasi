@@ -93,14 +93,16 @@
    "docs/orient-completion-evidence/failing-classification.md"
   ],
   "tests": [
-   "tests/narrow-land.test.mjs",
    "tests/narrow-approval.test.mjs",
+   "tests/narrow-land.test.mjs",
    "tests/narrow-proposal.test.mjs",
-   "tests/plan-quality.test.mjs"
+   "tests/plan-quality.test.mjs",
+   "tests/service-route-selection.test.mjs"
   ],
   "gaps": [
    "لا تصميم يحقق كل الطلب في 9 حالات ضيقة؛ لكل منها تصميم مقترح مُتحقَّق يخفّف بنودًا ويحتاج اعتماد العميل",
-   "لا إثبات لاستحالة أي حالة"
+   "لا إثبات لاستحالة أي حالة",
+   "مسار خدمة المطبخ–الطعام: بديل يعبر مسار خدمته الصالة لم يعد يتقدّم على بديل يحفظه (قبل: 8 من 67 تصميمًا، بعد: 0 من 67 بالعدد نفسه)، ولا يُعرض إلا لإكمال ثلاثة بدائل ويُعلن؛ لم تُقَس حالات تقلّ فيها البدائل الصالحة عن 3"
   ]
  },
  {
@@ -257,13 +259,16 @@
    "docs/orient-completion-evidence/studio-replay-browser-3-profiles.json"
   ],
   "tests": [
+   "tests/geometry-session.test.mjs",
+   "tests/opening-clear.test.mjs",
+   "tests/studio-edit-parity.test.mjs",
    "tests/studio-geometry-replay.test.mjs",
-   "tests/studio-replay-browser.test.mjs",
-   "tests/geometry-session.test.mjs"
+   "tests/studio-replay-browser.test.mjs"
   ],
   "gaps": [
    "WebKit/Safari غير مقاس",
-   "الصفحات الكاملة لم تُدفع عبر هذا التسلسل بل ربط جلسة الهندسة بالمخرجات"
+   "تعديل المرسم الفعلي (أوامر doc.mjs + createHistory + serialize/parseDoc) على وثيقتين مولّدتين: سبع عمليات ثم Undo/Redo كاملان وحفظ/فتح، والمخرجات الثلاثة متطابقة ضمن النطاق بعد كل انتقال والتجزئة مطابقة؛ لم يُنفَّذ عبر واجهة المتصفح الحقيقية (سحب/لمس)",
+   "لا مؤشر مزامنة يرفض العرض القديم في كل المخرجات"
   ]
  },
  {

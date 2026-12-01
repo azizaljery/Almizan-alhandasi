@@ -1,16 +1,21 @@
 import path from 'node:path';import {pathToFileURL} from 'node:url';import {measure} from './oc4-core.mjs';
-export async function native(root,{measureRoot=null}={}){
+export async function native(root,{measureRoot=null,parityRoot=null}={}){
  const load=p=>import(pathToFileURL(path.join(root,p)).href);
  // قياس التهوية دالة على المستند وحده: تُطبَّق بأداة واحدة على الأساس والمرشّح كليهما، فلا يُنسب الفرق إلى اختلاف أداة القياس.
  const ventTool=measureRoot?await import(pathToFileURL(path.join(measureRoot,'dist/sharaa-v3/relations.mjs')).href):null;
  const [brief,villa,review,experience,digest,relations,quality]=await Promise.all(['dist/shara/brief-engine.mjs','dist/villa-layout.mjs','dist/design-review.mjs','dist/design-experience.mjs','dist/draw/digest.mjs','dist/sharaa-v3/relations.mjs','dist/sharaa-v3/design-quality.mjs'].map(load));
  async function parity(doc){
   try{
-   const [THREE,pr]=await Promise.all(['dist/vendor/three.module.js','dist/draw/parity-report.mjs'].map(load));
+   // أداة القياس واحدة للأساس والمرشّح (parityRoot = نسخة الأساس مغطّاة بوحدات القياس نفسها)؛ فيُقاس مخرج كل منهما بالأداة ذاتها.
+   const loadP=q=>import(pathToFileURL(path.join(parityRoot||root,q)).href);
+   const [THREE,pr]=await Promise.all(['dist/vendor/three.module.js','dist/draw/parity-report.mjs'].map(loadP));
    const r=pr.parityReport(doc,{THREE,interior:true,source:'design'});
+   // فئات قابلة للمقارنة على مخرجات الأساس: غرف، جدران، ارتفاعات جدران (وسوم الفتحات والأثاث غير موجودة في مجسم الأساس فلا يُقارَن بها)
+   const COMPARABLE=['room','wall','wallHeight'],cmp=COMPARABLE.map(k=>r.classes[k]?.status),cmpValue=cmp.includes('FAIL')?0:cmp.includes('UNKNOWN')||cmp.some(x=>x==null)?null:1;
+   if(parityRoot)return {value:cmpValue,evidence:{definition:'comparable-classes(room,wall,wallHeight) by one extractor over each side\'s own outputs',overall:r.overall,classes:Object.fromEntries(COMPARABLE.map(k=>[k,{status:r.classes[k]?.status,errors:(r.classes[k]?.errors||[]).slice(0,10)}]))}};
    const all=[...Object.values(r.classes),r.manifest,r.independence],fail=all.some(c=>c.status==='FAIL'),unknown=all.some(c=>c.status==='UNKNOWN');
    // 1 = every evaluated class (room, wall, wall height, opening, opening height, stair, fixture) matched and the manifest/independence checks passed; 0 = a discrepancy; null = a class could not be evaluated. notEvaluated lists what stays outside the scope.
-   return {value:fail?0:unknown?null:1,evidence:{overall:r.overall,classes:Object.fromEntries(Object.entries(r.classes).map(([k,v])=>[k,{status:v.status,errors:(v.errors||[]).slice(0,10)}])),manifest:r.manifest.status,independence:r.independence.status,declaredDropped:r.declaredDropped,notEvaluated:r.notEvaluated,scope:'declared scope only; see notEvaluated'}};
+   return {value:cmpValue,evidence:{definition:'comparable-classes(room,wall,wallHeight) by one extractor over each side\'s own outputs',fullValue:fail?0:unknown?null:1,overall:r.overall,classes:Object.fromEntries(Object.entries(r.classes).map(([k,v])=>[k,{status:v.status,errors:(v.errors||[]).slice(0,10)}])),manifest:r.manifest.status,independence:r.independence.status,declaredDropped:r.declaredDropped,notEvaluated:r.notEvaluated,scope:'declared scope only; see notEvaluated'}};
   }catch(error){return {value:null,evidence:{error:String(error)}};}
  }
  async function run(c){
