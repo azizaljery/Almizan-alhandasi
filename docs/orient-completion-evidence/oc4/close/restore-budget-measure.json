@@ -1,0 +1,257 @@
+[
+ {
+  "id": "n10x22-f1-b2",
+  "res": "1d fit:2",
+  "ms": 1355,
+  "climb": [
+   {
+    "planned": 5,
+    "attempts": 5,
+    "stop": "COMPLETE",
+    "ms": 240
+   },
+   {
+    "planned": 4,
+    "attempts": 4,
+    "stop": "COMPLETE",
+    "ms": 126
+   },
+   {
+    "planned": 5,
+    "attempts": 5,
+    "stop": "COMPLETE",
+    "ms": 193
+   },
+   {
+    "planned": 4,
+    "attempts": 4,
+    "stop": "COMPLETE",
+    "ms": 104
+   }
+  ]
+ },
+ {
+  "id": "n10x22-f2-b3",
+  "res": "1d fit:4",
+  "ms": 2243,
+  "climb": [
+   {
+    "planned": 8,
+    "attempts": 8,
+    "stop": "COMPLETE",
+    "ms": 326
+   },
+   {
+    "planned": 7,
+    "attempts": 7,
+    "stop": "COMPLETE",
+    "ms": 338
+   },
+   {
+    "planned": 8,
+    "attempts": 8,
+    "stop": "COMPLETE",
+    "ms": 230
+   },
+   {
+    "planned": 7,
+    "attempts": 7,
+    "stop": "COMPLETE",
+    "ms": 225
+   }
+  ]
+ },
+ {
+  "id": "n12.5x25-f1-b3",
+  "res": "1d fit:1",
+  "ms": 6123,
+  "climb": [
+   {
+    "planned": 7,
+    "attempts": 7,
+    "stop": "COMPLETE",
+    "ms": 1603
+   },
+   {
+    "planned": 5,
+    "attempts": 5,
+    "stop": "COMPLETE",
+    "ms": 694
+   },
+   {
+    "planned": 7,
+    "attempts": 7,
+    "stop": "COMPLETE",
+    "ms": 1611
+   },
+   {
+    "planned": 5,
+    "attempts": 5,
+    "stop": "COMPLETE",
+    "ms": 1163
+   }
+  ]
+ },
+ {
+  "id": "n12.5x25-f2-b4m",
+  "res": "1d fit:1",
+  "ms": 3492,
+  "climb": [
+   {
+    "planned": 6,
+    "attempts": 6,
+    "stop": "COMPLETE",
+    "ms": 1257
+   },
+   {
+    "planned": 6,
+    "attempts": 6,
+    "stop": "COMPLETE",
+    "ms": 1271
+   }
+  ]
+ },
+ {
+  "id": "n12.5x30-f2-b4m",
+  "res": "1d fit:1",
+  "ms": 2956,
+  "climb": [
+   {
+    "planned": 6,
+    "attempts": 6,
+    "stop": "COMPLETE",
+    "ms": 1098
+   },
+   {
+    "planned": 6,
+    "attempts": 6,
+    "stop": "COMPLETE",
+    "ms": 1020
+   }
+  ]
+ },
+ {
+  "id": "r15x25-f1-b3",
+  "res": "1d fit:0",
+  "ms": 1746,
+  "climb": []
+ },
+ {
+  "id": "r15x25-f2-b4w",
+  "res": "1d fit:0",
+  "ms": 1340,
+  "climb": []
+ },
+ {
+  "id": "x12.5x25-f1-b6j",
+  "res": "1d fit:5",
+  "ms": 6020,
+  "climb": [
+   {
+    "planned": 11,
+    "attempts": 11,
+    "stop": "COMPLETE",
+    "ms": 1672
+   },
+   {
+    "planned": 9,
+    "attempts": 9,
+    "stop": "COMPLETE",
+    "ms": 728
+   },
+   {
+    "planned": 11,
+    "attempts": 11,
+    "stop": "COMPLETE",
+    "ms": 1894
+   },
+   {
+    "planned": 9,
+    "attempts": 9,
+    "stop": "COMPLETE",
+    "ms": 744
+   }
+  ]
+ },
+ {
+  "id": "x10x22-f1-b5mj",
+  "res": "1d fit:7",
+  "ms": 1690,
+  "climb": [
+   {
+    "planned": 11,
+    "attempts": 11,
+    "stop": "COMPLETE",
+    "ms": 400
+   },
+   {
+    "planned": 10,
+    "attempts": 10,
+    "stop": "COMPLETE",
+    "ms": 259
+   },
+   {
+    "planned": 11,
+    "attempts": 11,
+    "stop": "COMPLETE",
+    "ms": 354
+   },
+   {
+    "planned": 10,
+    "attempts": 10,
+    "stop": "COMPLETE",
+    "ms": 290
+   }
+  ]
+ },
+ {
+  "id": "x12.5x25-f2-b6mdj",
+  "res": "1d fit:5",
+  "ms": 5337,
+  "climb": [
+   {
+    "planned": 11,
+    "attempts": 11,
+    "stop": "COMPLETE",
+    "ms": 1456
+   },
+   {
+    "planned": 9,
+    "attempts": 9,
+    "stop": "COMPLETE",
+    "ms": 546
+   },
+   {
+    "planned": 11,
+    "attempts": 11,
+    "stop": "COMPLETE",
+    "ms": 1819
+   },
+   {
+    "planned": 9,
+    "attempts": 9,
+    "stop": "COMPLETE",
+    "ms": 457
+   }
+  ]
+ },
+ {
+  "id": "x15x25-f1-b6jmp",
+  "res": "1d fit:3",
+  "ms": 12824,
+  "climb": [
+   {
+    "planned": 7,
+    "attempts": 6,
+    "stop": "DEADLINE",
+    "ms": 3365
+   },
+   {
+    "planned": 7,
+    "attempts": 7,
+    "stop": "COMPLETE",
+    "ms": 4717
+   }
+  ]
+ }
+]
