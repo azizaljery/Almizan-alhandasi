@@ -1,0 +1,10 @@
+[
+ {"id":"service-route","direction":"min","unit":"m","tolerance":0},
+ {"id":"guest-privacy","direction":"min","unit":"count","tolerance":0},
+ {"id":"useful-net","direction":"max","unit":"m2","tolerance":0},
+ {"id":"furnishing","direction":"max","unit":"percent","tolerance":0},
+ {"id":"windowless-habitable","direction":"min","unit":"count","tolerance":0},
+ {"id":"ventilation","direction":"max","unit":"verified","tolerance":0},
+ {"id":"semantic-diversity","direction":"max","unit":"ratio","tolerance":0},
+ {"id":"output-parity","direction":"max","unit":"verified","tolerance":0}
+]

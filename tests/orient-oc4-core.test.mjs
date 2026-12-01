@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {scenarioSetbacks} from '../dist/orient-setback-scenario.mjs';import {validatePolicy,measure,fullRunOK,safeFile,freezeRows,verifyRows,fileSha} from '../scripts/lib/oc4-core.mjs';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+const n={w:1.5,e:1.5,n:1.5,s:3};
+test('default native unchanged',()=>assert.equal(scenarioSetbacks({},n),n));
+test('zero silent edge and two metre side',()=>assert.deepEqual(scenarioSetbacks({setbackScenario:{mode:'EXPLORATORY',sides:{w:0,e:2}}},n),{w:0,e:2,n:1.5,s:3}));
+test('one metre street exploratory only',()=>assert.equal(scenarioSetbacks({setbackScenario:{mode:'EXPLORATORY',sides:{s:1}}},n).s,1));
+for(const [name,input] of [['negative',{mode:'EXPLORATORY',sides:{w:-1}}],['wrong side',{mode:'EXPLORATORY',sides:{x:0}}],['approved bypass',{mode:'APPROVED',sides:{w:0}}],['string',{mode:'EXPLORATORY',sides:{w:'0'}}],['empty',{mode:'EXPLORATORY',sides:{}}]])test(name,()=>assert.throws(()=>scenarioSetbacks({setbackScenario:input},n)));
+test('empty policy rejected',()=>assert.throws(()=>validatePolicy([]),/EMPTY_POLICY/));
+test('duplicate policy rejected',()=>{const p={id:'a',unit:'m',direction:'min',tolerance:0};assert.throws(()=>validatePolicy([p,p]));});
+test('unknown not zero',()=>assert.equal(measure('a','m',null,{}).status,'UNKNOWN'));
+test('missing evidence unknown',()=>assert.equal(measure('a','m',0,null).status,'UNKNOWN'));
+test('measured zero retained',()=>assert.equal(measure('a','m',0,[]).status,'MEASURED'));
+test('TODO blocks full acceptance',()=>assert.equal(fullRunOK({counts:{todo:1}},{},'a'),false));
+test('freeze and mutation detection',()=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),'oc4-'));try{fs.writeFileSync(path.join(root,'a'),'x');const rows=freezeRows(root,Array.from({length:22},(_,i)=>({id:i+1,title:'x',tests:['a'],evidence:[]})));const m={testFiles:[{file:'a',sha256:fileSha(path.join(root,'a'))}]};assert.equal(verifyRows(root,rows,m)[0].checks[0].verified,true);fs.writeFileSync(path.join(root,'a'),'y');assert.equal(verifyRows(root,rows,m)[0].checks[0].verified,false);assert.throws(()=>safeFile(root,'../a'));}finally{fs.rmSync(root,{recursive:true,force:true});}});

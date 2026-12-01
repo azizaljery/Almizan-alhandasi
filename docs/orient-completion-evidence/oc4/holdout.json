@@ -1,0 +1,11 @@
+[
+{"id":"independent-east-compact","text":"فيلا دور واحد غرفتي نوم ومجلس رجال وصالة ومطبخ","land":{"width":17,"length":27,"floors":1,"streets":["e"],"entries":["e"]}},
+{"id":"independent-west-family","text":"فيلا دورين أربع غرف نوم ومجلس رجال ومجلس نساء وصالة ومطبخ","land":{"width":23,"length":29,"floors":2,"streets":["w"],"entries":["w"]}},
+{"id":"independent-north-court","text":"فيلا دور واحد ثلاث غرف نوم ومجلس رجال وصالة ومطبخ وفناء","land":{"width":21,"length":31,"floors":1,"streets":["n"],"entries":["n"]}},
+{"id":"oc4-narrow-east","text":"فيلا دور واحد ثلاث غرف نوم ومجلس رجال وصالة ومطبخ","land":{"width":13.1,"length":28.3,"floors":1,"streets":["e"],"entries":["e"],"streetWidths":{"e":12}}},
+{"id":"oc4-narrow-west","text":"فيلا دورين أربع غرف نوم ومجلس رجال وصالة ومطبخ وغرفة خادمة","land":{"width":11.8,"length":32.4,"floors":2,"streets":["w"],"entries":["w"],"streetWidths":{"w":20}}},
+{"id":"oc4-square-north","text":"فيلا دور واحد ثلاث غرف نوم ومجلس رجال ومجلس نساء بمدخل مستقل وصالة ومطبخ","land":{"width":22.4,"length":23.1,"floors":1,"streets":["n"],"entries":["n"],"streetWidths":{"n":18}}},
+{"id":"oc4-corner-se","text":"فيلا دورين أربع غرف نوم ومجلس رجال ومجلس نساء بمدخل مستقل وصالة ومطبخ","land":{"width":18.7,"length":26.2,"floors":2,"streets":["s","e"],"entries":["s","e"],"streetWidths":{"s":20,"e":10}}},
+{"id":"oc4-corner-nw","text":"فيلا دور واحد غرفتي نوم ومجلس رجال وصالة ومطبخ وفناء","land":{"width":19.3,"length":21.6,"floors":1,"streets":["n","w"],"entries":["w"],"streetWidths":{"n":12,"w":16}}},
+{"id":"oc4-shallow-south","text":"فيلا دورين ثلاث غرف نوم ومجلس رجال وصالة ومطبخ","land":{"width":29.1,"length":13.7,"floors":2,"streets":["s"],"entries":["s"],"streetWidths":{"s":15}}}
+]

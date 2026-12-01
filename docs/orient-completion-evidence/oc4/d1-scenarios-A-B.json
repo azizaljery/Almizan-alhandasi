@@ -1,0 +1,418 @@
+{
+  "fixtureSha256": "ec3cb839115bb51ea8cbd17936109a1c330037056f6ba2080b711658cf3414ea",
+  "reports": [
+    {
+      "id": "original",
+      "land": {
+        "width": 12.5,
+        "length": 25,
+        "floors": 1,
+        "floorsExplicit": true,
+        "streets": [
+          "s"
+        ],
+        "entries": [
+          "s"
+        ]
+      },
+      "normalRules": {
+        "front": "s",
+        "sides": {
+          "n": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "s": {
+            "kind": "front",
+            "width": null,
+            "required": 3,
+            "exact": false,
+            "max": 6,
+            "basis": "الحد الأدنى 3 م (لم يُدخل عرض الشارع؛ قد يبلغ 6 م)"
+          },
+          "e": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "w": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          }
+        }
+      },
+      "envelope": {
+        "front": "s",
+        "sides": {
+          "n": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "s": {
+            "kind": "front",
+            "width": null,
+            "required": 3,
+            "exact": false,
+            "max": 6,
+            "basis": "الحد الأدنى 3 م (لم يُدخل عرض الشارع؛ قد يبلغ 6 م)"
+          },
+          "e": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "w": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          }
+        },
+        "sb": {
+          "n": 1.5,
+          "s": 3,
+          "e": 1.5,
+          "w": 1.5
+        },
+        "face": {
+          "x": 1.5,
+          "y": 3,
+          "w": 9.5,
+          "h": 20.5
+        },
+        "axis": {
+          "x": 1.5,
+          "y": 3,
+          "w": 9.5,
+          "h": 20.5
+        },
+        "half": 0,
+        "coverage": 0.75,
+        "area": 194.75
+      },
+      "tries": {
+        "s.try.side": 8
+      },
+      "rejected": {
+        "s.rej.side": 8
+      },
+      "debug": {
+        "diag": {
+          "s.try.side": 8,
+          "s.rej.side": 8
+        },
+        "suite-narrow": 2,
+        "majlis-small": 4,
+        "overflow": 2,
+        "searchMs": 10
+      },
+      "error": {
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م²."
+      },
+      "designs": [],
+      "regulatoryStatus": "UNVERIFIED",
+      "originalProgramSolved": false
+    },
+    {
+      "id": "A",
+      "land": {
+        "width": 12.5,
+        "length": 25,
+        "floors": 1,
+        "floorsExplicit": true,
+        "streets": [
+          "s"
+        ],
+        "entries": [
+          "s"
+        ],
+        "setbackScenario": {
+          "mode": "EXPLORATORY",
+          "sides": {
+            "w": 0,
+            "e": 2,
+            "s": 3
+          }
+        }
+      },
+      "normalRules": {
+        "front": "s",
+        "sides": {
+          "n": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "s": {
+            "kind": "front",
+            "width": null,
+            "required": 3,
+            "exact": false,
+            "max": 6,
+            "basis": "الحد الأدنى 3 م (لم يُدخل عرض الشارع؛ قد يبلغ 6 م)"
+          },
+          "e": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "w": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          }
+        }
+      },
+      "envelope": {
+        "front": "s",
+        "sides": {
+          "n": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "s": {
+            "kind": "front",
+            "width": null,
+            "required": 3,
+            "exact": false,
+            "max": 6,
+            "basis": "الحد الأدنى 3 م (لم يُدخل عرض الشارع؛ قد يبلغ 6 م)"
+          },
+          "e": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "w": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          }
+        },
+        "sb": {
+          "n": 1.5,
+          "s": 3,
+          "e": 2,
+          "w": 0
+        },
+        "face": {
+          "x": 0,
+          "y": 3,
+          "w": 10.5,
+          "h": 20.5
+        },
+        "axis": {
+          "x": 0,
+          "y": 3,
+          "w": 10.5,
+          "h": 20.5
+        },
+        "half": 0,
+        "coverage": 0.75,
+        "area": 215.25
+      },
+      "tries": {
+        "s.try.side": 8
+      },
+      "rejected": {
+        "s.rej.side": 8
+      },
+      "debug": {
+        "diag": {
+          "s.try.side": 8,
+          "s.rej.side": 8
+        },
+        "suite-narrow": 8,
+        "searchMs": 4
+      },
+      "error": {
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (10.2 × 20.2 م = 206 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م²."
+      },
+      "designs": [],
+      "regulatoryStatus": "UNVERIFIED",
+      "originalProgramSolved": false
+    },
+    {
+      "id": "B",
+      "land": {
+        "width": 12.5,
+        "length": 25,
+        "floors": 1,
+        "floorsExplicit": true,
+        "streets": [
+          "s"
+        ],
+        "entries": [
+          "s"
+        ],
+        "setbackScenario": {
+          "mode": "EXPLORATORY",
+          "sides": {
+            "w": 0,
+            "e": 2,
+            "s": 1
+          }
+        }
+      },
+      "normalRules": {
+        "front": "s",
+        "sides": {
+          "n": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "s": {
+            "kind": "front",
+            "width": null,
+            "required": 3,
+            "exact": false,
+            "max": 6,
+            "basis": "الحد الأدنى 3 م (لم يُدخل عرض الشارع؛ قد يبلغ 6 م)"
+          },
+          "e": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "w": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          }
+        }
+      },
+      "envelope": {
+        "front": "s",
+        "sides": {
+          "n": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "s": {
+            "kind": "front",
+            "width": null,
+            "required": 3,
+            "exact": false,
+            "max": 6,
+            "basis": "الحد الأدنى 3 م (لم يُدخل عرض الشارع؛ قد يبلغ 6 م)"
+          },
+          "e": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          },
+          "w": {
+            "kind": "neighbor",
+            "width": null,
+            "required": 1.5,
+            "exact": true,
+            "max": 1.5,
+            "basis": "جهة مجاور ← 1.5 م"
+          }
+        },
+        "sb": {
+          "n": 1.5,
+          "s": 1,
+          "e": 2,
+          "w": 0
+        },
+        "face": {
+          "x": 0.02087483416202751,
+          "y": 1.0447317874900595,
+          "w": 10.458250331675945,
+          "h": 22.41053642501988
+        },
+        "axis": {
+          "x": 0.02087483416202751,
+          "y": 1.0447317874900595,
+          "w": 10.458250331675945,
+          "h": 22.41053642501988
+        },
+        "half": 0,
+        "coverage": 0.75,
+        "area": 234.375
+      },
+      "tries": {
+        "s.try.side": 22
+      },
+      "rejected": {
+        "s.rej.side": 22
+      },
+      "debug": {
+        "diag": {
+          "s.try.side": 22,
+          "s.rej.side": 22
+        },
+        "suite-narrow": 20,
+        "bed-bloat": 2,
+        "searchMs": 5
+      },
+      "error": {
+        "code": "VILLA_NO_FIT",
+        "message": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (10.2 × 22.1 م = 225 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 162 م²."
+      },
+      "designs": [],
+      "regulatoryStatus": "UNVERIFIED",
+      "originalProgramSolved": false
+    }
+  ],
+  "engineeringApproval": false
+}

@@ -10,6 +10,7 @@
 // الأرقام واضحة. كل بند verified يحمل العبارة كما قُرئت بعد ردّ الحروف، وما عضده من خبر صحفي إن وُجد.
 // نسخة ديسمبر 2024 على balady.gov.sa لم تُقرأ (الموقع يمنع القراءة الآلية)، فقد تختلف في مواضع — مذكور في تنبيه البطاقة.
 import { analyzeDoc } from './draw/digest.mjs';
+import { scenarioSetbacks } from './orient-setback-scenario.mjs';
 import { ROOM_TYPES, CARPORT_STALL } from './draw/catalog.mjs';
 
 export const SOURCE = Object.freeze({
@@ -121,7 +122,7 @@ export function requiredSetbacks(land = {}) {
  */
 export function buildEnvelope(land = {}, { wallT = 0 } = {}) {
   const W = Number(land.width), L = Number(land.length), { front, sides } = requiredSetbacks(land);
-  const sb = Object.fromEntries(SIDES.map(s => [s, sides[s].required])), cov = ruleById('coverage_ground').value.max;
+  const sb = scenarioSetbacks(land, Object.fromEntries(SIDES.map(s => [s, sides[s].required]))), cov = ruleById('coverage_ground').value.max;
   const w = Math.max(0, W - sb.w - sb.e), h = Math.max(0, L - sb.n - sb.s), area = Math.min(w * h, W * L * cov), k = w * h > 0 ? Math.sqrt(area / (w * h)) : 0;
   const face = { x: sb.w + (w - w * k) / 2, y: sb.s + (h - h * k) / 2, w: w * k, h: h * k }, half = Math.max(0, wallT) / 2;
   const axis = { x: face.x + half, y: face.y + half, w: Math.max(0, face.w - 2 * half), h: Math.max(0, face.h - 2 * half) };

@@ -1347,7 +1347,7 @@ export const EXT_WALL = EXT;
  */
 export function generatorFootprint(land, plot) {
   const streets = Object.keys(plot.streets || {}).filter(s => plot.streets[s]), entry = plot.entry;
-  const env = buildEnvelope({ width: plot.width, length: plot.length, streets, entries: [entry, ...(land?.entries || []).filter(s => s !== entry)], streetWidths: land?.streetWidths }, { wallT: EXT });
+  const env = buildEnvelope({ width: plot.width, length: plot.length, streets, entries: [entry, ...(land?.entries || []).filter(s => s !== entry)], streetWidths: land?.streetWidths, setbackScenario: land?.setbackScenario }, { wallT: EXT });
   const N = Math.round(1 / SNAP), up = v => Math.ceil(v * N - 1e-6) / N, down = v => Math.floor(v * N + 1e-6) / N, a = env.axis;
   const x = up(a.x), y = up(a.y), w = Math.max(0, snap(down(a.x + a.w) - x)), h = Math.max(0, snap(down(a.y + a.h) - y));
   return { x, y, w, h, sb: env.sb, area: w * h, face: env.face, half: env.half };
