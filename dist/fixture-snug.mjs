@@ -7,6 +7,7 @@ import { clearOpeningPositions } from './draw/opening-clear.mjs';
 import { analyzeDesign } from './sharaa-v3/relations.mjs';
 import { pointInPolygon } from './draw/geom.mjs';
 import { reviewDoc } from './draw/review.mjs';
+import { applyCommandInPlace } from './draw/doc.mjs';
 
 // بتوجيه صاحب المشروع: أبعاد القطعة تُعدَّل بحسب المساحة ولا تُقيَّد بأطوال كتالوجية ثابتة؛ لذلك يشمل التثبيت كل أثاث صلب عدا وحدات المطبخ (طولها يتبع الجدار) والسجاد (طبقة أرضية).
 export const SNUG_KINDS = Object.freeze(new Set(['wc', 'basin', 'shower', 'fridge']));
@@ -97,9 +98,46 @@ function snugPass(doc) {
   return n;
 }
 
+/** حين لا يكفي عكس الفتح: يجرّب إزاحة الباب على جداره (مع المفصلتين) ويُبقي أول موضع يزيل العلة دون علة جديدة. */
+function shiftDoor(doc, bad, issues) {
+  const op = doc.openings.find(o => o.id === bad.targetIds?.[0]);
+  const wall = op && doc.walls.find(w => w.id === op.wall);
+  if (!wall || op.kind !== 'door') return false;
+  const len = Math.hypot(wall.b.x - wall.a.x, wall.b.y - wall.a.y), edge = 0.1 + op.w / 2;
+  if (len < op.w + 0.2) return false;
+  const before = new Set(issues.map(i => i.id)), keep = { at: op.at, hinge: op.hinge };
+  const cands = [];
+  for (let at = edge; at <= len - edge + 1e-9; at += 0.1) cands.push(+at.toFixed(3));
+  cands.sort((a, b) => Math.abs(a - keep.at) - Math.abs(b - keep.at));
+  for (const at of cands) for (const hinge of ['left', 'right']) {
+    if (at === keep.at && hinge === keep.hinge) continue;
+    op.at = at; op.hinge = hinge;
+    const after = issueIds(doc);
+    if (after && !after.has(bad.id) && [...after].every(id => before.has(id) || false)) return true;
+  }
+  op.at = keep.at; op.hinge = keep.hinge; return false;
+}
+
+/** يعالج SWING_BLOCKED بقطعة ثابتة بالإصلاح الذي يقترحه الناقد نفسه (عكس الفتح/المفصلة)، ولا يُبقي التعديل إلا إذا زالت العلة ولم تظهر علة جديدة. */
+export function fixSwingBlocked(doc) {
+  let n = 0;
+  for (let round = 0; round < 6; round++) {
+    let issues; try { issues = reviewDoc(doc); } catch { return n; }
+    const bad = issues.find(i => i.code === 'SWING_BLOCKED');
+    if (!bad) return n;
+    if (!bad.fix?.commands?.length) { if (shiftDoor(doc, bad, issues)) { n++; continue; } return n; }
+    const before = new Set(issues.map(i => i.id)); const snap = JSON.stringify(doc.openings);
+    try { for (const c of bad.fix.commands) applyCommandInPlace(doc, c); } catch { doc.openings = JSON.parse(snap); return n; }
+    const after = issueIds(doc);
+    if (!after || after.has(bad.id) || [...after].some(id => !before.has(id))) { doc.openings = JSON.parse(snap); return n; }
+    n++;
+  }
+  return n;
+}
+
 /** يطبّق التثبيت على نتيجة مولّد (designs: [{doc}]) وينسخ عدد المعدّل في design.snugged. */
 export function snugResult(res) {
-  for (const d of res?.designs || []) { try { const doc = typeof d.doc === 'string' ? null : d.doc; const k = doc ? snugFixtures(doc) : 0; if (k) d.snugged = k; const c = doc ? clearOpeningPositions(doc) : 0; if (c) d.openingsCleared = c; } catch { /* يبقى التصميم كما هو */ } }
+  for (const d of res?.designs || []) { try { const doc = typeof d.doc === 'string' ? null : d.doc; const k = doc ? snugFixtures(doc) : 0; if (k) d.snugged = k; const c = doc ? clearOpeningPositions(doc) : 0; if (c) d.openingsCleared = c; const w = doc ? fixSwingBlocked(doc) : 0; if (w) d.swingFixed = w; } catch { /* يبقى التصميم كما هو */ } }
   return res;
 }
 export default { snugFixtures, snugResult, SNUG_KINDS, SNUG_MAX_M };

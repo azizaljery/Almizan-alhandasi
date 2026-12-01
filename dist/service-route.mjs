@@ -1,5 +1,5 @@
 // مسار خدمة المطبخ إلى الطعام في الاختيار: بديل لا يصل مطبخه إلى طعامه إلا عبر الصالة/المجلس/غرف النوم (أو يتجاوز المستهدف)
-// لا يتقدّم على بديل يصل، ولا يُعرض إلا لإكمال الحد الأدنى من البدائل ويُعلن في ملاحظاته. المصدر: فحص 'kitchen-dining' الأصلي في saudi-quality.
+// لا يتقدّم على بديل يصل، ولا يُعرض إلا لإكمال العدد المطلوب من البدائل (فلا ينقص عدد البدائل ولا تنقص أنماطها بسببه) ويُعلن في ملاحظاته. المصدر: فحص 'kitchen-dining' الأصلي في saudi-quality.
 import { evaluateSaudiQuality } from './architect/saudi-quality.mjs';
 export function servingRouteFails(doc) {
   try { return evaluateSaudiQuality(typeof doc === 'string' ? JSON.parse(doc) : doc, {}).checks.find(c => c.id === 'kitchen-dining')?.state === 'fail'; } catch { return false; }
