@@ -46,7 +46,7 @@ export function buildRichFixture(THREE, kind, dims = {}, mats, opts = {}) {
     const seatH = .43, legH = style === 'luxury' ? .09 : style === 'najdi' ? .1 : style === 'dark' ? .14 : .15, armW = style === 'dark' ? .18 : style === 'classic' ? .17 : .14;
     const bodyW = w, innerW = bodyW - armW * 2, cw = innerW / n, deck = .12, backTop = Math.max(h, .8);
     // frame / base
-    if (style === 'classic') { rbox('woodDark', bodyW, .1, d - .02, .012, 0, legH, 0); box('gold', bodyW + .004, .012, d - .016, 0, legH + .09, 0); }
+    if (style === 'classic') { rbox('woodDark', bodyW, .1, d, .012, 0, legH, 0); box('gold', bodyW, .012, d - .016, 0, legH + .09, 0); }
     else if (style === 'luxury') { rbox('gold', bodyW - .06, legH + .02, d - .08, .01, 0, 0, 0); rbox('upholstery', bodyW, deck + .04, d, .04, 0, legH, 0); }
     else if (style === 'najdi') { rbox('woodDark', bodyW, .12, d, .015, 0, legH, 0); box('gold', bodyW + .004, .01, d + .004, 0, legH + .05, 0); }
     else rbox('upholstery', bodyW, deck, d, .035, 0, legH, 0);
@@ -276,8 +276,10 @@ export function buildRichFixture(THREE, kind, dims = {}, mats, opts = {}) {
     const R = (() => { let a = (Math.round(seed * 9973) >>> 0) || 7; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; })();
     const kindP = variant % 3, potH = .3;
     const potMat = style === 'najdi' ? 'pot' : style === 'dark' ? 'blackMetal' : style === 'luxury' ? 'gold' : 'potStone';
-    lathe(potMat, [[.0, 0], [.09, 0], [.12, .04], [.145, .3], [.15, .31], [.135, .31], [.0, .29]], 0, 0, 0, 14);
-    cyl('soil', .125, .125, .02, 0, potH - .02, 0, 10);
+    // النبات ذو الشفرات القائمة (snake) لا يتسع بأوراقه إلى حدود رمز المسقط؛ فيُعرَّض حوضه ليغطي الأثر المعلن (min(w,d)) كما يدّعيه المسقط
+    const potK = kindP === 1 ? Math.max(1, Math.min(w, d) / .3) : 1;
+    lathe(potMat, [[.0, 0], [.09, 0], [.12, .04], [.145, .3], [.15, .31], [.135, .31], [.0, .29]].map(([x, y]) => [x * potK, y]), 0, 0, 0, 14);
+    cyl('soil', .125 * potK, .125 * potK, .02, 0, potH - .02, 0, 10);
     if (kindP === 0) { // fiddle-leaf fig: a woody stem with large broad leaves spiralling up
       cyl('trunk', .012, .02, h * .6, 0, potH, 0, 6); const n = 16;
       for (let i = 0; i < n; i++) { const t = i / (n - 1), a = i * 2.4, y = potH + h * (.22 + .66 * t), len = .2 - .05 * t + R() * .03, wd = len * .72; const r = .03 + .08 * (1 - t) ; leaf(i % 3 ? 'leafA' : 'leafB', len, wd, Math.cos(a) * .02, y, Math.sin(a) * .02, -a + Math.PI / 2, .9 + R() * .3, 0, .55, .5); }

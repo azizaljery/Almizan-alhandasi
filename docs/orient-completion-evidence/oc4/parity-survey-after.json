@@ -1,0 +1,674 @@
+{
+ "rows": [
+  {
+   "id": "n10x22-f1-b2",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "n10x22-f2-b3",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "n12.5x25-f1-b3",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "n12.5x25-f2-b4m",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "n12.5x25-f2-b3w",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "n12.5x25-f2-b3w",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "n12.5x25-f2-b3w",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "n12.5x30-f1-b3",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "n12.5x30-f2-b4m",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "n12.5x30-f2-b5p",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r15x25-f1-b3",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.83,
+   "errs": []
+  },
+  {
+   "id": "r15x25-f1-b3",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.83,
+   "errs": []
+  },
+  {
+   "id": "r15x25-f1-b3",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.83,
+   "errs": []
+  },
+  {
+   "id": "r15x25-f2-b4w",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r15x25-f2-b5md",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x20-f1-b3",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.83,
+   "errs": []
+  },
+  {
+   "id": "r20x20-f1-b3",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.83,
+   "errs": []
+  },
+  {
+   "id": "r20x20-f1-b3",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x20-f2-b4m",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x20-f2-b4m",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x20-f2-b4m",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f1-b4m",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f1-b4m",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.86,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f1-b4m",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.86,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f2-b5mp",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f2-b5mp",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f2-b5mp",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.9,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f2-b6j",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.83,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f2-b6j",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r20x30-f2-b6j",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.91,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f1-b4w",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.88,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f1-b4w",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f1-b4w",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f2-b5m",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f2-b5m",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f2-b5m",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f2-b6mp",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f2-b6mp",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.91,
+   "errs": []
+  },
+  {
+   "id": "r25x30-f2-b6mp",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.82,
+   "errs": []
+  },
+  {
+   "id": "l30x30-f1-b5",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "l30x30-f2-b6mdp",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "l30x30-f2-b6mdp",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.82,
+   "errs": []
+  },
+  {
+   "id": "l30x30-f2-b6mdp",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "c20x25-f1-b3",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "c20x25-f1-b3",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "c20x25-f2-b4we",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "c20x25-f2-b4we",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "c20x25-f2-b4we",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "c25x25-f2-b5m",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "c25x25-f2-b5m",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "c25x25-f2-b5m",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "s22x24-f1-b3",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "s22x24-f1-b3",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "s22x24-f1-b3",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.83,
+   "errs": []
+  },
+  {
+   "id": "s22x24-f2-b4mp",
+   "set": "original30",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "s22x24-f2-b4mp",
+   "set": "original30",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "s22x24-f2-b4mp",
+   "set": "original30",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.9,
+   "errs": []
+  },
+  {
+   "id": "x12.5x25-f1-b6j",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "x10x22-f1-b5mj",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "x12.5x25-f2-b6mdj",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "x15x25-f1-b6jmp",
+   "set": "original30",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "independent-east-compact",
+   "set": "holdout",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "independent-east-compact",
+   "set": "holdout",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "independent-west-family",
+   "set": "holdout",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "independent-west-family",
+   "set": "holdout",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 0.91,
+   "errs": []
+  },
+  {
+   "id": "independent-west-family",
+   "set": "holdout",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "independent-north-court",
+   "set": "holdout",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-narrow-east",
+   "set": "holdout",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-narrow-east",
+   "set": "holdout",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-narrow-west",
+   "set": "holdout",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  },
+  {
+   "id": "oc4-square-north",
+   "set": "holdout",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-corner-se",
+   "set": "holdout",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-corner-se",
+   "set": "holdout",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-corner-se",
+   "set": "holdout",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-corner-nw",
+   "set": "holdout",
+   "design": 0,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-corner-nw",
+   "set": "holdout",
+   "design": 1,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-corner-nw",
+   "set": "holdout",
+   "design": 2,
+   "parity": 1,
+   "parityStatus": "MEASURED",
+   "ventilation": 1,
+   "errs": []
+  },
+  {
+   "id": "oc4-shallow-south",
+   "set": "holdout",
+   "design": null,
+   "error": "VILLA_NO_FIT"
+  }
+ ],
+ "hist": {}
+}

@@ -107,7 +107,8 @@ export function ringIssue(ring) {
   }
   return null;
 };
-export function compareRoomOutputs(outputs,{tolerance=.004}={}) {
+/** `expectedRings(name, room)`: حلقات توقّع بديلة لمخرج معيّن (المجسم يقصّ فتحة بئر الدرج من أرضية الدور الأعلى بينما يرسم المسقط الغرفة كاملة)؛ تُعلن ولا تُخفى. */
+export function compareRoomOutputs(outputs,{tolerance=.004,expectedRings=null}={}) {
   if(!Number.isFinite(tolerance)||tolerance<=0||tolerance>.01)throw Error('INVALID_PARITY_TOLERANCE');
   const entries=Object.entries(outputs),reference=entries[0],errors=[];
   if(entries.length<2||!reference?.[1]?.length)return {status:'UNKNOWN',errors:['NO_EXTRACTED_GEOMETRY'],scope:'ROOM_HORIZONTAL_BOUNDARIES'};
@@ -117,7 +118,7 @@ export function compareRoomOutputs(outputs,{tolerance=.004}={}) {
   for(const [name,rows] of entries.slice(1)){
     const actual=keyed(rows);
     for(const [id,room] of base){const match=actual.get(id);if(!match){errors.push(name+':MISSING:'+id);continue;}
-      const used=new Set();if(room.rings.length!==match.rings.length||room.rings.some(ring=>{const i=match.rings.findIndex((r,i)=>!used.has(i)&&sameRing(ring,r,tolerance));if(i<0)return true;used.add(i);return false;}))errors.push(name+':GEOMETRY:'+id);
+      const want=expectedRings?.(name,room)||room.rings;const used=new Set();if(want.length!==match.rings.length||want.some(ring=>{const i=match.rings.findIndex((r,i)=>!used.has(i)&&sameRing(ring,r,tolerance));if(i<0)return true;used.add(i);return false;}))errors.push(name+':GEOMETRY:'+id);
     }
     for(const id of actual.keys())if(!base.has(id))errors.push(name+':EXTRA:'+id);
   }

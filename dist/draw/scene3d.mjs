@@ -1,3 +1,4 @@
+import { cutHoles } from './slab-cut.mjs';
 import {drawingRevision} from './doc.mjs';
 // Builds a complete, good looking 3D building from a `mizan-draw/1` document.
 //
@@ -25,6 +26,7 @@ import { buildRichFixture, isRichKind } from './interior-furniture.mjs';
 import { dressRoom } from './interior-dress.mjs';
 
 export { stairLayout, stairHeightAt };
+const ringInside = (ring, poly) => { const q = ring[0]; let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i].y > q.y) !== (poly[j].y > q.y) && q.x < (poly[j].x - poly[i].x) * (q.y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x) c = !c; return c; };
 
 const LITE_PIECES = new Set(['wall-art', 'wall-mirror', 'floor-lamp', 'pouf', 'side-table', 'bench', 'towel-rail', 'console']);
 export const DEFAULTS = Object.freeze({
@@ -405,7 +407,7 @@ export function buildBuildingScene(doc, THREE, options = {}) {
       const floorKey = (doc.finish?.floors || {})[sp.type] || (IV && sp.fin ? 'iv:floor:' + sp.fin.floor : ROOM_TYPES[sp.type]?.floor) || 'tile';
       const floorMat = lib.get(floorKey) || lib.get('tile');
       const fb = new MeshBuilder(THREE);
-      fb.flatPoly(floorKey, net, [...polyHoles, ...holes.below], E, 1, p => [p.x, -p.y]);
+      for (const pc of cutHoles(net, holes.below).pieces) fb.flatPoly(floorKey, pc.poly, [...polyHoles.filter(h => ringInside(h, pc.poly)), ...pc.holes], E, 1, p => [p.x, -p.y]);
       const geo = fb.toGeometries().get(floorKey);
       const mesh = new THREE.Mesh(geo, floorMat); mesh.receiveShadow = true; mesh.name = 'floor:' + sp.key;
       mesh.userData = { kind: 'room', room: sp.key, spaceId: sp.id, labelId: sp.label?.id || sp.id, levelId: L.id };
@@ -417,9 +419,9 @@ export function buildBuildingScene(doc, THREE, options = {}) {
       const room = { key: sp.key, id: sp.key, spaceId: sp.id, levelId: L.id, levelIndex: L.i, name: sp.name, type: sp.type, label: sp.label, floorKind: floorKey, area: sp.area, polygon: net, holes: polyHoles, bounds: bnds, centroid: sp.centroid, inside: sp.inside, elevation: E, height: H, open: sp.open, floor: mesh, edges: sp.edges };
       rooms.set(sp.key, room);
       if (!sp.open) {
-        C.flatPoly(IV && sp.fin ? 'iv:ceil:' + hexKey(sp.fin.ceiling) : 'ceiling', net, [...polyHoles, ...holes.own], E + ceilZ, -1, p => [p.x, p.y]);
+        for (const pc of cutHoles(net, holes.own).pieces) C.flatPoly(IV && sp.fin ? 'iv:ceil:' + hexKey(sp.fin.ceiling) : 'ceiling', pc.poly, [...polyHoles.filter(h => ringInside(h, pc.poly)), ...pc.holes], E + ceilZ, -1, p => [p.x, p.y]);
         if (IV && sp.fin) ivCeilingFeatures(sp, room, holes.own);
-        if (!sp.covered) R.flatPoly('roof', net, [...polyHoles, ...holes.own], E + H, 1, p => [p.x, -p.y]);
+        if (!sp.covered) for (const pc of cutHoles(net, holes.own).pieces) R.flatPoly('roof', pc.poly, [...polyHoles.filter(h => ringInside(h, pc.poly)), ...pc.holes], E + H, 1, p => [p.x, -p.y]);
       }
       holes.own.forEach(h => { // the hole's edge in the slab above
         for (let i = 0; i < 4; i++) { const a = h[i], b = h[(i + 1) % 4]; S.quad('slabEdge', P3(a.x, a.y, E + ceilZ), P3(b.x, b.y, E + ceilZ), P3(b.x, b.y, E + H), P3(a.x, a.y, E + H), null, [[0, 0], [dist(a, b), 0], [dist(a, b), T], [0, T]]); }

@@ -8,6 +8,8 @@ import * as P from './output-parity.mjs';
 import * as E from './output-elements.mjs';
 import {fixtureSymbol} from './plan-annot.mjs';
 import {isOutdoorKind} from './catalog.mjs';
+import {stairLayout} from './stairs3d.mjs';
+import {expectedRings as slabRings} from './slab-cut.mjs';
 import {createHash} from 'node:crypto';
 /** @param {object} doc @param {{THREE:object, interior?:boolean, source?:string}} opts */
 export function parityReport(doc, {THREE, interior = true, source = 'doc'} = {}) {
@@ -17,7 +19,13 @@ export function parityReport(doc, {THREE, interior = true, source = 'doc'} = {})
  try {
  const dxf=Object.fromEntries(doc.levels.map(l=>[l.id,planDxf(doc,{levelId:l.id}).text])),svg=Object.fromEntries(doc.levels.map(l=>[l.id,planSheet(doc,{levelId:l.id}).svg]));
  const each=(fn,from)=>doc.levels.flatMap(l=>fn(from[l.id],l.id)),tag=rows=>rows;
- const rooms=P.compareRoomOutputs({CAD:each(P.roomsFromDxf,dxf),SVG:doc.levels.flatMap(l=>P.roomsFromSvg(svg[l.id])),rendered:P.roomsFromScene(built.group)});
+ // بئر الدرج: المجسم يقصّ فتحته من أرضية الدور الأعلى، والمسقط يرسم الغرفة كاملة؛ التوقّع للمجسم = حلقة الغرفة مطروحًا منها فتحة الدرج المعلنة (من مصدر واحد: stairLayout + slab-cut)
+ const mdl=buildingModel(doc),voids=new Map();mdl.levels.forEach((L,i)=>{const lower=mdl.levels[i-1];if(!lower)return;voids.set(L.id,doc.stairs.filter(s=>s.level===lower.id).map(s=>stairLayout(s,L.E-lower.E).hole));});
+ const roomExpect=(name,room)=>{if(name!=='rendered')return null;const holes=(voids.get(room.level)||[]).filter(h=>h.length);if(!holes.length)return null;
+  const inside=(ring,p)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++)if((ring[i][1]>p[1])!==(ring[j][1]>p[1])&&p[0]<(ring[j][0]-ring[i][0])*(p[1]-ring[i][1])/(ring[j][1]-ring[i][1])+ring[i][0])c=!c;return c;};
+  const ring=room.rings[0],mine=holes.filter(h=>inside(ring,[h.reduce((s,p)=>s+p.x,0)/h.length,h.reduce((s,p)=>s+p.y,0)/h.length]));
+  return mine.length&&room.rings.length===1?slabRings(ring,mine).rings:null;};
+ const rooms=P.compareRoomOutputs({CAD:each(P.roomsFromDxf,dxf),SVG:doc.levels.flatMap(l=>P.roomsFromSvg(svg[l.id])),rendered:P.roomsFromScene(built.group)},{expectedRings:roomExpect});
  const walls={CAD:each(E.wallsFromDxf,dxf),SVG:doc.levels.flatMap(l=>E.wallsFromSvg(svg[l.id]).map(r=>({...r,level:l.id}))),rendered:E.wallsFromScene(built.group)};
  const boxes=new Map(walls.CAD.map(w=>[w.level+':'+w.id,w.box]));
  const host=(id,level)=>boxes.get(level+':'+doc.openings.find(o=>o.id===id&&o.level===level)?.wall)?.angle;
