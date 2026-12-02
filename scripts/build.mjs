@@ -66,3 +66,4 @@ console.log('Arabic app, browser imports, D1 migration and separately bundled ar
 for (const entry of ['dist/app.mjs', 'dist/home.mjs', 'dist/design.mjs', 'dist/view3d.mjs', 'dist/final.mjs', 'dist/client-tools/app.mjs', 'dist/delivery-verify.mjs', 'dist/facade-j/facade-realism/photo/pipeline.mjs']) {
   console.log(`Browser import graph verified: ${entry} — ${checkBrowserImports(entry)} modules.`);
 }
+await import('./bundle-client.mjs');
