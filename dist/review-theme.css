@@ -201,3 +201,7 @@ body.almizan-excellence{--orient-border:var(--ambient-line,var(--orient-line));-
 
 /* الشريط السفلي الثابت على الجوال لا يغطّي أزرار شرعاء بعد التمرير إليها (عرض 360px). */
 @media(max-width:780px){html{scroll-padding-bottom:130px}body.almizan-excellence #sharaaV3 button,body.almizan-excellence #sharaaV3 .sv3-generate{scroll-margin-block:130px}}
+
+/* تخفيف الازدحام: شعار واحد على الحاسوب (الشريط الجانبي يحمله)، ولا زر حركة عائم فوق محتوى صفحات العمل على الجوال. */
+@media(min-width:781px){body.mizan-review .ph .mz-logo,body.mizan-review .fh>.brand{display:none}}
+@media(max-width:780px){body.mizan-review:not(:has(#home)) .ambient-motion{display:none}}

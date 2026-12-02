@@ -29,7 +29,7 @@ export function municipalCard(session, doc) {
       el('details', { class: 'rg-src' }, el('summary', {}, 'نص الاشتراط ومصدره'), el('p', {}, it.rule), it.quote ? el('p', { class: 'rg-q' }, 'العبارة في الوثيقة: ' + it.quote) : null,
         el('p', {}, `ص ${it.source.page}${it.source.clause ? ' — ' + it.source.clause : ''} · `, el('a', { href: it.source.url, target: '_blank', rel: 'noopener' }, 'افتح الوثيقة الرسمية')))));
   const live = res.items.filter(i => i.verdict !== 'na').sort((a, b) => ORDER.indexOf(a.verdict) - ORDER.indexOf(b.verdict)), na = res.items.filter(i => i.verdict === 'na');
-  const d = remember('mizan.card.regs', el('details', { class: 'fold', open: true },
+  const d = remember('mizan.card.regs', el('details', { class: 'fold', open: false },
     el('summary', {}, el('h2', {}, 'مطابقة الاشتراطات البلدية'),
       el('span', { class: 'rg-sum', id: 'regsSummary' }, el('span', { class: 'pill ok' }, `${s.ok} مطابق`), el('span', { class: 'pill review' }, `${s.review} يُراجع`), el('span', { class: 'pill fail' }, `${s.fail} مخالف`))),
     el('p', { class: 'sub' }, 'مقيسة من هذا المخطط نفسه على أرضك: كل بند بالمطلوب والموجود. ما لا يُعرف من المسقط أو لم يُتحقق من نصّه يظهر «يُراجع مع المكتب الهندسي» لا حكمًا.'),
@@ -137,7 +137,7 @@ export function sunCard(session, doc, { onShow = () => {}, onAsk = () => {} } = 
     el('p', { class: 'sub' }, 'هذه طلبات يفهمها المولّد وتمرّ عبر «اطلب تصميمًا آخر»؛ الجهات هنا أضلاع أرضك كما سمّيتها (شمال/شرق…).'),
     el('div', { class: 'chips' }, asks.map(t => el('button', { type: 'button', class: 'chip', 'data-sun-ask': t, onclick: () => onAsk(t) }, t))),
     el('p', { class: 'sub hint' }, 'طلب «بلا زجاج على الغرب» لا يدعمه المولّد بعد: النوافذ توضع على الجدار الخارجي لكل غرفة. ما يقلل الزجاج الغربي الآن هو نقل الغرف عن الجهة الغربية بالطلبات أعلاه، أو تصغير النوافذ في المرسم.'));
-  const d = remember('mizan.card.sun', el('details', { class: 'fold', open: true },
+  const d = remember('mizan.card.sun', el('details', { class: 'fold', open: false },
     el('summary', {}, el('h2', {}, 'الشمس والتوجيه'), el('span', { class: 'sun-score ' + band(A.score), id: 'sunScore', title: 'درجة التوجيه لمناخ حار: الزجاج الغربي عيب، والشمال والجنوب المظلل ميزة' }, `التوجيه: ${A.score}/100`)),
     el('p', { class: 'sun-lines', id: 'sunLines' }, A.lines.join(' ')),
     el('p', { class: 'sub', id: 'sunSite' }, `الحساب لـ${site.label} (خط العرض ${n1(site.lat)}°). ${site.source === 'map' ? northText(site.north) : 'الشمال كما رسمته في خطوة الأرض (أعلى المسقط).'}${site.source === 'default' ? ' ' : ''}`, site.source !== 'map' ? el('a', { href: './home.html#land' }, 'حدّد موقع أرضك على الخريطة ←') : null),

@@ -56,10 +56,8 @@ export function reviewCard(opts) {
   const S = report.summary, cls = VERDICT_CLASS[S.verdict] || 'warn';
   head.append(el('span', { class: 'mzr-badge ' + cls, 'data-review-badge': S.verdict }, S.verdict === 'blocked' ? 'مخالفات إلزامية' : S.verdict === 'needs_decision' ? 'يلزم قرارك' : 'لا مخالفة إلزامية'));
   card.append(el('p', { class: 'mzr-verdict ' + cls, 'data-review-state': 'fresh' }, S.verdictAr),
-    el('p', { class: 'mzr-meta' }, [report.route ? `المسار: ${ROUTE_AR[report.route] || report.route}` : null, `النسخة ${report.planVersion.slice(3, 11)}`, enforced ? 'وضع الإلزام: مفعّل' : 'وضع الإرشاد: لا يمنع الاعتماد حاليًا'].filter(Boolean).join(' · ')),
     el('div', { class: 'mzr-counts' }, [['mandatory', 'إلزامي'], ['warning', 'تحذير'], ['info', 'معلومة']].map(([k, label]) => el('div', { class: 'mzr-count ' + k }, el('b', {}, label),
-      el('span', { class: 'v' }, `${S.counts[k].violated} مخالف`), el('span', { class: 'u' }, `${S.counts[k].unverified} غير متحقق`), el('span', { class: 'k' }, `${S.counts[k].verified} متحقق`)))),
-    el('p', { class: 'mzr-aziz', 'data-aziz': report.aziz.status }, report.aziz.status === 'ran' ? 'عزيز: راجع كل دور محليًا (تراكب الغرف وحدود المبنى وصلاحية المضلعات) ثم العلاقات بين الأدوار.' : 'عزيز: غير متاح — ' + (report.aziz.reason || '') + '. لم يراجع عزيز هذا المخطط؛ المراجعة المحلية وحدها.'));
+      el('span', { class: 'v' }, `${S.counts[k].violated} مخالف`), el('span', { class: 'u' }, `${S.counts[k].unverified} غير متحقق`), el('span', { class: 'k' }, `${S.counts[k].verified} متحقق`)))));
   if (report.locks.count) card.append(el('p', { class: 'mzr-locks' }, `الأجزاء المقفلة: ${report.locks.kept} محفوظة حرفيًا${report.locks.violated ? ' · ' + report.locks.violated + ' تغيّرت' : ''} من ${report.locks.count}.`));
   const unv = report.findings.filter(f => f.severity === SEVERITY.MANDATORY && f.state === STATE.UNVERIFIED && !decided.has(f.id));
   if (unv.length) card.append(el('div', { class: 'mzr-decide' }, el('p', {}, `${unv.length} شرطًا إلزاميًا تعذّر التحقق منه. لا يُحسب نجاحًا، ويلزم قرارك الصريح عند الاعتماد.`),
@@ -71,7 +69,10 @@ export function reviewCard(opts) {
     el('div', { class: 'mzr-where' }, el('span', {}, 'الموقع: ' + locationText(f.location)),
       f.location?.shapes?.length ? el('button', { type: 'button', class: 'btn mzr-show', onclick: () => onFocus?.(f) }, 'اعرض على الرسم') : null));
   const sorted = sortFindings(report.findings), issues = sorted.filter(f => f.state !== STATE.VERIFIED), good = sorted.filter(f => f.state === STATE.VERIFIED);
-  card.append(el('ul', { class: 'mzr-list', id: 'reviewList' }, issues.map(item)));
+  // الإلزامي والتحذير ظاهران؛ «معلومة» مطوية حتى لا تزدحم البطاقة.
+  const main = issues.filter(f => f.severity !== 'info'), infos = issues.filter(f => f.severity === 'info');
+  card.append(el('ul', { class: 'mzr-list', id: 'reviewList' }, main.map(item)));
+  if (infos.length) card.append(el('details', { class: 'mzr-ok mzr-info' }, el('summary', {}, `ملاحظات للعلم (${infos.length})`), el('ul', { class: 'mzr-list' }, infos.map(item))));
   if (!issues.length) card.append(el('p', { class: 'mzr-note ok' }, 'لا ملاحظات مفتوحة. المراجعة أولية ولا تغني عن المهندس.'));
   if (good.length) card.append(el('details', { class: 'mzr-ok' }, el('summary', {}, `المتحقق منه (${good.length})`), el('ul', { class: 'mzr-list' }, good.map(item))));
   card.append(el('div', { class: 'mzr-actions' }, el('button', { type: 'button', class: 'btn', id: 'reviewRerun', onclick: onRerun }, 'أعد المراجعة')), el('p', { class: 'mzr-fine', id: 'reviewDisclaimer' }, report.disclaimer || DISCLAIMER));

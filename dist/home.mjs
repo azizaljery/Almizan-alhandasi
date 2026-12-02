@@ -406,16 +406,17 @@ function renderProgram(m) {
   let panel = chat.querySelector('#program');
   if (!panel) { panel = el('section', 'program'); panel.id = 'program'; panel.setAttribute('aria-label', 'البرنامج المعماري كما فهمته'); chat.append(panel); }
   panel.replaceChildren();
-  panel.append(el('h3', '', 'البرنامج المعماري كما فهمته'), el('p', 'hint', m.text));
+  panel.append(el('h3', '', 'البرنامج المعماري كما فهمته'), el('p', 'hint', String(m.text || '').replace(/^البرنامج المعماري كما فهمته\.\s*/, '')));
   const wrap = el('div', 'tscroll'); const table = el('table', 'rtable ptable');
-  row(table, ['الفراغ', 'العدد', 'الدور المقترح', 'المساحة', 'مصدر الفهم', 'ملاحظة', ''], true);
+  row(table, ['الفراغ', 'العدد', 'الدور المقترح', 'المساحة', 'مصدر الفهم', ''], true);
   for (const r of m.rows) {
     const num = el('span', 'num'); const dec = el('button', 'pm', '−'); dec.type = 'button'; dec.setAttribute('aria-label', `أنقص ${r.label}`); const inc = el('button', 'pm', '+'); inc.type = 'button'; inc.setAttribute('aria-label', `زد ${r.label}`);
     const val = el('b', '', displayOr(r.count)); val.dataset.count = r.id; num.append(dec, val, inc);
     dec.addEventListener('click', () => edit({ op: 'dec', id: r.id })); inc.addEventListener('click', () => edit({ op: 'inc', id: r.id }));
     const src = el('span', 'src src-' + r.source, r.sourceLabel);
     const del = el('button', 'pm del', '×'); del.type = 'button'; del.setAttribute('aria-label', `احذف ${r.label}`); del.addEventListener('click', () => edit({ op: 'remove', id: r.id }));
-    const tr = row(table, [r.label, num, r.floorLabel, r.areaLabel, src, r.reason, del]); tr.dataset.row = r.id;
+    const why = el('span', 'why'); if (r.source === 'said' && /^قلتَ/.test(r.reason || '')) { src.textContent = r.reason; why.append(src); } else { why.append(src); if (r.reason) why.append(' ', el('small', '', r.reason)); }
+    const tr = row(table, [r.label, num, r.floorLabel, r.areaLabel, why, del]); tr.dataset.row = r.id;
   }
   wrap.append(table); panel.append(wrap);
   // إضافة صف

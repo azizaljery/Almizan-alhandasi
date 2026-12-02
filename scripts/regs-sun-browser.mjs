@@ -104,6 +104,8 @@ async function journey(label, viewport, { tiles = true } = {}) {
   // ---- صفحة التصميم
   const land = await p.evaluate(() => globalThis.__mizanDesign.session.input.land);
   check(T0 + 'أرض الجلسة تحمل الموقع وعرض الشارع', land.geo?.source === 'map' && land.geo.north === 10 && land.streetWidths?.w === 20 && land.width === 30 && land.length === 20, JSON.stringify(land));
+  check(T0 + 'البطاقتان مطويتان افتراضيًا (تخفيف الازدحام)', await p.evaluate(() => [...document.querySelectorAll('#regsCard .fold,#sunCard .fold')].every(d => !d.open)));
+  await p.evaluate(() => document.querySelectorAll('#regsCard .fold,#sunCard .fold').forEach(d => { d.open = true; }));
   const regs = await p.locator('#regsCard').innerText(), sum = await p.locator('#regsSummary').innerText();
   check(T0 + 'بطاقة المطابقة: ملخص أعلى (مطابق/يُراجع/مخالف)', /\d+ مطابق/.test(sum) && /\d+ يُراجع/.test(sum) && /\d+ مخالف/.test(sum), sum.replace(/\n/g, ' '));
   check(T0 + 'الارتداد الأمامي محسوب من عرض الشارع 20 م (المطلوب 4 م) بالمطلوب والموجود', /شارع 20 م\): المطلوب 4 م والموجود/.test(regs), (regs.match(/الواجهة[^\n]{0,120}/) || [''])[0]);

@@ -16,8 +16,7 @@ if(body.classList.contains('mizan-review')&&!document.querySelector('.mz-review-
   const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);
   const text=document.createElement('span');text.textContent=label;a.append(svg,text);nav.append(a);
  }
- const note=document.createElement('p');note.className='mz-review-sidebar-note';note.textContent='من متطلباتك إلى المخطط، ثم العرض ثلاثي الأبعاد ومخرجات مشروعك.';
- side.append(brand,nav,note);body.prepend(side);
+ side.append(brand,nav);body.prepend(side);
 }
 
 const cycle=ambientCycle();

@@ -106,7 +106,9 @@ export function azizPanelModel(session, doc, { report = null, currentPv = null }
   const changed = rows.filter(r => r.status !== 'ok');
   const cand = candidatesBlock(d.search || null, fit);
   const routeAr = ROUTE[stamp?.route] || null;
-  const headline = changed.length ? `صمّمت لك أفضل ما يلائم طلبك على أرضك، وقلّصت ${changed.length} ${changed.length === 1 ? 'بندًا' : 'بنود'} مما طلبت، والتفصيل في الجدول.` : 'التصميم يحقق كل ما طلبت من أعداد ومقاسات، ولم أقلّص شيئًا.';
+  const warnN = report ? (report.findings || []).filter(x => x.state === 'violated' && x.severity !== 'mandatory').length : 0;
+  const headline0 = changed.length ? `صمّمت لك أفضل ما يلائم طلبك على أرضك، وقلّصت ${changed.length} ${changed.length === 1 ? 'بندًا' : 'بنود'} مما طلبت، والتفصيل في الجدول.` : 'التصميم يحقق كل ما طلبت من أعداد ومقاسات، ولم أقلّص شيئًا.';
+  const headline = headline0 + (warnN ? ` وفي المراجعة ${warnN} ${warnN === 1 ? 'ملاحظة' : 'ملاحظات'} تصميمية تستحق نظرك.` : '');
   return { version: AZIZ_PANEL_VERSION, title: PANEL_TITLE, planVersion: stamp?.planVersion || null, currentPv, stale, route: stamp?.route || null, routeAr,
     staleNote: stale ? `تغيّر المخطط بعد قرار المراجعة${routeAr ? ' (' + routeAr + ')' : ''}؛ قسم المرشحين أدناه عن النسخة السابقة، أما الجدول فمقيس من المخطط الحالي.` : null,
     sources: [{ id: 'aziz', ...aziz }, { id: 'checker', ...checker }, { id: 'generator', line: cand.available ? `مولّد الميزان: جرّب ${cand.built} توزيعًا لهذا الطلب.` : 'مولّد الميزان: عدد التوزيعات التي جرّبها غير متاح لهذا المحرك.', status: cand.available ? 'ran' : 'na' }],
@@ -115,6 +117,7 @@ export function azizPanelModel(session, doc, { report = null, currentPv = null }
 
 /** رسم اللوحة (el: مساعد إنشاء العناصر في الصفحة). */
 export function azizPanelCard(m, el, { wide = (typeof matchMedia === 'function' ? matchMedia('(min-width:1101px)').matches : true) } = {}) {
+  wide = false; // الأقسام مطوية افتراضيًا: العميل يرى الخلاصة أولًا ويفتح ما يريد
   const det = (id, summary, ...kids) => el('details', { class: 'az-sec', id, ...(wide ? { open: '' } : {}) }, el('summary', {}, summary), ...kids);
   const li = (t, c) => el('li', c ? { class: c } : {}, t);
   const c = m.candidates, srcLine = s => el('li', { class: 'az-src az-' + s.id + (s.status === 'unavailable' ? ' off' : '') }, s.line);
@@ -125,10 +128,9 @@ export function azizPanelCard(m, el, { wide = (typeof matchMedia === 'function' 
   return el('aside', { class: 'card mz-aziz', id: 'azizPanel', 'aria-label': m.title, 'data-stale': m.stale ? '1' : '0' },
     el('h2', {}, m.title),
     m.staleNote ? el('p', { class: 'az-stale', role: 'status' }, m.staleNote) : null,
-    el('ul', { class: 'az-sources' }, m.sources.map(srcLine)),
     el('p', { class: 'az-headline' }, m.headline),
     m.fallback ? el('p', { class: 'az-fallback', id: 'azFallback', role: 'note' }, m.fallback.text) : null,
-    det('azWho', 'من هو عزيز؟', ...m.who.map(t => el('p', {}, t))),
+    det('azWho', 'كيف فُحص التصميم', el('ul', { class: 'az-sources' }, m.sources.map(srcLine)), ...m.who.map(t => el('p', {}, t))),
     det('azTable', `طلبك ↔ ما تحقق (${m.changed ? m.changed + ' بنود تغيّرت' : 'كل البنود تحققت'})`, m.rows.length ? el('ul', { class: 'az-rows' }, m.rows.map(rowCard)) : el('p', { class: 'sub' }, 'لا بنود أعداد أو مقاسات محددة في طلبك للمقارنة.')),
     det('azCand', 'ما الذي فُحص ورُفض ولماذا',
       el('p', { class: 'sub' }, `المصدر: ${c.engineSource}.`),
