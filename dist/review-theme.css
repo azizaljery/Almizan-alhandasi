@@ -198,3 +198,6 @@ body.almizan-excellence{--orient-border:var(--ambient-line,var(--orient-line));-
 @media(min-width:781px) and (max-width:1100px){body.almizan-excellence{padding-inline-start:88px}.almizan-excellence .mz-review-sidebar{width:88px;padding:20px 6px}.almizan-excellence .mz-review-brand{padding:0 0 24px;justify-content:center}.almizan-excellence .mz-review-brand>span,.almizan-excellence .mz-review-sidebar-note{display:none}.almizan-excellence .mz-review-nav{gap:10px}.almizan-excellence .mz-review-nav a{flex-direction:column;padding:10px 2px;gap:5px;font-size:12px;text-align:center;min-height:68px}.almizan-excellence .mz-review-nav svg{width:22px;height:22px}}
 .almizan-excellence #home ol.steps.jst li.off>button,.almizan-excellence #home ol.steps.jst li>a{color:var(--ambient-muted,var(--orient-muted))!important}
 .almizan-excellence #home ol.steps.jst li.on>span{color:#fff!important}
+
+/* الشريط السفلي الثابت على الجوال لا يغطّي أزرار شرعاء بعد التمرير إليها (عرض 360px). */
+@media(max-width:780px){html{scroll-padding-bottom:130px}body.almizan-excellence #sharaaV3 button,body.almizan-excellence #sharaaV3 .sv3-generate{scroll-margin-block:130px}}
