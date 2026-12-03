@@ -30,7 +30,7 @@ import { municipalCard, sunCard, orientationBadges, siteOf } from './regs-sun-ui
 import { runScenario, approveScenario, discardScenario, keepScenario, quickScenarios, parseEditRequest } from './what-if.mjs';
 import { whatIfCard, memoryCard } from './what-if-ui.mjs';
 import { recordDecision } from './home-memory.mjs';
-import { profileOf, critique } from './architect-critic.mjs';
+import { profileOf, critique, paretoFront } from './architect-critic.mjs';
 import { exteriorQuestions, answerLabel, describeExterior, setExterior, normalizeExterior, parseExteriorText, storeExterior, readExterior } from './exterior-brief.mjs';
 
 const $ = id => document.getElementById(id);
@@ -438,6 +438,16 @@ function renderCompare() {
       el('div', { class: 'cmp-strengths' }, el('div', {}, el('b', {}, `ما يتميز به ${na}`), el('ul', {}, (k.strengths.a.length ? k.strengths.a : ['لا تفوّق مقيس']).map(t => el('li', {}, t)))),
         el('div', {}, el('b', {}, `ما يتميز به ${nb}`), el('ul', {}, (k.strengths.b.length ? k.strengths.b : ['لا تفوّق مقيس']).map(t => el('li', {}, t))))),
       k.unmeasured.length ? el('p', { class: 'hint' }, 'غير متحقق: ' + k.unmeasured.join('، ')) : '');
+    // المفاضلات بين كل البدائل المعروضة (لا وزن جديد): من لا يتفوق عليه بديل آخر في كل المحاور
+    if (session.designs.length >= 3) {
+      const pf = paretoFront(session.designs.map((d, i) => ({ index: i, profile: profileOf(session, d.doc, { reviewCtx: ctx }) })));
+      const nm = i => `التصميم ${i + 1}`;
+      host.append(el('div', { class: 'cmp-pareto', id: 'cmpPareto' }, el('b', {}, 'أفضل المفاضلات بين كل البدائل'),
+        el('p', {}, pf.front.length ? `لا يتفوق عليها غيرها في ${pf.axes.join('، ')}: ${pf.front.map(nm).join('، ')}.` : 'لا بديل مكتمل القياس.'),
+        pf.dominated.length ? el('p', { class: 'hint' }, pf.dominated.map(x => `${nm(x.index)} يتفوق عليه ${x.by.map(nm).join(' و')}`).join(' · ')) : '',
+        pf.rejected.length ? el('p', { class: 'hint' }, 'مستبعد لمخالفة إلزامية: ' + pf.rejected.map(nm).join('، ')) : '',
+        pf.review.length ? el('p', { class: 'hint' }, 'يحتاج مراجعة (محور غير مقيس): ' + pf.review.map(nm).join('، ')) : ''));
+    }
   } catch (e) { host.replaceChildren(el('p', { class: 'hint' }, 'تعذّرت المقارنة: ' + String(e?.message || e).slice(0, 120))); } }, 30);
   $('cmpPick').onclick = () => { $('compare').hidden = true; show(ib); scrollTo({ top: 0, behavior: 'smooth' }); };
 }

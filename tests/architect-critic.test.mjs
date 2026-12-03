@@ -25,3 +25,10 @@ test('الناقد: يشرح السيناريو ويعلن جهل التكلفة
   const sc = runScenario(session, quickScenarios(out.designs[0].doc)[0]);
   const ex = explainScenario(sc); assert.ok(ex.lines.length >= 2); assert.ok(ex.lines.some(l => /غير معروف|بأسعارك/.test(l)));
 });
+
+test('Pareto: الإلزامي مستبعد، والمجهول للمراجعة، والمتفوَّق عليه يُذكر من تفوّق عليه', async () => {
+  const { paretoFront } = await import('../dist/architect-critic.mjs');
+  const P = (total, warn, g, f, c, mand = 0) => ({ total, warnings: Array(warn).fill(0), mandatory: Array(mand).fill(0), paths: { guest: g, food: f }, circulation: c });
+  const r = paretoFront([{ index: 0, profile: P(80, 2, 10, 8, 20) }, { index: 1, profile: P(70, 3, 12, 9, 22) }, { index: 2, profile: P(75, 1, 14, 6, 25) }, { index: 3, profile: P(99, 0, 1, 1, 1, 1) }, { index: 4, profile: P(90, 0, null, 5, 10) }]);
+  assert.deepEqual(r.front.sort(), [0, 2]); assert.deepEqual(r.dominated, [{ index: 1, by: [0] }]); assert.deepEqual(r.rejected, [3]); assert.deepEqual(r.review, [4]);
+});

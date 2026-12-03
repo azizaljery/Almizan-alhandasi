@@ -67,6 +67,32 @@ export function critique(pa, pb, { a = 'الأول', b = 'الثاني' } = {}) 
   };
 }
 
+/** محاور المفاضلة (نفس الوحدات والمنهج لكل تصميم): الاتجاه min/max. لا وزن ولا مجموع جديد. */
+export const PARETO_AXES = Object.freeze([
+  { id: 'score', label: 'درجة الميزان', dir: 'max', get: p => p.total },
+  { id: 'warnings', label: 'تحذيرات المراجعة', dir: 'min', get: p => p.warnings.length },
+  { id: 'guest', label: 'مسار الضيف (م)', dir: 'min', get: p => p.paths.guest },
+  { id: 'food', label: 'مسار الطعام (م)', dir: 'min', get: p => p.paths.food },
+  { id: 'circulation', label: 'مساحة الحركة (م²)', dir: 'min', get: p => p.circulation },
+]);
+/**
+ * واجهة المفاضلات (Pareto) بين البدائل الأصلية: المخالف إلزاميًا مستبعد، وما نقصه محور مقيس «يحتاج مراجعة» لا يدخل المقارنة.
+ * المتفوَّق عليه: بديل آخر أفضل أو مساوٍ في كل المحاور وأفضل في واحد على الأقل. profiles: [{ index, profile }]
+ */
+export function paretoFront(profiles, axes = PARETO_AXES) {
+  const eligible = [], review = [], rejected = [];
+  for (const x of profiles) {
+    if (x.profile.mandatory.length) { rejected.push(x.index); continue; }
+    const v = axes.map(a => a.get(x.profile));
+    if (v.some(n => n == null || !Number.isFinite(n))) { review.push(x.index); continue; }
+    eligible.push({ index: x.index, v });
+  }
+  const better = (a, b) => { let strict = false; for (let i = 0; i < axes.length; i++) { const d = (a.v[i] - b.v[i]) * (axes[i].dir === 'max' ? 1 : -1); if (d < 0) return false; if (d > 0) strict = true; } return strict; };
+  const dominatedBy = new Map();
+  for (const a of eligible) { const by = eligible.filter(b => b !== a && better(b, a)).map(b => b.index); if (by.length) dominatedBy.set(a.index, by); }
+  return { front: eligible.filter(a => !dominatedBy.has(a.index)).map(a => a.index), dominated: [...dominatedBy].map(([index, by]) => ({ index, by })), review, rejected, axes: axes.map(a => a.label) };
+}
+
 /** شرح سيناريو «ماذا لو؟» بلغة العميل: الأهم أولًا، من تقرير الأثر نفسه. */
 export function explainScenario(sc) {
   if (!sc || sc.status === 'failed') return { lines: [sc?.reason || 'تعذّر القياس.'] };
@@ -82,4 +108,4 @@ export function explainScenario(sc) {
   return { lines };
 }
 
-export default { CRITIC_VERSION, profileOf, critique, explainScenario };
+export default { CRITIC_VERSION, profileOf, critique, explainScenario, paretoFront, PARETO_AXES };
