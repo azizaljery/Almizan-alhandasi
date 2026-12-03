@@ -556,7 +556,7 @@ async function importPlan(file) {
       el('tr', {}, el('td', {}, 'فتحات بدليل'), el('td', {}, report.elements.openings.length), el('td', {}, conf(report.elements.openings))),
       el('tr', {}, el('td', {}, 'تسميات غرف'), el('td', {}, report.labels), el('td', {}, conf(report.elements.labels))),
       el('tr', {}, el('td', {}, 'غرف مغلقة'), el('td', {}, report.rooms?.closed ?? '—'), el('td', {}, '—'))),
-    sug.length ? el('details', {}, el('summary', {}, `اقتراحات تحتاج قرارك (${sug.length}) — لم تُحوَّل إلى عناصر`), el('ul', {}, sug.slice(0, 30).map(x => el('li', {}, x.kind === 'opening' ? `فتحة محتملة (${x.guess === 'window' ? 'نافذة' : x.guess === 'door' ? 'باب' : 'غير معروف'}) بعرض ${x.w} م على ${x.wall}: ${x.reason}` : `«${x.text}»: ${x.reason}`)))) : '',
+    sug.length ? el('details', {}, el('summary', {}, `اقتراحات تحتاج قرارك (${sug.length}) — لم تُحوَّل إلى عناصر`), el('ul', {}, sug.slice(0, 30).map(x => el('li', {}, x.kind === 'opening' ? `فتحة محتملة (${x.guess === 'window' ? 'نافذة' : x.guess === 'door' ? 'باب' : 'غير معروف'}) بعرض ${x.w} م على ${x.wall}: ${x.reason}` : x.kind === 'gap' ? `فجوة عند (${x.at.x.toFixed(2)}، ${x.at.y.toFixed(2)}) م: ${x.reason}` : `«${x.text}»: ${x.reason}`)))) : '',
     el('details', {}, el('summary', {}, 'تصنيف الطبقات ومصادره'), el('ul', {}, report.layers.slice(0, 25).map(l => el('li', {}, `${l.name}: ${l.role} (${l.source}، ${l.segments} خط)`)))),
     report.originalHash ? el('p', { class: 'muted' }, 'بصمة الملف الأصلي (لم يُعدَّل): ' + String(report.originalHash).slice(0, 16)) : '',
     report.unknownTexts.length ? el('p', { class: 'muted' }, 'نصوص لم تُفهم أسماء غرف: ' + report.unknownTexts.slice(0, 8).join('، ')) : '',

@@ -53,6 +53,10 @@ const ROOM_DICT = [
   ['laundry', ['غسيل', 'laundry', 'buanderie', 'waschküche', 'lavandería', 'çamaşır', 'vaskerum', 'bryggers']],
   ['storage', ['مستودع', 'مخزن', 'خزانة', 'ملابس', 'store', 'storage', 'closet', 'wardrobe', 'débarras', 'abstellraum', 'almacén', 'depo', 'depot', 'skab', 'förråd']],
   ['service', ['خادمة', 'سائق', 'maid', 'driver', 'staff']],
+  ['balcony', ['شرفة', 'بلكونة', 'تراس', 'balcony', 'terrace', 'veranda', 'loggia', 'balcon', 'terrasse', 'balkon', 'terraza', 'altan']],
+  ['office', ['مكتب', 'office', 'study', 'bureau', 'arbeitszimmer', 'büro', 'despacho', 'çalışma odası', 'kontor']],
+  ['garage', ['كراج', 'مرآب', 'garage', 'parking', 'carport', 'garaje', 'otopark', 'carport']],
+  ['courtyard', ['فناء', 'حوش', 'courtyard', 'patio', 'cour', 'innenhof', 'avlu', 'gårdhave']],
 ];
 const norm = s => String(s).toLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim();
 /** يعيد { type, confidence, matched } أو null. */

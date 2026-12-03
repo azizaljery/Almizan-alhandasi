@@ -126,6 +126,8 @@ export function snapWalls(walls, tol = IMPORT_LIMITS.snap) {
     if (best) { w[end] = best.X; const o = best.o; // الطرف المقابل للجدار الآخر يُمد إلى الزاوية إن كان قريبًا
       for (const e2 of ['a', 'b']) if (len(sub(o[e2], best.X)) <= o.t / 2 + w.t / 2 + tol) o[e2] = { ...best.X }; }
   }
+  // الجدار الأفقي/الرأسي قبل اللحام يبقى كذلك: نقل طرفه إلى تقاطع جدار آخر لا يُميله (تقاطع الجدار المجاور قد يُحسب على وجهه لا محوره)
+  W.forEach((w, i) => { const o = walls[i]; if (Math.abs(o.a.y - o.b.y) < 1e-6) { w.a.y = o.a.y; w.b.y = o.a.y; } else if (Math.abs(o.a.x - o.b.x) < 1e-6) { w.a.x = o.a.x; w.b.x = o.a.x; } });
   return W.filter(w => len(sub(w.b, w.a)) >= .05);
 }
 
@@ -136,6 +138,82 @@ export function orthogonalize(walls, deg = 2) {
     if (Math.abs(dy) <= Math.abs(dx) * k) { const y = (w.a.y + w.b.y) / 2; return { ...w, a: { x: w.a.x, y }, b: { x: w.b.x, y } }; }
     if (Math.abs(dx) <= Math.abs(dy) * k) { const x = (w.a.x + w.b.x) / 2; return { ...w, a: { x, y: w.a.y }, b: { x, y: w.b.y } }; }
     return w; });
+}
+
+export function openingRects(evidence) {
+  // مستطيل = خطان متوازيان من طبقة الفتحة نفسها بطول متساوٍ ومتحاذيان، والمسافة بينهما سماكة جدار. الإقران بالأزواج لا بالاتصال،
+  // فالباب الملاصق لباب آخر أو لنافذة يبقى مستطيلًا مستقلًا.
+  const E = evidence.map(e => { const d = sub(e.b, e.a), l = len(d); return { ...e, src: e, l, u: { x: d.x / (l || 1), y: d.y / (l || 1) } }; })
+    .filter(e => e.l >= .5 && (Math.abs(e.u.x) > .999 || Math.abs(e.u.y) > .999));
+  const used = new Set(), out = [];
+  for (let i = 0; i < E.length; i++) {
+    if (used.has(i)) continue; const A = E[i], n = { x: -A.u.y, y: A.u.x }; let best = null;
+    for (let j = 0; j < E.length; j++) {
+      if (j === i || used.has(j) || E[j].role !== A.role) continue; const B = E[j];
+      if (Math.abs(A.u.x * B.u.x + A.u.y * B.u.y) < .999 || Math.abs(A.l - B.l) > .06) continue;
+      const dist = Math.abs((B.a.x - A.a.x) * n.x + (B.a.y - A.a.y) * n.y); if (dist < IMPORT_LIMITS.minT || dist > IMPORT_LIMITS.maxT) continue;
+      const p = q => (q.x - A.a.x) * A.u.x + (q.y - A.a.y) * A.u.y, lo = Math.min(p(B.a), p(B.b)), hi = Math.max(p(B.a), p(B.b));
+      if (Math.abs(lo) > .06 || Math.abs(hi - A.l) > .06) continue;
+      if (!best || dist > best.dist) best = { j, dist, B };
+    }
+    if (!best) continue; used.add(i); used.add(best.j);
+    const w = A.l; if (w > (A.role === 'window' ? 6 : 3) || w < 2 * best.dist) continue;
+    const ca = { x: (A.a.x + A.b.x) / 2, y: (A.a.y + A.b.y) / 2 }, cb = { x: (best.B.a.x + best.B.b.x) / 2, y: (best.B.a.y + best.B.b.y) / 2 };
+    out.push({ c: { x: (ca.x + cb.x) / 2, y: (ca.y + cb.y) / 2 }, u: Math.abs(A.u.x) > .5 ? { x: 1, y: 0 } : { x: 0, y: 1 }, w, t: best.dist, role: A.role, layer: A.layer, segs: [A.src, best.B.src] });
+  }
+  return out;
+}
+
+/**
+ * فتحة مرسومة عند طرف جدار (بينه وبين جدار متعامد) لا تقع في فجوة بين جدارين على خط واحد، فلا يراها دمج الفجوات:
+ * يُمد الجدار عبر مستطيل الفتحة وتُسجَّل فجوة بموضعها، فتُنشأ الفتحة بدليلها ويُغلق الفراغ. الفتحة التي لا يحاذيها أي جدار
+ * وطرفاها على جدارين يُنشأ لها جدار بسماكتها. لا شيء بلا دليل من طبقة فتحات.
+ */
+export function extendToOpenings(walls, rects) {
+  const W = walls.map(w => ({ ...w, a: { ...w.a }, b: { ...w.b }, gaps: [...(w.gaps || [])] }));
+  const axisOf = w => { const d = sub(w.b, w.a), l = len(d); return { u: { x: d.x / (l || 1), y: d.y / (l || 1) }, l }; };
+  for (const r of rects) {
+    const ra = { x: r.c.x - r.u.x * r.w / 2, y: r.c.y - r.u.y * r.w / 2 }, rb = { x: r.c.x + r.u.x * r.w / 2, y: r.c.y + r.u.y * r.w / 2 };
+    const cands = [];
+    for (const w of W) {
+      const { u, l } = axisOf(w); if (Math.abs(u.x * r.u.x + u.y * r.u.y) < .98) continue;
+      const off = Math.abs((r.c.x - w.a.x) * -u.y + (r.c.y - w.a.y) * u.x); if (off > Math.max(w.t, r.t) / 2 + .06) continue;
+      const p = q => (q.x - w.a.x) * u.x + (q.y - w.a.y) * u.y, lo = Math.min(p(ra), p(rb)), hi = Math.max(p(ra), p(rb));
+      if (lo >= -.05 && hi <= l + .05) { cands.length = 0; cands.push({ inside: true }); break; } // داخل جدار: فجوته تعالجها الأدلة
+      const gapEnd = hi <= .05 ? -hi : lo >= l - .05 ? lo - l : null; // المسافة بين طرف الجدار والفتحة
+      if (gapEnd == null || gapEnd > .35) continue;
+      cands.push({ w, u, l, lo, hi, side: hi <= .05 ? 'a' : 'b', gapEnd });
+    }
+    if (cands.some(c => c.inside)) continue;
+    // فتحة بين جدارين على خط واحد: يتولاها دمج الفجوات
+    if (cands.filter(c => c.side === 'a').length && cands.filter(c => c.side === 'b').length) continue;
+    const c = cands.sort((x, y) => x.gapEnd - y.gapEnd)[0];
+    const gap = { kind: r.role, a: { ...ra }, b: { ...rb }, w: Math.round(r.w * 100) / 100, fromRect: true };
+    if (c) { const ext = c.side === 'a' ? c.lo : c.hi, P = { x: c.w.a.x + c.u.x * ext, y: c.w.a.y + c.u.y * ext }; c.w[c.side] = P; c.w.gaps.push(gap); continue; }
+    W.push({ a: { ...ra }, b: { ...rb }, t: Math.round(r.t * 100) / 100, gaps: [gap], fromOpening: true });
+  }
+  return W;
+}
+
+/** الخطوط المفردة غير المزدوجة التي يلامس طرفاها جدارين، ولا تكون وجهًا ثانيًا لجدار قائم: { a, b, t, single: true } */
+export function bridgingLines(unpaired, walls) {
+  const ts = walls.map(w => w.t).sort((x, y) => x - y), t = ts.length ? ts[ts.length >> 1] : .15, out = [];
+  const segD = (q, w) => { const d = sub(w.b, w.a), L2 = d.x * d.x + d.y * d.y || 1, k = Math.max(0, Math.min(1, ((q.x - w.a.x) * d.x + (q.y - w.a.y) * d.y) / L2)); return len(sub(q, { x: w.a.x + d.x * k, y: w.a.y + d.y * k })); };
+  for (const s of unpaired) {
+    const d = sub(s.b, s.a), l = len(d); if (l < .8) continue; const u = { x: d.x / l, y: d.y / l };
+    const touches = q => walls.some(w => segD(q, w) <= w.t / 2 + .35);
+    if (!touches(s.a) || !touches(s.b)) continue;
+    const face = walls.some(w => { const e = sub(w.b, w.a), m = len(e); if (m < 1e-6 || Math.abs((e.x * u.x + e.y * u.y) / m) < .98) return false;
+      if (Math.abs((s.a.x - w.a.x) * -e.y / m + (s.a.y - w.a.y) * e.x / m) > IMPORT_LIMITS.maxT) return false;
+      const p = q => ((q.x - w.a.x) * e.x + (q.y - w.a.y) * e.y) / m, lo = Math.max(0, Math.min(p(s.a), p(s.b))), hi = Math.min(m, Math.max(p(s.a), p(s.b))); return hi - lo > .3 * l; });
+    if (face) continue;
+    // وجه جدار قائم على الخط نفسه (امتداد لجدار انقطع وجهه الآخر): يُؤخذ على محور ذلك الجدار وبسماكته لا كجدار جديد مزاح
+    const host = walls.map(w => { const e = sub(w.b, w.a), m = len(e); if (m < 1e-6 || Math.abs((e.x * u.x + e.y * u.y) / m) < .98) return null;
+      const off = (s.a.x - w.a.x) * -e.y / m + (s.a.y - w.a.y) * e.x / m; return Math.abs(off) <= w.t / 2 + .02 ? { w, off, n: { x: -e.y / m, y: e.x / m } } : null; }).filter(Boolean)[0];
+    if (host) { const sh = { x: -host.n.x * host.off, y: -host.n.y * host.off }; out.push({ a: { x: s.a.x + sh.x, y: s.a.y + sh.y }, b: { x: s.b.x + sh.x, y: s.b.y + sh.y }, t: host.w.t, single: true }); }
+    else out.push({ a: { ...s.a }, b: { ...s.b }, t, single: true });
+  }
+  return out;
 }
 
 /** يدمج الجدران المتتالية على خط واحد وبالسماكة نفسها (قطع جدار واحد مرسوم على أجزاء). */
@@ -153,7 +231,7 @@ export function mergeCollinear(walls, tol = .02, maxGap = 0) {
       const lo = Math.min(0, ...pb), hi = Math.max(l, ...pb);
       const shift = q => q - lo, gaps = [...(A.gaps || []).map(g => ({ ...g, at: shift(g.at) })), ...(B.gaps || []).map(g => ({ ...g, at: shift(g.at + (Math.min(...pb) - (B.a && p(B.a) <= p(B.b) ? 0 : 0))) }))];
       if (gap > .5) gaps.push({ at: shift((gapLo + gapHi) / 2), w: Math.round(gap * 100) / 100, a: { x: A.a.x + u.x * gapLo, y: A.a.y + u.y * gapLo }, b: { x: A.a.x + u.x * gapHi, y: A.a.y + u.y * gapHi } });
-      W[i] = { a: { x: A.a.x + u.x * lo, y: A.a.y + u.y * lo }, b: { x: A.a.x + u.x * hi, y: A.a.y + u.y * hi }, t: A.t, gaps }; W.splice(j, 1); changed = true; break outer;
+      W[i] = { a: { x: A.a.x + u.x * lo, y: A.a.y + u.y * lo }, b: { x: A.a.x + u.x * hi, y: A.a.y + u.y * hi }, t: A.t, gaps, ...(A.single && B.single ? { single: true } : A.single || B.single || A.extended || B.extended ? { extended: true } : {}) }; W.splice(j, 1); changed = true; break outer;
     }
   }
   return W;
@@ -184,8 +262,15 @@ export function linesToDoc(src, { title = 'مخطط مستورد', knownWidthM =
   const bx = base.flatMap(q => [q.a.x, q.b.x]), by = base.flatMap(q => [q.a.y, q.b.y]), x0 = Math.min(...bx), y0 = Math.min(...by);
   const P = p => ({ x: Math.round((p.x - x0) * sc.k * 1000) / 1000, y: Math.round((p.y - y0) * sc.k * 1000) / 1000 });
   const segM = base.map(sg => ({ a: P(sg.a), b: P(sg.b), layer: sg.layer }));
-  // 3) الجدران من الهندسة
-  const pw = segmentsToWalls(segM), walls = snapWalls(mergeCollinear(orthogonalize(pw.walls), .03, 3.2));
+  // 4) أدلة الفتحات: خطوط طبقات الأبواب/النوافذ/الفتحات (ومنها الكتل المفكوكة) ومواضع الكتل على تلك الطبقات
+  const evidence = segments.filter(sg => ['door', 'window', 'opening'].includes(roleOf(sg))).map(sg => ({ a: P(sg.a), b: P(sg.b), role: roleOf(sg), layer: sg.layer }))
+    .concat(blocks.map(k => ({ a: P(k.p), b: P(k.p), role: classifyLayer(k.layer).role, layer: k.layer, name: k.name })).filter(k => ['door', 'window', 'opening'].includes(k.role) || /door|dør|tür|porte|باب|window|vindue|fenster|نافذ/i.test(k.name || '')));
+  // 3) الجدران من الهندسة، ثم الفتحات المرسومة مستطيلًا في سماكة الجدار عند طرفه (باب/نافذة بين نهاية جدار وجدار متعامد)
+  const rects = openingRects(evidence), rectSegs = new Set(rects.flatMap(r => r.segs)), looseEv = evidence.filter(e => !rectSegs.has(e));
+  const pw = segmentsToWalls(segM), w0 = extendToOpenings(orthogonalize(pw.walls), rects);
+  // خط مفرد على طبقة جدار موثقة يصل بين جدارين (قاطع خفيف أو حد مفتوح مرسوم بخط): جدار بثقة منخفضة يُغلق الحد ويُعلن في التقرير
+  const single = hasWallLayers && pw.mode === 'double-line' ? bridgingLines(pw.unpaired || [], w0) : [];
+  const walls = snapWalls(mergeCollinear([...w0, ...single], .03, 3.2));
   const extentW = (Math.max(...bx) - Math.min(...bx)) * sc.k, extentD = (Math.max(...by) - Math.min(...by)) * sc.k;
   const ts = walls.map(w => w.t).sort((x, y) => x - y), medT = ts.length ? ts[ts.length >> 1] : null;
   const checks = [
@@ -195,15 +280,12 @@ export function linesToDoc(src, { title = 'مخطط مستورد', knownWidthM =
   ];
   const doc = createDoc({ title: `${title} (مستورد — يحتاج مراجعة)` }), level = doc.levels[0].id;
   const els = { walls: [], openings: [], labels: [] }, suggestions = []; let refused = 0;
-  // 4) أدلة الفتحات: خطوط طبقات الأبواب/النوافذ/الفتحات (ومنها الكتل المفكوكة) ومواضع الكتل على تلك الطبقات
-  const evidence = segments.filter(sg => ['door', 'window', 'opening'].includes(roleOf(sg))).map(sg => ({ a: P(sg.a), b: P(sg.b), role: roleOf(sg), layer: sg.layer }))
-    .concat(blocks.map(k => ({ a: P(k.p), b: P(k.p), role: classifyLayer(k.layer).role, layer: k.layer, name: k.name })).filter(k => ['door', 'window', 'opening'].includes(k.role) || /door|dør|tür|porte|باب|window|vindue|fenster|نافذ/i.test(k.name || '')));
   const inGap = (e, g) => { const mx = (g.a.x + g.b.x) / 2, my = (g.a.y + g.b.y) / 2; return [e.a, e.b].some(q => Math.hypot(q.x - mx, q.y - my) <= g.w / 2 + .6); };
   const sx0 = Math.min(...segM.flatMap(q => [q.a.x, q.b.x])), sx1 = Math.max(...segM.flatMap(q => [q.a.x, q.b.x])), sy0 = Math.min(...segM.flatMap(q => [q.a.y, q.b.y])), sy1 = Math.max(...segM.flatMap(q => [q.a.y, q.b.y]));
   const onEdge = w => [[w.a.x, w.b.x, sx0], [w.a.x, w.b.x, sx1]].some(([p, q, e]) => Math.abs(p - e) < .4 && Math.abs(q - e) < .4) || [[w.a.y, w.b.y, sy0], [w.a.y, w.b.y, sy1]].some(([p, q, e]) => Math.abs(p - e) < .4 && Math.abs(q - e) < .4);
   for (const w of walls) {
     let id; try { id = applyCommandInPlace(doc, { type: 'add-wall', level, a: w.a, b: w.b, t: Math.min(.5, Math.max(.08, w.t)) }).ids[0]; } catch { refused++; continue; }
-    els.walls.push({ id, t: w.t, confidence: pw.mode === 'single-line' ? 'low' : hasWallLayers ? 'high' : 'medium', source: pw.mode === 'single-line' ? 'خط واحد: سماكة مفترضة' : hasWallLayers ? 'طبقة جدار موثقة + زوج خطوط' : 'هندسة فقط (زوج خطوط متوازية)' });
+    els.walls.push({ id, t: w.t, confidence: pw.mode === 'single-line' || w.single ? 'low' : w.extended ? 'medium' : hasWallLayers ? 'high' : 'medium', source: w.single ? 'خط مفرد على طبقة جدار يصل جدارين: سماكة الوسيط مفترضة' : w.extended ? 'زوج خطوط ممتد بخط مفرد على محوره (وجهه الآخر غير مرسوم)' : pw.mode === 'single-line' ? 'خط واحد: سماكة مفترضة' : hasWallLayers ? 'طبقة جدار موثقة + زوج خطوط' : 'هندسة فقط (زوج خطوط متوازية)' });
     const wl = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
     const u = { x: (w.b.x - w.a.x) / (wl || 1), y: (w.b.y - w.a.y) / (wl || 1) }, along = q => (q.x - w.a.x) * u.x + (q.y - w.a.y) * u.y, off = q => Math.abs((q.x - w.a.x) * -u.y + (q.y - w.a.y) * u.x);
     for (const g of w.gaps || []) {
@@ -211,19 +293,27 @@ export function linesToDoc(src, { title = 'مخطط مستورد', knownWidthM =
       const inG = q => along(q) >= lo - .15 && along(q) <= hi + .15 && off(q) <= band;
       // أدلة الفتحة داخل الفجوة: قوس فتح الباب (نصف قطره = عرض الباب، ومركزه المفصلة)، وخطوط الطبقات المعمارية للأبواب/النوافذ
       const found = [];
+      // مستطيل فتحة على طبقة أبواب/نوافذ يملأ سماكة هذا الجدار داخل الفجوة: الفتحة نفسها بعرضها (اتجاه فتح الباب غير مرسوم: ثقة متوسطة).
+      // خطوط المستطيل لا تُستعمل دليلًا لجدار آخر (ضلع باب ملاصق لجدار متعامد ليس مصراعًا)
+      for (const r of rects) { if (Math.abs(r.u.x * u.x + r.u.y * u.y) < .98 || off(r.c) > w.t / 2 + .1) continue; const h = along(r.c);
+        if (h < lo - .15 || h > hi + .15) continue; found.push({ kind: r.role === 'window' ? 'window' : 'door', from: h - r.w / 2, to: h + r.w / 2, conf: r.role === 'window' ? 'high' : 'medium', ev: 'rect:' + r.layer }); }
       for (const ar of arcs.filter(x => ['door', 'opening', 'unknown'].includes(classifyLayer(x.layer).role) || x.block)) {
         const c = P(ar.c), r = ar.r * sc.k; if (r < .5 || r > 1.4 || !inG(c)) continue;
         const h = along(c), dir = (lo + hi) / 2 >= h ? 1 : -1; found.push({ kind: 'door', from: Math.min(h, h + dir * r), to: Math.max(h, h + dir * r), conf: 'high', ev: 'arc:' + ar.layer });
       }
-      for (const e of evidence.filter(e => inG(e.a) && inG(e.b))) {
+      for (const e of looseEv.filter(e => inG(e.a) && inG(e.b))) {
         const d = { x: e.b.x - e.a.x, y: e.b.y - e.a.y }, L = Math.hypot(d.x, d.y); if (L < .05) continue;
         const par = Math.abs((d.x * u.x + d.y * u.y) / L) > .9, a1 = along(e.a), b1 = along(e.b);
         if (par && Math.abs(b1 - a1) >= .5) found.push({ kind: e.role === 'window' ? 'window' : e.role === 'door' ? 'arch' : 'door', from: Math.min(a1, b1), to: Math.max(a1, b1), conf: e.role === 'opening' ? 'medium' : 'high', ev: e.layer });
-        else if (!par && L >= .5 && L <= 1.4 && e.role !== 'window') { const h = Math.min(a1, b1); found.push({ kind: 'door', from: h, to: h + L, conf: 'medium', ev: 'leaf:' + e.layer, leaf: true }); }
+        else if (!par && L >= .5 && L <= 1.4 && e.role !== 'window') {
+          // مصراع الباب: مفصلته (الطرف الأقرب إلى محور هذا الجدار) على الجدار نفسه وعند حافة الفجوة؛ مصراع باب في جدار مجاور ليس دليلًا هنا
+          const hinge = off(e.a) <= off(e.b) ? e.a : e.b, ha = along(hinge);
+          if (off(hinge) > w.t / 2 + .15 || ha < lo - .2 || ha > hi + .2) continue;
+          const dir = ha - lo <= hi - ha ? 1 : -1; found.push({ kind: 'door', from: dir > 0 ? ha : ha - L, to: dir > 0 ? ha + L : ha, conf: 'medium', ev: 'leaf:' + e.layer, leaf: true }); }
       }
       // دمج الأدلة المتداخلة إلى فتحات؛ الباب (قوس/مصراع) يتقدم على خطوط القوس الموازية
       found.sort((x, y) => x.from - y.from); const ops = [];
-      for (const f of found) { const last = ops.at(-1); if (last && f.from <= last.to - .1) { if (f.kind === 'door' && last.kind !== 'door') { last.kind = 'door'; } last.to = Math.max(last.to, f.to); last.ev.add(f.ev); if (f.conf === 'high') last.conf = 'high'; } else ops.push({ ...f, ev: new Set([f.ev]) }); }
+      for (const f of found) { const last = ops.at(-1); if (last && (f.from <= last.to - .1 || (f.leaf && last.leaf && f.from <= last.to + .1))) { if (f.kind === 'door' && last.kind !== 'door') { last.kind = 'door'; } last.to = Math.max(last.to, f.to); last.ev.add(f.ev); if (f.conf === 'high') last.conf = 'high'; } else ops.push({ ...f, ev: new Set([f.ev]) }); }
       if (!ops.length) { suggestions.push({ kind: 'opening', wall: id, at: Math.round((lo + hi) / 2 * 100) / 100, w: Math.round((hi - lo) * 100) / 100, guess: onEdge(w) ? 'window' : 'door', reason: 'فجوة في الجدار بلا رمز باب أو نافذة في الملف' }); continue; }
       for (const o of ops) {
         const width = Math.round(Math.min(3, Math.max(.6, Math.min(o.to, hi + .05) - Math.max(o.from, lo - .05))) * 100) / 100, at = Math.round((Math.max(o.from, lo - .05) + Math.min(o.to, hi + .05)) / 2 * 100) / 100;
@@ -239,14 +329,19 @@ export function linesToDoc(src, { title = 'مخطط مستورد', knownWidthM =
   for (let round = 0; round < 3; round++) {
     let gaps = []; try { gaps = analyzeDoc(doc).levels[0].analysis.gaps || []; } catch { break; }
     if (!gaps.length) break; let n = 0;
-    for (const g of gaps) { try { applyCommandInPlace(doc, { type: 'close-gap', level, from: g.at, to: g.point }); n++; } catch { /* نهاية لم تعد حرة */ } }
+    for (const g of gaps) {
+      // وصلة مائلة بين طرفين غير متحاذيين تخترع جدارًا مائلًا ليس في الملف: تبقى اقتراحًا للمراجعة
+      const dx = Math.abs(g.at.x - g.point.x), dy = Math.abs(g.at.y - g.point.y);
+      if (dx > .05 && dy > .05) { if (round === 0) suggestions.push({ kind: 'gap', at: g.at, to: g.point, reason: 'طرفا جدارين غير متحاذيين؛ لم يُوصلا بجدار مائل' }); continue; }
+      try { applyCommandInPlace(doc, { type: 'close-gap', level, from: g.at, to: g.point }); n++; } catch { /* نهاية لم تعد حرة */ } }
     closed += n; if (!n) break;
   }
   // 6) أسماء الفراغات متعددة اللغات: الثقة المنخفضة اقتراح لا تسمية
   const unknownTexts = [], seen = new Set();
   for (const t of texts) {
     const r = roomTypeOf(t.text); if (!r) { if (!/^[\d.,\s]*(m2|m²|م²)?$/i.test(t.text)) unknownTexts.push(t.text); continue; }
-    if (seen.has(t.text)) continue; seen.add(t.text);
+    // النص المكرر في الموضع نفسه (طبقتان أو نسختان) يُؤخذ مرة؛ الاسم نفسه في غرف أخرى (غرف نوم متعددة) يُؤخذ لكلٍّ منها
+    const tp = P(t.p); if ([...seen].some(q => q.text === t.text && Math.hypot(q.p.x - tp.x, q.p.y - tp.y) < 1)) continue; seen.add({ text: t.text, p: tp });
     if (r.confidence === 'low') { suggestions.push({ kind: 'label', text: t.text, guess: r.type, reason: 'تطابق جزئي ضعيف' }); continue; }
     try { const lid = applyCommandInPlace(doc, { type: 'add-label', level, roomType: r.type, name: t.text.slice(0, 60), seed: P(t.p) }).ids?.[0]; els.labels.push({ id: lid, text: t.text, type: r.type, confidence: r.confidence, matched: r.matched }); } catch { /* خارج الحدود */ }
   }
@@ -269,6 +364,7 @@ export function linesToDoc(src, { title = 'مخطط مستورد', knownWidthM =
     unknownTexts: unknownTexts.slice(0, 20), inserts: blocks.length,
     notes: [
       hasWallLayers ? `فُهم ${els.walls.length} جدار من طبقات جدران موثقة التصنيف.` : pw.mode === 'single-line' ? 'الجدران مرسومة بخط واحد: أُخذت محاور بسماكة 20 سم افتراضًا (ثقة منخفضة).' : `لا طبقة جدران معروفة: فُهم ${els.walls.length} جدار من الهندسة وحدها (ثقة متوسطة).`,
+      single.length ? `${single.length} خط مفرد على طبقة الجدران يصل بين جدارين أُخذ جدارًا أو امتدادًا لجدار بثقة أقل (قد يكون حاجزًا أو حدًا مفتوحًا): راجعه.` : null,
       Object.keys(excluded).length ? `استُبعدت خطوط غير معمارية: ${Object.entries(excluded).map(([k, v]) => `${ROLE_AR[k] || k} ${v}`).join('، ')}.` : null,
       els.openings.length ? `${els.openings.length} فتحة بدليل من الملف (طبقة أو كتلة)، لكل منها جدارها وموضعها وعرضها.` : 'لا فتحات بدليل في الملف.',
       suggestions.filter(x => x.kind === 'opening').length ? `${suggestions.filter(x => x.kind === 'opening').length} فجوة بلا رمز باب/نافذة: سُدّت بجدار ووُضعت «اقتراح فتحة» للمراجعة، لا فتحة مؤكدة.` : null,
