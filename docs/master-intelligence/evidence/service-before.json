@@ -1,0 +1,121 @@
+{
+ "n12.5x25-f2-b3w": {
+  "score": 61,
+  "mand": 0,
+  "warn": 5,
+  "route": null,
+  "via": null,
+  "state": "fail",
+  "detail": {
+   "from": "r11",
+   "to": "r7",
+   "route": {
+    "metres": 10.49,
+    "roomIds": [
+     "r11",
+     "r3",
+     "r7"
+    ],
+    "openingIds": [
+     "o11",
+     "o7"
+    ],
+    "points": [
+     {
+      "x": 3.5825,
+      "y": 20.1675
+     },
+     {
+      "x": 5.388,
+      "y": 20.2
+     },
+     {
+      "x": 5.5120000000000005,
+      "y": 20.2
+     },
+     {
+      "x": 6.923,
+      "y": 13.825000000000001
+     },
+     {
+      "x": 7.177,
+      "y": 13.825000000000001
+     },
+     {
+      "x": 8.95,
+      "y": 13.7925
+     }
+    ]
+   }
+  },
+  "repair": null,
+  "mode": "L",
+  "notes": [
+   "أبعاد الصالة الصافية 4.78 × 5.15 م، مسار تقديم الطعام 10.34 م، المداخل والممرات 25٪ من صافي الأرضي المسقوف"
+  ]
+ },
+ "r20x20-f2-b4m": {
+  "score": 64,
+  "mand": 0,
+  "warn": 4,
+  "route": null,
+  "via": null,
+  "state": "fail",
+  "detail": {
+   "maxMetres": 8
+  },
+  "repair": null,
+  "mode": "center",
+  "notes": [
+   "الدور الأرضي: المطبخ لا يلاصق صالة الطعام."
+  ]
+ },
+ "r25x30-f2-b5m": {
+  "score": 62,
+  "mand": 0,
+  "warn": 5,
+  "route": null,
+  "via": null,
+  "state": "fail",
+  "detail": {
+   "maxMetres": 8
+  },
+  "repair": null,
+  "mode": "center",
+  "notes": [
+   "«الصالة العلوية»: فتحات الإضاءة الخارجية 7٪ من المساحة؛ يُفضَّل بديل بإنارة طبيعية أوسع."
+  ]
+ },
+ "c25x25-f2-b5m": {
+  "score": 64,
+  "mand": 0,
+  "warn": 5,
+  "route": null,
+  "via": null,
+  "state": "fail",
+  "detail": {
+   "maxMetres": 8
+  },
+  "repair": null,
+  "mode": "center",
+  "notes": [
+   "«الصالة العلوية»: فتحات الإضاءة الخارجية 7٪ من المساحة؛ يُفضَّل بديل بإنارة طبيعية أوسع."
+  ]
+ },
+ "s22x24-f2-b4mp": {
+  "score": 74,
+  "mand": 0,
+  "warn": 3,
+  "route": null,
+  "via": null,
+  "state": "fail",
+  "detail": {
+   "maxMetres": 8
+  },
+  "repair": null,
+  "mode": "center",
+  "notes": [
+   "«الصالة»: فتحات الإضاءة الخارجية 8٪ من المساحة؛ يُفضَّل بديل بإنارة طبيعية أوسع."
+  ]
+ }
+}

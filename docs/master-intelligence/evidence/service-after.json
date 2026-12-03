@@ -1,0 +1,269 @@
+{
+ "n12.5x25-f2-b3w": {
+  "score": 61,
+  "mand": 0,
+  "warn": 5,
+  "route": null,
+  "via": null,
+  "state": "fail",
+  "detail": {
+   "from": "r11",
+   "to": "r7",
+   "route": {
+    "metres": 10.49,
+    "roomIds": [
+     "r11",
+     "r3",
+     "r7"
+    ],
+    "openingIds": [
+     "o11",
+     "o7"
+    ],
+    "points": [
+     {
+      "x": 3.5825,
+      "y": 20.1675
+     },
+     {
+      "x": 5.388,
+      "y": 20.2
+     },
+     {
+      "x": 5.5120000000000005,
+      "y": 20.2
+     },
+     {
+      "x": 6.923,
+      "y": 13.825000000000001
+     },
+     {
+      "x": 7.177,
+      "y": 13.825000000000001
+     },
+     {
+      "x": 8.95,
+      "y": 13.7925
+     }
+    ]
+   }
+  },
+  "repair": {
+   "problem": "PRIVACY_BLOCKED",
+   "status": "ROLLED_BACK",
+   "scoreBefore": 61,
+   "warningsBefore": 5,
+   "tried": [
+    {
+     "score": 65,
+     "warnings": 8
+    },
+    {
+     "score": 65,
+     "warnings": 8
+    }
+   ],
+   "reason": "كل البدائل المصححة تفقد طلبًا أو تخفض درجة الميزان أو تزيد التحذيرات أو تكرر تصميمًا معروضًا"
+  },
+  "mode": "L",
+  "notes": [
+   "أبعاد الصالة الصافية 4.78 × 5.15 م، مسار تقديم الطعام 10.34 م، المداخل والممرات 25٪ من صافي الأرضي المسقوف"
+  ]
+ },
+ "r20x20-f2-b4m": {
+  "score": 67,
+  "mand": 0,
+  "warn": 4,
+  "route": null,
+  "via": null,
+  "state": "pass",
+  "detail": {
+   "from": "r7",
+   "to": "r6",
+   "route": {
+    "metres": 2.82,
+    "roomIds": [
+     "r7",
+     "r6"
+    ],
+    "openingIds": [
+     "o14"
+    ],
+    "points": [
+     {
+      "x": 14.3675,
+      "y": 14.2425
+     },
+     {
+      "x": 14.399999999999999,
+      "y": 13.011999999999999
+     },
+     {
+      "x": 14.399999999999999,
+      "y": 12.888
+     },
+     {
+      "x": 14.3675,
+      "y": 11.425
+     }
+    ]
+   }
+  },
+  "repair": {
+   "problem": "PRIVACY_BLOCKED",
+   "status": "REPAIRED",
+   "method": "native-generator/hard-relation:kitchen~dining",
+   "replacedMode": "center",
+   "failsBefore": 0,
+   "failsAfter": 0,
+   "scoreBefore": 64,
+   "scoreAfter": 67,
+   "warningsBefore": 4,
+   "warningsAfter": 4
+  },
+  "mode": "center",
+  "notes": [
+   "عزيز: كان مسار الطعام في هذا البديل يمر عبر المعيشة؛ أعدت توزيعه ليلاصق المطبخُ الطعامَ دون أن يفقد شيئًا من طلبك."
+  ]
+ },
+ "r25x30-f2-b5m": {
+  "score": 77,
+  "mand": 0,
+  "warn": 4,
+  "route": null,
+  "via": null,
+  "state": "pass",
+  "detail": {
+   "from": "r4",
+   "to": "r3",
+   "route": {
+    "metres": 4.47,
+    "roomIds": [
+     "r4",
+     "r3"
+    ],
+    "openingIds": [
+     "o15"
+    ],
+    "points": [
+     {
+      "x": 7.5575,
+      "y": 10.075
+     },
+     {
+      "x": 7.525,
+      "y": 8.062
+     },
+     {
+      "x": 7.525,
+      "y": 7.938
+     },
+     {
+      "x": 7.5575,
+      "y": 5.6075
+     }
+    ]
+   }
+  },
+  "repair": {
+   "problem": "PRIVACY_BLOCKED",
+   "status": "REPAIRED",
+   "method": "native-generator/hard-relation:kitchen~dining",
+   "replacedMode": "center",
+   "failsBefore": 0,
+   "failsAfter": 0,
+   "scoreBefore": 62,
+   "scoreAfter": 77,
+   "warningsBefore": 5,
+   "warningsAfter": 4
+  },
+  "mode": "center",
+  "notes": [
+   "عزيز: كان مسار الطعام في هذا البديل يمر عبر المعيشة؛ أعدت توزيعه ليلاصق المطبخُ الطعامَ دون أن يفقد شيئًا من طلبك."
+  ]
+ },
+ "c25x25-f2-b5m": {
+  "score": 76,
+  "mand": 0,
+  "warn": 4,
+  "route": null,
+  "via": null,
+  "state": "pass",
+  "detail": {
+   "from": "r4",
+   "to": "r3",
+   "route": {
+    "metres": 4.47,
+    "roomIds": [
+     "r4",
+     "r3"
+    ],
+    "openingIds": [
+     "o15"
+    ],
+    "points": [
+     {
+      "x": 17.1925,
+      "y": 14.925
+     },
+     {
+      "x": 17.225,
+      "y": 16.938
+     },
+     {
+      "x": 17.225,
+      "y": 17.062
+     },
+     {
+      "x": 17.1925,
+      "y": 19.3925
+     }
+    ]
+   }
+  },
+  "repair": {
+   "problem": "PRIVACY_BLOCKED",
+   "status": "REPAIRED",
+   "method": "native-generator/hard-relation:kitchen~dining",
+   "replacedMode": "center",
+   "failsBefore": 0,
+   "failsAfter": 0,
+   "scoreBefore": 64,
+   "scoreAfter": 76,
+   "warningsBefore": 5,
+   "warningsAfter": 4
+  },
+  "mode": "center",
+  "notes": [
+   "عزيز: كان مسار الطعام في هذا البديل يمر عبر المعيشة؛ أعدت توزيعه ليلاصق المطبخُ الطعامَ دون أن يفقد شيئًا من طلبك."
+  ]
+ },
+ "s22x24-f2-b4mp": {
+  "score": 74,
+  "mand": 0,
+  "warn": 3,
+  "route": null,
+  "via": null,
+  "state": "fail",
+  "detail": {
+   "maxMetres": 8
+  },
+  "repair": {
+   "problem": "PRIVACY_BLOCKED",
+   "status": "ROLLED_BACK",
+   "scoreBefore": 74,
+   "warningsBefore": 3,
+   "tried": [
+    {
+     "score": 67,
+     "warnings": 4
+    }
+   ],
+   "reason": "كل البدائل المصححة تفقد طلبًا أو تخفض درجة الميزان أو تزيد التحذيرات أو تكرر تصميمًا معروضًا"
+  },
+  "mode": "center",
+  "notes": [
+   "«الصالة»: فتحات الإضاءة الخارجية 8٪ من المساحة؛ يُفضَّل بديل بإنارة طبيعية أوسع."
+  ]
+ }
+}

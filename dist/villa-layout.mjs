@@ -1,7 +1,7 @@
 import {inspectDrawingFootprint} from './aziz-spatial/drawing-footprint.mjs';
 import {conceptStudy} from './aziz-spatial/study.mjs';
 import {scorePlan} from './plan-score.mjs';
-import {preferServing} from './service-route.mjs';
+import {preferServing, repairServing} from './service-route.mjs';
 import {solarSite} from './geo-land.mjs';
 import {critiqueDoc} from './design-critic-select.mjs';
 import {reviewDesign} from './design-review.mjs';
@@ -131,7 +131,7 @@ export function buildProgram(counts = {}, req = {}) {
   if (pr.elderlyRoom) { const e = blocks.find(b => b.kind === 'suite' && !b.master) || blocks.find(b => b.master); if (e) { e.rank = 1.95; e.elderly = true; e.name = e.master ? e.name : 'غرفة كبار السن'; } }
   // ممر الضيوف ودورة مياههم يُقتطعان من كتلة المجلس: نضيف مساحتهما حتى يبقى المجلس بمقاسه
   for (const b of blocks) if (b.guestWc) b.area += 7;
-  return { ...(tw.spatial===true?{strictSpatialCaps:true,spatialFocus:tw.spatialFocus}:{}), blocks, rules: Array.isArray(req.rules) ? req.rules : [], entry: req.entry || 's', hall: H > 0, hallArea, hallFixed: !!ar.hall, extraBaths: extraBathsLeft, guestWc, attached, notes, prefs: pr, kitchenStrip, counts: { bedrooms: N, majlis: M, baths: B, kitchens: K, halls: H, dining: Dn } };
+  return { ...(tw.spatial===true?{strictSpatialCaps:true,spatialFocus:tw.spatialFocus}:{}), ...(tw.serviceAdjacent===true?{serviceAdjacent:true}:{}), blocks, rules: Array.isArray(req.rules) ? req.rules : [], entry: req.entry || 's', hall: H > 0, hallArea, hallFixed: !!ar.hall, extraBaths: extraBathsLeft, guestWc, attached, notes, prefs: pr, kitchenStrip, counts: { bedrooms: N, majlis: M, baths: B, kitchens: K, halls: H, dining: Dn } };
 }
 
 /** أعداد من قائمة غرف المحرك القديم (normalizeRooms/defaultRooms). */
@@ -350,7 +350,7 @@ function score(placed, circ, W, D, program = {}, onReject, voids = []) {
   }
   const find = id => placed.find(p => p.block.id === id);
   const k = find('kitchen1'), dn = find('dining1');
-  if (k && dn) { if (touch(k.r, dn.r) >= 1.2) pen -= 14; else pen += program.twoFloor ? 16 : 40; } // المطبخ بجوار الطعام أصل وظيفي: في الدور الواحد عقوبته أقوى من فروق التناسب الجديدة (في أرضي الدورين تبقى 16 لقلة كتله)
+  if (k && dn) { if (touch(k.r, dn.r) >= 1.2) pen -= 14; else if (program.serviceAdjacent) return no('kitchen-dining-apart'); else pen += program.twoFloor ? 16 : 40; } // المطبخ بجوار الطعام أصل وظيفي: في الدور الواحد عقوبته أقوى من فروق التناسب الجديدة (في أرضي الدورين تبقى 16 لقلة كتله)
   for (const p of placed) if (p.block.kind === 'majlis') {
     if (p.block.men && p.r.y0 > EPS) return no('men-not-front');
     if (p.block.men && p.block.guestWc) { const mp = menMajlisPlan(W_(p.r), H_(p.r)); if (!mp.plan) pen += 45; else if (mp.plan === 'back') pen += 8; }
@@ -2774,5 +2774,5 @@ function generateWithReview(args,floors,legacy) {
     conceptStudy:{...study,result:matched?(comparison?.selected==='conventional'?'compared-fallback':'matched'):'fallback',...(comparison?{comparison}:{})},
   }};
 }
-export function generateVillaDesigns(args) { return generateWithReview(args,1,generateVillaDesignsLegacy); }
-export function generateVillaTwoFloors(args) { return generateWithReview(args,2,generateVillaTwoFloorsLegacy); }
+export function generateVillaDesigns(args) { return repairServing(generateWithReview(args,1,generateVillaDesignsLegacy), args, a => generateWithReview(a,1,generateVillaDesignsLegacy)); }
+export function generateVillaTwoFloors(args) { return repairServing(generateWithReview(args,2,generateVillaTwoFloorsLegacy), args, a => generateWithReview(a,2,generateVillaTwoFloorsLegacy)); }
