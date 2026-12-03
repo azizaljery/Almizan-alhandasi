@@ -8,6 +8,7 @@ import { consumeHandoff, loadSavedDNA, STUDIO_KEY } from './draw/handoff.mjs';
 import { geometryFingerprint } from './design-dna.mjs';
 import { AXIS_LABELS as OA_LABELS } from './opening-aware.mjs';
 import { computeDocQuantities, GRADES } from './draw/quantities-doc.mjs';
+import { economyDelta } from './what-if.mjs';
 import { computeStructure, DEFAULT_ASSUMPTIONS } from './draw/structure.mjs';
 import { structureSheetSvg } from './draw/structure-sheet.mjs';
 import { applyCommand } from './draw/doc.mjs';
@@ -38,6 +39,20 @@ try { if (!initial) { const saved = store.get(KEY); if (saved) initial = parseDo
 const startedEmpty = !initial;
 let studioExperience = null, tutorial = null;
 const editor = new Editor($('planCanvas'), { doc: initial || createDoc({ title: 'مشروع جديد' }), onEvent: onEditorEvent });
+// الاقتصاد اللحظي: أثر كل تعديل على الكميات والتكلفة منذ فتح المرسم (الأساس = المخطط كما فُتح). التكلفة بأسعار العميل الموثقة فقط.
+const econBase = serialize(editor.doc);
+const econRates = () => { try { return JSON.parse(localStorage.getItem('mizan.final.rates.v1') || '{}').rates || {}; } catch { return {}; } };
+let econTimer = null, econLast = null;
+function scheduleEcon() { clearTimeout(econTimer); econTimer = setTimeout(updateEcon, 400); }
+function updateEcon() {
+  const host = $('stEcon'); if (!host) return;
+  const cur = serialize(editor.doc); if (cur === econBase) { host.textContent = ''; econLast = null; return; }
+  try { econLast = economyDelta(JSON.parse(econBase), editor.doc, econRates()); } catch { host.textContent = ''; econLast = null; return; }
+  const b = econLast.built, d = b.before != null && b.after != null ? Math.round((b.after - b.before) * 10) / 10 : null, c = econLast.cost;
+  host.textContent = `أثر تعديلاتك: البناء ${d == null ? '—' : (d > 0 ? '+' : '') + num(d, 1) + ' م²'} · التكلفة ${c.status === 'documented' ? (c.delta > 0 ? '+' : '') + num(c.delta, 0) + ' ريال' : 'غير معروفة'}`;
+  host.title = econLast.note;
+  if ($('tab-qty')?.classList.contains('on')) scheduleQty();
+}
 // ترميز الفراغات: الفراغ الضيق الذي لا تتسع تسميته بلا تراكب يظهر برقم في المسقط، وتُسرد الأرقام وأسماؤها تحت التصميم
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 editor.opts.onRoomKey = key => {
@@ -82,7 +97,7 @@ function onEditorEvent(ev) {
     case 'doc': onDocChanged(); break;
     case 'selection': syncSelectedRoom(); renderProps(); updateOptbarActions(); studioExperience?.selectionChanged(); break;
     case 'tool': syncTool(); break;
-    case 'level': renderLevels(); renderRooms(); renderProps(); sync3DLevel(); scheduleReview(); updateStats(); break;
+    case 'level': scheduleEcon(); renderLevels(); renderRooms(); renderProps(); sync3DLevel(); scheduleReview(); updateStats(); break;
     case 'cursor': $('stCoord').textContent = `x ${ev.p.x.toFixed(2)}  y ${ev.p.y.toFixed(2)}`; $('stSnap').textContent = { node: 'نقطة', inter: 'تقاطع', mid: 'منتصف', edge: 'على الجدار', align: 'محاذاة', ortho: 'زاوية', grid: 'شبكة', free: '' }[editor.snap?.kind] || ''; break;
     case 'typed': $('stHint').textContent = ev.text ? `الطول المكتوب: ${ev.text} م — اضغط Enter للتثبيت` : HINTS.wall; break;
     case 'moving': $('stHint').textContent = `إزاحة ${ev.dx.toFixed(2)} ، ${ev.dy.toFixed(2)} م`; break;
@@ -558,6 +573,11 @@ function renderQty() {
   const box = $('tab-qty'); box.replaceChildren();
   let res; try { res = computeDocQuantities(editor.doc); } catch (e) { box.append(el('div', { class: 'sec' }, el('p', { class: 'fpwarn' }, 'تعذّر حساب الكميات: ' + e.message))); return; }
   if (!res.levels.some(l => l.q)) { box.append(el('div', { class: 'sec' }, el('h4', {}, 'الكميات'), el('p', { class: 'muted' }, 'ارسم جدرانًا مغلقة وسمِّ الغرف لتظهر الكميات.'), ...res.levels.filter(l => l.error).map(l => el('p', { class: 'fpwarn' }, l.name + ': ' + l.error)))); return; }
+  if (econLast) {
+    const et = el('table', { class: 'dna-table', id: 'econTable' }, el('tr', {}, ...['البند', 'عند الفتح', 'الآن', 'فرق التكلفة'].map(x => el('th', {}, x))));
+    for (const i of econLast.items.filter(i => i.delta)) et.append(el('tr', {}, el('td', {}, `${i.label} (${i.unit})`), el('td', {}, i.before ?? '—'), el('td', {}, i.after ?? '—'), el('td', {}, i.costDelta == null ? 'غير معروف' : (i.costDelta > 0 ? '+' : '') + num(i.costDelta, 0))));
+    box.append(el('div', { class: 'sec' }, el('h4', {}, 'أثر تعديلاتك منذ فتح المرسم'), et, el('p', { class: 'muted' }, econLast.note)));
+  }
   const t = el('table', { class: 'dna-table' }, el('tr', {}, ...['البند', 'القيمة', 'الدرجة'].map(x => el('th', {}, x))));
   for (const r of res.rows) t.append(el('tr', {}, el('td', {}, r.label, el('small', { class: 'tag' }, r.basis)), el('td', {}, r.value === null ? '—' : r.value.toLocaleString('ar-SA') + ' ' + r.unit), el('td', {}, el('span', { class: 'grade ' + r.grade }, GRADES[r.grade]))));
   box.append(el('div', { class: 'sec' }, el('h4', {}, 'الكميات من الرسم الحالي'), t, el('p', { class: 'muted' }, 'تُحسب من الجدران والفتحات المرسومة الآن، وتتحدث مع كل تعديل. لا يُذكر رقم بلا مصدر: ما لا يقيسه الرسم يُكتب «غير قابل للحساب».')));
