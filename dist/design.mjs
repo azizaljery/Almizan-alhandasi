@@ -27,7 +27,7 @@ import { parseDoc } from './draw/doc.mjs';
 import { fixProposals, applyFix, applyFitDecision } from './design-fixes.mjs';
 import { applyRefinement, REFINE_LIMITS } from './design-refine.mjs';
 import { municipalCard, sunCard, orientationBadges, siteOf } from './regs-sun-ui.mjs';
-import { runScenario, approveScenario, discardScenario, keepScenario, quickScenarios } from './what-if.mjs';
+import { runScenario, approveScenario, discardScenario, keepScenario, quickScenarios, parseEditRequest } from './what-if.mjs';
 import { whatIfCard, memoryCard } from './what-if-ui.mjs';
 import { recordDecision } from './home-memory.mjs';
 import { profileOf, critique } from './architect-critic.mjs';
@@ -669,13 +669,17 @@ function paintWhatIf() {
   if (wiScenario && wiScenario.base !== session.current) { wiScenario = null; wiArmed = false; }
   const m = analyzeDoc(doc), multi = m.levels.length > 1;
   const rooms = m.levels.flatMap(l => l.rooms.filter(r => !r.unlabelled).map(r => ({ id: r.id, name: r.name, levelName: multi ? l.level.name : '' })));
-  host.replaceChildren(whatIfCard({ rooms, quick: quickScenarios(doc), busy: wiBusy, scenario: wiScenario, message: wiMsg, confirmArmed: wiArmed, drawPair: wiDrawPair,
+  // الجدران الداخلية القابلة للنقل بأسماء الغرف التي تفصلها
+  const walls = [];
+  for (const l of m.levels) { const by = new Map(); for (const r of l.rooms) if (!r.unlabelled) for (const e of r.edges) for (const w of e.wallIds || []) { if (!by.has(w)) by.set(w, new Set()); by.get(w).add(r.name); }
+    for (const [id, names] of by) if (names.size >= 2) walls.push({ id, name: `جدار بين ${[...names].slice(0, 2).join(' و')}${multi ? ' — ' + l.level.name : ''}` }); }
+  host.replaceChildren(whatIfCard({ rooms, walls, quick: quickScenarios(doc), busy: wiBusy, scenario: wiScenario, message: wiMsg, confirmArmed: wiArmed, drawPair: wiDrawPair,
     onRun: spec => { if (wiBusy) return; wiBusy = true; wiMsg = ''; wiArmed = false; paintWhatIf();
       setTimeout(() => { try { wiScenario = runScenario(session, spec, { rates: wiRates(), reviewCtx: reviewContext() }); if (wiScenario.status !== 'failed') { session = keepScenario(session, wiScenario); saveSessionQuiet(); } }
         catch (e) { wiScenario = null; wiMsg = 'تعذّر القياس: ' + String(e?.message || e).slice(0, 160); }
         wiBusy = false; paintWhatIf(); $('wiResult')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, 20); },
     onArm: () => { wiArmed = true; paintWhatIf(); },
-    onApprove: () => { try { session = approveScenario(session, wiScenario, { confirm: true, acceptLocked: wiScenario.status === 'needsApproval' }); saveSessionQuiet(); wiMsg = `اعتُمد «${wiScenario.label}» تصميمًا جديدًا؛ الأصل محفوظ في ذاكرة المنزل.`; wiScenario = null; wiArmed = false; show(session.current); }
+    onApprove: () => { try { session = approveScenario(session, wiScenario, { confirm: true, acceptLocked: wiScenario.status === 'needsApproval', reviewCtx: reviewContext() }); saveSessionQuiet(); wiMsg = `اعتُمد «${wiScenario.label}» تصميمًا جديدًا؛ الأصل محفوظ في ذاكرة المنزل.`; wiScenario = null; wiArmed = false; show(session.current); }
       catch (e) { wiMsg = String(e?.message || e); wiArmed = false; paintWhatIf(); } },
     onDiscard: () => { if (wiScenario) { session = discardScenario(session, wiScenario); saveSessionQuiet(); } wiScenario = null; wiArmed = false; wiMsg = 'استُبعد السيناريو؛ لم يتغير شيء.'; paintWhatIf(); } }),
     memoryCard(session));
@@ -775,6 +779,19 @@ $('fbClose').addEventListener('click', () => { $('shara').hidden = true; });
 $('fbGo').addEventListener('click', async () => {
   const picks = [...document.querySelectorAll('#fbChips .chip[aria-pressed=true]')].map(b => b.dataset.id), text = $('fbText').value.trim();
   if (pending()) { $('fbStatus').textContent = 'ما زلت أنفّذ طلبك السابق؛ انتظر حتى ينتهي.'; return; }
+  // طلب تعديل موضعي صريح («وسّع المطبخ 3 م²»، «ادمج X مع Y»…) يُعرض معاينةً في «ماذا لو؟» ولا يُعتمد إلا بقرارك
+  if (!picks.length && text) {
+    const m = analyzeDoc(doc), rooms = m.levels.flatMap(l => l.rooms.filter(r => !r.unlabelled).map(r => ({ id: r.id, name: r.name })));
+    const q = parseEditRequest(text, rooms);
+    if (q?.status === 'NEEDS_CLARIFICATION') { $('fbStatus').textContent = q.why; return; }
+    if (q?.status === 'PREVIEW') {
+      $('shara').hidden = true; wiBusy = true; wiMsg = 'شرعاء: أجرّب طلبك على نسخة منفصلة — لن يتغير شيء حتى تعتمده.'; wiArmed = false; paintWhatIf(); $('whatIfCard')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      setTimeout(() => { try { wiScenario = runScenario(session, q.spec, { rates: wiRates(), reviewCtx: reviewContext() }); if (wiScenario.status !== 'failed') { session = recordDecision(keepScenario(session, wiScenario), { kind: 'request', text: 'طلب من شرعاء: ' + text }); saveSessionQuiet(); } }
+        catch (e) { wiScenario = null; wiMsg = 'تعذّر القياس: ' + String(e?.message || e).slice(0, 160); }
+        wiBusy = false; paintWhatIf(); }, 20);
+      return;
+    }
+  }
   let done = busy(true, $('fbStatus'), 'أطبّق ملاحظاتك… أبحث عن توزيع يحققها.'); $('fbGo').textContent = 'جارٍ التصميم…';
   const end = () => { done(); $('fbGo').textContent = 'صمّم لي بديلًا'; };
   try {

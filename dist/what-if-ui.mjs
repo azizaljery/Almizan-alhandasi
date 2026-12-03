@@ -21,7 +21,7 @@ const VERDICT = { ready: ['ok', 'جاهز للاعتماد إن أردته'], ne
  *         onRun(spec), onApprove(), onArm(), onDiscard(), drawPair(beforeCanvas, afterCanvas, scenario) }
  */
 export function whatIfCard(opts) {
-  const { rooms = [], quick = [], busy = false, scenario = null, message = '', confirmArmed = false, onRun, onApprove, onArm, onDiscard, drawPair } = opts;
+  const { rooms = [], walls = [], quick = [], busy = false, scenario = null, message = '', confirmArmed = false, onRun, onApprove, onArm, onDiscard, drawPair } = opts;
   const card = el('div', { class: 'card wi', id: 'whatIfCard' }, el('h2', {}, 'ماذا لو؟'),
     el('p', { class: 'hint' }, 'جرّب قرارًا على نسخة منفصلة وشاهد أثره قبل أن تلتزم به. المخطط الأصلي محفوظ دون تغيير.'));
   card.append(el('div', { class: 'wi-quick' }, quick.map(q => el('button', { type: 'button', class: 'ghost', disabled: busy || null, onclick: () => onRun(q) }, q.title))));
@@ -29,12 +29,15 @@ export function whatIfCard(opts) {
   const opSel = el('select', { id: 'wiOp', 'aria-label': 'نوع التعديل' }, Object.entries(OPS).map(([k, v]) => el('option', { value: k }, v)));
   const roomSel = id => el('select', { id, 'aria-label': 'الغرفة' }, rooms.map(r => el('option', { value: r.id }, r.levelName ? `${r.name} — ${r.levelName}` : r.name)));
   const a = roomSel('wiA'), b = roomSel('wiB'), gain = el('input', { id: 'wiGain', type: 'number', min: '0.5', max: '20', step: '0.5', value: '3', inputmode: 'decimal', 'aria-label': 'المساحة م²' });
-  const sync = () => { const op = opSel.value; b.hidden = !['merge', 'connect', 'disconnect'].includes(op); gain.hidden = !['enlarge', 'shrink'].includes(op); };
+  const wall = el('select', { id: 'wiWall', 'aria-label': 'الجدار' }, walls.map(w => el('option', { value: w.id }, w.name)));
+  const offset = el('input', { id: 'wiOffset', type: 'number', value: '0.3', step: '0.1', min: '-2', max: '2', inputmode: 'decimal', 'aria-label': 'إزاحة الجدار بالمتر (سالب = الاتجاه المعاكس)' });
+  const sync = () => { const op = opSel.value; b.hidden = !['merge', 'connect', 'disconnect'].includes(op); gain.hidden = !['enlarge', 'shrink'].includes(op); a.hidden = op === 'move'; wall.hidden = offset.hidden = op !== 'move'; };
   opSel.addEventListener('change', sync); sync();
   card.append(el('details', { class: 'wi-custom' }, el('summary', {}, 'تعديل آخر (دمج، تقسيم، وصل، فصل…)'),
-    el('div', { class: 'wi-form' }, opSel, a, b, gain, el('button', { type: 'button', disabled: busy || null, onclick: () => {
+    el('div', { class: 'wi-form' }, opSel, a, b, gain, wall, offset, el('button', { type: 'button', disabled: busy || null, onclick: () => {
       const op = opSel.value, spec = { op };
-      if (['merge', 'connect', 'disconnect'].includes(op)) { spec.a = a.value; spec.b = b.value; } else spec.target = a.value;
+      if (op === 'move') { spec.wall = wall.value; spec.offset = Number(offset.value); if (!spec.wall || !Number.isFinite(spec.offset) || spec.offset === 0 || Math.abs(spec.offset) > 2) return; }
+      else if (['merge', 'connect', 'disconnect'].includes(op)) { spec.a = a.value; spec.b = b.value; } else spec.target = a.value;
       if (['enlarge', 'shrink'].includes(op)) spec.gain = Math.max(.5, Math.min(20, Number(gain.value) || 3));
       onRun(spec);
     } }, 'جرّب'))));

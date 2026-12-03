@@ -135,9 +135,33 @@ export function reviewDelta(before, after) {
     else if (b.state === 'verified' && a && a.state === 'violated') fixed.push(b);
     else if (b.state === 'unverified' && (!a || a.state !== 'unverified')) review.push(b);
   }
-  for (const [k, a] of A) if (!B.has(k) && a.state === 'violated') fixed.push(a);
+  // اختفاء دليل الفحص ليس إصلاحًا: البند الذي كان مقيسًا ثم غاب يحتاج مراجعة
+  for (const [k, a] of A) if (!B.has(k) && a.state !== 'unverified') review.push({ ...a, reason: 'اختفى دليل الفحص بعد التعديل؛ لا يُعدّ إصلاحًا.' });
   const pick = f => ({ id: f.id, title: f.title, severity: f.severity, severityAr: f.severityAr, reason: f.reason });
   return { fixed: fixed.map(pick), harmed: harmed.map(pick), review: review.map(pick), verdictBefore: before.verdict ?? null, verdictAfter: after.verdict ?? null };
+}
+
+/** بوابة الإلزامي: بند إلزامي خولف، أو فقد تحققه، أو اختفى دليله، أو صار مجهولًا = يمنع الاعتماد (لا يعوّضه مجموع درجات). */
+export function mandatoryDelta(before, after) {
+  const isM = f => f && (f.severity === 'mandatory' || f.tier === 'mandatory');
+  const A = new Map(before.map(f => [f.id, f])), B = new Map(after.map(f => [f.id, f])), issues = [];
+  for (const id of new Set([...A.keys(), ...B.keys()])) {
+    const a = A.get(id), b = B.get(id); if (!isM(a) && !isM(b)) continue;
+    if (!b) issues.push({ id, reason: 'EVIDENCE_REMOVED', title: a.title });
+    else if (b.state === 'violated' && a?.state !== 'violated') issues.push({ id, reason: 'MANDATORY_VIOLATED', title: b.title });
+    else if (a?.state === 'verified' && b.state !== 'verified') issues.push({ id, reason: 'VERIFICATION_LOST', title: b.title });
+  }
+  return { status: issues.length ? 'BLOCK' : 'PASS_DELTA_ONLY', issues };
+}
+
+/** ختم السيناريو: يربطه بالتصميم والمتطلبات والأقفال التي قيس عليها؛ أي تغيّر بعده يجعله متقادمًا لا يُعتمد. */
+const canonical = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x));
+export const scenarioBinding = (session, index) => canonical({ index, doc: session.designs?.[index]?.doc ?? null, input: session.input ?? null, locks: session.locks ?? [] });
+export function verifyScenario(session, sc) {
+  if (!sc.binding || sc.binding !== scenarioBinding(session, sc.base)) throw fail('STALE', 'تغيّر التصميم أو المتطلبات أو الأجزاء المعتمدة بعد التجربة؛ أعد تجربة السيناريو.');
+  if (!sc.seal || sc.seal !== canonical(sc.after)) throw fail('CHANGED', 'تغيّرت نسخة السيناريو بعد قياسها؛ لا تُعتمد.');
+  if (session.memory?.scenarios?.some(x => x.id === sc.id && ['approved', 'discarded'].includes(x.status))) throw fail('CLOSED', 'هذا السيناريو أُغلق سابقًا.');
+  return true;
 }
 
 /** الأثر الاقتصادي: الكميات قبل/بعد، والتكلفة بأسعار العميل الموثقة فقط؛ البند بلا سعر «غير معروف». */
@@ -190,9 +214,13 @@ export function runScenario(session, spec, { rates = {}, reviewCtx = {}, index =
   const score = { before: sb?.total ?? null, after: sa?.total ?? null };
   let economy; try { economy = economyDelta(before, after, rates); } catch (e) { economy = { error: String(e.message || e), cost: { status: 'unknown' } }; }
   const target = spec.target || spec.a, area = target ? { name: findRoom(analyzeDoc(before), target)?.room.name || target, before: roomArea(before, target), after: roomArea(after, target) } : null;
-  const status = impact.verdict === 'accepted' ? 'ready' : impact.verdict;
+  let hard = { status: 'UNKNOWN', issues: [] };
+  try { hard = mandatoryDelta(reviewDesign(before, reviewCtx).findings, reviewDesign(after, reviewCtx).findings); } catch { /* المراجعة تعذّرت: يبقى حكم المدقق */ }
+  const verdict = hard.issues.length ? 'rejected' : impact.verdict;
+  const status = verdict === 'accepted' ? 'ready' : verdict;
   return {
-    v: WHATIF_VERSION, id: sid, label, spec, base: index, status, verdict: impact.verdict, desc: c.desc, reasons,
+    binding: scenarioBinding(session, index), seal: canonical(after), hard,
+    v: WHATIF_VERSION, id: sid, label, spec, base: index, status, verdict, desc: c.desc, reasons,
     before, after, impact, review, score, economy, area,
     summary: { text: impact.summary.text, counts: impact.summary.counts, area, score, cost: economy.cost },
   };
@@ -205,19 +233,45 @@ export function keepScenario(session, sc) { return rememberScenario(ensureMemory
  * يعتمد السيناريو بقرار صريح فقط (confirm === true): يضيف التصميم المعدَّل تصميمًا جديدًا في الجلسة؛ المخطط الأصلي يبقى محفوظًا في الذاكرة.
  * المرفوض (تراجع إلزامي) لا يُعتمد. ما يمس جزءًا معتمدًا يحتاج acceptLocked === true.
  */
-export function approveScenario(session, sc, { confirm = false, acceptLocked = false } = {}) {
+export function approveScenario(session, sc, { confirm = false, acceptLocked = false, reviewCtx = {} } = {}) {
   if (confirm !== true) throw fail('NEEDS_CONFIRM', 'لا يُعتمد التعديل إلا بقرار صريح منك.');
   if (!sc || !sc.after) throw fail('NO_SCENARIO', 'لا سيناريو قابل للاعتماد.');
-  if (sc.verdict === 'rejected') throw fail('REJECTED', 'السيناريو يكسر شرطًا إلزاميًا كان متحققًا؛ لا يُعتمد.');
-  if (sc.verdict === 'needsApproval' && acceptLocked !== true) throw fail('LOCKED', 'السيناريو يغيّر جزءًا اعتمدته؛ وافق على ذلك صراحةً أولًا.');
+  verifyScenario(session, sc);
+  // إعادة القياس لحظة الاعتماد على الجلسة الحالية (لا يُعتمد على حكم محفوظ)
+  const before = parseDoc(session.designs[sc.base].doc), req = session.input?.requirements || {}, land = session.input?.land || {}, locks = session.locks || [];
+  const fresh = impactReport(before, sc.after, { requirementsBefore: req, land, locks });
+  let hard = { issues: [] }; try { hard = mandatoryDelta(reviewDesign(before, reviewCtx).findings, reviewDesign(sc.after, reviewCtx).findings); } catch { /* يبقى حكم المدقق */ }
+  if (hard.issues.length || fresh.verdict === 'rejected' || sc.verdict === 'rejected') throw fail('REJECTED', 'السيناريو يكسر شرطًا إلزاميًا أو يُفقد دليله؛ لا يُعتمد.');
+  if (fresh.verdict === 'needsApproval' && acceptLocked !== true) throw fail('LOCKED', 'السيناريو يغيّر جزءًا اعتمدته؛ وافق على ذلك صراحةً أولًا.');
   let s = ensureMemory(session);
-  s = commitCandidate(s, sc.base, { doc: sc.after, desc: `ماذا لو؟ ${sc.label}`, requirementsAfter: null }, { type: 'commands', label: sc.label }, sc.impact, { applied: true });
+  s = commitCandidate(s, sc.base, { doc: sc.after, desc: `ماذا لو؟ ${sc.label}`, requirementsAfter: null }, { type: 'commands', label: sc.label }, fresh, { applied: true });
   if (!s.memory?.scenarios?.some(x => x.id === sc.id)) s = rememberScenario(s, sc);
   return setScenarioStatus(s, sc.id, 'approved', { text: `اعتُمد: ${sc.label} (تصميم ${s.current + 1})` });
 }
 export function discardScenario(session, sc) {
+  if (session.memory?.scenarios?.some(x => x.id === sc.id && ['approved', 'discarded'].includes(x.status))) throw fail('CLOSED', 'هذا السيناريو أُغلق سابقًا.');
   let s = ensureMemory(session); if (!s.memory.scenarios.some(x => x.id === sc.id)) s = rememberScenario(s, sc);
   return setScenarioStatus(s, sc.id, 'discarded');
+}
+
+/** فهم محدود لطلب تعديل من محادثة شرعاء إلى سيناريو معاينة فقط (لا يُعتمد شيء من النص وحده).
+ * يعيد { status: 'PREVIEW', spec } أو { status: 'NEEDS_CLARIFICATION', why } أو null إن لم يكن طلب تعديل موضعي. */
+export function parseEditRequest(text, rooms) {
+  const s = String(text || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[ًٌٍَُِّْـ]/g, '').replace(/\s+/g, ' ').trim();
+  const norm = t => t.replace(/[ًٌٍَُِّْـ]/g, '').replace(/^ال/, '').replace(/[ةه]$/, 'ه').replace(/[أإآ]/g, 'ا').trim();
+  const find = q => { const n = norm(q); const ex = rooms.filter(r => norm(r.name) === n); if (ex.length === 1) return ex[0]; const sub = rooms.filter(r => norm(r.name).includes(n) || n.includes(norm(r.name))); return sub.length === 1 ? sub[0] : { ambiguous: sub.map(r => r.name) }; };
+  const one = (q, build) => { const r = find(q); if (!r || r.ambiguous) return { status: 'NEEDS_CLARIFICATION', why: r?.ambiguous?.length ? `أي غرفة تقصد: ${r.ambiguous.join('، ')}؟` : `لم أجد «${q.trim()}» في المخطط.` }; return { status: 'PREVIEW', spec: build(r) }; };
+  const two = (qa, qb, op) => { const a = find(qa), b = find(qb); if (!a || a.ambiguous || !b || b.ambiguous) return { status: 'NEEDS_CLARIFICATION', why: 'حدّد الغرفتين باسميهما كما في المخطط.' }; return { status: 'PREVIEW', spec: { op, a: a.id, b: b.id } }; };
+  let m;
+  const nameWithNum = (q, n) => rooms.some(r => norm(r.name) === norm(`${q} ${n}`));
+  if ((m = s.match(/^(?:ماذا لو\s+)?(?:وسع|كبر|صغر|توسعه|توسعة|تصغير)\s+(.+?)\s+(\d+)$/)) && nameWithNum(m[1], m[2])) return { status: 'NEEDS_CLARIFICATION', why: `كم مترًا مربعًا تريد لـ«${m[1]} ${m[2]}»؟` };
+  if ((m = s.match(/^(?:ماذا لو\s+)?(وسع|كبر|توسعه|توسعة|زد مساحه|زد مساحة)\s+(.+?)\s+(?:بمقدار\s+|ب)?(\d+(?:\.\d+)?)\s*(?:م²|م2|م\b|متر مربع|مترا مربعا|متر)?$/))) { const g = +m[3]; if (!(g > 0 && g <= 20)) return { status: 'NEEDS_CLARIFICATION', why: 'المساحة المضافة بين 0.5 و20 م².' }; return one(m[2], r => ({ op: 'enlarge', target: r.id, gain: g })); }
+  if ((m = s.match(/^(?:ماذا لو\s+)?(صغر|تصغير|قلل مساحه|قلل مساحة)\s+(.+?)\s+(?:بمقدار\s+|ب)?(\d+(?:\.\d+)?)\s*(?:م²|م2|م\b|متر مربع|مترا مربعا|متر)?$/))) { const g = +m[3]; if (!(g > 0 && g <= 20)) return { status: 'NEEDS_CLARIFICATION', why: 'المساحة بين 0.5 و20 م².' }; return one(m[2], r => ({ op: 'shrink', target: r.id, gain: g })); }
+  if ((m = s.match(/^(?:ماذا لو\s+)?(?:ادمج|دمج)\s+(.+?)\s+(?:مع|و)\s*(.+)$/))) return two(m[1], m[2], 'merge');
+  if ((m = s.match(/^(?:ماذا لو\s+)?(?:افصل)\s+(.+?)\s+عن\s+(.+)$/))) return two(m[1], m[2], 'disconnect');
+  if ((m = s.match(/^(?:ماذا لو\s+)?(?:افتح باب|اضف باب|باب|اربط|صل)\s+بين\s+(.+?)\s+و\s*(.+)$/))) return two(m[1], m[2], 'connect');
+  if ((m = s.match(/^(?:ماذا لو\s+)?(?:قسم|تقسيم)\s+(.+)$/))) return one(m[1], r => ({ op: 'split', target: r.id }));
+  return null;
 }
 
 /** اقتراحات جاهزة من التصميم نفسه (لا أرقام مخترعة: المكسب 3 م² أو ما يحدده العميل). */

@@ -64,3 +64,37 @@ test('ذاكرة المنزل: الأصل يُحفظ مرة واحدة، وال�
   s = discardScenario(s, sc); assert.equal(s.memory.scenarios.at(-1).status, 'discarded');
   assert.equal(s.designs.length, 1);
 });
+
+test('ماذا لو (إغلاق AX): المتقادم لا يُعتمد، والمغلق لا يُعاد، والدليل المختفي ليس إصلاحًا، والنقل يعمل', async () => {
+  const { reviewDelta, mandatoryDelta } = await import('../dist/what-if.mjs');
+  let s = fresh(); const sc = runScenario(s, { op: 'enlarge', target: byType('kitchen').id, gain: 2 });
+  if (sc.status !== 'rejected') {
+    const stale = { ...s, locks: [{ key: 'x', name: 'x', ids: [] }] };
+    assert.throws(() => approveScenario(stale, sc, { confirm: true, acceptLocked: true }), /أعد تجربة/);
+    const tampered = { ...sc, after: { ...sc.after, walls: sc.after.walls.slice(1) } };
+    assert.throws(() => approveScenario(s, tampered, { confirm: true, acceptLocked: true }), /تغيّرت نسخة/);
+    s = approveScenario(s, sc, { confirm: true, acceptLocked: true });
+    assert.throws(() => approveScenario(s, sc, { confirm: true, acceptLocked: true }), /أعد تجربة|أُغلق/);
+  }
+  const d = reviewDelta({ findings: [{ id: 'a', state: 'violated', title: 't' }] }, { findings: [] });
+  assert.equal(d.fixed.length, 0); assert.equal(d.review.length, 1);
+  const h = mandatoryDelta([{ id: 'm', severity: 'mandatory', state: 'verified', title: 'x' }], [{ id: 'm', severity: 'mandatory', state: 'unverified', title: 'x' }]);
+  assert.equal(h.issues[0].reason, 'VERIFICATION_LOST');
+  assert.equal(mandatoryDelta([{ id: 'm', severity: 'mandatory', state: 'verified' }], []).issues[0].reason, 'EVIDENCE_REMOVED');
+  const wid = analyzeDoc(doc).levels[0].rooms.find(r => r.type === 'kitchen').edges.find(e => e.space && e.wallIds?.length).wallIds[0];
+  const mv = runScenario(fresh(), { op: 'move', wall: wid, offset: .3 });
+  assert.ok(mv.status !== 'failed' || /الإزاحة/.test(mv.reason));
+});
+
+test('شرعاء → ماذا لو: فهم محدود للطلب الموضعي، والغامض يُسأل عنه، وغير الموضعي يعود لشرعاء', async () => {
+  const { parseEditRequest } = await import('../dist/what-if.mjs');
+  const R = [{ id: 'k', name: 'المطبخ' }, { id: 'd', name: 'صالة الطعام' }, { id: 'b2', name: 'غرفة نوم 2' }, { id: 'b3', name: 'غرفة نوم 3' }];
+  assert.deepEqual(parseEditRequest('وسّع المطبخ ٣ م²', R), { status: 'PREVIEW', spec: { op: 'enlarge', target: 'k', gain: 3 } });
+  assert.deepEqual(parseEditRequest('صغر غرفة نوم 2 بمقدار 1.5 م2', R).spec, { op: 'shrink', target: 'b2', gain: 1.5 });
+  assert.deepEqual(parseEditRequest('ادمج المطبخ مع صالة الطعام', R).spec, { op: 'merge', a: 'k', b: 'd' });
+  assert.deepEqual(parseEditRequest('افتح باب بين المطبخ وصالة الطعام', R).spec, { op: 'connect', a: 'k', b: 'd' });
+  assert.match(parseEditRequest('وسع غرفة نوم 2', R).why, /كم مترًا/);
+  assert.equal(parseEditRequest('صغر غرفة نوم 3 م2', R).status, 'NEEDS_CLARIFICATION');
+  assert.equal(parseEditRequest('وسع غرفة نوم 4 م²', R)?.status, 'NEEDS_CLARIFICATION');
+  assert.equal(parseEditRequest('أريد تصميمًا أفخم', R), null);
+});
