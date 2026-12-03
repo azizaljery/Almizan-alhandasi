@@ -57,8 +57,9 @@ export function selfCorrect(session, { units = 8, rates = {}, reviewCtx = {} } =
     if (used >= units) break; used++;
     const sc = runScenario(session, spec, { rates, reviewCtx });
     const fixed = sc.review?.fixed?.length || 0, harmed = sc.review?.harmed?.length || 0, dScore = (sc.score?.after ?? -1) - (sc.score?.before ?? 0);
-    const ok = sc.status === 'ready' && fixed > 0 && harmed === 0 && dScore >= 0;
-    trace.push({ problem: item.problem, spec, status: sc.status, fixed, harmed, dScore, accepted: ok, reason: ok ? 'تحسّن بلا ضرر' : sc.status !== 'ready' ? (sc.reason || sc.status) : harmed ? 'أضرّ ببنود أخرى' : fixed === 0 ? 'لم يعالج شيئًا' : 'خفض درجة الميزان' });
+    const gBlock = sc.guardian?.verdict === 'BLOCK';
+    const ok = sc.status === 'ready' && fixed > 0 && harmed === 0 && dScore >= 0 && !gBlock;
+    trace.push({ problem: item.problem, spec, status: sc.status, fixed, harmed, dScore, accepted: ok, reason: ok ? 'تحسّن بلا ضرر' : sc.status !== 'ready' ? (sc.reason || sc.status) : gBlock ? 'أضعف علاقة معمارية: ' + [...sc.guardian.regressed, ...sc.guardian.lost].slice(0, 2).map(r => r.label).join('، ') : harmed ? 'أضرّ ببنود أخرى' : fixed === 0 ? 'لم يعالج شيئًا' : 'خفض درجة الميزان' });
     if (ok && (!best || fixed - harmed > best.fixed - best.harmed || (fixed === best.fixed && dScore > best.dScore))) best = { sc, fixed, harmed, dScore };
   }
   return { diagnosis: dx, trace, used, stop: used >= units ? 'WORK_BUDGET' : 'COMPLETE', best: best?.sc || null, engineeringApproval: false };

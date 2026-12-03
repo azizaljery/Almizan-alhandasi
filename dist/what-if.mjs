@@ -15,6 +15,7 @@ import { scoreDesign } from './design-session.mjs';
 import { computeDocQuantities } from './draw/quantities-doc.mjs';
 import { computeCost, BILLABLE } from './final-outputs.mjs';
 import { ensureMemory, rememberScenario, setScenarioStatus } from './home-memory.mjs';
+import { guardDocs } from './relationship-guardian.mjs';
 
 export const WHATIF_VERSION = 'what-if/1';
 export const OPS = Object.freeze({
@@ -249,10 +250,12 @@ export function runScenario(session, spec, { rates = {}, reviewCtx = {}, index =
   const target = spec.target || spec.a, area = target ? { name: findRoom(analyzeDoc(before), target)?.room.name || target, before: roomArea(before, target), after: roomArea(after, target) } : null;
   let hard = { status: 'UNKNOWN', issues: [] };
   try { hard = mandatoryDelta(reviewDesign(before, reviewCtx).findings, reviewDesign(after, reviewCtx).findings); } catch { /* المراجعة تعذّرت: يبقى حكم المدقق */ }
+  // حارس العلاقات: كل علاقة على حدة؛ التراجع أو فقد القياس يُعرض ولا يُعتمد إلا بقبول صريح للمفاضلة
+  let guardian = null; try { guardian = guardDocs(before, after); } catch { guardian = null; }
   const verdict = hard.issues.length ? 'rejected' : impact.verdict;
   const status = verdict === 'accepted' ? 'ready' : verdict;
   return {
-    binding: scenarioBinding(session, index), seal: canonical(after), hard,
+    binding: scenarioBinding(session, index), seal: canonical(after), hard, guardian,
     v: WHATIF_VERSION, id: sid, label, spec, base: index, status, verdict, desc: c.desc, reasons,
     before, after, impact, review, score, economy, area,
     summary: { text: impact.summary.text, counts: impact.summary.counts, area, score, cost: economy.cost },
@@ -266,7 +269,7 @@ export function keepScenario(session, sc) { return rememberScenario(ensureMemory
  * يعتمد السيناريو بقرار صريح فقط (confirm === true): يضيف التصميم المعدَّل تصميمًا جديدًا في الجلسة؛ المخطط الأصلي يبقى محفوظًا في الذاكرة.
  * المرفوض (تراجع إلزامي) لا يُعتمد. ما يمس جزءًا معتمدًا يحتاج acceptLocked === true.
  */
-export function approveScenario(session, sc, { confirm = false, acceptLocked = false, reviewCtx = {} } = {}) {
+export function approveScenario(session, sc, { confirm = false, acceptLocked = false, acceptTradeoffs = false, reviewCtx = {} } = {}) {
   if (confirm !== true) throw fail('NEEDS_CONFIRM', 'لا يُعتمد التعديل إلا بقرار صريح منك.');
   if (!sc || !sc.after) throw fail('NO_SCENARIO', 'لا سيناريو قابل للاعتماد.');
   verifyScenario(session, sc);
@@ -276,6 +279,8 @@ export function approveScenario(session, sc, { confirm = false, acceptLocked = f
   let hard = { issues: [] }; try { hard = mandatoryDelta(reviewDesign(before, reviewCtx).findings, reviewDesign(sc.after, reviewCtx).findings); } catch { /* يبقى حكم المدقق */ }
   if (hard.issues.length || fresh.verdict === 'rejected' || sc.verdict === 'rejected') throw fail('REJECTED', 'السيناريو يكسر شرطًا إلزاميًا أو يُفقد دليله؛ لا يُعتمد.');
   if (fresh.verdict === 'needsApproval' && acceptLocked !== true) throw fail('LOCKED', 'السيناريو يغيّر جزءًا اعتمدته؛ وافق على ذلك صراحةً أولًا.');
+  const g = guardDocs(before, sc.after);
+  if (g.verdict === 'BLOCK' && acceptTradeoffs !== true) throw fail('TRADEOFF', `يُضعف ${g.regressed.length + g.lost.length} علاقة معمارية (${[...g.regressed, ...g.lost].slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`);
   let s = ensureMemory(session);
   s = commitCandidate(s, sc.base, { doc: sc.after, desc: `ماذا لو؟ ${sc.label}`, requirementsAfter: null }, { type: 'commands', label: sc.label }, fresh, { applied: true });
   if (!s.memory?.scenarios?.some(x => x.id === sc.id)) s = rememberScenario(s, sc);

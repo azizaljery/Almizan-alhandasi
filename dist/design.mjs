@@ -690,7 +690,7 @@ function paintWhatIf() {
         catch (e) { wiScenario = null; wiMsg = 'تعذّر القياس: ' + String(e?.message || e).slice(0, 160); }
         wiBusy = false; paintWhatIf(); $('wiResult')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, 20); },
     onArm: () => { wiArmed = true; paintWhatIf(); },
-    onApprove: () => { try { session = approveScenario(session, wiScenario, { confirm: true, acceptLocked: wiScenario.status === 'needsApproval', reviewCtx: reviewContext() }); saveSessionQuiet(); wiMsg = `اعتُمد «${wiScenario.label}» تصميمًا جديدًا؛ الأصل محفوظ في ذاكرة المنزل.`; wiScenario = null; wiArmed = false; show(session.current); }
+    onApprove: () => { try { session = approveScenario(session, wiScenario, { confirm: true, acceptLocked: wiScenario.status === 'needsApproval', acceptTradeoffs: wiScenario.guardian?.verdict === 'BLOCK', reviewCtx: reviewContext() }); saveSessionQuiet(); wiMsg = `اعتُمد «${wiScenario.label}» تصميمًا جديدًا؛ الأصل محفوظ في ذاكرة المنزل.`; wiScenario = null; wiArmed = false; show(session.current); }
       catch (e) { wiMsg = String(e?.message || e); wiArmed = false; paintWhatIf(); } },
     onDiscard: () => { if (wiScenario) { session = discardScenario(session, wiScenario); saveSessionQuiet(); } wiScenario = null; wiArmed = false; wiMsg = 'استُبعد السيناريو؛ لم يتغير شيء.'; paintWhatIf(); } }),
     memoryCard(session), azizFixCard());

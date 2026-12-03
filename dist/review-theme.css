@@ -243,3 +243,4 @@ body.almizan-excellence{--orient-border:var(--ambient-line,var(--orient-line));-
 .rc button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:10px;min-height:44px;padding:4px 10px;font:inherit}
 .rc-fit{padding-inline-start:18px}
 @media(max-width:560px){.rc-grid{grid-template-columns:1fr}}
+.wi-guard ul{padding-inline-start:18px;margin:4px 0}

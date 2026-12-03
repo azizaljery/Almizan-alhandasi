@@ -68,6 +68,14 @@ export function whatIfCard(opts) {
   const harmed = [...(imp?.regressions || []).map(r => r.requirement), ...(rv?.harmed || []).map(f => f.title)];
   res.append(list('ما تحسّن', [...new Set(improved)], 'good'), list('ما تضرر', [...new Set(harmed)], 'bad'), list('يحتاج مراجعة', (rv?.review || []).map(f => f.title), 'warn'));
   if (!improved.length && !harmed.length) res.append(el('p', { class: 'hint' }, 'لم يتغير أي بند في المراجعة.'));
+  // حارس العلاقات: كل علاقة بقيمتها قبل وبعد؛ لا تعويض بالدرجة
+  const g = sc.guardian;
+  if (g) {
+    const ch = g.rows.filter(r => ['REGRESSED', 'LOST', 'IMPROVED'].includes(r.change));
+    res.append(el('div', { class: 'wi-guard', id: 'wiGuard' }, el('b', {}, g.verdict === 'BLOCK' ? 'تنبيه: هذا التعديل يُضعف علاقات معمارية' : 'العلاقات المعمارية'),
+      ch.length ? el('ul', {}, ch.slice(0, 10).map(r => el('li', { class: r.change === 'IMPROVED' ? 'good' : 'bad' }, `${r.change === 'IMPROVED' ? 'تحسّن' : r.change === 'LOST' ? 'لم يعد مقيسًا/متاحًا' : 'تراجع'}: ${r.label}${r.unit === 'm' && r.before != null && r.after != null ? ` (${fmt(r.before)} ← ${fmt(r.after)} م)` : ''}`))) : el('p', { class: 'hint' }, 'لم تتغير أي علاقة مقيسة.'),
+      g.note ? el('p', { class: 'hint' }, g.note) : ''));
+  }
   // الميزان والاقتصاد
   const s = sc.score || {}, e = sc.economy || {};
   res.append(el('table', { class: 'wi-tab' },
@@ -81,7 +89,7 @@ export function whatIfCard(opts) {
   const can = sc.status === 'ready' || sc.status === 'needsApproval';
   const acts = el('div', { class: 'wi-acts' });
   if (can && !confirmArmed) acts.append(el('button', { type: 'button', onclick: onArm }, 'أريد اعتماد هذا التعديل'));
-  if (can && confirmArmed) acts.append(el('p', { class: 'wi-verdict warn' }, sc.status === 'needsApproval' ? 'سيتغير جزء اعتمدته سابقًا. هل تؤكد؟' : 'سيُضاف تصميم معدّل ويبقى الأصل محفوظًا. هل تؤكد؟'),
+  if (can && confirmArmed) acts.append(el('p', { class: 'wi-verdict warn' }, [sc.status === 'needsApproval' ? 'سيتغير جزء اعتمدته سابقًا.' : '', sc.guardian?.verdict === 'BLOCK' ? 'وتقبل تراجع العلاقات المذكورة أعلاه.' : '', 'سيُضاف تصميم معدّل ويبقى الأصل محفوظًا. هل تؤكد؟'].filter(Boolean).join(' ')),
     el('button', { type: 'button', id: 'wiConfirm', onclick: onApprove }, 'نعم، اعتمده'));
   acts.append(el('button', { type: 'button', class: 'ghost', onclick: onDiscard }, 'استبعد'));
   res.append(acts);
