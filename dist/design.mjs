@@ -27,6 +27,9 @@ import { parseDoc } from './draw/doc.mjs';
 import { fixProposals, applyFix, applyFitDecision } from './design-fixes.mjs';
 import { applyRefinement, REFINE_LIMITS } from './design-refine.mjs';
 import { municipalCard, sunCard, orientationBadges, siteOf } from './regs-sun-ui.mjs';
+import { runScenario, approveScenario, discardScenario, keepScenario, quickScenarios } from './what-if.mjs';
+import { whatIfCard, memoryCard } from './what-if-ui.mjs';
+import { recordDecision } from './home-memory.mjs';
 import { exteriorQuestions, answerLabel, describeExterior, setExterior, normalizeExterior, parseExteriorText, storeExterior, readExterior } from './exterior-brief.mjs';
 
 const $ = id => document.getElementById(id);
@@ -200,12 +203,12 @@ function show(index) {
     nav,
     ...(fbCard ? [fbCard] : []),
     el('section', { class: 'specs', 'aria-label': 'المواصفات' }, specs.map(([k, v]) => el('div', { class: 'spec' }, el('b', {}, v), el('span', {}, k)))),
-    el('div', { class: 'grid' }, plan, el('div', { id: 'azizHost', class: 'az-host' }), el('div', { class: 'actions', style: 'gap:16px' }, side, ...(scoreBox ? [scoreBox] : []), ...(fixCard ? [fixCard] : []), reqCard, el('div', { id: 'reviewHost' }), el('div', { id: 'lockHost' }))),
+    el('div', { class: 'grid' }, plan, el('div', { id: 'azizHost', class: 'az-host' }), el('div', { class: 'actions', style: 'gap:16px' }, side, ...(scoreBox ? [scoreBox] : []), ...(fixCard ? [fixCard] : []), reqCard, el('div', { id: 'reviewHost' }), el('div', { id: 'lockHost' }), el('div', { id: 'whatIfHost' }))),
     ...(fitCard ? [fitCard] : []),
     ...(sunBox ? [sunBox] : []), ...(regsCard ? [regsCard] : []),
     architecturalExperienceCard(session, i => { show(i); document.getElementById('architectureExperience')?.scrollIntoView({block:'nearest'}); }),
     el('div', { class: 'cols' }, el('div', { class: 'card' }, el('h2', {}, 'جدول الفراغات'), table), notes));
-  legend(); bindPlan(); paint(); reviewFocus = null; reviewDecided = new Set(); paintReview(); paintLocks(); paintAziz(); watchReviewVisibility();
+  legend(); bindPlan(); paint(); reviewFocus = null; reviewDecided = new Set(); paintReview(); paintLocks(); paintWhatIf(); paintAziz(); watchReviewVisibility();
 }
 
 /** بطاقة «درجة المطابقة»: الدرجة، «لماذا؟» بجملتين من القياسات نفسها، وأشرطة المؤشرات السبعة (كل مؤشر يشرح نفسه عند المرور عليه). */
@@ -611,8 +614,8 @@ const saveSessionQuiet = () => saveSession(localStorage, session);
 function paintLocks() {
   const host = $('lockHost'); if (!host || !doc) return;
   const kids = [lockCard({ session, doc, busy: lockBusy, message: lockMsg,
-    onLockGroup: g => { session = lockParts(session, g.ids); saveSessionQuiet(); lockMsg = `قُفلت ${g.label}.`; paintLocks(); paintReview(); },
-    onToggle: r => { session = r.state === 'locked' || r.state === 'stale' ? unlockPart(session, r.key) : lockParts(session, [r.id]); saveSessionQuiet(); lockMsg = r.state === 'locked' || r.state === 'stale' ? 'فُكّ القفل.' : `قُفلت «${r.name}».`; paintLocks(); paintReview(); },
+    onLockGroup: g => { session = recordDecision(lockParts(session, g.ids), { kind: 'lock', text: `اعتُمد: ${g.label}` }); saveSessionQuiet(); lockMsg = `قُفلت ${g.label}.`; paintLocks(); paintReview(); },
+    onToggle: r => { const off = r.state === 'locked' || r.state === 'stale'; session = recordDecision(off ? unlockPart(session, r.key) : lockParts(session, [r.id]), { kind: off ? 'unlock' : 'lock', text: `${off ? 'فُكّ اعتماد' : 'اعتُمد'}: «${r.name}»` }); saveSessionQuiet(); lockMsg = r.state === 'locked' || r.state === 'stale' ? 'فُكّ القفل.' : `قُفلت «${r.name}».`; paintLocks(); paintReview(); },
     onEdit: change => runLockEdit(change) })];
   if (lastImpact && lastImpact.design === session.current) kids.push(impactCard({ result: lastImpact.result,
     onApprove: () => approveLockEdit(), onReject: () => { lastImpact = null; lockMsg = 'رفضتَ التعديل؛ لم يتغيّر شيء.'; paintLocks(); }, onClose: () => { lastImpact = null; paintLocks(); } }));
@@ -631,6 +634,40 @@ function approveLockEdit() {
   const res = lastImpact?.result; if (!res || res.status !== 'needsApproval') return;
   try { session = approveProposal(session, res); saveSessionQuiet(); lastImpact = { design: session.current, result: { ...res, status: 'applied' } }; show(session.current); }
   catch (e) { lockMsg = 'تعذّرت الموافقة: ' + (e.message || e); paintLocks(); }
+}
+
+// ------------------------------------------------------------------------------------------ ماذا لو؟ وذاكرة المنزل (what-if.mjs، home-memory.mjs)
+// السيناريو يُقاس على نسخة منفصلة؛ لا يتغير التصميم المعروض ولا الأصل إلا بخطوتين صريحتين من العميل.
+let wiScenario = null, wiBusy = false, wiMsg = '', wiArmed = false;
+const wiRates = () => { try { return JSON.parse(localStorage.getItem('mizan.final.rates.v1') || '{}').rates || {}; } catch { return {}; } };
+function wiDrawPair(cb, ca, sc) {
+  const hl = new Set([sc.area?.name].filter(Boolean));
+  for (const [cv, d] of [[cb, sc.before], [ca, sc.after]]) {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.max(10, r.width), H = Math.max(10, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const m = analyzeDoc(d), lid = m.levels.find(l => l.rooms.some(x => hl.has(x.name)))?.level.id || d.levels[0].id, lv = m.levelById.get(lid), b = docBounds(d, lid);
+    renderPlan(ctx, { theme: REVIEW_PLAN_THEME, doc: d, levelId: lid, view: fitView({ x0: b.x0 - 1, y0: b.y0 - 1, x1: b.x1 + 1, y1: b.y1 + 1 }, W, H, 8), W, H,
+      analysis: lv ? { rooms: lv.rooms, gaps: [], exteriorWallIds: exteriorWallIds(lv.analysis) } : null,
+      flags: { grid: false, dims: false, areas: true, fixtures: false, underlay: false, roomDims: false, compass: false, scaleBar: false, floors: false },
+      roomFill: rm => (hl.has(rm.label?.name) ? '#e2b27e' : '#f3efe8') });
+  }
+}
+function paintWhatIf() {
+  const host = $('whatIfHost'); if (!host || !doc) return;
+  if (wiScenario && wiScenario.base !== session.current) { wiScenario = null; wiArmed = false; }
+  const m = analyzeDoc(doc), multi = m.levels.length > 1;
+  const rooms = m.levels.flatMap(l => l.rooms.filter(r => !r.unlabelled).map(r => ({ id: r.id, name: r.name, levelName: multi ? l.level.name : '' })));
+  host.replaceChildren(whatIfCard({ rooms, quick: quickScenarios(doc), busy: wiBusy, scenario: wiScenario, message: wiMsg, confirmArmed: wiArmed, drawPair: wiDrawPair,
+    onRun: spec => { if (wiBusy) return; wiBusy = true; wiMsg = ''; wiArmed = false; paintWhatIf();
+      setTimeout(() => { try { wiScenario = runScenario(session, spec, { rates: wiRates(), reviewCtx: reviewContext() }); if (wiScenario.status !== 'failed') { session = keepScenario(session, wiScenario); saveSessionQuiet(); } }
+        catch (e) { wiScenario = null; wiMsg = 'تعذّر القياس: ' + String(e?.message || e).slice(0, 160); }
+        wiBusy = false; paintWhatIf(); $('wiResult')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, 20); },
+    onArm: () => { wiArmed = true; paintWhatIf(); },
+    onApprove: () => { try { session = approveScenario(session, wiScenario, { confirm: true, acceptLocked: wiScenario.status === 'needsApproval' }); saveSessionQuiet(); wiMsg = `اعتُمد «${wiScenario.label}» تصميمًا جديدًا؛ الأصل محفوظ في ذاكرة المنزل.`; wiScenario = null; wiArmed = false; show(session.current); }
+      catch (e) { wiMsg = String(e?.message || e); wiArmed = false; paintWhatIf(); } },
+    onDiscard: () => { if (wiScenario) { session = discardScenario(session, wiScenario); saveSessionQuiet(); } wiScenario = null; wiArmed = false; wiMsg = 'استُبعد السيناريو؛ لم يتغير شيء.'; paintWhatIf(); } }),
+    memoryCard(session));
 }
 
 // ------------------------------------------------------------------------------------------ الأفعال
@@ -655,7 +692,7 @@ async function onApprove() {
     if (serialize(northDoc()) !== expected) throw Error('تغيّر المخطط أثناء الفحص؛ راجعه وأعد الاختيار.');
     const gate = approveReviewed(session, { decisions: [...reviewDecided] });
     if (gate.status === 'refused') { paintReview(); $('reviewCard')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); toast('الاعتماد موقوف: ' + gate.result.reasons.map(r => r.message || r.code).join('؛ ')); return; }
-    session = gate.session; saveSession(localStorage, session); storeForStudio(); openExterior();
+    session = recordDecision(gate.session, { kind: 'design-approved', text: `اعتُمد التصميم ${gate.session.current + 1}` }); saveSession(localStorage, session); storeForStudio(); openExterior();
   } catch (e) {
     if (e.code === 'design_reserved') { toast(e.message + ' اضغط «تصميم آخر» أو عدّل توزيع الغرف.'); }
     else { toast('تعذر فحص سجل التسليم الآن. يمكنك معاينة 3D؛ لن يُؤكَّد حجز التسليم حتى يعود السجل.'); storeForStudio(); openExterior(); }

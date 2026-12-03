@@ -1,0 +1,234 @@
+// «ماذا لو؟»: سيناريو تعديل معزول على نسخة من التصميم المعروض؛ لا يمس المخطط الأصلي ولا الجلسة حتى يعتمده العميل صراحةً.
+// لا محرك جديد: المرشحات من مخطِّطي المحرر (planEnlargeRoom، shiftWall) وأوامر الرسم (applyCommand)، والأثر من المدقق المستقل
+// (impactReport: الإلزامي والتفضيلات والمؤشرات والأقفال)، ومراجعة عزيز (reviewDesign)، ودرجة الميزان (scoreDesign)،
+// والكميات (computeDocQuantities) والتكلفة بأسعار العميل الموثقة فقط (computeCost)؛ ما لا سعر له يظهر «غير معروف».
+// العمليات: توسعة، تصغير، نقل جدار، دمج، تقسيم، وصل (باب بين غرفتين)، فصل (إزالة الباب بينهما).
+import { parseDoc, serialize, applyCommandInPlace } from './draw/doc.mjs';
+import { analyzeDoc } from './draw/digest.mjs';
+import { planEnlargeRoom, commitCandidate } from './design-lock-edit.mjs';
+import { protectedIds } from './design-lock.mjs';
+import { impactReport } from './design-impact.mjs';
+import { shiftWall } from './design-refine.mjs';
+import { fixWindowJunctions } from './villa-layout.mjs';
+import { reviewDesign } from './design-review.mjs';
+import { scoreDesign } from './design-session.mjs';
+import { computeDocQuantities } from './draw/quantities-doc.mjs';
+import { computeCost, BILLABLE } from './final-outputs.mjs';
+import { ensureMemory, rememberScenario, setScenarioStatus } from './home-memory.mjs';
+
+export const WHATIF_VERSION = 'what-if/1';
+export const OPS = Object.freeze({
+  enlarge: 'توسعة', shrink: 'تصغير', move: 'نقل جدار', merge: 'دمج', split: 'تقسيم', connect: 'وصل بباب', disconnect: 'فصل',
+});
+const clone = v => JSON.parse(JSON.stringify(v));
+const r2 = v => Math.round(v * 100) / 100;
+const num = v => new Intl.NumberFormat('ar-SA-u-nu-latn', { maximumFractionDigits: 2 }).format(v);
+const fail = (code, message) => Object.assign(new Error(message), { code });
+
+function findRoom(model, ref) {
+  for (const lv of model.levels) for (const r of lv.rooms) if (!r.unlabelled && (r.id === ref || r.name === ref)) return { lv, room: r };
+  return null;
+}
+/** الجدران الفاصلة بين غرفتين (من حواف الفراغ)، وما يخصهما وحدهما منها. */
+function sharedWalls(lv, a, b) {
+  const ids = new Set(); let len = 0, edge = null;
+  for (const e of a.edges) if (e.space === b.spaceId) { for (const w of e.wallIds || []) ids.add(w); len += e.length; if (!edge || e.length > edge.length) edge = e; }
+  const owners = new Map();
+  for (const r of lv.rooms) for (const e of r.edges) for (const w of e.wallIds || []) { if (!owners.has(w)) owners.set(w, new Set()); owners.get(w).add(r.id); }
+  const exclusive = [...ids].filter(w => [...(owners.get(w) || [])].every(id => id === a.id || id === b.id));
+  return { ids: [...ids], exclusive, length: len, edge };
+}
+
+/** مرشحو السيناريو: [{ doc, desc }] أو { reasons }. لا يعدّل doc الممرَّر. */
+export function scenarioCandidates(doc, spec, { locks = [] } = {}) {
+  const m = analyzeDoc(doc), prot = protectedIds(doc, locks), out = [], reasons = [];
+  const need = ref => { const f = findRoom(m, ref); if (!f) throw fail('NO_ROOM', `الغرفة «${ref}» غير موجودة.`); return f; };
+  const guardLocked = (...rooms) => { const hit = rooms.filter(r => prot.rooms.has(r.id)); if (hit.length) reasons.push(`مسّ جزء معتمد: ${hit.map(r => `«${r.name}»`).join('، ')} (يحتاج موافقتك).`); return hit.length > 0; };
+  switch (spec.op) {
+    case 'enlarge': {
+      const p = planEnlargeRoom(doc, { target: spec.target, gain: spec.gain ?? 3, locks });
+      const q = p.candidates.length ? p : planEnlargeRoom(doc, { target: spec.target, gain: spec.gain ?? 3, locks, includeProtected: true });
+      return { candidates: q.candidates.map(c => ({ doc: c.doc, desc: c.desc, neighbour: c.neighbour })), reasons: [...p.reasons, ...(q === p ? [] : ['لا مرشح يحفظ الأجزاء المعتمدة؛ المعروض يمسها.'])] };
+    }
+    case 'shrink': {
+      const { lv, room } = need(spec.target), gain = spec.gain ?? 3;
+      const nbs = [...new Set(room.edges.filter(e => e.space && !e.exterior).map(e => lv.rooms.find(r => r.spaceId === e.space)).filter(r => r && !r.unlabelled && !['stairs'].includes(r.type)))];
+      for (const nb of nbs) {
+        const p = planEnlargeRoom(doc, { target: nb.id, gain, locks });
+        for (const c of p.candidates) if (c.neighbour === room.name) out.push({ doc: c.doc, desc: `صُغّرت «${room.name}» نحو ${num(gain)} م² لصالح «${nb.name}» — ${c.desc}`, neighbour: nb.name });
+      }
+      if (!out.length) reasons.push(`لا جدار فاصل يصلح لتصغير «${room.name}» بـ${num(gain)} م² دون كسر حدود الغرف المجاورة.`);
+      return { candidates: out.slice(0, 12), reasons };
+    }
+    case 'move': {
+      const w = doc.walls.find(x => x.id === spec.wall); if (!w) throw fail('NO_WALL', 'الجدار غير موجود.');
+      const d = clone(doc); if (!shiftWall(d, w.id, spec.offset ?? .3)) return { candidates: [], reasons: ['الإزاحة تكسر الجدران المتصلة أو تخرج عن المبنى.'] };
+      fixWindowJunctions(d); return { candidates: [{ doc: d, desc: `نُقل الجدار ${num(Math.abs(spec.offset ?? .3))} م` }], reasons };
+    }
+    case 'merge': {
+      const A = need(spec.a), B = need(spec.b); if (A.lv !== B.lv) throw fail('LEVELS', 'الغرفتان في دورين مختلفين.');
+      guardLocked(A.room, B.room);
+      const s = sharedWalls(A.lv, A.room, B.room);
+      if (!s.ids.length) return { candidates: [], reasons: [`«${A.room.name}» و«${B.room.name}» غير متجاورتين.`] };
+      if (!s.exclusive.length) return { candidates: [], reasons: ['الجدار الفاصل يمتد إلى غرف أخرى؛ إزالته تفتح غرفًا لم تطلبها.'] };
+      const d = clone(doc); applyCommandInPlace(d, { type: 'delete', ids: [...s.exclusive, ...B.room.labelIds] });
+      return { candidates: [{ doc: d, desc: `دُمجت «${B.room.name}» في «${A.room.name}» (أزيل ${s.exclusive.length} جدار فاصل)` }], reasons };
+    }
+    case 'split': {
+      const { lv, room } = need(spec.target); guardLocked(room);
+      if (room.net.length !== 4) return { candidates: [], reasons: [`«${room.name}» ليست مستطيلة؛ التقسيم الآلي للمستطيل فقط.`] };
+      const xs = room.net.map(p => p.x), ys = room.net.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const alongX = (x1 - x0) >= (y1 - y0), f = Math.min(.8, Math.max(.2, spec.ratio ?? .5));
+      const cut = alongX ? x0 + (x1 - x0) * f : y0 + (y1 - y0) * f;
+      // صافي الغرفة على وجه الجدار؛ طرفا الجدار الجديد يُلصقان بمحور الجدار المحيط المقابل لكل طرف (لا امتداد تقديري)
+      const snap = (p, axis) => { let best = null; for (const w of doc.walls.filter(w => w.level === lv.level.id)) {
+        const vert = Math.abs(w.a.x - w.b.x) < 1e-6, hor = Math.abs(w.a.y - w.b.y) < 1e-6;
+        if (axis === 'y' && hor && Math.min(w.a.x, w.b.x) - 1e-6 <= p.x && p.x <= Math.max(w.a.x, w.b.x) + 1e-6) { const dd = Math.abs(w.a.y - p.y); if (dd <= .4 && (!best || dd < best.d)) best = { d: dd, v: w.a.y }; }
+        if (axis === 'x' && vert && Math.min(w.a.y, w.b.y) - 1e-6 <= p.y && p.y <= Math.max(w.a.y, w.b.y) + 1e-6) { const dd = Math.abs(w.a.x - p.x); if (dd <= .4 && (!best || dd < best.d)) best = { d: dd, v: w.a.x }; } }
+        return best ? (axis === 'y' ? { x: p.x, y: best.v } : { x: best.v, y: p.y }) : null; };
+      const a = alongX ? snap({ x: cut, y: y0 }, 'y') : snap({ x: x0, y: cut }, 'x'), b = alongX ? snap({ x: cut, y: y1 }, 'y') : snap({ x: x1, y: cut }, 'x');
+      if (!a || !b) return { candidates: [], reasons: ['لم أجد الجدارين المقابلين لطرفي القاطع الجديد.'] };
+      const d = clone(doc), lvl = lv.level.id;
+      try {
+        const { ids } = applyCommandInPlace(d, { type: 'add-wall', level: lvl, a, b, t: .12 });
+        applyCommandInPlace(d, { type: 'add-opening', wall: ids[0], kind: 'door', w: .9 });
+        const seed = alongX ? { x: (cut + x1) / 2, y: (y0 + y1) / 2 } : { x: (x0 + x1) / 2, y: (cut + y1) / 2 };
+        applyCommandInPlace(d, { type: 'add-label', level: lvl, roomType: spec.newType || room.type, name: spec.newName || `${room.name} (2)`, seed });
+        // تسمية الجزء الأول تبقى في جانبها
+        const lab = d.labels.find(l => l.id === room.id); if (lab) lab.seed = alongX ? { x: (x0 + cut) / 2, y: (y0 + y1) / 2 } : { x: (x0 + x1) / 2, y: (y0 + cut) / 2 };
+      } catch (e) { return { candidates: [], reasons: ['تعذّر التقسيم: ' + e.message] }; }
+      return { candidates: [{ doc: d, desc: `قُسّمت «${room.name}» إلى غرفتين بجدار وباب` }], reasons };
+    }
+    case 'connect': {
+      const A = need(spec.a), B = need(spec.b); if (A.lv !== B.lv) throw fail('LEVELS', 'الغرفتان في دورين مختلفين.');
+      const s = sharedWalls(A.lv, A.room, B.room);
+      if (!s.edge || s.edge.length < 1.1) return { candidates: [], reasons: [`لا جدار مشترك كافٍ لباب بين «${A.room.name}» و«${B.room.name}».`] };
+      const mid = { x: (s.edge.a.x + s.edge.b.x) / 2, y: (s.edge.a.y + s.edge.b.y) / 2 };
+      for (const wid of s.edge.wallIds || []) {
+        const w = doc.walls.find(x => x.id === wid); if (!w) continue;
+        const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L, at = (mid.x - w.a.x) * ux + (mid.y - w.a.y) * uy;
+        if (at < .6 || at > L - .6) continue;
+        const d = clone(doc);
+        try { applyCommandInPlace(d, { type: 'add-opening', wall: wid, kind: 'door', at, w: .9 }); } catch { continue; }
+        return { candidates: [{ doc: d, desc: `باب جديد بين «${A.room.name}» و«${B.room.name}»` }], reasons };
+      }
+      return { candidates: [], reasons: ['لا موضع صالح للباب على الجدار المشترك.'] };
+    }
+    case 'disconnect': {
+      const A = need(spec.a), B = need(spec.b);
+      const ops = A.lv.openings.filter(o => o.door && [o.left?.id, o.right?.id].includes(A.room.id) && [o.left?.id, o.right?.id].includes(B.room.id));
+      if (!ops.length) return { candidates: [], reasons: [`لا باب مباشر بين «${A.room.name}» و«${B.room.name}».`] };
+      const d = clone(doc); applyCommandInPlace(d, { type: 'delete', ids: ops.map(o => o.id) });
+      return { candidates: [{ doc: d, desc: `أزيل الباب بين «${A.room.name}» و«${B.room.name}»` }], reasons };
+    }
+    default: throw fail('BAD_OP', 'عملية غير معروفة: ' + spec.op);
+  }
+}
+
+/** مقارنة مراجعة عزيز قبل/بعد: ما تحقق، وما تضرر، وما يحتاج مراجعة. */
+export function reviewDelta(before, after) {
+  const key = f => f.id, A = new Map(before.findings.map(f => [key(f), f])), B = new Map(after.findings.map(f => [key(f), f]));
+  const fixed = [], harmed = [], review = [];
+  for (const [k, b] of B) {
+    const a = A.get(k);
+    if (b.state === 'violated' && (!a || a.state !== 'violated')) harmed.push(b);
+    else if (b.state === 'verified' && a && a.state === 'violated') fixed.push(b);
+    else if (b.state === 'unverified' && (!a || a.state !== 'unverified')) review.push(b);
+  }
+  for (const [k, a] of A) if (!B.has(k) && a.state === 'violated') fixed.push(a);
+  const pick = f => ({ id: f.id, title: f.title, severity: f.severity, severityAr: f.severityAr, reason: f.reason });
+  return { fixed: fixed.map(pick), harmed: harmed.map(pick), review: review.map(pick), verdictBefore: before.verdict ?? null, verdictAfter: after.verdict ?? null };
+}
+
+/** الأثر الاقتصادي: الكميات قبل/بعد، والتكلفة بأسعار العميل الموثقة فقط؛ البند بلا سعر «غير معروف». */
+export function economyDelta(docBefore, docAfter, rates = {}) {
+  const qa = computeDocQuantities(docBefore), qb = computeDocQuantities(docAfter);
+  const ca = computeCost(qa.rows, rates), cb = computeCost(qb.rows, rates);
+  const items = BILLABLE.map(b => {
+    const ia = ca.items.find(i => i.id === b.id), ib = cb.items.find(i => i.id === b.id);
+    const dq = ia.qty != null && ib.qty != null ? r2(ib.qty - ia.qty) : null;
+    return { id: b.id, label: b.label, unit: b.unit, before: ia.qty, after: ib.qty, delta: dq, rate: ib.rate, costDelta: ia.cost != null && ib.cost != null ? r2(ib.cost - ia.cost) : null };
+  });
+  const area = id => ({ before: qa.rows.find(r => r.id === id)?.value ?? null, after: qb.rows.find(r => r.id === id)?.value ?? null });
+  const priced = items.filter(i => i.costDelta != null), unknown = items.filter(i => i.costDelta == null && i.delta !== 0);
+  return {
+    items, built: area('footprint'), roomsArea: area('rooms'),
+    cost: priced.length ? { status: 'documented', delta: r2(priced.reduce((s, i) => s + i.costDelta, 0)), priced: priced.length, of: items.length } : { status: 'unknown', delta: null },
+    unknown: unknown.map(i => i.label),
+    note: priced.length ? `فرق التكلفة من أسعار الوحدة التي أدخلتها فقط (${priced.length} من ${items.length} بنود)؛ ${unknown.length ? 'بلا سعر: ' + unknown.map(i => i.label).join('، ') : 'كل البنود المتغيرة مسعّرة'}.` : 'التكلفة غير معروفة: لم تُدخل أسعار وحدة في صفحة الكميات؛ تظهر الكميات فقط.',
+  };
+}
+
+const roomArea = (doc, name) => { for (const lv of analyzeDoc(doc).levels) for (const r of lv.rooms) if (!r.unlabelled && (r.id === name || r.name === name)) return r2(r.area); return null; };
+const specLabel = (spec, doc) => {
+  const nm = ref => findRoom(analyzeDoc(doc), ref)?.room.name || ref;
+  if (spec.op === 'enlarge' || spec.op === 'shrink') return `${OPS[spec.op]} «${nm(spec.target)}» ${num(spec.gain ?? 3)} م²`;
+  if (spec.op === 'split') return `تقسيم «${nm(spec.target)}»`;
+  if (spec.op === 'move') return `نقل جدار ${num(spec.offset ?? .3)} م`;
+  return `${OPS[spec.op]} «${nm(spec.a)}» و«${nm(spec.b)}»`;
+};
+
+/**
+ * يجرّب سيناريو على التصميم المعروض دون أن يمسه. ctx: { rates (أسعار العميل)، reviewCtx (سياق مراجعة عزيز) }.
+ * يعيد { id, label, spec, base, status: 'ready'|'needsApproval'|'rejected'|'failed', verdict, before, after(doc), impact, review, score, economy, focus, summary }.
+ */
+export function runScenario(session, spec, { rates = {}, reviewCtx = {}, index = session.current, id = null } = {}) {
+  const base = session.designs[index]; if (!base) throw fail('NO_DESIGN', 'التصميم غير موجود.');
+  const before = parseDoc(base.doc), locks = session.locks || [], land = session.input?.land || {}, req = session.input?.requirements || {};
+  const label = specLabel(spec, before), sid = id || `sc-${(session.memory?.scenarios?.length || 0) + 1}`;
+  let cands, reasons;
+  try { ({ candidates: cands, reasons } = scenarioCandidates(before, spec, { locks })); }
+  catch (e) { return { id: sid, label, spec, base: index, status: 'failed', reason: e.message, reasons: [] }; }
+  if (!cands.length) return { id: sid, label, spec, base: index, status: 'failed', reason: reasons.join(' | ') || 'لا مرشح ممكن.', reasons };
+  // يختار المرشح الأقل ضررًا بالمدقق المستقل (كما في proposeChange): المقبول أولًا ثم الأقل تراجعًا
+  const rank = { accepted: 0, needsApproval: 1, rejected: 2 };
+  const measured = cands.slice(0, 8).map((c, i) => ({ c, i, impact: impactReport(before, c.doc, { requirementsBefore: req, land, locks }) }))
+    .sort((a, b) => rank[a.impact.verdict] - rank[b.impact.verdict] || a.impact.summary.counts.regressed - b.impact.summary.counts.regressed || a.i - b.i);
+  const { c, impact } = measured[0], after = c.doc;
+  let review = null; try { review = reviewDelta(reviewDesign(before, reviewCtx), reviewDesign(after, reviewCtx)); } catch (e) { review = { error: String(e.message || e) }; }
+  const sb = scoreDesign(session, { doc: base.doc }), sa = scoreDesign(session, { doc: serialize(after) });
+  const score = { before: sb?.total ?? null, after: sa?.total ?? null };
+  let economy; try { economy = economyDelta(before, after, rates); } catch (e) { economy = { error: String(e.message || e), cost: { status: 'unknown' } }; }
+  const target = spec.target || spec.a, area = target ? { name: findRoom(analyzeDoc(before), target)?.room.name || target, before: roomArea(before, target), after: roomArea(after, target) } : null;
+  const status = impact.verdict === 'accepted' ? 'ready' : impact.verdict;
+  return {
+    v: WHATIF_VERSION, id: sid, label, spec, base: index, status, verdict: impact.verdict, desc: c.desc, reasons,
+    before, after, impact, review, score, economy, area,
+    summary: { text: impact.summary.text, counts: impact.summary.counts, area, score, cost: economy.cost },
+  };
+}
+
+/** يحفظ السيناريو في ذاكرة المنزل دون تطبيقه (الأصل والتصميم المعروض لا يتغيران). */
+export function keepScenario(session, sc) { return rememberScenario(ensureMemory(session), sc); }
+
+/**
+ * يعتمد السيناريو بقرار صريح فقط (confirm === true): يضيف التصميم المعدَّل تصميمًا جديدًا في الجلسة؛ المخطط الأصلي يبقى محفوظًا في الذاكرة.
+ * المرفوض (تراجع إلزامي) لا يُعتمد. ما يمس جزءًا معتمدًا يحتاج acceptLocked === true.
+ */
+export function approveScenario(session, sc, { confirm = false, acceptLocked = false } = {}) {
+  if (confirm !== true) throw fail('NEEDS_CONFIRM', 'لا يُعتمد التعديل إلا بقرار صريح منك.');
+  if (!sc || !sc.after) throw fail('NO_SCENARIO', 'لا سيناريو قابل للاعتماد.');
+  if (sc.verdict === 'rejected') throw fail('REJECTED', 'السيناريو يكسر شرطًا إلزاميًا كان متحققًا؛ لا يُعتمد.');
+  if (sc.verdict === 'needsApproval' && acceptLocked !== true) throw fail('LOCKED', 'السيناريو يغيّر جزءًا اعتمدته؛ وافق على ذلك صراحةً أولًا.');
+  let s = ensureMemory(session);
+  s = commitCandidate(s, sc.base, { doc: sc.after, desc: `ماذا لو؟ ${sc.label}`, requirementsAfter: null }, { type: 'commands', label: sc.label }, sc.impact, { applied: true });
+  if (!s.memory?.scenarios?.some(x => x.id === sc.id)) s = rememberScenario(s, sc);
+  return setScenarioStatus(s, sc.id, 'approved', { text: `اعتُمد: ${sc.label} (تصميم ${s.current + 1})` });
+}
+export function discardScenario(session, sc) {
+  let s = ensureMemory(session); if (!s.memory.scenarios.some(x => x.id === sc.id)) s = rememberScenario(s, sc);
+  return setScenarioStatus(s, sc.id, 'discarded');
+}
+
+/** اقتراحات جاهزة من التصميم نفسه (لا أرقام مخترعة: المكسب 3 م² أو ما يحدده العميل). */
+export function quickScenarios(doc) {
+  const m = analyzeDoc(doc), out = [], rooms = m.levels.flatMap(l => l.rooms.filter(r => !r.unlabelled));
+  const pick = t => rooms.filter(r => r.type === t).sort((a, b) => b.area - a.area)[0];
+  const living = pick('living'), kitchen = pick('kitchen'), bed = rooms.filter(r => r.type === 'bedroom').sort((a, b) => b.area - a.area)[0];
+  if (living) out.push({ op: 'enlarge', target: living.id, gain: 4, title: `توسعة ${living.name}` });
+  if (kitchen) out.push({ op: 'enlarge', target: kitchen.id, gain: 3, title: `توسعة ${kitchen.name}` });
+  if (bed) out.push({ op: 'shrink', target: bed.id, gain: 2, title: `تصغير ${bed.name}` });
+  return out;
+}
+
+export default { WHATIF_VERSION, OPS, scenarioCandidates, reviewDelta, economyDelta, runScenario, keepScenario, approveScenario, discardScenario, quickScenarios };

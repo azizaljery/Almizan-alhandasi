@@ -463,5 +463,5 @@ export function approveProposal(session, result, { accept = 'all', index = sessi
   return s;
 }
 
-export { describeLockResult, lockableParts, auditDoc };
+export { describeLockResult, lockableParts, auditDoc, stampSession as commitCandidate };
 export default { EDIT_VERSION, EDIT_LIMITS, lockParts, unlockPart, lockedKeys, planAddBedroom, planEnlargeRoom, proposeChange, approveProposal, proposalChanges };

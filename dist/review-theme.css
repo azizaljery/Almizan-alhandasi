@@ -209,3 +209,25 @@ body.almizan-excellence{--orient-border:var(--ambient-line,var(--orient-line));-
 /* يوم في منزلك */
 .mzr-day{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
 .mzr-day-legend{font-size:.9em;line-height:1.7}
+
+/* ماذا لو؟ وذاكرة المنزل */
+.wi-quick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.wi-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.wi-form select,.wi-form input{min-height:44px;max-width:100%}
+.wi-form input{width:90px}
+.wi-area{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.wi-area>div{border:1px solid var(--line,#e5ded2);border-radius:12px;padding:10px;text-align:center}
+.wi-area b{display:block;font-size:1.5em}
+.wi-area p{grid-column:1/-1;margin:0;font-weight:600}
+.wi-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wi-pair figure{margin:0}
+.wi-cv{width:100%;height:200px;display:block;border-radius:10px;background:#faf8f4}
+.wi-pair figcaption{text-align:center;font-size:.85em}
+.wi-verdict.ok{color:#1c7a4f}.wi-verdict.warn{color:#8a6d1d}.wi-verdict.bad{color:#b23a2e}
+.wi-list.good b{color:#1c7a4f}.wi-list.bad b{color:#b23a2e}.wi-list.warn b{color:#8a6d1d}
+.wi-tab{width:100%;border-collapse:collapse;margin:8px 0}.wi-tab td,.wi-tab th{border-bottom:1px solid var(--line,#e5ded2);padding:6px;text-align:start}
+.wi-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wi-mem summary{cursor:pointer}.wi-log{padding-inline-start:20px}
+@media(max-width:560px){.wi-pair{grid-template-columns:1fr}}
+.wi{min-width:0;overflow-wrap:anywhere}.wi *{min-width:0}
+.wi-form select{flex:1 1 140px;max-width:100%}
