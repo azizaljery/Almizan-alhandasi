@@ -19,6 +19,7 @@ import { ensureMemory, rememberScenario, setScenarioStatus } from './home-memory
 export const WHATIF_VERSION = 'what-if/1';
 export const OPS = Object.freeze({
   enlarge: 'توسعة', shrink: 'تصغير', move: 'نقل جدار', merge: 'دمج', split: 'تقسيم', connect: 'وصل بباب', disconnect: 'فصل',
+  relocate: 'نقل باب', window: 'نافذة',
 });
 const clone = v => JSON.parse(JSON.stringify(v));
 const r2 = v => Math.round(v * 100) / 100;
@@ -114,6 +115,29 @@ export function scenarioCandidates(doc, spec, { locks = [] } = {}) {
       }
       return { candidates: [], reasons: ['لا موضع صالح للباب على الجدار المشترك.'] };
     }
+    case 'relocate': { // يُغلق باب a على from ويفتح بابًا بين a وto (نقل مدخل غرفة إلى جهة أخرى)
+      const A = need(spec.a), F = need(spec.from), T = need(spec.to); if (A.lv !== F.lv || A.lv !== T.lv) throw fail('LEVELS', 'الغرف في أدوار مختلفة.');
+      guardLocked(A.room);
+      const ops = A.lv.openings.filter(o => o.door && [o.left?.id, o.right?.id].includes(A.room.id) && [o.left?.id, o.right?.id].includes(F.room.id));
+      if (!ops.length) return { candidates: [], reasons: [`لا باب بين «${A.room.name}» و«${F.room.name}».`] };
+      const cut = clone(doc); applyCommandInPlace(cut, { type: 'delete', ids: ops.map(o => o.id) });
+      const con = scenarioCandidates(cut, { op: 'connect', a: spec.a, b: spec.to }, { locks });
+      return { candidates: con.candidates.map(c => ({ doc: c.doc, desc: `نُقل باب «${A.room.name}» من «${F.room.name}» إلى «${T.room.name}»` })), reasons: [...reasons, ...con.reasons] };
+    }
+    case 'window': { // نافذة على أطول جدار خارجي حر للغرفة
+      const { lv, room } = need(spec.target);
+      const edges = room.edges.filter(e => e.exterior && e.length >= 1.2).sort((x, y) => y.length - x.length);
+      for (const e of edges) for (const wid of e.wallIds || []) {
+        const w = doc.walls.find(x => x.id === wid); if (!w) continue;
+        const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L, mid = { x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 };
+        const at = (mid.x - w.a.x) * ux + (mid.y - w.a.y) * uy, wd = Math.min(1.5, Math.max(.8, e.length - .6));
+        if (at < wd / 2 + .2 || at > L - wd / 2 - .2) continue;
+        const d = clone(doc);
+        try { applyCommandInPlace(d, { type: 'add-opening', wall: wid, kind: 'window', at, w: wd }); } catch { continue; }
+        return { candidates: [{ doc: d, desc: `نافذة ${num(wd)} م في «${room.name}» على جدارها الخارجي` }], reasons };
+      }
+      return { candidates: [], reasons: [`«${room.name}» بلا جدار خارجي يتسع لنافذة؛ يحتاج إعادة توزيع.`] };
+    }
     case 'disconnect': {
       const A = need(spec.a), B = need(spec.b);
       const ops = A.lv.openings.filter(o => o.door && [o.left?.id, o.right?.id].includes(A.room.id) && [o.left?.id, o.right?.id].includes(B.room.id));
@@ -136,7 +160,14 @@ export function reviewDelta(before, after) {
     else if (b.state === 'unverified' && (!a || a.state !== 'unverified')) review.push(b);
   }
   // اختفاء دليل الفحص ليس إصلاحًا: البند الذي كان مقيسًا ثم غاب يحتاج مراجعة
-  for (const [k, a] of A) if (!B.has(k) && a.state !== 'unverified') review.push({ ...a, reason: 'اختفى دليل الفحص بعد التعديل؛ لا يُعدّ إصلاحًا.' });
+  // اختفاء الدليل ليس إصلاحًا بذاته؛ إلا مخالفة مرتبطة بعنصر حُذف/استُبدل (معرّفها يحمل رقم العنصر) ولم تعد من النوع نفسه على الغرف نفسها
+  const fam = id => String(id).split(':').slice(0, 2).join(':'), rooms = f => new Set(f.location?.roomIds || []);
+  for (const [k, a] of A) {
+    if (B.has(k) || a.state === 'unverified') continue;
+    const ra = rooms(a), again = [...B.values()].some(b => b.state === 'violated' && fam(b.id) === fam(a.id) && [...rooms(b)].some(r => ra.has(r)));
+    if (a.state === 'violated' && fam(a.id) !== a.id && ra.size && !again) fixed.push({ ...a, reason: 'زالت المخالفة عن الغرف نفسها بعد تغيير العنصر المسبب.' });
+    else review.push({ ...a, reason: 'اختفى دليل الفحص بعد التعديل؛ لا يُعدّ إصلاحًا.' });
+  }
   const pick = f => ({ id: f.id, title: f.title, severity: f.severity, severityAr: f.severityAr, reason: f.reason });
   return { fixed: fixed.map(pick), harmed: harmed.map(pick), review: review.map(pick), verdictBefore: before.verdict ?? null, verdictAfter: after.verdict ?? null };
 }
@@ -188,6 +219,8 @@ const specLabel = (spec, doc) => {
   const nm = ref => findRoom(analyzeDoc(doc), ref)?.room.name || ref;
   if (spec.op === 'enlarge' || spec.op === 'shrink') return `${OPS[spec.op]} «${nm(spec.target)}» ${num(spec.gain ?? 3)} م²`;
   if (spec.op === 'split') return `تقسيم «${nm(spec.target)}»`;
+  if (spec.op === 'window') return `نافذة في «${nm(spec.target)}»`;
+  if (spec.op === 'relocate') return `نقل باب «${nm(spec.a)}» من «${nm(spec.from)}» إلى «${nm(spec.to)}»`;
   if (spec.op === 'move') return `نقل جدار ${num(spec.offset ?? .3)} م`;
   return `${OPS[spec.op]} «${nm(spec.a)}» و«${nm(spec.b)}»`;
 };

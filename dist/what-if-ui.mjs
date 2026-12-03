@@ -26,7 +26,7 @@ export function whatIfCard(opts) {
     el('p', { class: 'hint' }, 'جرّب قرارًا على نسخة منفصلة وشاهد أثره قبل أن تلتزم به. المخطط الأصلي محفوظ دون تغيير.'));
   card.append(el('div', { class: 'wi-quick' }, quick.map(q => el('button', { type: 'button', class: 'ghost', disabled: busy || null, onclick: () => onRun(q) }, q.title))));
   // تجربة مخصصة
-  const opSel = el('select', { id: 'wiOp', 'aria-label': 'نوع التعديل' }, Object.entries(OPS).map(([k, v]) => el('option', { value: k }, v)));
+  const opSel = el('select', { id: 'wiOp', 'aria-label': 'نوع التعديل' }, Object.entries(OPS).filter(([k]) => k !== 'relocate').map(([k, v]) => el('option', { value: k }, v)));
   const roomSel = id => el('select', { id, 'aria-label': 'الغرفة' }, rooms.map(r => el('option', { value: r.id }, r.levelName ? `${r.name} — ${r.levelName}` : r.name)));
   const a = roomSel('wiA'), b = roomSel('wiB'), gain = el('input', { id: 'wiGain', type: 'number', min: '0.5', max: '20', step: '0.5', value: '3', inputmode: 'decimal', 'aria-label': 'المساحة م²' });
   const wall = el('select', { id: 'wiWall', 'aria-label': 'الجدار' }, walls.map(w => el('option', { value: w.id }, w.name)));

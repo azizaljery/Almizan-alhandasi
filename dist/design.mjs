@@ -29,6 +29,7 @@ import { applyRefinement, REFINE_LIMITS } from './design-refine.mjs';
 import { municipalCard, sunCard, orientationBadges, siteOf } from './regs-sun-ui.mjs';
 import { runScenario, approveScenario, discardScenario, keepScenario, quickScenarios, parseEditRequest } from './what-if.mjs';
 import { whatIfCard, memoryCard } from './what-if-ui.mjs';
+import { diagnose, selfCorrect } from './aziz-diagnose.mjs';
 import { recordDecision } from './home-memory.mjs';
 import { profileOf, critique, paretoFront } from './architect-critic.mjs';
 import { exteriorQuestions, answerLabel, describeExterior, setExterior, normalizeExterior, parseExteriorText, storeExterior, readExterior } from './exterior-brief.mjs';
@@ -692,7 +693,31 @@ function paintWhatIf() {
     onApprove: () => { try { session = approveScenario(session, wiScenario, { confirm: true, acceptLocked: wiScenario.status === 'needsApproval', reviewCtx: reviewContext() }); saveSessionQuiet(); wiMsg = `اعتُمد «${wiScenario.label}» تصميمًا جديدًا؛ الأصل محفوظ في ذاكرة المنزل.`; wiScenario = null; wiArmed = false; show(session.current); }
       catch (e) { wiMsg = String(e?.message || e); wiArmed = false; paintWhatIf(); } },
     onDiscard: () => { if (wiScenario) { session = discardScenario(session, wiScenario); saveSessionQuiet(); } wiScenario = null; wiArmed = false; wiMsg = 'استُبعد السيناريو؛ لم يتغير شيء.'; paintWhatIf(); } }),
-    memoryCard(session));
+    memoryCard(session), azizFixCard());
+}
+// عزيز: التشخيص السببي وخطة الإصلاح والتصحيح الذاتي المحدود — يعرض النتيجة في «ماذا لو؟» ولا يعتمد شيئًا
+let azizDx = null, azizDxKey = null;
+function azizFixCard() {
+  const key = session.designs[session.current]?.doc;
+  if (azizDxKey !== key) { azizDxKey = key; try { azizDx = diagnose(doc, { reviewCtx: reviewContext() }); } catch { azizDx = null; } }
+  const card = el('details', { class: 'card wi-mem', id: 'azizFix' }, el('summary', {}, el('b', {}, 'عزيز: أسباب الملاحظات وإصلاحها'), azizDx ? ` · ${azizDx.counts.total} ملاحظة، ${azizDx.counts.repairable} قابلة لإصلاح موضعي` : ''));
+  if (!azizDx) return card;
+  card.append(el('ul', { class: 'wi-log' }, azizDx.items.slice(0, 12).map(it => el('li', {}, el('b', {}, it.problem), it.cause ? ' — ' + it.cause : '',
+    ...it.specs.slice(0, 2).map(sp => el('button', { type: 'button', class: 'ghost', onclick: () => runWhatIf(sp) }, sp.title)), it.needs ? el('small', {}, ' ' + it.needs) : ''))));
+  if (azizDx.counts.repairable) card.append(el('button', { type: 'button', id: 'azizSelfFix', onclick: () => {
+    wiBusy = true; wiMsg = 'عزيز يجرب الإصلاحات على نسخ منفصلة ويُبقي ما يتحسن دون ضرر…'; paintWhatIf();
+    setTimeout(() => { try { const r = selfCorrect(session, { units: 8, rates: wiRates(), reviewCtx: reviewContext() });
+      wiScenario = r.best; wiMsg = r.best ? `عزيز جرّب ${r.used} إصلاحًا؛ هذا أفضل ما تحسّن دون ضرر — لن يُعتمد إلا بقرارك.` : `عزيز جرّب ${r.used} إصلاحًا ولم يجد ما يحسّن دون أن يضر بندًا آخر؛ بقي التصميم كما هو.`;
+      if (r.best) { session = keepScenario(session, r.best); saveSessionQuiet(); } }
+      catch (e) { wiMsg = 'تعذّر: ' + String(e?.message || e).slice(0, 140); }
+      wiBusy = false; paintWhatIf(); $('whatIfCard')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }, 20); } }, 'دع عزيز يجرب الإصلاحات'));
+  return card;
+}
+function runWhatIf(spec) {
+  if (wiBusy) return; wiBusy = true; wiMsg = ''; wiArmed = false; paintWhatIf();
+  setTimeout(() => { try { wiScenario = runScenario(session, spec, { rates: wiRates(), reviewCtx: reviewContext() }); if (wiScenario.status !== 'failed') { session = keepScenario(session, wiScenario); saveSessionQuiet(); } }
+    catch (e) { wiScenario = null; wiMsg = 'تعذّر القياس: ' + String(e?.message || e).slice(0, 160); }
+    wiBusy = false; paintWhatIf(); $('wiResult')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, 20);
 }
 
 // ------------------------------------------------------------------------------------------ الأفعال
