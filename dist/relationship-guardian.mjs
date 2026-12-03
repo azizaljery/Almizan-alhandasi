@@ -5,9 +5,12 @@ import { analyzeDoc } from './draw/digest.mjs';
 import { analyzeDailyLife } from './daily-life.mjs';
 import { evaluateSaudiQuality, doorRoutes } from './architect/saudi-quality.mjs';
 import { reviewDoc } from './draw/review.mjs';
+import { docToLegacy } from './draw/export-legacy.mjs';
+import { assessOpenings } from './opening-aware.mjs';
 
 export const GUARDIAN_VERSION = 'relationship-guardian/1';
 const r2 = v => Math.round(v * 100) / 100;
+const LIGHT = new Set(['bedroom', 'master', 'living', 'majlis', 'dining', 'kitchen']);
 const PRIVATE = new Set(['bedroom', 'master', 'bath', 'living', 'kitchen', 'service', 'laundry', 'storage']);
 
 /** قياس العلاقات: [{ id, label, kind: 'metric'|'state', unit, dir: 'min'|'max', tol, value, evidence }] */
@@ -46,6 +49,27 @@ export function measureRelations(doc) {
       }
     }
   } catch { /* بلا طابق أرضي قابل للتحليل */ }
+  // إمكانية الإضاءة الطبيعية لكل غرفة معيشية: مساحة الزجاج الخارجي ≥ 8٪ من مساحة الأرض (مرجع IRC R303.1 / IBC 1204.2 — مرجع دولي
+  // معلن، لا نص سعودي متحقق منه). حالة نجاح/إخفاق: إغلاق نافذة لا يُمنع ما دامت الغرفة فوق الحد، ويُمنع إن نزلت دونه
+  for (const lv of m.levels) {
+    const glaz = new Map();
+    for (const op of lv.openings || []) if (op.window) for (const sd of op.sides || []) if (sd.exterior && sd.room && !sd.room.unlabelled) glaz.set(sd.room.id, (glaz.get(sd.room.id) || 0) + (op.w || 0) * (op.h || 0));
+    for (const r of lv.rooms.filter(r => LIGHT.has(r.type) && r.area > 0)) {
+      const ratio = (glaz.get(r.id) || 0) / r.area;
+      push('light:' + r.id, `إضاءة طبيعية «${r.name}» (زجاج ≥ 8٪ من الأرض)`, ratio >= .08 ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, evidence: { ratio: r2(ratio), basis: 'IRC R303.1 / IBC 1204.2 (مرجع دولي)' } });
+    }
+  }
+  // خصوصية الفتحات لكل دور (opening-aware الأصلي): عدد غرف النوم المكشوفة نوافذها/أبوابها، ودرجة مسار الضيف — لكل غرفة وزنها، فلا يُخفي
+  // إصلاحُ غرفة تراجعَ أخرى، ويظهر التحسن الجزئي (غرفة من ثلاث) الذي لا يغيّر حالة الملاحظة الإجمالية
+  for (const lv of m.levels) {
+    try {
+      const ax = assessOpenings(docToLegacy(doc, { level: lv.level.id }).model).axes || {};
+      const cnt = a => a && a.status !== 'unavailable' ? (a.exposedRoomIds || []).length : null;
+      push('openings:bedroom-windows:' + lv.level.id, `غرف نوم نوافذها على شارع/جار — ${lv.level.name}`, cnt(ax.bedroomWindowExposure), { kind: 'count', unit: 'count', dir: 'min', tol: 0, evidence: { rooms: ax.bedroomWindowExposure?.exposedRoomIds || [] } });
+      push('openings:bedroom-doors:' + lv.level.id, `غرف نوم أبوابها مكشوفة — ${lv.level.name}`, cnt(ax.bedroomDoorExposure), { kind: 'count', unit: 'count', dir: 'min', tol: 0 });
+      const gp = ax.guestPath; push('openings:guest-path:' + lv.level.id, `مسار الضيف دون أبواب العائلة — ${lv.level.name}`, gp && gp.status !== 'unavailable' && Number.isFinite(gp.score) ? gp.score : null, { kind: 'metric', unit: '%', dir: 'max', tol: 1 });
+    } catch { /* دور لا يُحوَّل: لا قياس ولا ادعاء */ }
+  }
   // ملاحظات المسقط: عدد كل رمز (نوافذ، خصوصية، وصول…) — أقل أفضل
   try {
     const counts = {}; for (const i of reviewDoc(doc)) if (i.severity !== 'info') counts[i.code] = (counts[i.code] || 0) + 1;

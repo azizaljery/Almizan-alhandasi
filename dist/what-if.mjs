@@ -19,12 +19,20 @@ import { guardDocs } from './relationship-guardian.mjs';
 import { snugFixtures, fixSwingBlocked } from './fixture-snug.mjs';
 import { analyzeDailyLife } from './daily-life.mjs';
 import { reviewDoc } from './draw/review.mjs';
+import { docToLegacy } from './draw/export-legacy.mjs';
+import { assessOpenings } from './opening-aware.mjs';
 
 export const WHATIF_VERSION = 'what-if/1';
 export const OPS = Object.freeze({
   enlarge: 'توسعة', shrink: 'تصغير', move: 'نقل جدار', merge: 'دمج', split: 'تقسيم', connect: 'وصل بباب', disconnect: 'فصل',
   relocate: 'نقل باب', window: 'نافذة', resnug: 'إعادة ترتيب الأثاث', 'move-fixture': 'إبعاد قطعة عن باب',
+  'reorient-window': 'إعادة توجيه نافذة',
 });
+// نوافذ غرفة النوم المكشوفة (على شارع أو حد جار عند الارتداد) بفحص opening-aware الأصلي نفسه الذي تقرأ منه المراجعة
+const exposedWindows = (doc, levelId, roomId) => {
+  const ax = assessOpenings(docToLegacy(doc, { level: levelId }).model).axes.bedroomWindowExposure;
+  return (ax?.evidence || []).filter(e => e.roomId === roomId && (e.kind === 'window-street' || (e.kind === 'window-neighbour' && e.near !== false)));
+};
 const clone = v => JSON.parse(JSON.stringify(v));
 const r2 = v => Math.round(v * 100) / 100;
 const num = v => new Intl.NumberFormat('ar-SA-u-nu-latn', { maximumFractionDigits: 2 }).format(v);
@@ -142,6 +150,30 @@ export function scenarioCandidates(doc, spec, { locks = [] } = {}) {
       }
       return { candidates: [], reasons: [`«${room.name}» بلا جدار خارجي يتسع لنافذة؛ يحتاج إعادة توزيع.`] };
     }
+    case 'reorient-window': { // خصوصية النوافذ: تُغلق النافذة المكشوفة على الشارع/الجار وتُنقل إلى جدار خارجي آخر غير مكشوف، أو تُكتفى بنافذة الغرفة الأخرى غير المكشوفة
+      const { lv, room } = need(spec.target); guardLocked(room);
+      const lid = lv.level.id, exp = exposedWindows(doc, lid, room.id);
+      if (!exp.length) return { candidates: [], reasons: [`لا نافذة مكشوفة في «${room.name}».`] };
+      const expIds = exp.map(e => e.openingId), hosts = new Set(doc.openings.filter(o => expIds.includes(o.id)).map(o => o.wall));
+      const sideAr = { street: 'الشارع', neighbour: 'حد الجار' }, from = sideAr[exp[0].kind.replace('window-', '')] || 'الخارج';
+      const cut = clone(doc); applyCommandInPlace(cut, { type: 'delete', ids: expIds });
+      const out = [], ok = d => { try { return !exposedWindows(d, lid, room.id).length; } catch { return false; } };
+      const remaining = doc.openings.filter(o => o.kind === 'window' && !expIds.includes(o.id) && lv.openings.some(x => x.id === o.id && [x.left?.id, x.right?.id].includes(room.id)));
+      // 1) نقل إلى جدار خارجي آخر بلا نافذة
+      for (const e of room.edges.filter(e => e.exterior && e.length >= 1.4 && !(e.wallIds || []).some(w => hosts.has(w))).sort((x, y) => y.length - x.length)) for (const wid of e.wallIds || []) {
+        if (remaining.some(o => o.wall === wid)) continue;
+        const w = cut.walls.find(x => x.id === wid); if (!w) continue;
+        const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L, mid = { x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 };
+        const at = (mid.x - w.a.x) * ux + (mid.y - w.a.y) * uy, wd = Math.min(1.5, Math.max(.8, e.length - .6));
+        if (at < wd / 2 + .2 || at > L - wd / 2 - .2) continue;
+        const d = clone(cut); try { applyCommandInPlace(d, { type: 'add-opening', wall: wid, kind: 'window', at, w: wd }); } catch { continue; }
+        if (ok(d)) out.push({ doc: d, desc: `نُقلت نافذة «${room.name}» من جهة ${from} إلى جدار خارجي غير مكشوف (${num(wd)} م)` });
+      }
+      // 2) للغرفة نافذة أخرى غير مكشوفة: تُغلق المكشوفة فقط
+      if (remaining.length && ok(cut)) out.push({ doc: cut, desc: `أُغلقت نافذة «${room.name}» المطلة على ${from}؛ بقيت نافذتها الأخرى غير المكشوفة` });
+      if (!out.length) return { candidates: [], reasons: [`«${room.name}» لا جدار خارجيًا آخر غير مكشوف لها؛ الحل إعادة توزيع أو نافذة بجلسة مرتفعة بقرار المختص (لا يحتسبها الفحص).`] };
+      return { candidates: out.slice(0, 4), reasons };
+    }
     case 'resnug': { // إعادة ترتيب القطع داخل غرفها بمحرك التثبيت الأصلي (تعارضات الأثاث والأبواب)
       const d = clone(doc); let n = 0;
       try { n = (snugFixtures(d) || 0) + (fixSwingBlocked(d) || 0); } catch (e) { return { candidates: [], reasons: ['تعذّر: ' + e.message] }; }
@@ -249,6 +281,7 @@ const specLabel = (spec, doc) => {
   if (spec.op === 'split') return `تقسيم «${nm(spec.target)}»`;
   if (spec.op === 'window') return `نافذة في «${nm(spec.target)}»`;
   if (spec.op === 'resnug') return 'إعادة ترتيب الأثاث';
+  if (spec.op === 'reorient-window') return `إعادة توجيه نافذة «${nm(spec.target)}» بعيدًا عن الشارع/الجار`;
   if (spec.op === 'move-fixture') return 'إبعاد قطعة أثاث عن باب';
   if (spec.op === 'composite') return 'إصلاحات عزيز: ' + (spec.steps || []).map(x => x.title || x.op).join('، ');
   if (spec.op === 'relocate') return `نقل باب «${nm(spec.a)}» من «${nm(spec.from)}» إلى «${nm(spec.to)}»`;

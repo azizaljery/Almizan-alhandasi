@@ -43,6 +43,23 @@ export function diagnose(doc, { reviewCtx = {} } = {}) {
         specs: hits.map(h => ({ op: 'move-fixture', fixture: h.piece, title: `أبعد ${h.kind} في «${h.room}» عن الباب` })), repairable: hits.length > 0, needs: hits.length ? null : 'لا قطعة محددة.' });
     } else if (/^daily:furniture-clearance/.test(f.id)) {
       out.push({ id: f.id, severity: f.severity, problem: f.title, cause: f.reason || 'قطعة أثاث تعترض الحركة أو منطقة باب.', specs: [{ op: 'resnug', title: 'أعد ترتيب الأثاث بمحرك التثبيت' }], repairable: true, needs: null });
+    } else if (/^openings:bedroomWindowExposure/.test(f.id) && ids.length) {
+      // خصوصية النوافذ: لكل غرفة مكشوفة تُجرَّب إعادة توجيه نافذتها؛ العملية نفسها تتحقق بالفحص الأصلي ولا تقترح ما لا يزيل الانكشاف
+      const rs = ids.map(room).filter(Boolean), multi = rs.filter(x => x.r.edges.filter(e => e.exterior && e.length >= 1.4).length >= 2);
+      out.push({ id: f.id, severity: f.severity, problem: f.title, cause: f.reason || `نوافذ ${rs.map(x => `«${x.r.name}»`).join('، ')} على شارع أو حد جار.`,
+        specs: multi.map(x => ({ op: 'reorient-window', target: x.r.id, title: `وجّه نافذة «${x.r.name}» بعيدًا عن الشارع/الجار` })),
+        repairable: multi.length > 0, needs: multi.length === rs.length ? null : `${rs.filter(x => !multi.includes(x)).map(x => `«${x.r.name}»`).join('، ')} لها جدار خارجي واحد: إعادة توزيع أو نافذة بجلسة مرتفعة بقرار المختص.` });
+    } else if (/^daily:exposure-entry/.test(f.id) && ids.length) {
+      // انكشاف غرفة خاصة من مدخل الضيوف: يُنقل بابها إلى فراغ مجاور آخر من فراغات التوزيع (ممر/ردهة/صالة)
+      const specs = [];
+      for (const rid of ids) { const a = room(rid); if (!a || !['bedroom', 'master'].includes(a.r.type)) continue;
+        const dist = id => ['corridor', 'lobby', 'living', 'entrance', 'dining', 'majlis'].includes(a.lv.rooms.find(x => x.id === id)?.type);
+        const doorTo = [...new Set(a.lv.openings.filter(o => o.door && [o.left?.id, o.right?.id].includes(a.r.id)).map(o => (o.left?.id === a.r.id ? o.right?.id : o.left?.id)).filter(id => id && dist(id)))];
+        const alt = nbrs(a.lv, a.r).filter(n => ['corridor', 'lobby', 'living'].includes(n.type) && !doorTo.includes(n.id));
+        for (const fr of doorTo) for (const n of alt) specs.push({ op: 'relocate', a: a.r.id, from: fr, to: n.id, title: `انقل باب «${a.r.name}» إلى «${n.name}»` }); }
+      out.push({ id: f.id, severity: f.severity, problem: f.title, cause: f.reason || null, specs: specs.slice(0, 4), repairable: specs.length > 0, needs: specs.length ? null : 'لا فراغ توزيع مجاور آخر لنقل الباب إليه؛ يحتاج إعادة توزيع أو حاجزًا بصريًا عند المدخل.' });
+    } else if (/^daily:furniture-chairs/.test(f.id)) {
+      out.push({ id: f.id, severity: f.severity, problem: f.title, cause: f.reason || null, specs: [{ op: 'resnug', title: 'أعد ترتيب الأثاث بمحرك التثبيت' }], repairable: true, needs: null });
     } else if (/MIN_AREA|MIN_WIDTH/.test(f.id) && ids[0]) {
       const a = room(ids[0]); if (!a) continue;
       out.push({ id: f.id, severity: f.severity, problem: f.title, cause: f.reason || `«${a.r.name}» دون الحد.`, specs: [{ op: 'enlarge', target: a.r.id, gain: 2, title: `وسّع «${a.r.name}» 2 م²` }], repairable: true, needs: null });

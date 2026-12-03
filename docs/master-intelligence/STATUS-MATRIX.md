@@ -1,73 +1,80 @@
 <div dir="rtl">
 
-# مصفوفة حالة MASTER INTELLIGENCE V1 — فرع `orient/master-intelligence`
+# مصفوفة MASTER INTELLIGENCE V1 — قائمة التنفيذ (فرع `orient/master-intelligence`)
 
-المصدر: `c02fbe39` (المنشور) + دفعة هذا الفرع. الحالات: **INTEGRATED_TESTED** (دُمج في المحرك الأصلي هذه الدفعة وله اختبار ودليل) · **EXISTING_VERIFIED** (موجود ومختبر سابقًا، أُعيد استعماله) · **EXISTING_PARTIAL** (موجود جزئيًا) · **MISSING** · **REVIEW_REQUIRED** (يحتاج مراجعة مختص). جرد الملفات وحده ليس إثباتًا. لم تُنسخ وحدات الحزمة كمحركات موازية: أُعيدت كتابة ما يلزم داخل الملفات الأصلية.
+الأساس: `c02fbe39` (المنشور). الحالات: **INTEGRATED_TESTED** دُمج في المحرك الأصلي في هذا الفرع وله اختبار ودليل · **EXISTING_VERIFIED** موجود ومختبر سابقًا وأُعيد استعماله · **EXISTING_PARTIAL** موجود جزئيًا · **MISSING** غير موجود · **REVIEW_REQUIRED** يحتاج حكم مهندس مختص. لا محركات موازية: كل قدرة كُتبت داخل الملفات الأصلية أو وحدة تستدعيها المحركات الأصلية. جرد الملفات ليس إثباتًا؛ العمود «الدليل» هو الإثبات.
 
 ## المرحلة 1 — إغلاق AX
-| القدرة | الحالة | الملف | الاختبار/الدليل |
-|---|---|---|---|
-| حماية السيناريو من التقادم والتلاعب | INTEGRATED_TESTED | `dist/what-if.mjs` (scenarioBinding، verifyScenario) | `tests/what-if.test.mjs` (المتقادم، المعدَّل، المغلق) |
-| منع فقدان الأدلة / بوابة الإلزامي | INTEGRATED_TESTED | `what-if.mjs` (mandatoryDelta، reviewDelta) | نفس الاختبار: VERIFICATION_LOST، EVIDENCE_REMOVED |
-| إعادة القياس عند الاعتماد | INTEGRATED_TESTED | `approveScenario` | نفس الاختبار |
-| تصحيح نقل الجدار (واجهة) | INTEGRATED_TESTED | `what-if-ui.mjs`، `design.mjs` (أسماء الجدران بالغرف) | اختبار نقل + فحص يدوي |
-| ربط شرعاء بالمعاينة (لغة محدودة) | INTEGRATED_TESTED | `parseEditRequest` + `design.mjs` (fbGo) | `tests/what-if.test.mjs`؛ الغامض يُسأل عنه |
-| إصلاح PRIVACY_BLOCKED بالتوزيع | INTEGRATED_TESTED / REVIEW_REQUIRED | `service-route.mjs` (repairServing) + قيد صلب في `villa-layout.mjs` | البوابة المكانية: 5 إخفاقات قبل ← 2 بعد (3 صُححت، 2 تراجع مسبَّب)؛ `evidence/gallery.html` |
-| اختبار DXF خارجي | INTEGRATED_TESTED | `draw/plan-import.mjs` | `tests/plan-import.test.mjs`: AutoCAD مم بلا وحدة، كتل INSERT، نص مكرر، أبعاد — الجدران والفتحات والغرف فعليًا |
-| PDF متجهي خارجي | EXISTING_PARTIAL | `pdfSegments` + المرسم | ملف `fixtures/import/external-vector-1to100.pdf`؛ اختبار التحويل وحدة فقط؛ pdf.js لا يعمل في Node دون DOMMatrix — يُختبر في المتصفح |
-| جلسة المرسم/العميل | INTEGRATED_TESTED | — | `tests/studio-edit-parity.test.mjs` + `tests/session-replay.test.mjs` (قفل، طلب محادثي، اعتماد، فك، استبعاد، حفظ/فتح، تطابق المخرجات بعد كل خطوة) |
-| تكافؤ قياس التطابق | EXISTING_VERIFIED | `orient-axis-gate.mjs` (comparable classes) | دفعة Engineering Close |
-| مصفوفة 22 | EXISTING_PARTIAL | `matrix-items.json` | الصف 22 يبقى OPEN (D1 TODO) |
+
+| القدرة | الحالة | الملف | الاختبار | الدليل/الواجهة |
+|---|---|---|---|---|
+| ختم السيناريو ضد التقادم والتلاعب | INTEGRATED_TESTED | `dist/what-if.mjs` (scenarioBinding، verifyScenario) | `tests/what-if.test.mjs` | ماذا لو؟ في صفحة التصميم: رفض الاعتماد بعد تغيّر الأصل |
+| بوابة الإلزامي وفقد الأدلة | INTEGRATED_TESTED | `what-if.mjs` (mandatoryDelta، reviewDelta) | نفس الملف | VERIFICATION_LOST / EVIDENCE_REMOVED |
+| إعادة القياس عند الاعتماد واعتماد بخطوتين | INTEGRATED_TESTED | `approveScenario` | نفس الملف + `tests/session-replay.test.mjs` | زر «اعتمد» ثم «تأكيد» |
+| نقل الجدار بأسماء الغرف | INTEGRATED_TESTED | `what-if-ui.mjs`، `design.mjs` | `what-if.test.mjs` | «جدار بين X وY» |
+| طلبات شرعاء الموضعية معاينةً | INTEGRATED_TESTED | `parseEditRequest` + `design.mjs` | `what-if.test.mjs` (الغامض يُسأل عنه) | محادثة شرعاء ← معاينة ماذا لو |
+| استيراد DXF خارجي | INTEGRATED_TESTED | `draw/plan-import.mjs` v2، `draw/import-standards.mjs` | `tests/plan-import.test.mjs` | المرسم: «استيراد مخطط» وتقرير الثقة |
+| استيراد PDF متجهي | INTEGRATED_TESTED | `pdfSegments` (صيغة pdf.js القديمة والحديثة DrawOPS) | `plan-import.test.mjs`: وحدة + تشغيل pdf.js الفعلي على ملف 1:100 (5 جدران، غرفتان) | فحص متصفح: تقرير الاستيراد يظهر |
+| مصفوفة 22 | EXISTING_PARTIAL | `matrix-items.json` | — | الصف 22 OPEN (D1 TODO بقرارك) |
 
 ## المرحلة 2 — الذكاء الهندسي والتوزيع التكيفي
-| القدرة | الحالة | ملاحظة |
-|---|---|---|
-| Geometry Transaction Engine | INTEGRATED_TESTED | نسخ معزولة + ختم + اعتماد بخطوتين (`what-if.mjs`) |
-| Architectural Impact Analyzer | EXISTING_VERIFIED | `design-impact.mjs` + mandatoryDelta |
-| Spatial Redistribution (محدود) | INTEGRATED_TESTED | توسعة/تصغير/نقل/دمج/تقسيم/وصل/فصل/نقل باب/نافذة |
-| Functional Zoning — علاقة المطبخ↔الطعام | INTEGRATED_TESTED | قيد صلب اختياري `serviceAdjacent` في المولّد الأصلي |
-| Geometry Repair (فتحات، تأرجح باب) | EXISTING_VERIFIED | `opening-clear.mjs`، `fixSwingBlocked` |
-| Proportion Optimizer | EXISTING_PARTIAL | عقوبات النسب في المولّد؛ لا محسّن بعدي |
-| Circulation Optimizer | EXISTING_PARTIAL | قياس المسارات (doorRoutes/roomLeg)؛ لا تحسين آلي |
-| Vertical / Multi-Floor Coordination | EXISTING_PARTIAL | تكديس السلم والمناطق الرطبة في المولّد |
-| Irregular Land، Adaptive Core، Envelope، Negative Space، Shape Intelligence | MISSING | لا تطبيق في الحزمة ولا في المصدر |
-| Furniture Intelligence | EXISTING_PARTIAL | فحص الملاءمة (daily-life) + تخصيص الغرفة |
 
-## المرحلة 3 — التفكير والتصحيح الذاتي
-| القدرة | الحالة | الملف/الدليل |
-|---|---|---|
-| Causal Reasoning (سبب كل ملاحظة) | INTEGRATED_TESTED | `aziz-diagnose.mjs` diagnose؛ `tests/aziz-diagnose.test.mjs` |
-| Repair Planning | INTEGRATED_TESTED | مقترحات من العمليات الأصلية فقط |
-| Self-Correction Loop (محدود الميزانية) | INTEGRATED_TESTED | `selfCorrect` (يقبل التحسن بلا ضرر ولا نقص درجة) + `repairServing` في التوليد |
-| Regression / Evidence Guardian | INTEGRATED_TESTED | mandatoryDelta، reviewDelta |
-| Pareto Intelligence | INTEGRATED_TESTED | `architect-critic.mjs` paretoFront؛ واجهة المقارنة |
-| Counterfactual (ماذا لو) | INTEGRATED_TESTED | `what-if.mjs` |
-| Multi-Agent Critic | EXISTING_PARTIAL | عزيز + المدقق المستقل + الميزان + الناقد؛ لا وكلاء تخصصيين منفصلين |
-| Uncertainty Intelligence | EXISTING_PARTIAL | «غير متحقق»/UNKNOWN معلنة في المراجعة والسيناريو |
-| Strategy Memory / Adaptive Search / Failure Recovery | EXISTING_PARTIAL / MISSING | ميزانيات العمل موجودة؛ لا تعلّم استراتيجيات |
-| Constraint Conflict Analysis | EXISTING_PARTIAL | تشخيص FIT في المولّد |
+| القدرة | الحالة | الملف | الاختبار | الدليل/الواجهة |
+|---|---|---|---|---|
+| معاملات هندسية معزولة (نسخة، ختم، اعتماد) | INTEGRATED_TESTED | `what-if.mjs` | `what-if.test.mjs` | ماذا لو؟ |
+| تحليل الأثر | EXISTING_VERIFIED | `design-impact.mjs` | اختبارات الأثر | بطاقة الأثر |
+| إعادة توزيع موضعية | INTEGRATED_TESTED | `what-if.mjs`: توسعة، تصغير، نقل جدار، دمج، تقسيم، وصل، فصل، نقل باب، نافذة، **إعادة توجيه نافذة** | `what-if.test.mjs`، `aziz-diagnose.test.mjs` | ماذا لو؟ + عزيز |
+| علاقة المطبخ↔الطعام (إعادة توزيع بالمولّد) | INTEGRATED_TESTED / REVIEW_REQUIRED | `service-route.mjs` + قيد `serviceAdjacent` في `villa-layout.mjs` | `tests/service-route*.test.mjs` | `evidence/gallery.html`: 5 حالات بوابة؛ مع الحارس كلها تراجع مسبَّب |
+| خصوصية النوافذ (إعادة توجيه) | INTEGRATED_TESTED | `what-if.mjs` op `reorient-window` (يتحقق بـ`opening-aware` نفسه) | `aziz-diagnose.test.mjs` | `evidence/self-correct/gallery.html` |
+| إصلاح الفتحات وتأرجح الأبواب | EXISTING_VERIFIED | `opening-clear.mjs`، `fixture-snug.mjs` (fixSwingBlocked) | `tests/swing-fix.test.mjs` | — |
+| تعارضات الأثاث | INTEGRATED_TESTED | `what-if.mjs` (resnug، move-fixture) | `aziz-diagnose.test.mjs` | عزيز «جرّب الإصلاحات» |
+| نسب الصالات | INTEGRATED_TESTED (تقصير الطويلة) / EXISTING_PARTIAL | `aziz-diagnose.mjs` (shrink بنسبة الجودة السعودية) | نفس الملف | — |
+| الحركة والاتصال | EXISTING_PARTIAL | قياس doorRoutes/roomLeg؛ إصلاح: وصل/نقل باب | `day-in-home.test.mjs` | يوم في منزلك |
+| التنسيق الرأسي | EXISTING_PARTIAL | تكديس السلم والمناطق الرطبة في المولّد | اختبارات المولّد | — |
+| الأرض غير المنتظمة، النواة التكيفية، الغلاف، الفراغ السالب | MISSING | — | — | خارج هذه الدفعة (لا D1 ولا L بقرارك) |
 
-**قيود معلنة في التصحيح الذاتي:** الإصلاح الموضعي غطى 1 من 55 ملاحظة في عينة 18 تصميمًا؛ الأكثر تكرارًا (الصالة الوسطى بلا نافذة 15، نوافذ النوم على الشارع 14، مسار الطعام للمجلس 10) تحتاج إعادة توزيع أو عنصرًا غير مدعوم (منور/فتحة سقفية)، فتُعرض أسبابها دون إصلاح.
+## المرحلة 3 — التفكير السببي والتصحيح الذاتي
 
-## المراحل 4–15 (لم تُطوَّر في هذه الدفعة؛ جرد مختصر)
-| المرحلة | الحالة العامة | الموجود | الناقص الأبرز |
-|---|---|---|---|
-| 4 الجمالي | EXISTING_PARTIAL | الواجهات (قوالب، أنماط)، الخصوصية البصرية جزئيًا | المحاور البصرية، الإيقاع، الكتلة/الفراغ كمقاييس |
-| 5 شرعاء والذاكرة | EXISTING_PARTIAL + INTEGRATED_TESTED | ذاكرة المنزل، التحرير المحادثي المحدود، حماية الأقفال | تعلم التفضيلات، كاشف التعارض الموسع |
-| 6 المرسم | EXISTING_PARTIAL + INTEGRATED_TESTED | الأقفال، ماذا لو، المقارنة، التراجع، التكلفة اللحظية، الاستيراد | سجل إصدارات مرئي، أوامر نصية داخل المرسم |
-| 7 Mizan Score | EXISTING_VERIFIED (بلا تغيير أوزان) | الأجزاء الحالية | محاور جديدة (جمال، فخامة، استدامة…) غير مضافة عمدًا |
-| 8 الحياة والبيئة | EXISTING_PARTIAL | يوم في منزلك (مسارات مقيسة)، الشمس، التهوية الاسمية | سيناريوهات كبار السن/الأطفال/المناسبات كمحاكاة؛ صوتيات؛ حرارية |
-| 9 البصري | EXISTING_PARTIAL | 3D نهار/ليل، مشي، تخصيص الغرف، مقاطع/واجهات | VR/AR |
-| 10 التكامل الهندسي | EXISTING_PARTIAL / REVIEW_REQUIRED | ورقة إنشائية مبدئية، MEP مبدئي | تحليل أحمال، IFC/BIM، كشف تعارضات — ويحتاج مهندسًا مختصًا |
-| 11 الاقتصاد | EXISTING_PARTIAL | الكميات، أسعار العميل، الأثر اللحظي | تدفق نقدي، دورة حياة، موردون (لا أسعار غير موثقة) |
-| 12 الاستيراد | INTEGRATED_TESTED (DXF) / MISSING (نقطي، OCR) | DXF، PDF متجهي | الصور الممسوحة وOCR |
-| 13 المعرفة والتعلم | MISSING | — | لا تدريب تلقائي ولا بيانات عملاء دون إذن (قرار مقصود) |
-| 14 رحلة العميل | EXISTING_PARTIAL | الرحلة كاملة إلى كتاب المشروع | مراجعة المختص داخل الرحلة |
-| 15 الاعتماد | REVIEW_REQUIRED | اختبارات، بوابة، نسخ احتياطي للنشر | مراجعة مهندس معماري سعودي مرخص قبل أي إطلاق تجاري |
+| القدرة | الحالة | الملف | الاختبار | الدليل/الواجهة |
+|---|---|---|---|---|
+| حارس شبكة العلاقات | INTEGRATED_TESTED | `relationship-guardian.mjs`: مسارات الحياة اليومية، الجودة السعودية، الضيف↔الطعام دون خاص الأسرة، ملاحظات المسقط، **خصوصية الفتحات لكل دور، إمكانية الإضاءة لكل غرفة (≥ 8٪ زجاج، مرجع IRC R303.1 معلن)** | `relationship-guardian.test.mjs` | ماذا لو؟: «تحسن/تراجع/فُقد»؛ التراجع يمنع الإصلاح الآلي |
+| التشخيص السببي | INTEGRATED_TESTED | `aziz-diagnose.mjs` diagnose | `aziz-diagnose.test.mjs` | بطاقة عزيز |
+| التصحيح الذاتي التكراري | INTEGRATED_TESTED | `selfCorrect` (≤4 جولات، سلاسل composite، قبول بلا ضرر ولا تراجع علاقة ولا نقص درجة) | نفس الملف | `evidence/self-correct/` |
+| Pareto على البدائل الفعلية | INTEGRATED_TESTED | `architect-critic.mjs` paretoFront (سبب التفوق، التنازل، التفوق على المهيمَن عليهم، الواجهة ذات العضو الواحد) | `architect-critic.test.mjs` | لوحة المقارنة |
+| ماذا لو (Counterfactual) | INTEGRATED_TESTED | `what-if.mjs` | `what-if.test.mjs` | — |
+| الناقد متعدد الوكلاء | EXISTING_PARTIAL | عزيز + المدقق المستقل + الميزان + الناقد | — | لا وكلاء تخصصيين منفصلين |
+| عدم اليقين | EXISTING_PARTIAL | UNKNOWN/«غير متحقق» في المراجعة والحارس (فقد القياس يمنع) | الحارس | — |
+| ذاكرة الاستراتيجيات / البحث التكيفي | MISSING | — | — | يحتاج بيانات استعمال بإذن (قرار المرحلة 13) |
+
+## المراحل 4–15 — قائمة تنفيذ
+
+| المرحلة | الحالة | الموجود (ملف) | الخطوة التالية القابلة للتنفيذ | قيد |
+|---|---|---|---|---|
+| 4 الجمالي | EXISTING_PARTIAL | `facade-j/*`، `sun-analysis.mjs` | قياس المحاور البصرية والإيقاع كبنود مراجعة «غير متحقق» حتى يُعتمد مرجع | لا محور جديد في الميزان دون قرارك |
+| 5 شرعاء والذاكرة | INTEGRATED_TESTED جزئيًا | `home-memory.mjs`، `parseEditRequest` | توسيع قواعد اللغة المحدودة (نقل/تبديل غرف) | الغامض يُسأل عنه |
+| 6 المرسم | INTEGRATED_TESTED جزئيًا | `studio.mjs` (تكلفة لحظية، استيراد) | سجل إصدارات مرئي | — |
+| 7 Mizan Score | EXISTING_VERIFIED | `plan-score.mjs` | لا تغيير | أوزانه واستقلاله محفوظان |
+| 8 الحياة والبيئة | EXISTING_PARTIAL | `daily-life.mjs`، `sun-analysis.mjs`، الإضاءة في الحارس | سيناريوهات كبار السن/المناسبات من doorRoutes | — |
+| 9 البصري | EXISTING_PARTIAL | 3D، تخصيص الغرف | — | VR/AR خارج النطاق |
+| 10 التكامل الهندسي | REVIEW_REQUIRED | ورقة إنشائية وMEP مبدئية | — | يحتاج مهندسًا مختصًا |
+| 11 الاقتصاد | EXISTING_PARTIAL | الكميات، أسعار العميل، الأثر اللحظي | — | لا أسعار غير موثقة |
+| 12 الاستيراد | INTEGRATED_TESTED (DXF، PDF متجهي) / MISSING (نقطي، OCR) | `plan-import.mjs` v2 | ملفات حقيقية مرخّصة من مصادر ودول مختلفة، ومخططات سعودية بإذنك | لا إدراج ملفات بلا ترخيص |
+| 13 المعرفة والتعلم | MISSING | — | — | لا تدريب على بيانات العملاء دون إذن |
+| 14 رحلة العميل | EXISTING_PARTIAL | الرحلة إلى كتاب المشروع | مراجعة المختص داخل الرحلة | — |
+| 15 الاعتماد | REVIEW_REQUIRED | الاختبارات والبوابة | مراجعة مهندس معماري سعودي مرخص | قبل أي إطلاق تجاري |
+
+## نتائج مقيسة
+
+- **الاستيراد (مقارنة بمرجع صحيح، 10 تصاميم مُصدَّرة):** الجدران 178/207 (زائف 7)، الفتحات 271/368 (زائف 105)، هندسة الغرف 106/179، النوع 94. ملف AutoCAD خارجي: مطابق (5 جدران، الباب على القاطع، النافذة على الخارجي). PDF 1:100: 5 جدران وغرفتان.
+- **ملفات DXF دنماركية حقيقية (MapGeneralization، بلا ترخيص — اختبار محلي فقط، لم تُدرج):** الجدران كائنات ACAD_PROXY_ENTITY أو شظايا؛ النتيجة ضعيفة، والمستورِد يعلن الكائنات الوكيلة ويطلب تفكيكها. يلزم ملفات مرخصة أفضل.
+- **التصحيح الذاتي:** انظر `evidence/self-correct/summary.json`.
 
 ## موانع القبول
-- لا اعتماد هندسي: كل المخرجات مقترحات أولية (engineeringApproval=false).
-- حالة r25x30 بعد التصحيح: الطعام صار بعيدًا عن المجلس؛ يحتاج حكم مختص.
-- D1 مؤجل (TODO) بقرارك.
-- لم أتواصل مع Codex: لا قناة متاحة من هذه الجلسة.
+
+- لا اعتماد هندسي: كل المخرجات مقترحات أولية (`engineeringApproval=false`).
+- إصلاح مسار الخدمة بالمولّد: مع الحارس تراجعت حالات البوابة الخمس (كل مرشح أضعف علاقة أخرى) — معلن في المعرض.
+- غرف النوم ذات الجدار الخارجي الواحد على حد الجار: لا إصلاح موضعي؛ الجلسة المرتفعة لا يحتسبها الفحص وتحتاج قرار مختص.
+- مرجع الإضاءة 8٪ دولي (IRC/IBC)، لا نص سعودي متحقق منه.
+- D1 مؤجل (TODO) بقرارك. لا قناة تواصل مع Codex من هذه الجلسة.
+
 </div>
