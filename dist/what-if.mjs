@@ -16,11 +16,14 @@ import { computeDocQuantities } from './draw/quantities-doc.mjs';
 import { computeCost, BILLABLE } from './final-outputs.mjs';
 import { ensureMemory, rememberScenario, setScenarioStatus } from './home-memory.mjs';
 import { guardDocs } from './relationship-guardian.mjs';
+import { snugFixtures, fixSwingBlocked } from './fixture-snug.mjs';
+import { analyzeDailyLife } from './daily-life.mjs';
+import { reviewDoc } from './draw/review.mjs';
 
 export const WHATIF_VERSION = 'what-if/1';
 export const OPS = Object.freeze({
   enlarge: 'توسعة', shrink: 'تصغير', move: 'نقل جدار', merge: 'دمج', split: 'تقسيم', connect: 'وصل بباب', disconnect: 'فصل',
-  relocate: 'نقل باب', window: 'نافذة',
+  relocate: 'نقل باب', window: 'نافذة', resnug: 'إعادة ترتيب الأثاث', 'move-fixture': 'إبعاد قطعة عن باب',
 });
 const clone = v => JSON.parse(JSON.stringify(v));
 const r2 = v => Math.round(v * 100) / 100;
@@ -139,6 +142,30 @@ export function scenarioCandidates(doc, spec, { locks = [] } = {}) {
       }
       return { candidates: [], reasons: [`«${room.name}» بلا جدار خارجي يتسع لنافذة؛ يحتاج إعادة توزيع.`] };
     }
+    case 'resnug': { // إعادة ترتيب القطع داخل غرفها بمحرك التثبيت الأصلي (تعارضات الأثاث والأبواب)
+      const d = clone(doc); let n = 0;
+      try { n = (snugFixtures(d) || 0) + (fixSwingBlocked(d) || 0); } catch (e) { return { candidates: [], reasons: ['تعذّر: ' + e.message] }; }
+      if (!n && JSON.stringify(d.fixtures) === JSON.stringify(doc.fixtures) && JSON.stringify(d.openings) === JSON.stringify(doc.openings)) return { candidates: [], reasons: ['لا قطعة تحتاج إعادة ترتيب بمحرك التثبيت.'] };
+      return { candidates: [{ doc: d, desc: 'أُعيد ترتيب القطع داخل غرفها واتجاه الأبواب المتعارضة' }], reasons };
+    }
+    case 'move-fixture': { // يُبعد قطعة عن منطقة الحركة أمام باب: إزاحات صغيرة داخل غرفتها، ويُقبل أول موضع يزيل التعارض دون تعارض جديد
+      const f = doc.fixtures.find(x => x.id === spec.fixture); if (!f) throw fail('NO_FIXTURE', 'القطعة غير موجودة.');
+      const hitOf = d => { try { return (analyzeDailyLife(d).items.find(i => i.code === 'furniture-doorzone')?.evidence?.hits || []).some(h => h.piece === f.id); } catch { return true; } };
+      const bad = d => { try { return reviewDoc(d).filter(i => ['FIXTURE_OUTSIDE', 'FIXTURE_OVERLAP', 'SWING_BLOCKED'].includes(i.code)).length; } catch { return Infinity; } };
+      const base = bad(doc); let tries = 0;
+      for (const r of [.3, .5, .8, 1.1, 1.5]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (++tries > 20) break;
+        const d = clone(doc), g = d.fixtures.find(x => x.id === f.id); g.x = Math.round((g.x + dx * r) * 1000) / 1000; g.y = Math.round((g.y + dy * r) * 1000) / 1000;
+        if (bad(d) > base || hitOf(d)) continue;
+        return { candidates: [{ doc: d, desc: `أُزيحت «${f.kind}» ${num(r)} م بعيدًا عن الباب` }], reasons };
+      }
+      return { candidates: [], reasons: ['لا موضع قريب داخل الغرفة يُبعد القطعة عن الباب دون تعارض جديد.'] };
+    }
+    case 'composite': { // سلسلة عمليات أصلية تُطبَّق بالترتيب على نسخة واحدة (نتاج حلقة التصحيح الذاتي)
+      let d = doc; const descs = [];
+      for (const st of spec.steps || []) { const r = scenarioCandidates(d, st, { locks }); if (!r.candidates.length) return { candidates: [], reasons: [`تعذّرت خطوة: ${st.title || st.op}`, ...r.reasons] }; d = r.candidates[0].doc; descs.push(r.candidates[0].desc); }
+      return { candidates: [{ doc: d, desc: descs.join('؛ ') }], reasons };
+    }
     case 'disconnect': {
       const A = need(spec.a), B = need(spec.b);
       const ops = A.lv.openings.filter(o => o.door && [o.left?.id, o.right?.id].includes(A.room.id) && [o.left?.id, o.right?.id].includes(B.room.id));
@@ -221,6 +248,9 @@ const specLabel = (spec, doc) => {
   if (spec.op === 'enlarge' || spec.op === 'shrink') return `${OPS[spec.op]} «${nm(spec.target)}» ${num(spec.gain ?? 3)} م²`;
   if (spec.op === 'split') return `تقسيم «${nm(spec.target)}»`;
   if (spec.op === 'window') return `نافذة في «${nm(spec.target)}»`;
+  if (spec.op === 'resnug') return 'إعادة ترتيب الأثاث';
+  if (spec.op === 'move-fixture') return 'إبعاد قطعة أثاث عن باب';
+  if (spec.op === 'composite') return 'إصلاحات عزيز: ' + (spec.steps || []).map(x => x.title || x.op).join('، ');
   if (spec.op === 'relocate') return `نقل باب «${nm(spec.a)}» من «${nm(spec.from)}» إلى «${nm(spec.to)}»`;
   if (spec.op === 'move') return `نقل جدار ${num(spec.offset ?? .3)} م`;
   return `${OPS[spec.op]} «${nm(spec.a)}» و«${nm(spec.b)}»`;

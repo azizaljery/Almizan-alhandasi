@@ -10,7 +10,7 @@ const designs = generateVillaDesigns({ land, counts: { bedrooms: 4, majlis: 1, b
 test('التشخيص: كل ملاحظة لها سبب، والإصلاح الموضعي عمليات أصلية، وما لا يُصلح يُقال لماذا', () => {
   for (const d of designs) for (const it of diagnose(d.doc).items) {
     assert.ok(it.problem); assert.ok(it.repairable ? it.specs.length > 0 : typeof it.needs === 'string');
-    for (const sp of it.specs) assert.ok(['relocate', 'window', 'connect', 'enlarge'].includes(sp.op));
+    for (const sp of it.specs) assert.ok(['relocate', 'window', 'connect', 'enlarge', 'shrink', 'resnug', 'move-fixture'].includes(sp.op));
     for (const sp of it.specs.filter(x => x.op === 'relocate')) assert.ok(sp.to, 'نقل باب دورة المياه إلى ممر فقط');
   }
 });
