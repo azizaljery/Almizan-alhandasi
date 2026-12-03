@@ -40,7 +40,7 @@ const startedEmpty = !initial;
 let studioExperience = null, tutorial = null;
 const editor = new Editor($('planCanvas'), { doc: initial || createDoc({ title: 'مشروع جديد' }), onEvent: onEditorEvent });
 // الاقتصاد اللحظي: أثر كل تعديل على الكميات والتكلفة منذ فتح المرسم (الأساس = المخطط كما فُتح). التكلفة بأسعار العميل الموثقة فقط.
-const econBase = serialize(editor.doc);
+let econBase = serialize(editor.doc);
 const econRates = () => { try { return JSON.parse(localStorage.getItem('mizan.final.rates.v1') || '{}').rates || {}; } catch { return {}; } };
 let econTimer = null, econLast = null;
 function scheduleEcon() { clearTimeout(econTimer); econTimer = setTimeout(updateEcon, 400); }
@@ -97,7 +97,7 @@ function onEditorEvent(ev) {
     case 'doc': onDocChanged(); break;
     case 'selection': syncSelectedRoom(); renderProps(); updateOptbarActions(); studioExperience?.selectionChanged(); break;
     case 'tool': syncTool(); break;
-    case 'level': scheduleEcon(); renderLevels(); renderRooms(); renderProps(); sync3DLevel(); scheduleReview(); updateStats(); break;
+    case 'level': renderLevels(); renderRooms(); renderProps(); sync3DLevel(); scheduleReview(); updateStats(); break;
     case 'cursor': $('stCoord').textContent = `x ${ev.p.x.toFixed(2)}  y ${ev.p.y.toFixed(2)}`; $('stSnap').textContent = { node: 'نقطة', inter: 'تقاطع', mid: 'منتصف', edge: 'على الجدار', align: 'محاذاة', ortho: 'زاوية', grid: 'شبكة', free: '' }[editor.snap?.kind] || ''; break;
     case 'typed': $('stHint').textContent = ev.text ? `الطول المكتوب: ${ev.text} م — اضغط Enter للتثبيت` : HINTS.wall; break;
     case 'moving': $('stHint').textContent = `إزاحة ${ev.dx.toFixed(2)} ، ${ev.dy.toFixed(2)} م`; break;
@@ -119,6 +119,7 @@ async function roomDialog(label, room = null) {
   else if (room) editor.exec({ type: 'add-label', level: editor.levelId, name, roomType: r.type, seed: { x: Math.round((room.space.inside?.x ?? room.centroid.x) * 1000) / 1000, y: Math.round((room.space.inside?.y ?? room.centroid.y) * 1000) / 1000 } }, 'اسم الغرفة');
 }
 function onDocChanged() {
+  scheduleEcon();
   studioExperience?.saveState('saving');
   $('threeHost').style.visibility='hidden';
   $('studioSync').textContent='تغيّر المخطط · بانتظار تحديث المجسّم';
@@ -519,7 +520,7 @@ document.querySelectorAll('.seg [data-view]').forEach(b => b.addEventListener('c
 window.addEventListener('resize', () => { editor.resize(); viewer?.resize(); });
 
 // ------------------------------------------------------------------------------------------------ files and export
-function loadDoc(doc, msg) { userOrbited = false; editor.load(doc); $('docTitle').value = doc.title; built3D = false; renderLevels(); renderProps(); renderRooms(); syncTool(); if (msg) toast(msg); }
+function loadDoc(doc, msg) { userOrbited = false; editor.load(doc); econBase = serialize(editor.doc); econLast = null; if ($('stEcon')) $('stEcon').textContent = ''; $('docTitle').value = doc.title; built3D = false; renderLevels(); renderProps(); renderRooms(); syncTool(); if (msg) toast(msg); }
 function loadExample() { loadDoc(sampleVilla(), 'فُتح المثال: عدّل عليه كما تشاء'); }
 $('btnExample').addEventListener('click', loadExample);
 $('btnNew').addEventListener('click', () => { if (editor.doc.walls.length && !confirm('سيُغلق المشروع الحالي. احفظه أولًا إن أردت. هل تبدأ مشروعًا جديدًا؟')) return; loadDoc(createDoc({ title: 'مشروع جديد' })); editor.setTool('wall'); });
