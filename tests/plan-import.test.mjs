@@ -12,7 +12,8 @@ test('استيراد DXF مُصدَّر: الجدران والمساحة قري�
   assert.ok(Math.abs(d2.walls.length - doc.walls.length) <= doc.walls.length * .2, 'عدد الجدران');
   assert.ok(Math.abs(area(d2) - area(doc)) / area(doc) < .05, 'المساحة الصافية ضمن 5٪');
   assert.ok(report.doors > 0 && report.labels > 0);
-  assert.ok(report.notes.some(n => /تحويل أولي/.test(n)), 'التقرير يعلن أنه أولي');
+  assert.ok(report.notes.some(n => /تحتاج مراجعة/.test(n)) && report.review === 'REVIEW_REQUIRED', 'التقرير يعلن أنه نسخة تحتاج مراجعة');
+  assert.equal(new Set(analyzeDoc(d2).levels[0].rooms.flatMap(r => (r.labelIds || []).length > 1 ? [r.id] : [])).size, 0, 'تسمية واحدة لكل غرفة');
 });
 test('رسم بخط واحد: محاور بسماكة معلنة، ومقياس من العرض المعروف', () => {
   const L = (x1, y1, x2, y2) => `0\nLINE\n8\n0\n10\n${x1}\n20\n${y1}\n11\n${x2}\n21\n${y2}\n`;
@@ -48,4 +49,16 @@ test('DXF خارجي بأسلوب AutoCAD (مم بلا وحدة، كتل INSERT�
   assert.equal(rooms.length, 2); assert.deepEqual(rooms.map(r => r.type).sort(), ['living', 'majlis']);
   for (const r of rooms) assert.ok(Math.abs(r.area - 4.69 * 5.5) < .05, 'صافي كل غرفة 4.69×5.5');
   assert.equal(doc.labels.filter(l => l.name === 'مجلس').length, 1, 'النص المكرر لا يكرر التسمية');
+});
+
+test('مقارنة بمرجع هندسي صحيح: الجدران والفتحات ومضيفها والغرف تُقاس صحيحًا/مفقودًا/زائفًا', async () => {
+  const { compareToReference } = await import('../dist/draw/plan-import.mjs');
+  const designs = generateVillaDesigns({ land: { width: 20, length: 30, floors: 1, streets: ['s'], entries: ['s'] }, counts: { bedrooms: 4, majlis: 1, baths: 4, kitchens: 1, halls: 1, dining: 1 }, requirements: {}, keep: 2 }).designs;
+  for (const d of designs) {
+    const dx = planDxf(d.doc), { doc, report } = linesToDoc(readDxf(dx.text || dx.dxf)), c = compareToReference(doc, d.doc);
+    assert.ok(c.walls.recall >= .8 && c.walls.falsePositive <= 2, 'الجدران ' + JSON.stringify(c.walls));
+    assert.ok(c.openings.recall >= .6 && c.openings.hostOnMatchedWall >= .8, 'الفتحات ' + JSON.stringify(c.openings));
+    for (const o of report.elements.openings) { assert.ok(doc.walls.some(w => w.id === o.wall)); assert.ok(['high', 'medium'].includes(o.confidence)); assert.ok(o.evidence.length > 0, 'كل فتحة بدليل'); }
+    assert.equal(report.review, 'REVIEW_REQUIRED');
+  }
 });

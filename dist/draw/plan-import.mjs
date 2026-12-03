@@ -4,47 +4,69 @@
 // الصورة النقطية (JPG/PNG/PDF ممسوح) لا تُحوَّل هنا: تحتاج تعرّفًا على الصورة لم يُبنَ بعد.
 import { createDoc, applyCommandInPlace } from './doc.mjs';
 import { analyzeDoc } from './digest.mjs';
+import { classifyLayer, roomTypeOf } from './import-standards.mjs';
 
-export const IMPORT_VERSION = 'plan-import/1';
+export const IMPORT_VERSION = 'plan-import/2';
 export const IMPORT_LIMITS = Object.freeze({ minT: .07, maxT: .5, minLen: .2, angleDeg: 2, overlap: .5, snap: .12, maxSegments: 20000 });
 
 // ------------------------------------------------------------------------------------------ قراءة DXF
 const UNITS = { 1: .0254, 2: .3048, 4: .001, 5: .01, 6: 1 }; // $INSUNITS → متر
-/** يقرأ ملف DXF نصيًا: الخطوط (LINE، LWPOLYLINE، POLYLINE/VERTEX) والنصوص (TEXT، MTEXT) ووحدة الرسم. الكتل (INSERT) غير مفكوكة وتُعدّ. */
+/**
+ * يقرأ ملف DXF نصيًا (R12–R2018): الخطوط (LINE، LWPOLYLINE، POLYLINE/VERTEX) والنصوص (TEXT، MTEXT)، ويفك الكتل (INSERT) بتحويلاتها
+ * (الموضع، المقياس 41/42، الدوران 50، نقطة الأساس) حتى 4 مستويات تداخل؛ كيان الكتلة على الطبقة «0» يرث طبقة الإدراج (قاعدة AutoCAD).
+ * يحصي ما لا يُقرأ هندسيًا: DIMENSION، HATCH، ACAD_PROXY_ENTITY (كائنات AutoCAD Architecture غير مفكوكة)، الأقواس داخل الخطوط المتعددة.
+ */
 export function readDxf(text) {
   const lines = String(text).split(/\r?\n/), pairs = [];
   for (let i = 0; i + 1 < lines.length; i += 2) pairs.push([parseInt(lines[i], 10), lines[i + 1].trim()]);
-  let units = null; const segs = [], texts = [], blocks = []; let inserts = 0, section = null;
-  for (let i = 0; i < pairs.length; i++) if (pairs[i][0] === 9 && pairs[i][1] === '$INSUNITS') { const v = pairs[i + 1]; if (v && v[0] === 70) units = UNITS[+v[1]] ?? null; }
-  // تقطيع الكيانات داخل ENTITIES
-  let ent = null; const ents = [];
+  let units = null, measurement = null, section = null;
+  for (let i = 0; i < pairs.length; i++) if (pairs[i][0] === 9) { const v = pairs[i + 1]; if (pairs[i][1] === '$INSUNITS' && v?.[0] === 70) units = UNITS[+v[1]] ?? null; if (pairs[i][1] === '$MEASUREMENT' && v?.[0] === 70) measurement = +v[1] === 1 ? 'metric' : 'imperial'; }
+  // تقطيع الكيانات في ENTITIES وBLOCKS
+  const ents = [], blocksDef = new Map(); let ent = null, curBlock = null;
+  const flush = () => { if (!ent) return; if (section === 'BLOCKS' && curBlock && !['BLOCK', 'ENDBLK'].includes(ent.type)) curBlock.ents.push(ent); else if (section === 'ENTITIES') ents.push(ent); ent = null; };
   for (let i = 0; i < pairs.length; i++) {
     const [c, v] = pairs[i];
-    if (c === 0 && v === 'SECTION') { section = pairs[i + 1]?.[1]; continue; }
-    if (c === 0 && v === 'ENDSEC') { if (ent) ents.push(ent); ent = null; section = null; continue; }
-    if (section !== 'ENTITIES') continue;
-    if (c === 0) { if (ent) ents.push(ent); ent = { type: v, g: [] }; continue; }
-    if (ent) ent.g.push([c, v]);
+    if (c === 0 && v === 'SECTION') { flush(); section = pairs[i + 1]?.[1]; continue; }
+    if (c === 0 && v === 'ENDSEC') { flush(); section = null; continue; }
+    if (section !== 'ENTITIES' && section !== 'BLOCKS') continue;
+    if (c === 0) { flush(); ent = { type: v, g: [] }; if (section === 'BLOCKS' && v === 'BLOCK') curBlock = { ents: [], name: null, base: { x: 0, y: 0 } }; if (section === 'BLOCKS' && v === 'ENDBLK') { if (curBlock?.name) blocksDef.set(curBlock.name, curBlock); curBlock = null; } continue; }
+    if (ent) { ent.g.push([c, v]); if (ent.type === 'BLOCK' && curBlock) { if (c === 2) curBlock.name = v; if (c === 10) curBlock.base.x = +v; if (c === 20) curBlock.base.y = +v; } }
   }
-  const get = (e, c) => { const x = e.g.find(p => p[0] === c); return x ? x[1] : null; };
-  let poly = null;
-  const flushPoly = () => { if (poly && poly.pts.length > 1) for (let k = 0; k < poly.pts.length - (poly.closed ? 0 : 1); k++) segs.push({ a: poly.pts[k], b: poly.pts[(k + 1) % poly.pts.length], layer: poly.layer }); poly = null; };
-  for (const e of ents) {
-    const layer = get(e, 8) || '0';
-    if (e.type === 'LINE') segs.push({ a: { x: +get(e, 10), y: +get(e, 20) }, b: { x: +get(e, 11), y: +get(e, 21) }, layer });
-    else if (e.type === 'LWPOLYLINE') {
-      const pts = []; let cur = null;
-      for (const [c, v] of e.g) { if (c === 10) { cur = { x: +v, y: 0 }; pts.push(cur); } else if (c === 20 && cur) cur.y = +v; }
-      const closed = (+get(e, 70) & 1) === 1;
-      for (let k = 0; k < pts.length - (closed ? 0 : 1); k++) segs.push({ a: pts[k], b: pts[(k + 1) % pts.length], layer });
-    } else if (e.type === 'POLYLINE') { flushPoly(); poly = { pts: [], closed: (+get(e, 70) & 1) === 1, layer }; }
-    else if (e.type === 'VERTEX' && poly) poly.pts.push({ x: +get(e, 10), y: +get(e, 20) });
-    else if (e.type === 'SEQEND') flushPoly();
-    else if (e.type === 'TEXT' || e.type === 'MTEXT') { const t = (e.g.filter(p => p[0] === 1 || p[0] === 3).map(p => p[1]).join('') || '').replace(/\\U\+([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\P/g, ' ').replace(/\{\\[^;]*;|\}/g, '').trim(); if (t) texts.push({ p: { x: +get(e, 10), y: +get(e, 20) }, text: t }); }
-    else if (e.type === 'INSERT') { inserts++; blocks.push({ p: { x: +get(e, 10), y: +get(e, 20) }, name: get(e, 2) || '', layer }); }
-  }
-  flushPoly();
-  return { segments: segs.filter(s => [s.a.x, s.a.y, s.b.x, s.b.y].every(Number.isFinite)), texts, units, inserts, blocks };
+  flush();
+  const get = (e, c, d = null) => { const x = e.g.find(p => p[0] === c); return x ? x[1] : d; };
+  const segs = [], texts = [], blocks = [], arcs = [], skipped = { DIMENSION: 0, HATCH: 0, ACAD_PROXY_ENTITY: 0, arcs: 0, nestedTooDeep: 0 }, proxyLayers = {};
+  const emit = (list, M, inheritLayer, depth) => {
+    let poly = null;
+    const P = (x, y) => ({ x: M[0] * x + M[2] * y + M[4], y: M[1] * x + M[3] * y + M[5] });
+    const layerOf = e => { const l = get(e, 8, '0'); return l === '0' && inheritLayer ? inheritLayer : l; };
+    const flushPoly = () => { if (poly && poly.pts.length > 1) for (let k = 0; k < poly.pts.length - (poly.closed ? 0 : 1); k++) segs.push({ a: poly.pts[k], b: poly.pts[(k + 1) % poly.pts.length], layer: poly.layer, block: poly.block }); poly = null; };
+    for (const e of list) {
+      const layer = layerOf(e), block = depth > 0 ? inheritLayer || true : null;
+      if (e.type === 'LINE') segs.push({ a: P(+get(e, 10), +get(e, 20)), b: P(+get(e, 11), +get(e, 21)), layer, block });
+      else if (e.type === 'LWPOLYLINE') {
+        const pts = []; let cur = null;
+        for (const [c, v] of e.g) { if (c === 10) { cur = { x: +v, y: 0 }; pts.push(cur); } else if (c === 20 && cur) cur.y = +v; else if (c === 42 && +v !== 0) skipped.arcs++; }
+        const closed = (+get(e, 70, 0) & 1) === 1, Q = pts.map(q => P(q.x, q.y));
+        for (let k = 0; k < Q.length - (closed ? 0 : 1); k++) segs.push({ a: Q[k], b: Q[(k + 1) % Q.length], layer, block });
+      } else if (e.type === 'POLYLINE') { flushPoly(); poly = { pts: [], closed: (+get(e, 70, 0) & 1) === 1, layer, block }; }
+      else if (e.type === 'VERTEX' && poly) poly.pts.push(P(+get(e, 10), +get(e, 20)));
+      else if (e.type === 'SEQEND') flushPoly();
+      else if (e.type === 'ARC') { const c = P(+get(e, 10), +get(e, 20)), sc0 = Math.hypot(M[0], M[1]); arcs.push({ c, r: +get(e, 40) * sc0, a0: +get(e, 50), a1: +get(e, 51), layer, block }); }
+      else if (e.type === 'TEXT' || e.type === 'MTEXT') { const t = (e.g.filter(p => p[0] === 1 || p[0] === 3).map(p => p[1]).join('') || '').replace(/\\U\+([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\P/g, ' ').replace(/\{\\[^;]*;|\}/g, '').replace(/\\[A-Za-z][^;]*;/g, '').trim(); if (t) texts.push({ p: P(+get(e, 10), +get(e, 20)), text: t, layer }); }
+      else if (e.type === 'INSERT') {
+        const name = get(e, 2, ''), def = blocksDef.get(name), ip = P(+get(e, 10, 0), +get(e, 20, 0));
+        blocks.push({ p: ip, name, layer, depth });
+        if (!def) continue; if (depth >= 4) { skipped.nestedTooDeep++; continue; }
+        const sx = +get(e, 41, 1) || 1, sy = +get(e, 42, 1) || 1, r = (+get(e, 50, 0) || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+        const L = [c * sx, s * sx, -s * sy, c * sy, 0, 0]; L[4] = +get(e, 10, 0) - (L[0] * def.base.x + L[2] * def.base.y); L[5] = +get(e, 20, 0) - (L[1] * def.base.x + L[3] * def.base.y);
+        const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+        emit(def.ents, mul(M, L), layer, depth + 1);
+      } else if (e.type in skipped) { skipped[e.type]++; if (e.type === 'ACAD_PROXY_ENTITY') proxyLayers[layer] = (proxyLayers[layer] || 0) + 1; }
+    }
+    flushPoly();
+  };
+  emit(ents, [1, 0, 0, 1, 0, 0], null, 0);
+  return { segments: segs.filter(s => [s.a.x, s.a.y, s.b.x, s.b.y].every(Number.isFinite)), arcs: arcs.filter(a => Number.isFinite(a.r) && a.r > 0), texts, units, measurement, inserts: blocks.filter(k => k.depth === 0).length, blocks: blocks.filter(k => k.depth === 0), skipped, proxyLayers };
 }
 
 // ------------------------------------------------------------------------------------------ خطوط ← جدران
@@ -137,40 +159,82 @@ export function mergeCollinear(walls, tol = .02, maxGap = 0) {
   return W;
 }
 
-const ROOM_WORDS = [[/مجلس|majlis/i, 'majlis'], [/نوم|bed/i, 'bedroom'], [/ماستر|رئيسي|master/i, 'master'], [/مطبخ|kitchen/i, 'kitchen'], [/طعام|dining/i, 'dining'], [/صالة|معيشة|living|hall/i, 'living'], [/حمام|دورة|wc|toilet|bath/i, 'bath'], [/مدخل|entr/i, 'entrance'], [/درج|سلم|stair/i, 'stairs'], [/غسيل|laundry/i, 'laundry'], [/مستودع|مخزن|ملابس|خزانة|store|closet/i, 'storage'], [/ممر|corridor/i, 'corridor'], [/خادمة|maid/i, 'service']];
-const roomTypeOf = t => (ROOM_WORDS.find(([re]) => re.test(t)) || [])[1] || null;
 
-/** يبني مستند mizan-draw/1 من خطوط ونصوص. يعيد { doc, report }. */
-export function linesToDoc({ segments, texts = [], units = null, inserts = 0, blocks = [] }, { title = 'مخطط مستورد', knownWidthM = null } = {}) {
+/**
+ * يبني مستند mizan-draw/1 من خطوط ونصوص — نسخة تحتاج مراجعة، لا مخطط معتمد. يعيد { doc, report }.
+ * المبادئ: (1) دور كل خط من تصنيف طبقته الموثق (import-standards) وإلا من الهندسة وحدها بثقة أقل؛ (2) الأثاث والأبعاد والأسقف والأسطح
+ * والتهشير والموقع مستبعدة؛ (3) الجدار = زوج خطوط متوازية بسماكة جدار؛ (4) الفتحة تُنشأ فقط بدليل (طبقة باب/نافذة/فتحة أو كتلة داخل الفجوة)،
+ * والفجوة بلا دليل تبقى «اقتراح فتحة» في التقرير لا عنصرًا؛ (5) لكل عنصر ثقته ومصدره؛ (6) فحص معقولية الوحدة والمقياس.
+ */
+export function linesToDoc(src, { title = 'مخطط مستورد', knownWidthM = null, originalHash = null } = {}) {
+  const { segments, texts = [], units = null, blocks = [], arcs = [], skipped = {}, proxyLayers = {}, measurement = null } = src;
   if (!segments.length) throw Object.assign(new Error('لا خطوط في الملف يمكن تحويلها إلى جدران.'), { code: 'NO_LINES' });
-  const sc = scaleOf({ segments, units }, { knownWidthM }), xs = segments.flatMap(s => [s.a.x, s.b.x]), ys = segments.flatMap(s => [s.a.y, s.b.y]);
-  let x0 = Math.min(...xs), y0 = Math.min(...ys); const P = p => ({ x: Math.round((p.x - x0) * sc.k * 1000) / 1000, y: Math.round((p.y - y0) * sc.k * 1000) / 1000 });
-  // طبقات الجدران إن وُجدت (A-WALL، WALLS، جدار…) تُفضَّل؛ وإلا كل الخطوط عدا الأبعاد والشبكات والأثاث المعروفة
-  const WALL = /wall|جدار|حائط|mur/i, NOISE = /dim|anno|grid|furn|text|hatch|area|glaz|door|window|tree|plant|أبعاد|أثاث|نص/i;
-  const wallLayers = new Set(segments.map(s => s.layer).filter(l => WALL.test(l || '')));
-  const picked = segments.filter(s => wallLayers.size ? wallLayers.has(s.layer) : !NOISE.test(s.layer || ''));
-  const base = picked.length ? picked : segments;
-  { const bx = base.flatMap(q => [q.a.x, q.b.x]), by = base.flatMap(q => [q.a.y, q.b.y]); x0 = Math.min(...bx); y0 = Math.min(...by); }
-  const segM = base.map(s => ({ a: P(s.a), b: P(s.b), layer: s.layer }));
+  // 1) تصنيف الطبقات
+  const layerInfo = new Map();
+  for (const sg of segments) if (!layerInfo.has(sg.layer)) layerInfo.set(sg.layer, { ...classifyLayer(sg.layer), segments: 0 });
+  for (const sg of segments) layerInfo.get(sg.layer).segments++;
+  const roleOf = sg => layerInfo.get(sg.layer).role;
+  const wallSegs = segments.filter(sg => roleOf(sg) === 'wall' && !sg.block), hasWallLayers = wallSegs.length >= 4;
+  // بلا طبقات جدران معروفة: الهندسة وحدها على الخطوط غير المصنفة (لا على الأثاث/الأبعاد/الأسقف…)، وخارج الكتل
+  const candidates = hasWallLayers ? wallSegs : segments.filter(sg => roleOf(sg) === 'unknown' && !sg.block);
+  const excluded = {}; for (const sg of segments) if (!candidates.includes(sg)) { const r = roleOf(sg); excluded[r] = (excluded[r] || 0) + 1; }
+  const base = candidates.length ? candidates : segments;
+  // 2) المقياس والأصل
+  const sc = scaleOf({ segments: base, units }, { knownWidthM });
+  const bx = base.flatMap(q => [q.a.x, q.b.x]), by = base.flatMap(q => [q.a.y, q.b.y]), x0 = Math.min(...bx), y0 = Math.min(...by);
+  const P = p => ({ x: Math.round((p.x - x0) * sc.k * 1000) / 1000, y: Math.round((p.y - y0) * sc.k * 1000) / 1000 });
+  const segM = base.map(sg => ({ a: P(sg.a), b: P(sg.b), layer: sg.layer }));
+  // 3) الجدران من الهندسة
   const pw = segmentsToWalls(segM), walls = snapWalls(mergeCollinear(orthogonalize(pw.walls), .03, 3.2));
-  const doc = createDoc({ title }), level = doc.levels[0].id; let made = 0, refused = 0;
-  // نوع الفتحة المستنتجة من فجوة: خطوط طبقة الأبواب/النوافذ داخل الفجوة إن وُجدت، وإلا باب داخلي ونافذة في الجدار الخارجي (تقدير معلن)
-  const DOOR = /door|باب/i, WIN = /glaz|window|نافذ|شباك/i, near = (seg, g) => [seg.a, seg.b].some(q => { const mx = (g.a.x + g.b.x) / 2, my = (g.a.y + g.b.y) / 2; return Math.hypot(q.x - mx, q.y - my) <= g.w / 2 + .6; });
-  const others = segments.map(s => ({ a: P(s.a), b: P(s.b), layer: s.layer || '' }));
-  const bx0 = Math.min(...segM.flatMap(s => [s.a.x, s.b.x])), bx1 = Math.max(...segM.flatMap(s => [s.a.x, s.b.x])), by0 = Math.min(...segM.flatMap(s => [s.a.y, s.b.y])), by1 = Math.max(...segM.flatMap(s => [s.a.y, s.b.y]));
-  const onEdge = w => [w.a, w.b].every(q => Math.abs(q.x - bx0) < .4) || [w.a, w.b].every(q => Math.abs(q.x - bx1) < .4) || [w.a, w.b].every(q => Math.abs(q.y - by0) < .4) || [w.a, w.b].every(q => Math.abs(q.y - by1) < .4);
-  let doors = 0, windows = 0, guessed = 0;
+  const extentW = (Math.max(...bx) - Math.min(...bx)) * sc.k, extentD = (Math.max(...by) - Math.min(...by)) * sc.k;
+  const ts = walls.map(w => w.t).sort((x, y) => x - y), medT = ts.length ? ts[ts.length >> 1] : null;
+  const checks = [
+    { id: 'units', ok: !!units || !!knownWidthM, text: units ? `وحدة الملف معلنة ($INSUNITS)${measurement ? '، نظام ' + (measurement === 'metric' ? 'متري' : 'إمبراطوري') : ''}` : knownWidthM ? 'المقياس من العرض الذي أدخلته' : 'الوحدة غير معلنة: ' + sc.basis },
+    { id: 'extent', ok: extentW >= 3 && extentW <= 300 && extentD >= 3 && extentD <= 300, text: `أبعاد الرسم ${Math.round(extentW * 10) / 10} × ${Math.round(extentD * 10) / 10} م` },
+    { id: 'thickness', ok: medT == null ? null : medT >= .07 && medT <= .5, text: medT == null ? 'لا جدران لقياس السماكة' : `وسيط سماكة الجدران ${Math.round(medT * 100)} سم` },
+  ];
+  const doc = createDoc({ title: `${title} (مستورد — يحتاج مراجعة)` }), level = doc.levels[0].id;
+  const els = { walls: [], openings: [], labels: [] }, suggestions = []; let refused = 0;
+  // 4) أدلة الفتحات: خطوط طبقات الأبواب/النوافذ/الفتحات (ومنها الكتل المفكوكة) ومواضع الكتل على تلك الطبقات
+  const evidence = segments.filter(sg => ['door', 'window', 'opening'].includes(roleOf(sg))).map(sg => ({ a: P(sg.a), b: P(sg.b), role: roleOf(sg), layer: sg.layer }))
+    .concat(blocks.map(k => ({ a: P(k.p), b: P(k.p), role: classifyLayer(k.layer).role, layer: k.layer, name: k.name })).filter(k => ['door', 'window', 'opening'].includes(k.role) || /door|dør|tür|porte|باب|window|vindue|fenster|نافذ/i.test(k.name || '')));
+  const inGap = (e, g) => { const mx = (g.a.x + g.b.x) / 2, my = (g.a.y + g.b.y) / 2; return [e.a, e.b].some(q => Math.hypot(q.x - mx, q.y - my) <= g.w / 2 + .6); };
+  const sx0 = Math.min(...segM.flatMap(q => [q.a.x, q.b.x])), sx1 = Math.max(...segM.flatMap(q => [q.a.x, q.b.x])), sy0 = Math.min(...segM.flatMap(q => [q.a.y, q.b.y])), sy1 = Math.max(...segM.flatMap(q => [q.a.y, q.b.y]));
+  const onEdge = w => [[w.a.x, w.b.x, sx0], [w.a.x, w.b.x, sx1]].some(([p, q, e]) => Math.abs(p - e) < .4 && Math.abs(q - e) < .4) || [[w.a.y, w.b.y, sy0], [w.a.y, w.b.y, sy1]].some(([p, q, e]) => Math.abs(p - e) < .4 && Math.abs(q - e) < .4);
   for (const w of walls) {
-    let id; try { id = applyCommandInPlace(doc, { type: 'add-wall', level, a: w.a, b: w.b, t: Math.min(.5, Math.max(.08, w.t)) }).ids[0]; made++; } catch { refused++; continue; }
+    let id; try { id = applyCommandInPlace(doc, { type: 'add-wall', level, a: w.a, b: w.b, t: Math.min(.5, Math.max(.08, w.t)) }).ids[0]; } catch { refused++; continue; }
+    els.walls.push({ id, t: w.t, confidence: pw.mode === 'single-line' ? 'low' : hasWallLayers ? 'high' : 'medium', source: pw.mode === 'single-line' ? 'خط واحد: سماكة مفترضة' : hasWallLayers ? 'طبقة جدار موثقة + زوج خطوط' : 'هندسة فقط (زوج خطوط متوازية)' });
+    const wl = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+    const u = { x: (w.b.x - w.a.x) / (wl || 1), y: (w.b.y - w.a.y) / (wl || 1) }, along = q => (q.x - w.a.x) * u.x + (q.y - w.a.y) * u.y, off = q => Math.abs((q.x - w.a.x) * -u.y + (q.y - w.a.y) * u.x);
     for (const g of w.gaps || []) {
-      const lay = [...others.filter(o => near(o, g)).map(o => o.layer), ...blocks.map(k => ({ a: P(k.p), b: P(k.p), layer: `${k.layer} ${k.name}` })).filter(o => near(o, g)).map(o => o.layer)];
-      let kind = lay.some(l => DOOR.test(l)) ? 'door' : lay.some(l => WIN.test(l)) ? 'window' : null;
-      if (!kind) { kind = onEdge(w) ? 'window' : 'door'; guessed++; }
-      const wl = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), mid = { x: (g.a.x + g.b.x) / 2, y: (g.a.y + g.b.y) / 2 }, at = ((mid.x - w.a.x) * (w.b.x - w.a.x) + (mid.y - w.a.y) * (w.b.y - w.a.y)) / (wl || 1);
-      try { applyCommandInPlace(doc, { type: 'add-opening', wall: id, kind, at, w: Math.min(kind === 'door' ? 1.8 : 3, Math.max(.6, g.w)) }); kind === 'door' ? doors++ : windows++; } catch { /* لا تتسع */ }
+      const g0 = along(g.a), g1 = along(g.b), lo = Math.min(g0, g1), hi = Math.max(g0, g1), band = w.t / 2 + 1.3;
+      const inG = q => along(q) >= lo - .15 && along(q) <= hi + .15 && off(q) <= band;
+      // أدلة الفتحة داخل الفجوة: قوس فتح الباب (نصف قطره = عرض الباب، ومركزه المفصلة)، وخطوط الطبقات المعمارية للأبواب/النوافذ
+      const found = [];
+      for (const ar of arcs.filter(x => ['door', 'opening', 'unknown'].includes(classifyLayer(x.layer).role) || x.block)) {
+        const c = P(ar.c), r = ar.r * sc.k; if (r < .5 || r > 1.4 || !inG(c)) continue;
+        const h = along(c), dir = (lo + hi) / 2 >= h ? 1 : -1; found.push({ kind: 'door', from: Math.min(h, h + dir * r), to: Math.max(h, h + dir * r), conf: 'high', ev: 'arc:' + ar.layer });
+      }
+      for (const e of evidence.filter(e => inG(e.a) && inG(e.b))) {
+        const d = { x: e.b.x - e.a.x, y: e.b.y - e.a.y }, L = Math.hypot(d.x, d.y); if (L < .05) continue;
+        const par = Math.abs((d.x * u.x + d.y * u.y) / L) > .9, a1 = along(e.a), b1 = along(e.b);
+        if (par && Math.abs(b1 - a1) >= .5) found.push({ kind: e.role === 'window' ? 'window' : e.role === 'door' ? 'arch' : 'door', from: Math.min(a1, b1), to: Math.max(a1, b1), conf: e.role === 'opening' ? 'medium' : 'high', ev: e.layer });
+        else if (!par && L >= .5 && L <= 1.4 && e.role !== 'window') { const h = Math.min(a1, b1); found.push({ kind: 'door', from: h, to: h + L, conf: 'medium', ev: 'leaf:' + e.layer, leaf: true }); }
+      }
+      // دمج الأدلة المتداخلة إلى فتحات؛ الباب (قوس/مصراع) يتقدم على خطوط القوس الموازية
+      found.sort((x, y) => x.from - y.from); const ops = [];
+      for (const f of found) { const last = ops.at(-1); if (last && f.from <= last.to - .1) { if (f.kind === 'door' && last.kind !== 'door') { last.kind = 'door'; } last.to = Math.max(last.to, f.to); last.ev.add(f.ev); if (f.conf === 'high') last.conf = 'high'; } else ops.push({ ...f, ev: new Set([f.ev]) }); }
+      if (!ops.length) { suggestions.push({ kind: 'opening', wall: id, at: Math.round((lo + hi) / 2 * 100) / 100, w: Math.round((hi - lo) * 100) / 100, guess: onEdge(w) ? 'window' : 'door', reason: 'فجوة في الجدار بلا رمز باب أو نافذة في الملف' }); continue; }
+      for (const o of ops) {
+        const width = Math.round(Math.min(3, Math.max(.6, Math.min(o.to, hi + .05) - Math.max(o.from, lo - .05))) * 100) / 100, at = Math.round((Math.max(o.from, lo - .05) + Math.min(o.to, hi + .05)) / 2 * 100) / 100;
+        try { const oid = applyCommandInPlace(doc, { type: 'add-opening', wall: id, kind: o.kind, at, w: width }).ids?.[0]; els.openings.push({ id: oid, kind: o.kind, wall: id, at, w: width, gapW: Math.round((hi - lo) * 100) / 100, confidence: o.conf, evidence: [...o.ev].slice(0, 3) }); }
+        catch { suggestions.push({ kind: 'opening', wall: id, at, w: width, guess: o.kind, reason: 'لم تتسع الفتحة على الجدار' }); }
+      }
+      const coveredW = ops.reduce((t, o) => t + Math.max(0, Math.min(o.to, hi) - Math.max(o.from, lo)), 0);
+      if (hi - lo - coveredW > .6) suggestions.push({ kind: 'opening', wall: id, at: Math.round((lo + hi) / 2 * 100) / 100, w: Math.round((hi - lo - coveredW) * 100) / 100, guess: 'unknown', reason: 'جزء من الفجوة بلا دليل فتحة' });
     }
   }
-  // إغلاق الفجوات بالأمر نفسه الذي يستعمله المرسم (close-gap على فجوات التحليل)، حتى ثلاث جولات
+  // 5) إغلاق فجوات أطراف الجدران بأمر المرسم (لا يضيف فتحات)
   let closed = 0;
   for (let round = 0; round < 3; round++) {
     let gaps = []; try { gaps = analyzeDoc(doc).levels[0].analysis.gaps || []; } catch { break; }
@@ -178,19 +242,84 @@ export function linesToDoc({ segments, texts = [], units = null, inserts = 0, bl
     for (const g of gaps) { try { applyCommandInPlace(doc, { type: 'close-gap', level, from: g.at, to: g.point }); n++; } catch { /* نهاية لم تعد حرة */ } }
     closed += n; if (!n) break;
   }
-  let labels = 0; const unknownTexts = [], seenNames = new Set(), hasArabic = texts.some(t => /[\u0600-\u06FF]/.test(t.text));
-  for (const t of texts) { if (/^\s*[\d.,]+\s*(m2|م²|m²)?\s*$/i.test(t.text) || (hasArabic && /^[A-Z0-9 _-]+$/.test(t.text))) continue; const type = roomTypeOf(t.text); if (!type) { unknownTexts.push(t.text); continue; } if (seenNames.has(t.text)) continue; seenNames.add(t.text); try { applyCommandInPlace(doc, { type: 'add-label', level, roomType: type, name: t.text.slice(0, 60), seed: P(t.p) }); labels++; } catch { /* خارج الحدود */ } }
+  // 6) أسماء الفراغات متعددة اللغات: الثقة المنخفضة اقتراح لا تسمية
+  const unknownTexts = [], seen = new Set();
+  for (const t of texts) {
+    const r = roomTypeOf(t.text); if (!r) { if (!/^[\d.,\s]*(m2|m²|م²)?$/i.test(t.text)) unknownTexts.push(t.text); continue; }
+    if (seen.has(t.text)) continue; seen.add(t.text);
+    if (r.confidence === 'low') { suggestions.push({ kind: 'label', text: t.text, guess: r.type, reason: 'تطابق جزئي ضعيف' }); continue; }
+    try { const lid = applyCommandInPlace(doc, { type: 'add-label', level, roomType: r.type, name: t.text.slice(0, 60), seed: P(t.p) }).ids?.[0]; els.labels.push({ id: lid, text: t.text, type: r.type, confidence: r.confidence, matched: r.matched }); } catch { /* خارج الحدود */ }
+  }
+  // تسمية واحدة لكل غرفة مغلقة: تُبقى الأعلى ثقة (ثم الأطول نصًا بلغة الملف) ويُنقل الباقي إلى الاقتراحات
+  try {
+    const lv = analyzeDoc(doc).levels[0], rank = { high: 2, medium: 1, low: 0 }, drop = [];
+    for (const r of lv.rooms) { const ids = r.labelIds || []; if (ids.length < 2) continue;
+      const ls = ids.map(id => els.labels.find(l => l.id === id)).filter(Boolean).sort((x, y) => rank[y.confidence] - rank[x.confidence] || /[^\x00-\x7F]/.test(y.text) - /[^\x00-\x7F]/.test(x.text) || y.text.length - x.text.length);
+      for (const l of ls.slice(1)) { drop.push(l.id); suggestions.push({ kind: 'label', text: l.text, guess: l.type, reason: `تسمية ثانية في الغرفة نفسها (أُبقي «${ls[0].text}»)` }); } }
+    if (drop.length) { applyCommandInPlace(doc, { type: 'delete', ids: drop }); els.labels = els.labels.filter(l => !drop.includes(l.id)); }
+  } catch { /* */ }
+  let rooms = null; try { const lv = analyzeDoc(doc).levels[0]; rooms = { closed: lv.rooms.length, labelled: lv.rooms.filter(r => !r.unlabelled).length }; } catch { /* */ }
+  const proxies = skipped.ACAD_PROXY_ENTITY || 0;
   const report = {
-    v: IMPORT_VERSION, mode: pw.mode, scale: sc.basis, lines: segments.length, walls: made, doors, windows, guessedOpenings: guessed, gapsClosed: closed, refused, unpaired: pw.unpaired.length, labels, unknownTexts: unknownTexts.slice(0, 20), inserts,
+    v: IMPORT_VERSION, review: 'REVIEW_REQUIRED', originalHash, mode: pw.mode, scale: sc.basis, lines: segments.length,
+    walls: els.walls.length, doors: els.openings.filter(o => o.kind === 'door' || o.kind === 'arch').length, windows: els.openings.filter(o => o.kind === 'window').length,
+    labels: els.labels.length, rooms, gapsClosed: closed, refused, unpaired: pw.unpaired.length, guessedOpenings: els.openings.filter(o => o.confidence !== 'high').length,
+    elements: els, suggestions, checks, excluded, skipped, proxyLayers,
+    layers: [...layerInfo].map(([name, v]) => ({ name, role: v.role, confidence: v.confidence, source: v.source, segments: v.segments })).sort((x, y) => y.segments - x.segments),
+    unknownTexts: unknownTexts.slice(0, 20), inserts: blocks.length,
     notes: [
-      pw.mode === 'single-line' ? 'الجدران مرسومة بخط واحد: أُخذت محاور بسماكة 20 سم افتراضًا؛ عدّل السماكات.' : `فُهم ${made} جدار من أزواج خطوط متوازية.`,
-      pw.unpaired.length ? `${pw.unpaired.length} خط لم يُفهم جدارًا (أثاث، أبعاد، فتحات…) ولم يُستورد.` : null,
-      inserts ? `${inserts} كتلة (رموز أبواب/أثاث) لم تُفك هندسيًا؛ استُعمل موضعها واسمها فقط لتمييز نوع الفتحة.` : null,
-      doors + windows ? `استُنتجت ${doors} باب و${windows} نافذة من فجوات الجدران${guessed ? ` (${guessed} منها بالتقدير: داخلي=باب، خارجي=نافذة)` : ''}.` : 'لم تُستنتج فتحات؛ أضفها في المرسم.',
-      'راجع إغلاق الغرف والفتحات قبل الاعتماد. هذا تحويل أولي وليس مخططًا معتمدًا.',
+      hasWallLayers ? `فُهم ${els.walls.length} جدار من طبقات جدران موثقة التصنيف.` : pw.mode === 'single-line' ? 'الجدران مرسومة بخط واحد: أُخذت محاور بسماكة 20 سم افتراضًا (ثقة منخفضة).' : `لا طبقة جدران معروفة: فُهم ${els.walls.length} جدار من الهندسة وحدها (ثقة متوسطة).`,
+      Object.keys(excluded).length ? `استُبعدت خطوط غير معمارية: ${Object.entries(excluded).map(([k, v]) => `${ROLE_AR[k] || k} ${v}`).join('، ')}.` : null,
+      els.openings.length ? `${els.openings.length} فتحة بدليل من الملف (طبقة أو كتلة)، لكل منها جدارها وموضعها وعرضها.` : 'لا فتحات بدليل في الملف.',
+      suggestions.filter(x => x.kind === 'opening').length ? `${suggestions.filter(x => x.kind === 'opening').length} فجوة بلا رمز باب/نافذة: سُدّت بجدار ووُضعت «اقتراح فتحة» للمراجعة، لا فتحة مؤكدة.` : null,
+      proxies ? `${proxies} كائن وكيل (ACAD_PROXY_ENTITY) لا يُقرأ هندسيًا (${Object.keys(proxyLayers).join('، ')}): إن كانت جدرانًا من AutoCAD Architecture فصدّر الملف بعد تفكيكها (Export to AutoCAD / Explode AEC).` : null,
+      skipped.DIMENSION ? `${skipped.DIMENSION} بُعد مستبعد.` : null,
+      ...checks.filter(c => c.ok === false).map(c => 'تحقق: ' + c.text + ' — غير معقول، راجع الوحدة/المقياس.'),
+      'المستورد نسخة تحتاج مراجعة قبل الاعتماد؛ الملف الأصلي لم يُعدَّل.',
     ].filter(Boolean),
   };
   return { doc, report };
+}
+const ROLE_AR = { furniture: 'أثاث', dimension: 'أبعاد', annotation: 'نصوص/تعليقات', ceiling: 'أسقف', roof: 'أسطح', site: 'موقع', hatch: 'تهشير', floor: 'أرضيات', stair: 'أدراج', column: 'أعمدة', door: 'أبواب', window: 'نوافذ', opening: 'فتحات', unknown: 'غير مصنف' };
+
+/**
+ * مقارنة المستورد بمرجع هندسي صحيح (المستند الأصلي) على دور واحد: الجدران (محور ضمن tol وتداخل ≥ 80٪ وسماكة ضمن 3 سم)،
+ * الفتحات (النوع، والجدار المضيف = جدار مطابق، والموضع ضمن 15 سم، والعرض ضمن 10 سم)، والغرف (النوع والمساحة ضمن 5٪ والمركز ضمن 50 سم).
+ * يعيد لكل فئة: correct / missing / falsePositive والدقة والاسترجاع. يُعاير الإزاحة بين المرجع والمستورد من أدنى زاوية للجدران.
+ */
+export function compareToReference(imported, reference, { levelRef = reference.levels[0].id, levelImp = imported.levels[0].id, tol = .06 } = {}) {
+  const WR = reference.walls.filter(w => w.level === levelRef), WI = imported.walls.filter(w => w.level === levelImp);
+  const off = (ws) => ({ x: Math.min(...ws.flatMap(w => [w.a.x, w.b.x])), y: Math.min(...ws.flatMap(w => [w.a.y, w.b.y])) });
+  // معايرة الإزاحة بالتصويت: فروق محاور الجدران الرأسية (x) والأفقية (y) الأكثر تكرارًا — لا تتأثر بخط شارد
+  const vote = (axis) => { const h = new Map(), pick = w => (axis === 'x' ? Math.abs(w.a.x - w.b.x) < 1e-6 : Math.abs(w.a.y - w.b.y) < 1e-6);
+    for (const r of WR.filter(pick)) for (const i of WI.filter(pick)) { if (Math.abs(r.t - i.t) > .031) continue; const k = Math.round(((axis === 'x' ? i.a.x - r.a.x : i.a.y - r.a.y)) * 100) / 100; h.set(k, (h.get(k) || 0) + 1); }
+    let best = 0, n = -1; for (const [k, c] of h) if (c > n) { best = k; n = c; } return best; };
+  const oR = { x: 0, y: 0 }, oI = { x: vote('x'), y: vote('y') }, N = (p, o) => ({ x: p.x - o.x, y: p.y - o.y });
+  const seg = (w, o) => ({ a: N(w.a, o), b: N(w.b, o), t: w.t, id: w.id });
+  const R = WR.map(w => seg(w, oR)), I = WI.map(w => seg(w, oI));
+  const dPL = (p, s) => { const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p.x - s.a.x) * dx + (p.y - s.a.y) * dy) / L2)); return Math.hypot(p.x - s.a.x - t * dx, p.y - s.a.y - t * dy); };
+  const covered = (s, o) => { const L = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1; let n = 0; for (let k = 0; k <= 10; k++) { const p = { x: s.a.x + (s.b.x - s.a.x) * k / 10, y: s.a.y + (s.b.y - s.a.y) * k / 10 }; if (dPL(p, o) <= tol) n++; } return n / 11; };
+  // جدار المرجع «صحيح» إن غطّاه جدار مستورد أو أكثر بسماكة مطابقة؛ والمستورد «زائف» إن لم يغطِّه أي جدار مرجعي
+  const wallMap = new Map();
+  const correct = R.filter(r => { const hit = I.filter(i => covered(r, i) >= .3 && Math.abs(i.t - r.t) <= .031); const cov = (() => { let n = 0; for (let k = 0; k <= 20; k++) { const p = { x: r.a.x + (r.b.x - r.a.x) * k / 20, y: r.a.y + (r.b.y - r.a.y) * k / 20 }; if (hit.some(i => dPL(p, i) <= tol)) n++; } return n / 21; })(); if (cov >= .8) { for (const h of hit) wallMap.set(h.id, [...(wallMap.get(h.id) || []), r.id]); return true; } return false; });
+  const falseW = I.filter(i => !R.some(r => covered(i, r) >= .8));
+  // الفتحات
+  const KC = k => (/window/.test(k) ? 'window' : 'door'), opAbs = (o, ws, off0) => { const w = ws.find(x => x.id === o.wall); if (!w) return null; const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y); return { kind: KC(o.kind), w: o.w, p: N({ x: w.a.x + (w.b.x - w.a.x) * o.at / L, y: w.a.y + (w.b.y - w.a.y) * o.at / L }, off0), wall: o.wall }; };
+  const OR = reference.openings.filter(o => o.level === levelRef || WR.some(w => w.id === o.wall)).map(o => opAbs(o, WR, oR)).filter(Boolean);
+  const OI = imported.openings.filter(o => WI.some(w => w.id === o.wall)).map(o => opAbs(o, WI, oI)).filter(Boolean);
+  const used = new Set(), opRows = OR.map(r => { const m = OI.find((i, k) => !used.has(k) && i.kind === r.kind && Math.hypot(i.p.x - r.p.x, i.p.y - r.p.y) <= .15 && Math.abs(i.w - r.w) <= .101 && (wallMap.get(i.wall) || []).includes(r.wall) && used.add(k)); return { ok: !!m }; });
+  const hostOk = OI.filter(i => (wallMap.get(i.wall) || []).length > 0).length;
+  // الغرف
+  let RR = [], RI = []; try { RR = analyzeDoc(reference).levelById.get(levelRef).rooms.filter(r => !r.unlabelled); RI = analyzeDoc(imported).levelById.get(levelImp).rooms; } catch { /* */ }
+  const cen = (r, o) => { const n = r.net || []; const c = n.reduce((s, p) => ({ x: s.x + p.x / n.length, y: s.y + p.y / n.length }), { x: 0, y: 0 }); return N(c, o); };
+  const usedR = new Set(), roomOk = RR.filter(r => { const c = cen(r, oR); const k = RI.findIndex((i, j) => !usedR.has(j) && Math.abs(i.area - r.area) / r.area <= .05 && Math.hypot(cen(i, oI).x - c.x, cen(i, oI).y - c.y) <= .5); if (k < 0) return false; usedR.add(k); return true; });
+  const typed = RR.filter(r => { const c = cen(r, oR); return RI.some(i => !i.unlabelled && i.type === r.type && Math.hypot(cen(i, oI).x - c.x, cen(i, oI).y - c.y) <= .5); });
+  const pr = (c, n) => (n ? Math.round(c / n * 1000) / 1000 : null);
+  return {
+    walls: { reference: R.length, imported: I.length, correct: correct.length, missing: R.length - correct.length, falsePositive: falseW.length, recall: pr(correct.length, R.length), precision: pr(I.length - falseW.length, I.length) },
+    openings: { reference: OR.length, imported: OI.length, correct: opRows.filter(x => x.ok).length, missing: opRows.filter(x => !x.ok).length, falsePositive: OI.length - used.size, recall: pr(opRows.filter(x => x.ok).length, OR.length), precision: pr(used.size, OI.length), hostOnMatchedWall: pr(hostOk, OI.length) },
+    rooms: { reference: RR.length, imported: RI.length, geometryCorrect: roomOk.length, typeCorrect: typed.length, recall: pr(roomOk.length, RR.length) },
+  };
 }
 
 /** خطوط PDF متجهي: يأخذ قائمة عمليات pdf.js (OPS + fnArray/argsArray) ويعيد المقاطع بإحداثيات الصفحة. */
