@@ -231,3 +231,7 @@ body.almizan-excellence{--orient-border:var(--ambient-line,var(--orient-line));-
 @media(max-width:560px){.wi-pair{grid-template-columns:1fr}}
 .wi{min-width:0;overflow-wrap:anywhere}.wi *{min-width:0}
 .wi-form select{flex:1 1 140px;max-width:100%}
+/* أزرار «ماذا لو؟» و«يوم في منزلك»: لون نص البطاقة نفسها على خلفية شفافة (تباين AA في النهار والليل) */
+.wi button,.mzr-day button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:10px;min-height:44px;padding:6px 12px;font:inherit;cursor:pointer}
+.wi button#wiConfirm{font-weight:700}
+.mzr-day-legend .dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:middle}

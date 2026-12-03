@@ -94,7 +94,7 @@ export function reviewCard(opts) {
   const day = dayInHome(report);
   if (day && onFocus) card.append(el('div', { class: 'mzr-day', id: 'dayInHome' },
     el('button', { type: 'button', class: 'ghost', onclick: () => onFocus(day) }, 'شاهد يومًا في منزلك على الرسم'),
-    el('span', { class: 'mzr-day-legend' }, day.legend.map(l => el('span', { style: `color:${l.color}` }, `● ${l.label}${l.maxM != null ? ` حتى ${l.maxM} م` : ''}${l.issues ? ` (${l.issues} ملاحظة)` : ''} `)))));
+    el('span', { class: 'mzr-day-legend' }, day.legend.map(l => el('span', {}, el('span', { class: 'dot', style: `background:${l.color}`, 'aria-hidden': 'true' }), ` ${l.label}${l.maxM != null ? ` حتى ${l.maxM} م` : ''}${l.issues ? ` (${l.issues} ملاحظة)` : ''} `)))));
   card.append(el('ul', { class: 'mzr-list', id: 'reviewList' }, main.map(item)));
   if (infos.length) card.append(el('details', { class: 'mzr-ok mzr-info' }, el('summary', {}, `ملاحظات للعلم (${infos.length})`), el('ul', { class: 'mzr-list' }, infos.map(item))));
   if (!issues.length) card.append(el('p', { class: 'mzr-note ok' }, 'لا ملاحظات مفتوحة. المراجعة أولية ولا تغني عن المهندس.'));
