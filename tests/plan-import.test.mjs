@@ -29,3 +29,23 @@ test('PDF متجهي: مقاطع من عمليات الرسم مع التحوي�
   assert.equal(segs.length, 5); assert.deepEqual(segs[0].a, { x: 0, y: 0 }); assert.deepEqual(segs[1].a, { x: 20, y: 0 });
   assert.equal(segmentsToWalls([]).walls.length, 0);
 });
+
+test('DXF خارجي بأسلوب AutoCAD (مم بلا وحدة، كتل INSERT، نصوص مكررة، أبعاد): الطوبولوجيا الفعلية لا المساحة فقط', async () => {
+  const fs = await import('node:fs');
+  const src = readDxf(fs.readFileSync(new URL('./fixtures/import/external-autocad-mm.dxf', import.meta.url), 'utf8'));
+  assert.equal(src.units, null); assert.equal(src.inserts, 1);
+  const { doc, report } = linesToDoc(src);
+  assert.match(report.scale, /مليمتر/);
+  assert.equal(doc.walls.length, 5, 'أربعة خارجية وقاطع');
+  const ext = doc.walls.filter(w => w.t === .25), part = doc.walls.find(w => w.t === .12);
+  assert.equal(ext.length, 4); assert.ok(part && Math.abs(part.a.x - 5) < 1e-6 && Math.abs(part.b.x - 5) < 1e-6, 'القاطع على x=5 بالضبط');
+  for (const w of ext) for (const p of [w.a, w.b]) assert.ok([.125, 9.875].includes(+p.x.toFixed(3)) && [.125, 5.875].includes(+p.y.toFixed(3)), 'زوايا على المحاور');
+  const door = doc.openings.find(o => o.kind === 'door'), win = doc.openings.find(o => o.kind === 'window');
+  assert.ok(door && door.wall === part.id && Math.abs(door.w - .9) < .01, 'الباب في القاطع من كتلة A-DOOR');
+  assert.ok(win && Math.abs(win.w - 1.5) < .01 && ext.some(w => w.id === win.wall), 'النافذة في الجدار الخارجي من طبقة A-GLAZ');
+  assert.equal(report.guessedOpenings, 0, 'لا تقدير: الطبقات حددت النوع');
+  const rooms = analyzeDoc(doc).levels[0].rooms;
+  assert.equal(rooms.length, 2); assert.deepEqual(rooms.map(r => r.type).sort(), ['living', 'majlis']);
+  for (const r of rooms) assert.ok(Math.abs(r.area - 4.69 * 5.5) < .05, 'صافي كل غرفة 4.69×5.5');
+  assert.equal(doc.labels.filter(l => l.name === 'مجلس').length, 1, 'النص المكرر لا يكرر التسمية');
+});

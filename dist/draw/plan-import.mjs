@@ -14,7 +14,7 @@ const UNITS = { 1: .0254, 2: .3048, 4: .001, 5: .01, 6: 1 }; // $INSUNITS → م
 export function readDxf(text) {
   const lines = String(text).split(/\r?\n/), pairs = [];
   for (let i = 0; i + 1 < lines.length; i += 2) pairs.push([parseInt(lines[i], 10), lines[i + 1].trim()]);
-  let units = null; const segs = [], texts = []; let inserts = 0, section = null;
+  let units = null; const segs = [], texts = [], blocks = []; let inserts = 0, section = null;
   for (let i = 0; i < pairs.length; i++) if (pairs[i][0] === 9 && pairs[i][1] === '$INSUNITS') { const v = pairs[i + 1]; if (v && v[0] === 70) units = UNITS[+v[1]] ?? null; }
   // تقطيع الكيانات داخل ENTITIES
   let ent = null; const ents = [];
@@ -41,10 +41,10 @@ export function readDxf(text) {
     else if (e.type === 'VERTEX' && poly) poly.pts.push({ x: +get(e, 10), y: +get(e, 20) });
     else if (e.type === 'SEQEND') flushPoly();
     else if (e.type === 'TEXT' || e.type === 'MTEXT') { const t = (e.g.filter(p => p[0] === 1 || p[0] === 3).map(p => p[1]).join('') || '').replace(/\\U\+([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\P/g, ' ').replace(/\{\\[^;]*;|\}/g, '').trim(); if (t) texts.push({ p: { x: +get(e, 10), y: +get(e, 20) }, text: t }); }
-    else if (e.type === 'INSERT') inserts++;
+    else if (e.type === 'INSERT') { inserts++; blocks.push({ p: { x: +get(e, 10), y: +get(e, 20) }, name: get(e, 2) || '', layer }); }
   }
   flushPoly();
-  return { segments: segs.filter(s => [s.a.x, s.a.y, s.b.x, s.b.y].every(Number.isFinite)), texts, units, inserts };
+  return { segments: segs.filter(s => [s.a.x, s.a.y, s.b.x, s.b.y].every(Number.isFinite)), texts, units, inserts, blocks };
 }
 
 // ------------------------------------------------------------------------------------------ خطوط ← جدران
@@ -87,22 +87,24 @@ export function segmentsToWalls(segments, L = IMPORT_LIMITS) {
   return { walls, unpaired, mode: 'double-line' };
 }
 
-/** يلحم الأطراف المتقاربة ويمدّ الطرف الحر إلى الجدار المتعامد القريب (التقاء T/L). */
+/** يلحم الأطراف: كل طرف قريب من محور جدار غير موازٍ يُنقل إلى نقطة تقاطع المحورين (زاوية L أو التقاء T)، بلا متوسطات تقديرية. */
 export function snapWalls(walls, tol = IMPORT_LIMITS.snap) {
-  const pts = walls.flatMap(w => [w.a, w.b]);
-  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-    if (len(sub(pts[i], pts[j])) <= tol + Math.max(...walls.map(w => w.t)) / 2) { const m = { x: (pts[i].x + pts[j].x) / 2, y: (pts[i].y + pts[j].y) / 2 }; Object.assign(pts[i], m); Object.assign(pts[j], m); }
-  }
-  for (const w of walls) for (const end of ['a', 'b']) {
-    const p = w[end];
-    for (const o of walls) {
-      if (o === w) continue; const d = sub(o.b, o.a), l = len(d); if (l < 1e-6) continue; const u = { x: d.x / l, y: d.y / l };
-      const t = (p.x - o.a.x) * u.x + (p.y - o.a.y) * u.y; if (t < 0 || t > l) continue;
-      const q = { x: o.a.x + u.x * t, y: o.a.y + u.y * t }, gap = len(sub(p, q));
-      if (gap > 1e-4 && gap <= o.t / 2 + w.t / 2 + tol) { w[end] = q; break; }
+  const W = walls.map(w => ({ ...w, a: { ...w.a }, b: { ...w.b } }));
+  const dir = w => { const d = sub(w.b, w.a), l = len(d); return { x: d.x / (l || 1), y: d.y / (l || 1), l }; };
+  const cross = (u, v) => u.x * v.y - u.y * v.x;
+  for (const w of W) for (const end of ['a', 'b']) {
+    const p = w[end], u = dir(w); let best = null;
+    for (const o of W) {
+      if (o === w) continue; const v = dir(o), den = cross(u, v); if (Math.abs(den) < .2) continue;
+      const q = sub(o.a, w.a), t = cross(q, v) / den, X = { x: w.a.x + u.x * t, y: w.a.y + u.y * t };
+      const along = (X.x - o.a.x) * v.x + (X.y - o.a.y) * v.y, reach = w.t / 2 + o.t / 2 + tol;
+      if (along < -reach || along > v.l + reach) continue;
+      const d = len(sub(p, X)); if (d <= reach && (!best || d < best.d)) best = { d, X, o, along, v };
     }
+    if (best) { w[end] = best.X; const o = best.o; // الطرف المقابل للجدار الآخر يُمد إلى الزاوية إن كان قريبًا
+      for (const e2 of ['a', 'b']) if (len(sub(o[e2], best.X)) <= o.t / 2 + w.t / 2 + tol) o[e2] = { ...best.X }; }
   }
-  return walls.filter(w => len(sub(w.b, w.a)) >= .05);
+  return W.filter(w => len(sub(w.b, w.a)) >= .05);
 }
 
 /** الجدار شبه الأفقي/الرأسي (ميل ≤ 2°) يُعدَّل أفقيًا/رأسيًا تمامًا حول منتصفه (أطراف مشطوفة في الرسم الأصلي تميل المحور). */
@@ -139,15 +141,17 @@ const ROOM_WORDS = [[/مجلس|majlis/i, 'majlis'], [/نوم|bed/i, 'bedroom'], 
 const roomTypeOf = t => (ROOM_WORDS.find(([re]) => re.test(t)) || [])[1] || null;
 
 /** يبني مستند mizan-draw/1 من خطوط ونصوص. يعيد { doc, report }. */
-export function linesToDoc({ segments, texts = [], units = null, inserts = 0 }, { title = 'مخطط مستورد', knownWidthM = null } = {}) {
+export function linesToDoc({ segments, texts = [], units = null, inserts = 0, blocks = [] }, { title = 'مخطط مستورد', knownWidthM = null } = {}) {
   if (!segments.length) throw Object.assign(new Error('لا خطوط في الملف يمكن تحويلها إلى جدران.'), { code: 'NO_LINES' });
   const sc = scaleOf({ segments, units }, { knownWidthM }), xs = segments.flatMap(s => [s.a.x, s.b.x]), ys = segments.flatMap(s => [s.a.y, s.b.y]);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys), P = p => ({ x: Math.round((p.x - x0) * sc.k * 1000) / 1000, y: Math.round((p.y - y0) * sc.k * 1000) / 1000 });
+  let x0 = Math.min(...xs), y0 = Math.min(...ys); const P = p => ({ x: Math.round((p.x - x0) * sc.k * 1000) / 1000, y: Math.round((p.y - y0) * sc.k * 1000) / 1000 });
   // طبقات الجدران إن وُجدت (A-WALL، WALLS، جدار…) تُفضَّل؛ وإلا كل الخطوط عدا الأبعاد والشبكات والأثاث المعروفة
   const WALL = /wall|جدار|حائط|mur/i, NOISE = /dim|anno|grid|furn|text|hatch|area|glaz|door|window|tree|plant|أبعاد|أثاث|نص/i;
   const wallLayers = new Set(segments.map(s => s.layer).filter(l => WALL.test(l || '')));
   const picked = segments.filter(s => wallLayers.size ? wallLayers.has(s.layer) : !NOISE.test(s.layer || ''));
-  const segM = (picked.length ? picked : segments).map(s => ({ a: P(s.a), b: P(s.b), layer: s.layer }));
+  const base = picked.length ? picked : segments;
+  { const bx = base.flatMap(q => [q.a.x, q.b.x]), by = base.flatMap(q => [q.a.y, q.b.y]); x0 = Math.min(...bx); y0 = Math.min(...by); }
+  const segM = base.map(s => ({ a: P(s.a), b: P(s.b), layer: s.layer }));
   const pw = segmentsToWalls(segM), walls = snapWalls(mergeCollinear(orthogonalize(pw.walls), .03, 3.2));
   const doc = createDoc({ title }), level = doc.levels[0].id; let made = 0, refused = 0;
   // نوع الفتحة المستنتجة من فجوة: خطوط طبقة الأبواب/النوافذ داخل الفجوة إن وُجدت، وإلا باب داخلي ونافذة في الجدار الخارجي (تقدير معلن)
@@ -159,7 +163,7 @@ export function linesToDoc({ segments, texts = [], units = null, inserts = 0 }, 
   for (const w of walls) {
     let id; try { id = applyCommandInPlace(doc, { type: 'add-wall', level, a: w.a, b: w.b, t: Math.min(.5, Math.max(.08, w.t)) }).ids[0]; made++; } catch { refused++; continue; }
     for (const g of w.gaps || []) {
-      const lay = others.filter(o => near(o, g)).map(o => o.layer);
+      const lay = [...others.filter(o => near(o, g)).map(o => o.layer), ...blocks.map(k => ({ a: P(k.p), b: P(k.p), layer: `${k.layer} ${k.name}` })).filter(o => near(o, g)).map(o => o.layer)];
       let kind = lay.some(l => DOOR.test(l)) ? 'door' : lay.some(l => WIN.test(l)) ? 'window' : null;
       if (!kind) { kind = onEdge(w) ? 'window' : 'door'; guessed++; }
       const wl = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), mid = { x: (g.a.x + g.b.x) / 2, y: (g.a.y + g.b.y) / 2 }, at = ((mid.x - w.a.x) * (w.b.x - w.a.x) + (mid.y - w.a.y) * (w.b.y - w.a.y)) / (wl || 1);
@@ -181,7 +185,7 @@ export function linesToDoc({ segments, texts = [], units = null, inserts = 0 }, 
     notes: [
       pw.mode === 'single-line' ? 'الجدران مرسومة بخط واحد: أُخذت محاور بسماكة 20 سم افتراضًا؛ عدّل السماكات.' : `فُهم ${made} جدار من أزواج خطوط متوازية.`,
       pw.unpaired.length ? `${pw.unpaired.length} خط لم يُفهم جدارًا (أثاث، أبعاد، فتحات…) ولم يُستورد.` : null,
-      inserts ? `${inserts} كتلة (أبواب/أثاث مرسومة ككتل) لم تُفك؛ أضف الأبواب في المرسم.` : null,
+      inserts ? `${inserts} كتلة (رموز أبواب/أثاث) لم تُفك هندسيًا؛ استُعمل موضعها واسمها فقط لتمييز نوع الفتحة.` : null,
       doors + windows ? `استُنتجت ${doors} باب و${windows} نافذة من فجوات الجدران${guessed ? ` (${guessed} منها بالتقدير: داخلي=باب، خارجي=نافذة)` : ''}.` : 'لم تُستنتج فتحات؛ أضفها في المرسم.',
       'راجع إغلاق الغرف والفتحات قبل الاعتماد. هذا تحويل أولي وليس مخططًا معتمدًا.',
     ].filter(Boolean),
