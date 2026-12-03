@@ -22,7 +22,7 @@ import { attachInterior } from './interior-materials.mjs';
 import { resolveInteriorTheme, resolveInteriorPalette, roomFinish, furniturePalette, shade, safeDesignHash, INTERIOR_THEMES, WALL_PRESETS, FLOOR_PRESETS } from './interior-themes.mjs';
 import { hexLinear } from './interior-textures.mjs';
 import { buildPiece } from './interior-pieces.mjs';
-import { buildRichFixture, isRichKind } from './interior-furniture.mjs';
+import { buildRichFixture, isRichKind, FURNITURE_STYLES } from './interior-furniture.mjs';
 import { dressRoom } from './interior-dress.mjs';
 
 export { stairLayout, stairHeightAt };
@@ -351,8 +351,10 @@ export function buildBuildingScene(doc, THREE, options = {}) {
 
     // rich procedural furniture (interior-furniture): on with the interior finish system, or on request (professional photo path); falls back to fixtures3d
     const RICH = opt.richFurniture ?? (!!IV && !LITE), furnStyle = IV ? IV.id : (opt.furnitureStyle || 'contemporary');
-    const mkFix = (kind, dims, mats, vkey) => {
-      if (RICH && isRichKind(kind)) { try { const g = buildRichFixture(THREE, kind, dims, mats, { style: furnStyle, variant: Math.abs(Math.round(vkey)), seed: dims.seed, coarse: !!IV, low: LITE || (opt.quality ?? 1) < .8 }); if (g) return g; } catch { /* fall back to the plain model */ } }
+    // طراز أثاث الغرفة: اختيار العميل في finish.roomProducts[label].furnitureProduct إن كان طرازًا معروفًا، وإلا طراز المنزل
+    const roomStyle = sp => { const c = sp ? doc.finish?.roomProducts?.[sp.label?.id || sp.key]?.furnitureProduct : null; return c && FURNITURE_STYLES.includes(c) ? c : furnStyle; };
+    const mkFix = (kind, dims, mats, vkey, style = furnStyle) => {
+      if (RICH && isRichKind(kind)) { try { const g = buildRichFixture(THREE, kind, dims, mats, { style, variant: Math.abs(Math.round(vkey)), seed: dims.seed, coarse: !!IV, low: LITE || (opt.quality ?? 1) < .8 }); if (g) return g; } catch { /* fall back to the plain model */ } }
       return buildFixture(THREE, kind, LITE ? { ...dims, low: true } : dims, mats);
     };
     // ---- interior helpers: room furniture materials, ceiling pieces, light fittings ----------------------------------------------------
@@ -525,7 +527,8 @@ export function buildBuildingScene(doc, THREE, options = {}) {
         const def = FIXTURES[fx.kind]; if (!def) continue;
         if (def.outdoor && fx.kind !== 'tree') continue; // مسبح/شلال/عشب/أحواض: يرسمها site3d على أرض الحوش
         const dims = { w: fx.w ?? def.w, d: fx.d ?? def.d, h: fx.h ?? def.h, seed: fx.x * 3.1 + fx.y };
-        const grp = mkFix(fx.kind, dims, IV ? roomMats(L.locate({ x: fx.x, y: fx.y })).fx : lib.fixtures, fx.x * 7 + fx.y * 13);
+        const fsp = L.locate({ x: fx.x, y: fx.y });
+        const grp = mkFix(fx.kind, dims, IV ? roomMats(fsp).fx : lib.fixtures, fx.x * 7 + fx.y * 13, roomStyle(fsp));
         const m = fixtureMatrix(THREE, fx.x, fx.y, E, fx.rot || 0, fx.kind);
         tagGrowth(F, () => F.addObject(grp, keyOf, m), { kind: 'fixture', id: fx.id, level: L.id });
         if (opt.ao && fx.kind !== 'rug' && fx.kind !== 'car' && fx.kind !== 'tree') { // contact shadow
@@ -551,7 +554,7 @@ export function buildBuildingScene(doc, THREE, options = {}) {
         for (const it of plan.items) {
           if (LITE && (!it.piece || !LITE_PIECES.has(it.kind))) continue; // lite tier: only cheap pieces (art, mirrors, lamps, side tables, poufs, benches)
           const dm = { w: it.w, d: it.d, h: it.h, seed: it.x * 3.1 + it.y };
-          if (!it.piece) { F.addObject(mkFix(it.kind, dm, rm.fx, it.x * 7 + it.y * 13), keyOf, fixtureMatrix(THREE, it.x, it.y, E, it.rot || 0, it.kind)); }
+          if (!it.piece) { F.addObject(mkFix(it.kind, dm, rm.fx, it.x * 7 + it.y * 13, roomStyle(sp)), keyOf, fixtureMatrix(THREE, it.x, it.y, E, it.rot || 0, it.kind)); }
           else {
             const po = { ...(it.po || {}), seed: ++dn };
             if (it.kind === 'wall-art') { const A = IV.T.art, kd = pickN(A.kinds, ((dn * 37 + (sp.fin.seed * 1000 | 0)) % 97) / 97), apal = IV.pal ? [IV.pal.wall, IV.pal.mainAlt, IV.pal.main, IV.pal.accent] : A.pal; po.art = lib.iv.art(kd, apal, dn % 4); po.frame = IV.T.metal === 'black' ? 'blackMetal' : (sp.fin.seed > .5 ? 'woodDark' : 'gold'); }

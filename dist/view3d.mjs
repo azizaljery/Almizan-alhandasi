@@ -2,8 +2,10 @@ import {captureForOutputs} from './view3d-capture.mjs';
 // العرض ثلاثي الأبعاد المستقل بعد اعتماد التصميم: المجسّم من المخطط المعتمد نفسه، والشمس من الوقت والتاريخ.
 import './visit-touch.mjs';
 import { saveBoundSnapshot, SNAPSHOT_KEY } from './bound-snapshot.mjs';
-import { parseDoc } from './draw/doc.mjs';
+import { parseDoc, serialize } from './draw/doc.mjs';
 import { STUDIO_KEY } from './draw/handoff.mjs';
+import { mountRoomCustom } from './room-custom-ui.mjs';
+import { recordDecision } from './home-memory.mjs';
 import { sunPosition, CITIES } from './sun.mjs';
 import { planSheetSvg } from './draw/plan-sheet.mjs';
 import { INTERIOR_THEMES, INTERIOR_THEME_IDS, INTERIOR_STORAGE_KEY, isInteriorTheme } from './draw/interior-themes.mjs';
@@ -170,6 +172,13 @@ async function init() {
   { const ex = exteriorTaste(); Object.assign(v.interior, { theme: loadInteriorTheme(), palette: loadInteriorChoice().palette, style: ex.style, taste: ex.taste }); }
   v.setDoc(doc); v.frameBuilding(); v.resize(); say('');
   buildInteriorUI(); syncInteriorUI(); buildDetailUI(); syncDetailUI(); buildTouchUI(); syncMode(); collapsePanels();
+  // تخصيص الغرف: يُحفظ في المستند نفسه (مفتاح المرسم) ويُعاد بناء المشهد مع إبقاء زاوية الكاميرا، ويُسجَّل في ذاكرة المنزل
+  mountRoomCustom({ host: $('roomCustom'), getDoc: () => doc, commit: (next, text) => {
+    doc = next; try { localStorage.setItem(STUDIO_KEY, serialize(doc)); } catch { /* التخزين غير متاح */ }
+    const pose = v.currentPose(); v.setDoc(doc); v.applyPose(pose); applySun();
+    try { const raw = localStorage.getItem('mizan.design.session.v1'); if (raw) localStorage.setItem('mizan.design.session.v1', JSON.stringify(recordDecision(JSON.parse(raw), { kind: 'request', text: 'تخصيص ' + text }))); } catch { /* بلا جلسة تصميم: يبقى الاختيار في المخطط فقط */ }
+    say('حُفظ: ' + text);
+  } });
   applySun();
   $('sceneCaption').textContent=`${doc.title || 'منزلك'} · ${doc.levels.length===1?'دور واحد':doc.levels.length+' أدوار'}`;
   inspectOutputParity();

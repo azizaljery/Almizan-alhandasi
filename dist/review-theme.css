@@ -238,3 +238,8 @@ body.almizan-excellence{--orient-border:var(--ambient-line,var(--orient-line));-
 .cmp-critic{margin:12px 0}.cmp-verdict{font-weight:700}
 .cmp-strengths{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.cmp-strengths{grid-template-columns:1fr}}
 .wi-critic{margin:8px 0}.wi-critic ul{margin:4px 0;padding-inline-start:20px}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rc-grid label{display:flex;flex-direction:column;gap:4px;font-size:.9em}
+.rc-grid select,.rc-grid input{min-height:44px;max-width:100%}.rc-paint{display:flex;gap:6px;align-items:center}
+.rc button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:10px;min-height:44px;padding:4px 10px;font:inherit}
+.rc-fit{padding-inline-start:18px}
+@media(max-width:560px){.rc-grid{grid-template-columns:1fr}}
