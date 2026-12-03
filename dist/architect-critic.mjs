@@ -90,7 +90,19 @@ export function paretoFront(profiles, axes = PARETO_AXES) {
   const better = (a, b) => { let strict = false; for (let i = 0; i < axes.length; i++) { const d = (a.v[i] - b.v[i]) * (axes[i].dir === 'max' ? 1 : -1); if (d < 0) return false; if (d > 0) strict = true; } return strict; };
   const dominatedBy = new Map();
   for (const a of eligible) { const by = eligible.filter(b => b !== a && better(b, a)).map(b => b.index); if (by.length) dominatedBy.set(a.index, by); }
-  return { front: eligible.filter(a => !dominatedBy.has(a.index)).map(a => a.index), dominated: [...dominatedBy].map(([index, by]) => ({ index, by })), review, rejected, axes: axes.map(a => a.label) };
+  // لكل بديل على الواجهة: أين يتفوّق على بقية الواجهة (الأفضل في المحور) وما يتنازل عنه (أسوأ من بديل آخر على الواجهة)
+  const front = eligible.filter(a => !dominatedBy.has(a.index)), fmt = (i, v) => (axes[i].unit === 'm' || /\(م/.test(axes[i].label) ? Math.round(v * 10) / 10 : Math.round(v * 10) / 10);
+  const explain = front.map(a => {
+    const wins = [], concedes = [];
+    axes.forEach((ax, i) => {
+      const vals = front.map(b => b.v[i]), bestV = ax.dir === 'max' ? Math.max(...vals) : Math.min(...vals);
+      if (a.v[i] === bestV && front.some(b => b.v[i] !== bestV)) wins.push(`${ax.label}: ${fmt(i, a.v[i])}`);
+      const better = front.filter(b => b !== a && (b.v[i] - a.v[i]) * (ax.dir === 'max' ? 1 : -1) > 0);
+      if (better.length) { const top = better.reduce((x, y) => ((y.v[i] - x.v[i]) * (ax.dir === 'max' ? 1 : -1) > 0 ? y : x)); concedes.push({ axis: ax.label, mine: fmt(i, a.v[i]), other: top.index, theirs: fmt(i, top.v[i]) }); }
+    });
+    return { index: a.index, wins, concedes };
+  });
+  return { explain, front: front.map(a => a.index), dominated: [...dominatedBy].map(([index, by]) => ({ index, by })), review, rejected, axes: axes.map(a => a.label) };
 }
 
 /** شرح سيناريو «ماذا لو؟» بلغة العميل: الأهم أولًا، من تقرير الأثر نفسه. */

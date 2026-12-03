@@ -32,3 +32,12 @@ test('Pareto: الإلزامي مستبعد، والمجهول للمراجعة�
   const r = paretoFront([{ index: 0, profile: P(80, 2, 10, 8, 20) }, { index: 1, profile: P(70, 3, 12, 9, 22) }, { index: 2, profile: P(75, 1, 14, 6, 25) }, { index: 3, profile: P(99, 0, 1, 1, 1, 1) }, { index: 4, profile: P(90, 0, null, 5, 10) }]);
   assert.deepEqual(r.front.sort(), [0, 2]); assert.deepEqual(r.dominated, [{ index: 1, by: [0] }]); assert.deepEqual(r.rejected, [3]); assert.deepEqual(r.review, [4]);
 });
+
+test('Pareto: لكل بديل على الواجهة سبب تفوقه وما يتنازل عنه', async () => {
+  const { paretoFront } = await import('../dist/architect-critic.mjs');
+  const P = (total, warn, g, f, c) => ({ total, warnings: Array(warn).fill(0), mandatory: [], paths: { guest: g, food: f }, circulation: c });
+  const r = paretoFront([{ index: 0, profile: P(80, 2, 10, 8, 20) }, { index: 2, profile: P(75, 1, 14, 6, 25) }]);
+  const a = r.explain.find(x => x.index === 0), b = r.explain.find(x => x.index === 2);
+  assert.ok(a.wins.some(w => /الميزان/.test(w)) && a.concedes.some(c => /تحذيرات/.test(c.axis) && c.other === 2));
+  assert.ok(b.wins.some(w => /الطعام/.test(w)) && b.concedes.some(c => /الميزان/.test(c.axis)));
+});

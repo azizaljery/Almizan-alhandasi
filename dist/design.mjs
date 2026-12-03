@@ -445,7 +445,8 @@ function renderCompare() {
       const nm = i => `التصميم ${i + 1}`;
       host.append(el('div', { class: 'cmp-pareto', id: 'cmpPareto' }, el('b', {}, 'أفضل المفاضلات بين كل البدائل'),
         el('p', {}, pf.front.length ? `لا يتفوق عليها غيرها في ${pf.axes.join('، ')}: ${pf.front.map(nm).join('، ')}.` : 'لا بديل مكتمل القياس.'),
-        pf.dominated.length ? el('p', { class: 'hint' }, pf.dominated.map(x => `${nm(x.index)} يتفوق عليه ${x.by.map(nm).join(' و')}`).join(' · ')) : '',
+        el('ul', {}, pf.explain.map(x => el('li', {}, el('b', {}, nm(x.index) + ': '), x.wins.length ? 'يتفوق في ' + x.wins.join('، ') : 'لا يتفوق في محور بعينه لكنه متوازن', x.concedes.length ? ' — ويتنازل عن ' + x.concedes.map(c => `${c.axis} (${c.mine} مقابل ${c.theirs} في ${nm(c.other)})`).join('، ') : ''))),
+        pf.dominated.length ? el('p', { class: 'hint' }, pf.dominated.map(x => `${nm(x.index)} يتفوق عليه ${x.by.map(nm).join(' و')} في كل المحاور`).join(' · ')) : '',
         pf.rejected.length ? el('p', { class: 'hint' }, 'مستبعد لمخالفة إلزامية: ' + pf.rejected.map(nm).join('، ')) : '',
         pf.review.length ? el('p', { class: 'hint' }, 'يحتاج مراجعة (محور غير مقيس): ' + pf.review.map(nm).join('، ')) : ''));
     }
