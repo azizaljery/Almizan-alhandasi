@@ -2,10 +2,11 @@
 // يحاكي بالهندسة المرسومة: دخول الضيوف، حركة الأسرة، نقل الطعام، الوصول إلى الحمامات، الحركة مع الأثاث، وانكشاف الفراغات الخاصة.
 // الحدود في DAILY_LIMITS افتراضات تصميمية معلنة (ليست نصوصًا نظامية)؛ كل ما لا تتوفر بياناته «غير متحقق». لا أحمال ولا إنشاء.
 // المخرج: بنود بنفس بنية reviewDesign (شدة: تحذير/معلومة فقط، سبب، موقع، حالة، دليل). لا شرط إلزامي جديد.
-// المسارات تُحسب على رسم الأبواب: من مركز باب إلى مركز باب داخل الغرفة (خط مستقيم)، فهي تقدير لا مسار ملاحة مقاس بالسنتيمتر.
+// المسارات تُحسب على رسم الأبواب: من باب إلى باب داخل كل غرفة بآلية doorRoutes (roomLeg: رؤوس المضلع الصافي والرؤية)، فتلتف حول زوايا الغرف غير المحدبة؛ لا محاكاة لعرض الجسم. إن تعذّر المقطع يبقى خطًا مستقيمًا ويُعلَّم measured=false.
 import { analyzeDoc } from './draw/digest.mjs';
 import { isDoorKind } from './draw/catalog.mjs';
 import { pointInPolygon } from './draw/geom.mjs';
+import { roomLeg } from './architect/saudi-quality.mjs';
 
 export const DAILY_VERSION = 'daily-life/1';
 /** افتراضات معلنة. تُعرض مع كل بند في evidence.assumptions. */
@@ -24,7 +25,7 @@ export const DAILY_LIMITS = Object.freeze({
 });
 export const DAILY_ASSUMPTIONS = Object.freeze([
   'الحدود الرقمية افتراضات تصميمية معلنة وليست نصوصًا نظامية.',
-  'المسار خط مستقيم بين مراكز الأبواب داخل كل غرفة، لا مسار ملاحة دقيق.',
+  'المسار داخل كل غرفة أقصر خط مرئي بين الأبواب يلتف حول الزوايا (آلية doorRoutes)؛ لا يحاكي عرض الجسم ولا الأثاث، وما تعذّر قياسه يُعلَّم تقديرًا.',
   'الأبواب العادية تُعدّ مغلقة في فحص الانكشاف إلا الباب المفحوص؛ الفتحات المفتوحة (قوس/منزلق) تُعدّ مفتوحة.',
   'اتجاه فتح الباب غير مرسوم بدقة؛ منطقة الحركة أمام الباب تُفحص من جهتيه.',
   'مواضع الأثاث هي ما في fixtures المستند فقط؛ غرفة بلا أثاث مرسوم «غير متحقق».',
@@ -155,40 +156,45 @@ function prepare(doc, model) {
  * يعيد { len, doors, arches, rooms[], points[], via[] } أو null. الحالة = (باب، الغرفة الداخلة)؛ الدرج يقفز بين غرفتين بتكلفة طوله.
  */
 function shortestPath(P, startDoor, startRoom, targets, { forbid = () => false } = {}) {
+  // المقطع داخل الغرفة بآلية doorRoutes (roomLeg): يلتف حول زوايا الغرف غير المحدبة؛ إن تعذّر يبقى الخط المستقيم ويُعلَّم تقديرًا.
+  const legs = P.legs || (P.legs = new Map());
+  const legOf = (room, a, b) => { const k = `${room.key}|${a.x},${a.y}|${b.x},${b.y}`; if (legs.has(k)) return legs.get(k); const r = roomLeg(room.ref, a, b); const v = r ? { m: r.metres, pts: r.points, est: false } : { m: dist(a, b), pts: [a, b], est: true }; legs.set(k, v); return v; };
+  const endOf = room => room.ref?.inside && pointInPolygon(room.ref.inside, room.net) ? room.ref.inside : room.c;
   const tset = new Set(targets); const best = new Map(), prev = new Map();
   const sid = `${startDoor.id}>${startRoom.key}`; best.set(sid, 0); const pq = [{ id: sid, d: 0, door: startDoor, room: startRoom, via: null }];
   const info = new Map([[sid, { door: startDoor, room: startRoom, p: startDoor.p }]]);
   let found = null;
   while (pq.length) {
     pq.sort((x, y) => x.d - y.d); const cur = pq.shift(); if (cur.d > (best.get(cur.id) ?? Infinity) + 1e-9) continue;
-    if (tset.has(cur.room.key)) { const fin = cur.d + dist(cur.at || cur.door.p, cur.room.c); if (!found || fin < found.total) found = { total: fin, id: cur.id }; if (!pq.some(x => x.d < (found?.total ?? Infinity))) break; }
+    if (tset.has(cur.room.key)) { const endLeg = legOf(cur.room, cur.at || cur.door.p, endOf(cur.room)); const fin = cur.d + endLeg.m; if (!found || fin < found.total) found = { total: fin, id: cur.id, endLeg }; if (!pq.some(x => x.d < (found?.total ?? Infinity))) break; }
     const here = cur.at || cur.door.p;
     for (const d of P.adj.get(cur.room.key) || []) {
       if (d.id === cur.door.id) continue;
       const other = d.a === cur.room.key ? d.b : d.a; if (!other) continue;
       const orm = P.rooms.get(other); if (forbid(orm) && !tset.has(other)) continue;
-      const nd = cur.d + dist(here, d.p), id = `${d.id}>${other}`;
-      if (nd < (best.get(id) ?? Infinity) - 1e-9) { best.set(id, nd); prev.set(id, cur.id); info.set(id, { door: d, room: orm, p: d.p }); pq.push({ id, d: nd, door: d, room: orm }); }
+      const leg = legOf(cur.room, here, d.p), nd = cur.d + leg.m, id = `${d.id}>${other}`;
+      if (nd < (best.get(id) ?? Infinity) - 1e-9) { best.set(id, nd); prev.set(id, cur.id); info.set(id, { door: d, room: orm, p: d.p, leg }); pq.push({ id, d: nd, door: d, room: orm }); }
     }
     for (const s of P.stairLinks) {
       const other = s.a === cur.room.key ? s.b : s.b === cur.room.key ? s.a : null; if (!other) continue;
       const orm = P.rooms.get(other); if (!orm || (forbid(orm) && !tset.has(other))) continue;
-      const nd = cur.d + dist(here, s.p) + s.len, id = `stair:${s.id}>${other}`;
-      if (nd < (best.get(id) ?? Infinity) - 1e-9) { best.set(id, nd); prev.set(id, cur.id); info.set(id, { door: { id: 'stair:' + s.id, level: orm.level, p: s.p, w: s.w, stair: s }, room: orm, p: s.p, stair: s }); pq.push({ id, d: nd, door: { id: 'stair:' + s.id, p: s.p }, room: orm, at: s.p }); }
+      const leg = legOf(cur.room, here, s.p), nd = cur.d + leg.m + s.len, id = `stair:${s.id}>${other}`;
+      if (nd < (best.get(id) ?? Infinity) - 1e-9) { best.set(id, nd); prev.set(id, cur.id); info.set(id, { door: { id: 'stair:' + s.id, level: orm.level, p: s.p, w: s.w, stair: s }, room: orm, p: s.p, stair: s, leg }); pq.push({ id, d: nd, door: { id: 'stair:' + s.id, p: s.p }, room: orm, at: s.p }); }
     }
   }
   if (!found) return null;
   const chain = []; for (let id = found.id; id; id = prev.get(id)) chain.unshift(id);
-  const points = [], rooms = [], via = []; let doors = 0, arches = 0, stairLen = 0;
+  const points = [], rooms = [], via = []; let doors = 0, arches = 0, stairLen = 0, estimated = !!found.endLeg?.est;
   for (const id of chain) {
-    const it = info.get(id); rooms.push(it.room); if (it.stair) { points.push({ ...it.p, level: P.rooms.get(it.stair.a).level }, { ...it.p, level: it.room.level }); stairLen += it.stair.len; via.push({ stair: it.stair.id, w: it.stair.w }); continue; }
+    const it = info.get(id); const lvPrev = rooms.length ? rooms[rooms.length - 1].level : null; if (it.leg) { if (it.leg.est) estimated = true; for (const q of it.leg.pts.slice(1, -1)) points.push({ ...q, level: lvPrev }); }
+    rooms.push(it.room); if (it.stair) { points.push({ ...it.p, level: P.rooms.get(it.stair.a).level }, { ...it.p, level: it.room.level }); stairLen += it.stair.len; via.push({ stair: it.stair.id, w: it.stair.w }); continue; }
     points.push({ ...it.door.p, level: it.door.level }); if (!it.door.pseudo) via.push({ door: it.door.id, w: it.door.w, kind: it.door.kind });
     if (it.door.pseudo) continue; if (it.door.plain) doors++; else arches++;
   }
-  const last = rooms[rooms.length - 1]; points.push({ ...last.c, level: last.level });
-  return { len: found.total, doors, arches, stairLen, rooms, points, via, target: last };
+  const last = rooms[rooms.length - 1]; for (const q of found.endLeg.pts.slice(1)) points.push({ ...q, level: last.level });
+  return { len: found.total, doors, arches, stairLen, rooms, points, via, target: last, measured: !estimated };
 }
-const pathInfo = (p, label) => p ? { label, lengthM: r2(p.len), doors: p.doors, openings: p.arches, stairM: r2(p.stairLen), rooms: p.rooms.map(r => r.name), points: p.points.map(q => ({ x: r2(q.x), y: r2(q.y), level: q.level })) } : { label, lengthM: null };
+const pathInfo = (p, label) => p ? { label, measured: p.measured, method: p.measured ? 'door-routes-geometry' : 'straight-estimate', lengthM: r2(p.len), doors: p.doors, openings: p.arches, stairM: r2(p.stairLen), rooms: p.rooms.map(r => r.name), points: p.points.map(q => ({ x: r2(q.x), y: r2(q.y), level: q.level })) } : { label, lengthM: null };
 const toSegments = p => { const out = []; for (let i = 1; i < p.points.length; i++) { const a = p.points[i - 1], b = p.points[i]; if (a.level === b.level && dist(a, b) > .01) out.push({ level: a.level, a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y } }); } return out; };
 
 // ------------------------------------------------------------------------------------------ البنود

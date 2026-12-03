@@ -42,6 +42,20 @@ function shortest(nodes, edges, starts, goals, blocked = new Set()) {
   }
 }
 
+/** مقطع حركة داخل غرفة واحدة بالآلية نفسها التي يستعملها doorRoutes (رؤوس المضلع الصافي والثقوب + الرؤية + أقصر مسار).
+ * a وb نقطتان داخل الغرفة أو على حدّها (باب): تُدفعان للداخل قليلًا. يعيد { metres, points } أو null إن تعذّر داخل المضلع. */
+export function roomLeg(room, a, b) {
+  const into = p => { if (inside(p, room)) return p; const c = inside(room.inside || room.centroid, room) ? (room.inside || room.centroid) : null; if (!c) return null; const d = dist(p, c) || 1; for (const k of [.03, .08, .15, .25, .35]) { const q = { x: p.x + (c.x - p.x) * k / d, y: p.y + (c.y - p.y) * k / d }; if (inside(q, room)) return q; } return null; };
+  const A = into(a), B = into(b); if (!A || !B) return null;
+  if (visible(A, B, room)) return { metres: round(dist(a, A) + dist(A, B) + dist(B, b)), points: [a, b] };
+  const nodes = new Map(), edges = new Map(); const add = (id, p) => { nodes.set(id, { p, room: room.id }); edges.set(id, []); };
+  add('a', A); add('b', B); [room.net, ...(room.space?.holes || [])].flat().forEach((p, i) => add('v' + i, p));
+  const ids = [...nodes.keys()];
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const P = nodes.get(ids[i]).p, Q = nodes.get(ids[j]).p; if (visible(P, Q, room)) { const m = dist(P, Q); edges.get(ids[i]).push({ to: ids[j], metres: m }); edges.get(ids[j]).push({ to: ids[i], metres: m }); } }
+  const r = shortest(nodes, edges, ['a'], new Set(['b'])); if (!r) return null;
+  return { metres: round(dist(a, A) + r.metres + dist(B, b)), points: [a, ...r.points.slice(1, -1), b] };
+}
+
 /** Shortest polygonal route between in-room reference points, through actual doors. No body-clearance simulation. */
 export function doorRoutes(level) {
   const nodes = new Map(), edges = new Map(), byRoom = new Map(), byOpening = new Map();
