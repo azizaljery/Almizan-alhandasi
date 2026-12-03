@@ -534,7 +534,8 @@ async function importPlan(file) {
   const { readDxf, linesToDoc, pdfSegments } = await import('./draw/plan-import.mjs');
   const title = file.name.replace(/\.[^.]+$/, '');
   let src;
-  if (/\.dxf$/i.test(file.name)) src = readDxf(await file.text());
+  let originalHash = null;
+  if (/\.dxf$/i.test(file.name)) { const txt = await file.text(); src = readDxf(txt); try { originalHash = (await import('./integration/browser-crypto.mjs')).sha256(txt); } catch { /* */ } }
   else {
     const pdfjs = await import(new URL('./vendor/pdfjs/pdf.mjs', import.meta.url).href); pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs/pdf.worker.mjs', import.meta.url).href;
     const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
@@ -544,10 +545,20 @@ async function importPlan(file) {
   }
   let knownWidthM = null;
   if (!src.units) { const r = await ask('مقياس المخطط', [{ key: 'w', label: 'العرض الكلي الفعلي للرسم (متر) — اتركه فارغًا للتخمين', value: '' }]); if (r === null) return; knownWidthM = parseFloat(r?.w) > 0 ? parseFloat(r.w) : null; }
-  const { doc, report } = linesToDoc(src, { title, knownWidthM });
+  const { doc, report } = linesToDoc(src, { title, knownWidthM, originalHash });
   loadDoc(doc, `استُورد: ${report.walls} جدار · ${report.doors} باب · ${report.windows} نافذة · ${report.labels} غرفة مسمّاة (${report.scale})`);
   globalThis.__mizanImportReport = report;
-  const dlg = el('dialog', { dir: 'rtl', id: 'importReport' }, el('h3', {}, 'تقرير الاستيراد'), el('ul', {}, report.notes.map(t => el('li', {}, t))),
+  const conf = list => ['high', 'medium', 'low'].map(c => `${{ high: 'عالية', medium: 'متوسطة', low: 'منخفضة' }[c]} ${list.filter(x => x.confidence === c).length}`).join(' · ');
+  const sug = report.suggestions || [];
+  const dlg = el('dialog', { dir: 'rtl', id: 'importReport' }, el('h3', {}, 'تقرير الاستيراد — نسخة تحتاج مراجعة'), el('ul', {}, report.notes.map(t => el('li', {}, t))),
+    el('table', { class: 'dna-table' }, el('tr', {}, el('th', {}, 'العنصر'), el('th', {}, 'العدد'), el('th', {}, 'الثقة')),
+      el('tr', {}, el('td', {}, 'جدران'), el('td', {}, report.walls), el('td', {}, conf(report.elements.walls))),
+      el('tr', {}, el('td', {}, 'فتحات بدليل'), el('td', {}, report.elements.openings.length), el('td', {}, conf(report.elements.openings))),
+      el('tr', {}, el('td', {}, 'تسميات غرف'), el('td', {}, report.labels), el('td', {}, conf(report.elements.labels))),
+      el('tr', {}, el('td', {}, 'غرف مغلقة'), el('td', {}, report.rooms?.closed ?? '—'), el('td', {}, '—'))),
+    sug.length ? el('details', {}, el('summary', {}, `اقتراحات تحتاج قرارك (${sug.length}) — لم تُحوَّل إلى عناصر`), el('ul', {}, sug.slice(0, 30).map(x => el('li', {}, x.kind === 'opening' ? `فتحة محتملة (${x.guess === 'window' ? 'نافذة' : x.guess === 'door' ? 'باب' : 'غير معروف'}) بعرض ${x.w} م على ${x.wall}: ${x.reason}` : `«${x.text}»: ${x.reason}`)))) : '',
+    el('details', {}, el('summary', {}, 'تصنيف الطبقات ومصادره'), el('ul', {}, report.layers.slice(0, 25).map(l => el('li', {}, `${l.name}: ${l.role} (${l.source}، ${l.segments} خط)`)))),
+    report.originalHash ? el('p', { class: 'muted' }, 'بصمة الملف الأصلي (لم يُعدَّل): ' + String(report.originalHash).slice(0, 16)) : '',
     report.unknownTexts.length ? el('p', { class: 'muted' }, 'نصوص لم تُفهم أسماء غرف: ' + report.unknownTexts.slice(0, 8).join('، ')) : '',
     el('div', { class: 'row' }, el('button', { class: 'btn', onclick: () => dlg.close() }, 'فهمت')));
   dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal();
