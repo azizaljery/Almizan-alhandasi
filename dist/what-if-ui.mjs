@@ -1,6 +1,7 @@
 // واجهة «ماذا لو؟» و«ذاكرة المنزل» في صفحة التصميم. RTL، تعمل على الجوال. لا منطق هندسي هنا: كله من what-if.mjs وhome-memory.mjs.
 import { OPS } from './what-if.mjs';
 import { memoryView } from './home-memory.mjs';
+import { explainScenario } from './architect-critic.mjs';
 
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -52,6 +53,7 @@ export function whatIfCard(opts) {
       el('p', {}, `${sc.area.name}: ${d == null ? '' : d >= 0 ? 'زيادة ' + fmt(d) : 'نقص ' + fmt(-d)} م²`)));
   }
   res.append(el('p', { class: 'hint' }, sc.desc || ''));
+  res.append(el('div', { class: 'wi-critic' }, el('b', {}, 'رأي الناقد المعماري'), el('ul', {}, explainScenario(sc).lines.map(t => el('li', {}, t)))));
   // قبل/بعد
   const cb = el('canvas', { class: 'wi-cv', 'aria-label': 'قبل' }), ca = el('canvas', { class: 'wi-cv', 'aria-label': 'بعد' });
   res.append(el('div', { class: 'wi-pair' }, el('figure', {}, cb, el('figcaption', {}, 'الأصل')), el('figure', {}, ca, el('figcaption', {}, 'بعد التعديل'))));

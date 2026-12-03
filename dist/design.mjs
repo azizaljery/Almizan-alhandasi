@@ -30,6 +30,7 @@ import { municipalCard, sunCard, orientationBadges, siteOf } from './regs-sun-ui
 import { runScenario, approveScenario, discardScenario, keepScenario, quickScenarios } from './what-if.mjs';
 import { whatIfCard, memoryCard } from './what-if-ui.mjs';
 import { recordDecision } from './home-memory.mjs';
+import { profileOf, critique } from './architect-critic.mjs';
 import { exteriorQuestions, answerLabel, describeExterior, setExterior, normalizeExterior, parseExteriorText, storeExterior, readExterior } from './exterior-brief.mjs';
 
 const $ = id => document.getElementById(id);
@@ -428,6 +429,16 @@ function renderCompare() {
   $('cmpRows').replaceChildren(...c.rows.map(r => el('tr', {}, el('td', {}, r.label), el('td', { class: 'num' }, cmpCell(r.a, r.unit)), el('td', { class: 'num' }, cmpCell(r.b, r.unit)),
     el('td', { class: 'num ' + (r.diff > 0 ? 'up' : r.diff < 0 ? 'down' : '') }, r.diff === null || r.diff === 0 ? '—' : `${r.diff > 0 ? '+' : ''}${fmt(r.diff)}`))));
   requestAnimationFrame(() => { drawMini($('cmpCanA'), A, new Set(c.moved.a)); drawMini($('cmpCanB'), B, new Set(c.moved.b)); });
+  // الناقد المعماري: حكم مسبَّب من المقاييس نفسها (الإلزامي أولًا ثم درجة الميزان)، ومفاضلات كل تصميم
+  const host = $('cmpCritic'); host.replaceChildren(el('p', { class: 'hint' }, 'أقارن بالمقاييس…'));
+  setTimeout(() => { try {
+    const ctx = reviewContext(), na = `التصميم ${ia + 1}`, nb = `التصميم ${ib + 1}`;
+    const k = critique(profileOf(session, session.designs[ia].doc, { reviewCtx: ctx }), profileOf(session, session.designs[ib].doc, { reviewCtx: ctx }), { a: na, b: nb });
+    host.replaceChildren(el('h3', {}, 'رأي الناقد المعماري'), el('p', { class: 'cmp-verdict' }, k.headline), k.note ? el('p', { class: 'hint' }, k.note) : '',
+      el('div', { class: 'cmp-strengths' }, el('div', {}, el('b', {}, `ما يتميز به ${na}`), el('ul', {}, (k.strengths.a.length ? k.strengths.a : ['لا تفوّق مقيس']).map(t => el('li', {}, t)))),
+        el('div', {}, el('b', {}, `ما يتميز به ${nb}`), el('ul', {}, (k.strengths.b.length ? k.strengths.b : ['لا تفوّق مقيس']).map(t => el('li', {}, t))))),
+      k.unmeasured.length ? el('p', { class: 'hint' }, 'غير متحقق: ' + k.unmeasured.join('، ')) : '');
+  } catch (e) { host.replaceChildren(el('p', { class: 'hint' }, 'تعذّرت المقارنة: ' + String(e?.message || e).slice(0, 120))); } }, 30);
   $('cmpPick').onclick = () => { $('compare').hidden = true; show(ib); scrollTo({ top: 0, behavior: 'smooth' }); };
 }
 for (const id of ['cmpA', 'cmpB', 'cmpLevel']) $(id).addEventListener('change', renderCompare);

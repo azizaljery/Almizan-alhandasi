@@ -235,3 +235,6 @@ body.almizan-excellence{--orient-border:var(--ambient-line,var(--orient-line));-
 .wi button,.mzr-day button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:10px;min-height:44px;padding:6px 12px;font:inherit;cursor:pointer}
 .wi button#wiConfirm{font-weight:700}
 .mzr-day-legend .dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:middle}
+.cmp-critic{margin:12px 0}.cmp-verdict{font-weight:700}
+.cmp-strengths{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.cmp-strengths{grid-template-columns:1fr}}
+.wi-critic{margin:8px 0}.wi-critic ul{margin:4px 0;padding-inline-start:20px}
