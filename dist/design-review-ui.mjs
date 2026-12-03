@@ -27,11 +27,31 @@ export function drawFindingOverlay(ctx, finding, { view, W, H, levelId, toScreen
   for (const s of finding.location.shapes) {
     if (s.levelId && s.levelId !== levelId) continue;
     if (s.type === 'polygon') { ctx.beginPath(); s.points.forEach((p, i) => { const q = toScreen(view, W, H, p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.closePath(); ctx.fill(); ctx.stroke(); n++; }
-    else if (s.type === 'segment') { const a = toScreen(view, W, H, s.a), b = toScreen(view, W, H, s.b); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.lineWidth = 3; n++; }
+    else if (s.type === 'segment') { const a = toScreen(view, W, H, s.a), b = toScreen(view, W, H, s.b); ctx.lineWidth = 5; if (s.color) ctx.strokeStyle = s.color; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = stroke; n++; }
     else if (s.type === 'point') { const q = toScreen(view, W, H, s.p); ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); n++; }
   }
   ctx.restore(); return n;
 }
+/** «يوم في منزلك»: يجمع مسارات الضيف والأسرة ونقل الطعام من تقرير المراجعة في عرض واحد ملوّن (قراءة فقط). */
+export const DAY_ROUTES = Object.freeze([
+  { key: 'guest', label: 'الضيف', color: '#b07a2a', test: f => /^daily:guest-/.test(f.id) },
+  { key: 'family', label: 'الأسرة', color: '#2f6fa8', test: f => /^daily:family-/.test(f.id) },
+  { key: 'food', label: 'الطعام', color: '#2e8b57', test: f => /^daily:food/.test(f.id) },
+]);
+export function dayInHome(report) {
+  const shapes = [], legend = [];
+  for (const r of DAY_ROUTES) {
+    const fs = (report?.findings || []).filter(f => r.test(f) && f.location?.shapes?.some(s => s.type === 'segment'));
+    if (!fs.length) continue;
+    const lens = fs.flatMap(f => (f.evidence?.paths || []).map(p => p.lengthM).filter(Number.isFinite));
+    legend.push({ ...r, maxM: lens.length ? Math.max(...lens) : null, issues: fs.filter(f => f.state === STATE.VIOLATED).length });
+    for (const f of fs) for (const sh of f.location.shapes) if (sh.type === 'segment') shapes.push({ ...sh, color: r.color });
+  }
+  if (!shapes.length) return null;
+  const levelId = shapes[0].levelId || null;
+  return { id: 'day-in-home', state: STATE.VERIFIED, title: 'يوم في منزلك', legend, location: { levelId, shapes } };
+}
+
 export const countText = c => `إلزامي: ${c.mandatory.violated} مخالف · ${c.mandatory.unverified} غير متحقق · ${c.mandatory.verified} متحقق`;
 
 /**
@@ -71,6 +91,10 @@ export function reviewCard(opts) {
   const sorted = sortFindings(report.findings), issues = sorted.filter(f => f.state !== STATE.VERIFIED), good = sorted.filter(f => f.state === STATE.VERIFIED);
   // الإلزامي والتحذير ظاهران؛ «معلومة» مطوية حتى لا تزدحم البطاقة.
   const main = issues.filter(f => f.severity !== 'info'), infos = issues.filter(f => f.severity === 'info');
+  const day = dayInHome(report);
+  if (day && onFocus) card.append(el('div', { class: 'mzr-day', id: 'dayInHome' },
+    el('button', { type: 'button', class: 'ghost', onclick: () => onFocus(day) }, 'شاهد يومًا في منزلك على الرسم'),
+    el('span', { class: 'mzr-day-legend' }, day.legend.map(l => el('span', { style: `color:${l.color}` }, `● ${l.label}${l.maxM != null ? ` حتى ${l.maxM} م` : ''}${l.issues ? ` (${l.issues} ملاحظة)` : ''} `)))));
   card.append(el('ul', { class: 'mzr-list', id: 'reviewList' }, main.map(item)));
   if (infos.length) card.append(el('details', { class: 'mzr-ok mzr-info' }, el('summary', {}, `ملاحظات للعلم (${infos.length})`), el('ul', { class: 'mzr-list' }, infos.map(item))));
   if (!issues.length) card.append(el('p', { class: 'mzr-note ok' }, 'لا ملاحظات مفتوحة. المراجعة أولية ولا تغني عن المهندس.'));
