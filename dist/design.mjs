@@ -445,8 +445,8 @@ function renderCompare() {
       const nm = i => `التصميم ${i + 1}`;
       host.append(el('div', { class: 'cmp-pareto', id: 'cmpPareto' }, el('b', {}, 'أفضل المفاضلات بين كل البدائل'),
         el('p', {}, pf.front.length ? `لا يتفوق عليها غيرها في ${pf.axes.join('، ')}: ${pf.front.map(nm).join('، ')}.` : 'لا بديل مكتمل القياس.'),
-        el('ul', {}, pf.explain.map(x => el('li', {}, el('b', {}, nm(x.index) + ': '), x.wins.length ? 'يتفوق في ' + x.wins.join('، ') : 'لا يتفوق في محور بعينه لكنه متوازن', x.concedes.length ? ' — ويتنازل عن ' + x.concedes.map(c => `${c.axis} (${c.mine} مقابل ${c.theirs} في ${nm(c.other)})`).join('، ') : ''))),
-        pf.dominated.length ? el('p', { class: 'hint' }, pf.dominated.map(x => `${nm(x.index)} يتفوق عليه ${x.by.map(nm).join(' و')} في كل المحاور`).join(' · ')) : '',
+        el('ul', {}, pf.explain.map(x => el('li', {}, el('b', {}, nm(x.index) + ': '), x.wins.length ? 'يتفوق في ' + x.wins.join('، ') : x.sole ? 'الوحيد الذي لم يتفوق عليه بديل آخر' : 'لا يتصدر محورًا بعينه، ولا يتفوق عليه غيره في كل المحاور', x.dominates?.length ? ' — ' + x.dominates.map(d => `أفضل من ${nm(d.index)} في ${d.axes.join('، ')}`).join('؛ ') : '', x.concedes.length ? ' — ويتنازل عن ' + x.concedes.map(c => `${c.axis} (${c.mine} مقابل ${c.theirs} في ${nm(c.other)})`).join('، ') : ''))),
+        pf.dominated.length ? el('p', { class: 'hint' }, pf.dominated.map(x => `${nm(x.index)}: يساويه أو يتفوق عليه ${x.by.map(nm).join(' و')} في كل المحاور (ويتفوق في واحد على الأقل)`).join(' · ')) : '',
         pf.rejected.length ? el('p', { class: 'hint' }, 'مستبعد لمخالفة إلزامية: ' + pf.rejected.map(nm).join('، ')) : '',
         pf.review.length ? el('p', { class: 'hint' }, 'يحتاج مراجعة (محور غير مقيس): ' + pf.review.map(nm).join('، ')) : ''));
     }

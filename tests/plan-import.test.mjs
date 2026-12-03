@@ -31,6 +31,29 @@ test('PDF متجهي: مقاطع من عمليات الرسم مع التحوي�
   assert.equal(segmentsToWalls([]).walls.length, 0);
 });
 
+test('PDF متجهي بصيغة pdf.js الحديثة (DrawOPS داخل constructPath): المستطيل والخط، ومسار القص يُتجاهل', () => {
+  const OPS = { save: 1, restore: 2, transform: 3, constructPath: 4, stroke: 20, fill: 22, endPath: 28 };
+  const rect = new Float32Array([0, 0, 0, 1, 10, 0, 1, 10, 5, 1, 0, 5, 4]), line = new Float32Array([0, 1, 1, 1, 3, 1]), clip = new Float32Array([0, 0, 0, 1, 99, 99]);
+  const segs = pdfSegments({ fnArray: [3, 4, 4, 4], argsArray: [[2, 0, 0, 2, 0, 0], [20, [rect], null], [22, [line], null], [28, [clip], null]] }, OPS);
+  assert.equal(segs.length, 5, 'أربعة أضلاع للمستطيل وخط واحد، بلا مسار القص');
+  assert.deepEqual(segs[0].a, { x: 0, y: 0 }); assert.deepEqual(segs[0].b, { x: 20, y: 0 }); assert.deepEqual(segs[3].b, { x: 0, y: 0 });
+});
+test('PDF متجهي خارجي (مقياس 1:100) عبر pdf.js الفعلي: أربعة جدران خارجية وقاطع وغرفتان', async t => {
+  globalThis.DOMMatrix ??= class {}; Promise.try ??= (f, ...a) => new Promise(r => r(f(...a)));
+  Uint8Array.prototype.toHex ??= function () { return Array.from(this, b => b.toString(16).padStart(2, '0')).join(''); };
+  Map.prototype.getOrInsertComputed ??= function (k, f) { if (!this.has(k)) this.set(k, f(k)); return this.get(k); };
+  Map.prototype.getOrInsert ??= function (k, v) { if (!this.has(k)) this.set(k, v); return this.get(k); };
+  WeakMap.prototype.getOrInsertComputed ??= Map.prototype.getOrInsertComputed; WeakMap.prototype.getOrInsert ??= Map.prototype.getOrInsert;
+  let pdfjs; try { pdfjs = await import('../dist/vendor/pdfjs/pdf.mjs'); } catch (e) { t.skip('pdf.js لا يعمل في هذه البيئة: ' + e.message); return; }
+  const { readFileSync } = await import('node:fs');
+  const data = new Uint8Array(readFileSync(new URL('./fixtures/import/external-vector-1to100.pdf', import.meta.url)));
+  const task = pdfjs.getDocument({ data, isEvalSupported: false, disableFontFace: true, verbosity: 0 }), pdf = await task.promise;
+  const ops = await (await pdf.getPage(1)).getOperatorList(); await task.destroy();
+  const { doc, report } = linesToDoc({ segments: pdfSegments(ops, pdfjs.OPS), texts: [], units: null, inserts: 0 }, { title: 'pdf', knownWidthM: 10 });
+  assert.equal(report.walls, 5, 'أربعة جدران خارجية وقاطع'); assert.equal(report.rooms.closed, 2);
+  assert.equal(report.review, 'REVIEW_REQUIRED');
+  assert.equal(analyzeDoc(doc).levels[0].rooms.length, 2);
+});
 test('DXF خارجي بأسلوب AutoCAD (مم بلا وحدة، كتل INSERT، نصوص مكررة، أبعاد): الطوبولوجيا الفعلية لا المساحة فقط', async () => {
   const fs = await import('node:fs');
   const src = readDxf(fs.readFileSync(new URL('./fixtures/import/external-autocad-mm.dxf', import.meta.url), 'utf8'));

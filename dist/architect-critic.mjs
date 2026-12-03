@@ -100,7 +100,9 @@ export function paretoFront(profiles, axes = PARETO_AXES) {
       const better = front.filter(b => b !== a && (b.v[i] - a.v[i]) * (ax.dir === 'max' ? 1 : -1) > 0);
       if (better.length) { const top = better.reduce((x, y) => ((y.v[i] - x.v[i]) * (ax.dir === 'max' ? 1 : -1) > 0 ? y : x)); concedes.push({ axis: ax.label, mine: fmt(i, a.v[i]), other: top.index, theirs: fmt(i, top.v[i]) }); }
     });
-    return { index: a.index, wins, concedes };
+    // ما يتفوّق به على كل بديل يهيمن عليه (يفسّر الواجهة ذات العضو الواحد: لا منافس على الواجهة، لكن له أسباب أمام المهيمَن عليهم)
+    const dominates = eligible.filter(b => (dominatedBy.get(b.index) || []).includes(a.index)).map(b => ({ index: b.index, axes: axes.flatMap((ax, i) => (a.v[i] - b.v[i]) * (ax.dir === 'max' ? 1 : -1) > 0 ? [`${ax.label} (${fmt(i, a.v[i])} مقابل ${fmt(i, b.v[i])})`] : []) }));
+    return { index: a.index, wins, concedes, dominates, sole: front.length === 1 };
   });
   return { explain, front: front.map(a => a.index), dominated: [...dominatedBy].map(([index, by]) => ({ index, by })), review, rejected, axes: axes.map(a => a.label) };
 }

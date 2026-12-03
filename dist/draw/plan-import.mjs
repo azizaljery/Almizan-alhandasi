@@ -76,9 +76,9 @@ export function scaleOf({ segments, units }, { knownWidthM = null } = {}) {
   const xs = segments.flatMap(s => [s.a.x, s.b.x]), w = xs.length ? Math.max(...xs) - Math.min(...xs) : 0;
   if (knownWidthM > 0 && w > 0) return { k: knownWidthM / w, basis: `من العرض الذي أدخلته (${knownWidthM} م)` };
   if (units) return { k: units, basis: 'من وحدة الملف' };
-  if (w > 2000) return { k: .001, basis: 'تخمين: مليمتر (الرسم كبير)؛ راجع الأبعاد' };
-  if (w > 200) return { k: .01, basis: 'تخمين: سنتيمتر؛ راجع الأبعاد' };
-  return { k: 1, basis: 'تخمين: متر؛ راجع الأبعاد' };
+  if (w > 2000) return { k: .001, basis: 'خُمّنت مليمترًا (الرسم كبير)' };
+  if (w > 200) return { k: .01, basis: 'خُمّنت سنتيمترًا' };
+  return { k: 1, basis: 'خُمّنت مترًا' };
 }
 
 /** يزاوج الخطوط المتوازية المتقاربة إلى جدران. يعيد { walls:[{a,b,t}], unpaired, mode }. */
@@ -189,7 +189,7 @@ export function linesToDoc(src, { title = 'مخطط مستورد', knownWidthM =
   const extentW = (Math.max(...bx) - Math.min(...bx)) * sc.k, extentD = (Math.max(...by) - Math.min(...by)) * sc.k;
   const ts = walls.map(w => w.t).sort((x, y) => x - y), medT = ts.length ? ts[ts.length >> 1] : null;
   const checks = [
-    { id: 'units', ok: !!units || !!knownWidthM, text: units ? `وحدة الملف معلنة ($INSUNITS)${measurement ? '، نظام ' + (measurement === 'metric' ? 'متري' : 'إمبراطوري') : ''}` : knownWidthM ? 'المقياس من العرض الذي أدخلته' : 'الوحدة غير معلنة: ' + sc.basis },
+    { id: 'units', ok: !!units || !!knownWidthM, text: units ? `وحدة الملف معلنة ($INSUNITS)${measurement ? '، نظام ' + (measurement === 'metric' ? 'متري' : 'إمبراطوري') : ''}` : knownWidthM ? 'المقياس من العرض الذي أدخلته' : 'الوحدة غير معلنة؛ ' + sc.basis },
     { id: 'extent', ok: extentW >= 3 && extentW <= 300 && extentD >= 3 && extentD <= 300, text: `أبعاد الرسم ${Math.round(extentW * 10) / 10} × ${Math.round(extentD * 10) / 10} م` },
     { id: 'thickness', ok: medT == null ? null : medT >= .07 && medT <= .5, text: medT == null ? 'لا جدران لقياس السماكة' : `وسيط سماكة الجدران ${Math.round(medT * 100)} سم` },
   ];
@@ -274,7 +274,7 @@ export function linesToDoc(src, { title = 'مخطط مستورد', knownWidthM =
       suggestions.filter(x => x.kind === 'opening').length ? `${suggestions.filter(x => x.kind === 'opening').length} فجوة بلا رمز باب/نافذة: سُدّت بجدار ووُضعت «اقتراح فتحة» للمراجعة، لا فتحة مؤكدة.` : null,
       proxies ? `${proxies} كائن وكيل (ACAD_PROXY_ENTITY) لا يُقرأ هندسيًا (${Object.keys(proxyLayers).join('، ')}): إن كانت جدرانًا من AutoCAD Architecture فصدّر الملف بعد تفكيكها (Export to AutoCAD / Explode AEC).` : null,
       skipped.DIMENSION ? `${skipped.DIMENSION} بُعد مستبعد.` : null,
-      ...checks.filter(c => c.ok === false).map(c => 'تحقق: ' + c.text + ' — غير معقول، راجع الوحدة/المقياس.'),
+      ...checks.filter(c => c.ok === false).map(c => 'تحقق: ' + c.text + (c.id === 'units' ? ' — غير مؤكد، راجع أبعادًا معروفة قبل الاعتماد.' : ' — غير معقول، راجع الوحدة/المقياس.')),
       'المستورد نسخة تحتاج مراجعة قبل الاعتماد؛ الملف الأصلي لم يُعدَّل.',
     ].filter(Boolean),
   };
@@ -332,13 +332,30 @@ export function pdfSegments(opList, OPS) {
     if (fn === OPS.save) stack.push(m.slice()); else if (fn === OPS.restore) m = stack.pop() || [1, 0, 0, 1, 0, 0];
     else if (fn === OPS.transform) m = mul(m, args);
     else if (fn === OPS.constructPath) {
-      const [ops, coords] = args; let k = 0, cur = null, start = null;
-      for (const op of ops) {
-        if (op === OPS.moveTo) { cur = start = T(coords[k], coords[k + 1]); k += 2; }
-        else if (op === OPS.lineTo) { const p = T(coords[k], coords[k + 1]); k += 2; if (cur) segs.push({ a: cur, b: p, layer: 'pdf' }); cur = p; }
-        else if (op === OPS.rectangle) { const [x, y, w, h] = coords.slice(k, k + 4); k += 4; const q = [T(x, y), T(x + w, y), T(x + w, y + h), T(x, y + h)]; for (let r = 0; r < 4; r++) segs.push({ a: q[r], b: q[(r + 1) % 4], layer: 'pdf' }); }
-        else if (op === OPS.curveTo) k += 6; else if (op === OPS.curveTo2 || op === OPS.curveTo3) k += 4;
-        else if (op === OPS.closePath) { if (cur && start) segs.push({ a: cur, b: start, layer: 'pdf' }); cur = start; }
+      // صيغتان: القديمة [ops, coords] (pdf.js ≤4)، والحديثة [paintOp, [Float32Array بأكواد DrawOPS], minMax] (pdf.js ≥5).
+      if (Array.isArray(args?.[0])) {
+        const [ops, coords] = args; let k = 0, cur = null, start = null;
+        for (const op of ops) {
+          if (op === OPS.moveTo) { cur = start = T(coords[k], coords[k + 1]); k += 2; }
+          else if (op === OPS.lineTo) { const p = T(coords[k], coords[k + 1]); k += 2; if (cur) segs.push({ a: cur, b: p, layer: 'pdf' }); cur = p; }
+          else if (op === OPS.rectangle) { const [x, y, w, h] = coords.slice(k, k + 4); k += 4; const q = [T(x, y), T(x + w, y), T(x + w, y + h), T(x, y + h)]; for (let r = 0; r < 4; r++) segs.push({ a: q[r], b: q[(r + 1) % 4], layer: 'pdf' }); }
+          else if (op === OPS.curveTo) k += 6; else if (op === OPS.curveTo2 || op === OPS.curveTo3) k += 4;
+          else if (op === OPS.closePath) { if (cur && start) segs.push({ a: cur, b: start, layer: 'pdf' }); cur = start; }
+        }
+      } else {
+        const paint = args?.[0], data = args?.[1]?.[0];
+        // مسار القص فقط (endPath) غير مرئي: ليس خطًا مرسومًا
+        if (!data || typeof data.length !== 'number' || paint === OPS.endPath) continue;
+        let k = 0, cur = null, start = null;
+        while (k < data.length) {
+          const code = data[k++];
+          if (code === 0) { cur = start = T(data[k], data[k + 1]); k += 2; }
+          else if (code === 1) { const p = T(data[k], data[k + 1]); k += 2; if (cur) segs.push({ a: cur, b: p, layer: 'pdf' }); cur = p; }
+          else if (code === 2) { cur = T(data[k + 4], data[k + 5]); k += 6; }
+          else if (code === 3) { cur = T(data[k + 2], data[k + 3]); k += 4; }
+          else if (code === 4) { if (cur && start && (cur.x !== start.x || cur.y !== start.y)) segs.push({ a: cur, b: start, layer: 'pdf' }); cur = start; }
+          else break;
+        }
       }
     }
   }

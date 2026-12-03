@@ -41,3 +41,14 @@ test('Pareto: لكل بديل على الواجهة سبب تفوقه وما ي�
   assert.ok(a.wins.some(w => /الميزان/.test(w)) && a.concedes.some(c => /تحذيرات/.test(c.axis) && c.other === 2));
   assert.ok(b.wins.some(w => /الطعام/.test(w)) && b.concedes.some(c => /الميزان/.test(c.axis)));
 });
+
+test('Pareto: الواجهة ذات العضو الواحد تشرح تفوقه على كل بديل يهيمن عليه بالأرقام', async () => {
+  const { paretoFront } = await import('../dist/architect-critic.mjs');
+  const P = (total, warn, g, f, c) => ({ total, warnings: Array(warn).fill(0), mandatory: [], paths: { guest: g, food: f }, circulation: c });
+  const r = paretoFront([{ index: 0, profile: P(80, 1, 10, 6, 20) }, { index: 1, profile: P(70, 3, 12, 9, 22) }, { index: 2, profile: P(80, 2, 10, 6, 20) }]);
+  assert.deepEqual(r.front, [0]);
+  const x = r.explain[0];
+  assert.equal(x.sole, true); assert.equal(x.wins.length, 0, 'لا منافس على الواجهة');
+  assert.deepEqual(x.dominates.map(d => d.index).sort(), [1, 2]);
+  assert.ok(x.dominates.find(d => d.index === 2).axes.length === 1 && /تحذيرات/.test(x.dominates.find(d => d.index === 2).axes[0]), 'يتفوق على البديل 2 في التحذيرات فقط');
+});
