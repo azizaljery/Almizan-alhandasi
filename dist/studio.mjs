@@ -524,9 +524,35 @@ function loadExample() { loadDoc(sampleVilla(), 'فُتح المثال: عدّل
 $('btnExample').addEventListener('click', loadExample);
 $('btnNew').addEventListener('click', () => { if (editor.doc.walls.length && !confirm('سيُغلق المشروع الحالي. احفظه أولًا إن أردت. هل تبدأ مشروعًا جديدًا؟')) return; loadDoc(createDoc({ title: 'مشروع جديد' })); editor.setTool('wall'); });
 $('btnOpen').addEventListener('click', () => $('fileInput').click());
+$('btnImportPlan')?.addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await openFile(f); });
 // A studio project opens as it is; a saved project or model of the previous planner is converted (draw/import-legacy.mjs).
+// استيراد مخطط قائم: DXF (أي برنامج رسم) أو PDF متجهي ← جدران وفتحات وتسميات قابلة للتحرير (draw/plan-import.mjs)
+async function importPlan(file) {
+  if (editor.doc.walls.length && !confirm('سيحل المخطط المستورد محل المخطط الحالي. احفظه أولًا إن أردت. هل تتابع؟')) return;
+  const { readDxf, linesToDoc, pdfSegments } = await import('./draw/plan-import.mjs');
+  const title = file.name.replace(/\.[^.]+$/, '');
+  let src;
+  if (/\.dxf$/i.test(file.name)) src = readDxf(await file.text());
+  else {
+    const pdfjs = await import(new URL('./vendor/pdfjs/pdf.mjs', import.meta.url).href); pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs/pdf.worker.mjs', import.meta.url).href;
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    const page = await pdf.getPage(1), ops = await page.getOperatorList();
+    src = { segments: pdfSegments(ops, pdfjs.OPS), texts: [], units: null, inserts: 0 };
+    if (!src.segments.length) return toast('لا خطوط متجهة في الصفحة الأولى؛ الملف صورة ممسوحة لا يُحوَّل آليًا بعد. ارسم فوقها يدويًا.', true);
+  }
+  let knownWidthM = null;
+  if (!src.units) { const r = await ask('مقياس المخطط', [{ key: 'w', label: 'العرض الكلي الفعلي للرسم (متر) — اتركه فارغًا للتخمين', value: '' }]); if (r === null) return; knownWidthM = parseFloat(r?.w) > 0 ? parseFloat(r.w) : null; }
+  const { doc, report } = linesToDoc(src, { title, knownWidthM });
+  loadDoc(doc, `استُورد: ${report.walls} جدار · ${report.doors} باب · ${report.windows} نافذة · ${report.labels} غرفة مسمّاة (${report.scale})`);
+  globalThis.__mizanImportReport = report;
+  const dlg = el('dialog', { dir: 'rtl', id: 'importReport' }, el('h3', {}, 'تقرير الاستيراد'), el('ul', {}, report.notes.map(t => el('li', {}, t))),
+    report.unknownTexts.length ? el('p', { class: 'muted' }, 'نصوص لم تُفهم أسماء غرف: ' + report.unknownTexts.slice(0, 8).join('، ')) : '',
+    el('div', { class: 'row' }, el('button', { class: 'btn', onclick: () => dlg.close() }, 'فهمت')));
+  dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal();
+}
 async function openFile(file) {
+  if (/\.(dxf|pdf)$/i.test(file.name)) { try { await importPlan(file); } catch (err) { toast('تعذّر الاستيراد: ' + (err.message || err), true); } return; }
   let raw; try { raw = JSON.parse(await file.text()); } catch { return toast('الملف ليس JSON صالحًا', true); }
   try { if (raw?.schema === SCHEMA) loadDoc(parseDoc(raw), 'فُتح الملف'); else await importLegacy(raw); } catch (err) { toast(err.message || 'تعذّر فتح الملف', true); }
 }
