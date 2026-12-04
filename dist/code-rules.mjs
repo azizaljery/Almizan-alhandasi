@@ -9,11 +9,13 @@ export const RULES_VERSION = 'code-rules/1';
 export const RULE_STATUS = Object.freeze({ VERIFIED_CURRENT: 'VERIFIED_CURRENT', SECONDARY_COPY: 'SECONDARY_COPY', INTERNATIONAL: 'INTERNATIONAL', DESIGN_ASSUMPTION: 'DESIGN_ASSUMPTION' });
 
 const SBC201_2007 = { jurisdiction: 'SA', code: 'SBC 201 (Architectural Requirements)', edition: '2007 (الإصدار الأول — قد يكون حلّ محله إصدار أحدث)',
-  source: 'https://fkec.com.sa/website/uploads/Architectural_Requirements.pdf', host: 'نسخة PDF مستضافة لدى مكتب استشاري (fkec.com.sa)، لا موقع الجهة الرسمية' };
+  source: 'https://fkec.com.sa/website/uploads/Architectural_Requirements.pdf', host: 'نسخة PDF مستضافة لدى مكتب استشاري (fkec.com.sa)، لا موقع الجهة الرسمية',
+  conflict: 'فحص الدرج في المشروع (draw/stair-check.mjs) يعتمد SBC 201 إصدار 2018؛ نص الإضاءة والتهوية من إصدار 2018 لم يُطّلع عليه، فقد يختلف رقم القسم أو الشرط.' };
 
 export const CODE_RULES = Object.freeze({
   'daylight-glazing-8pct': Object.freeze({
     title: 'الإضاءة الطبيعية: صافي مساحة الزجاج ≥ 8٪ من أرضية الغرفة', threshold: { ratio: .08 },
+    assumption: 'تُحسب مساحة فتحة النافذة (العرض × الارتفاع) لا صافي الزجاج: الإطار غير مرسوم فلا يُخصم — قد يبالغ القياس قليلًا.',
     applies: ['bedroom', 'master', 'living', 'majlis', 'dining', 'kitchen'],
     refs: [
       { ...SBC201_2007, section: '7.5.2', status: RULE_STATUS.SECONDARY_COPY },
@@ -24,6 +26,7 @@ export const CODE_RULES = Object.freeze({
     title: 'الإضاءة عبر غرفة مجاورة: نصف مساحة الجدار المشترك مفتوح، والفتحة ≥ عُشر أرضية الغرفة الداخلية أو 2.33 م² (الأكبر)، والزجاج ≥ 8٪ من المساحتين معًا',
     threshold: { wallOpenShare: .5, openingShare: .1, openingMinM2: 2.33, ratio: .08 },
     applies: ['living', 'dining', 'kitchen', 'majlis'],
+    assumption: 'قيد الأنواع (applies) اختيار تصميمي للتطبيق لا نص الكود: غرف النوم لا تُعدّ مضاءة بالاستعارة. «غير معاقة» = لا قطعة أثاث في حيّز الفتحة حتى 0.3 م من وجه الجدار.',
     refs: [{ ...SBC201_2007, section: '7.5.2.1', status: RULE_STATUS.SECONDARY_COPY }],
   }),
   'ventilation-openable-4pct': Object.freeze({

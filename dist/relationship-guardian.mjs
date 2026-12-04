@@ -4,10 +4,11 @@
 import { analyzeDoc } from './draw/digest.mjs';
 import { analyzeDailyLife } from './daily-life.mjs';
 import { evaluateSaudiQuality, doorRoutes } from './architect/saudi-quality.mjs';
-import { reviewDoc } from './draw/review.mjs';
+import { reviewDoc, fixtureRect } from './draw/review.mjs';
 import { docToLegacy } from './draw/export-legacy.mjs';
 import { assessOpenings } from './opening-aware.mjs';
-import { CODE_RULES } from './code-rules.mjs';
+import { CODE_RULES, ruleInfo } from './code-rules.mjs';
+import { ROOM_TYPES } from './draw/catalog.mjs';
 
 export const GUARDIAN_VERSION = 'relationship-guardian/2';
 const r2 = v => Math.round(v * 100) / 100;
@@ -22,10 +23,13 @@ const PRIVATE = new Set(['bedroom', 'master', 'bath', 'living', 'kitchen', 'serv
 export function measureRelations(doc) {
   const rel = [], seen = new Map(), duplicates = [];
   const push = (id, label, value, o = {}) => {
-    const n = (seen.get(id) || 0) + 1; seen.set(id, n); if (n > 1) duplicates.push(id);
+    // المعرّف المكرر يُميَّز أولًا بغرفه (deps)؛ فإن بقي مكررًا لا يُقارن أبدًا: قيمته مجهولة ويُعلن في duplicates (لا مقارنة علاقتين مختلفتين باسم واحد)
+    let key = id; if (seen.has(key) && o.deps?.length) key = `${id}@${o.deps.join('+')}`;
+    const n = (seen.get(key) || 0) + 1; seen.set(key, n); if (n > 1) duplicates.push(key);
     const kind = o.kind || 'metric';
-    rel.push({ id: n > 1 ? `${id}#${n}` : id, label: n > 1 ? `${label} (${n})` : label, value: value ?? null, kind, unit: o.unit || 'm', dir: o.dir || 'min', tol: o.tol ?? .5,
-      protected: o.protected ?? kind !== 'metric', deps: o.deps || [], evidence: o.evidence ?? null, status: value == null ? 'UNKNOWN' : 'MEASURED' });
+    rel.push({ id: n > 1 ? `${key}#${n}` : key, label: n > 1 ? `${label} (مكرر ${n})` : label, value: n > 1 ? null : value ?? null, kind, unit: o.unit || 'm', dir: o.dir || 'min', tol: o.tol ?? .5,
+      protected: o.protected ?? kind !== 'metric', deps: o.deps || [], evidence: n > 1 ? { duplicate: true } : o.evidence ?? null, status: n > 1 ? 'DUPLICATE' : value == null ? 'UNKNOWN' : 'MEASURED' });
+    if (n === 2) { const first = rel.find(r => r.id === key); if (first) { first.value = null; first.status = 'DUPLICATE'; first.evidence = { duplicate: true }; } }
   };
   const finish = () => Object.assign(rel, { duplicates });
   let m; try { m = analyzeDoc(doc); } catch { push('geometry', 'قراءة الهندسة', null); return finish(); }
@@ -44,7 +48,7 @@ export function measureRelations(doc) {
       if (/^(guest-|family-|food:|baths)/.test(it.code)) {
         const worst = paths.length ? Math.max(...paths.map(p => p.lengthM)) : null;
         const deps = names(it.location?.roomIds || it.roomIds);
-        push('path:' + sem(it.code, it.title), it.title, worst, { unit: 'm', dir: 'min', tol: .75, deps, evidence: { state: it.state, measured: paths.every(p => p.measured !== false) } });
+        push('path:' + sem(it.code, it.title), it.title, worst, { unit: 'm', dir: 'min', tol: .5, deps, evidence: { state: it.state, measured: paths.every(p => p.measured !== false) } });
         // تحقق العلاقة نفسها (المسار موجود ويحترم حدوده): غيابه حقيقة مقيسة لا «مجهول»
         push('ok:' + sem(it.code, it.title), 'تحقق: ' + it.title, it.state === 'verified' ? 1 : it.state === 'violated' ? 0 : null, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps });
       }
@@ -68,7 +72,7 @@ export function measureRelations(doc) {
       for (const mj of majlis) {
         const free = R.between(mj.id, dining.id, ban), any = R.between(mj.id, dining.id);
         // غير قابل للوصول = حالة مقيسة (0)، والطول عندها غير معرّف (مجهول، لا «صفر» ولا «لا تغيير»)
-        push('guest-dining:' + K(mj.id), `من «${mj.name}» إلى «${dining.name}» دون عبور خاص الأسرة`, free ? r2(free.metres) : null, { unit: 'm', dir: 'min', tol: .75, deps: [K(mj.id), K(dining.id)], evidence: { reachable: !!free, anyRoute: any ? r2(any.metres) : null } });
+        push('guest-dining:' + K(mj.id), `من «${mj.name}» إلى «${dining.name}» دون عبور خاص الأسرة`, free ? r2(free.metres) : null, { unit: 'm', dir: 'min', tol: .5, deps: [K(mj.id), K(dining.id)], evidence: { reachable: !!free, anyRoute: any ? r2(any.metres) : null } });
         push('guest-dining-ok:' + K(mj.id), `الضيف يصل إلى الطعام من «${mj.name}» دون عبور خاص الأسرة`, free ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [K(mj.id), K(dining.id)] });
       }
     }
@@ -80,8 +84,9 @@ export function measureRelations(doc) {
     const daylight = daylightOf(lv, doc, DL, BR);
     for (const r of lv.rooms.filter(r => LIGHT.has(r.type) && r.area > 0)) {
       const d = daylight.get(r.id);
-      push('room:light:' + K(r.id), `إضاءة طبيعية «${r.name}» (زجاج ≥ 8٪ من الأرض، مباشرة أو عبر غرفة مجاورة)`, d.pass ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [K(r.id), ...(d.via ? [K(d.via)] : [])],
-        evidence: { ratio: r2(d.ratio), mode: d.mode, via: d.via ? K(d.via) : null, rule: d.mode === 'borrowed' ? 'daylight-borrowed' : 'daylight-glazing-8pct', ...(d.borrow ? { borrow: d.borrow } : {}) } });
+      const rule = d.mode === 'borrowed' ? 'daylight-borrowed' : 'daylight-glazing-8pct';
+      push('room:light:' + K(r.id), `إضاءة طبيعية «${r.name}» (زجاج ≥ 8٪ من الأرض، مباشرة أو عبر غرفة مجاورة — ${ruleInfo(rule).label})`, d.pass ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [K(r.id), ...(d.via ? [K(d.via)] : [])],
+        evidence: { ratio: r2(d.ratio), mode: d.mode, via: d.via ? K(d.via) : null, rule, ...(d.borrow ? { borrow: d.borrow } : {}) } });
     }
   }
   // خصوصية الفتحات لكل دور (opening-aware الأصلي): عدد غرف النوم المكشوفة نوافذها/أبوابها، ودرجة مسار الضيف — لكل غرفة وزنها، فلا يُخفي
@@ -97,21 +102,22 @@ export function measureRelations(doc) {
   }
   // علاقات كل غرفة: الوصول من المدخل (عدد الأبواب والأمتار بمسارات doorRoutes)، والنافذة، والحد الأدنى للمساحة/العرض، وانكشاف نافذة النوم.
   // غرفة كانت مقيسة ثم اختفت أو صار وصولها مجهولًا = فقد قياس، لا «لا تغيير».
+  // كل فحص يُقاس مباشرة من الهندسة لا من «غياب ملاحظة»: الوصول من شبكة الأبواب (reach)، النافذة من النوافذ الخارجية المرسومة،
+  // والحد الأدنى من الكتالوج؛ الفحص غير المنطبق على نوع الغرفة لا يُنشأ أصلًا (لا يُعدّ ناجحًا).
   let issues = []; try { issues = reviewDoc(doc); } catch { issues = null; }
-  const hit = code => new Set((issues || []).filter(i => i.code === code).flatMap(i => i.targetIds || []));
-  const noWin = hit('NO_WINDOW'), small = new Set([...hit('MIN_AREA'), ...hit('MIN_WIDTH')]), unreach = hit('UNREACHABLE_ROOM');
-  const exposedBeds = new Set(rel.filter(r => /^openings:bedroom-windows:/.test(r.id)).flatMap(r => r.evidence?.rooms || []));
+  const expoByLevel = new Map(rel.filter(r => /^openings:bedroom-windows:/.test(r.id)).map(r => [r.id.split(':').pop(), r.value == null ? null : new Set(r.evidence?.rooms || [])]));
   for (const lv of m.levels) {
     let R = null, entry = null; try { R = doorRoutes(lv); entry = lv.entries?.[0]?.room || null; } catch { R = null; }
     for (const r of lv.rooms.filter(r => !r.unlabelled && !['corridor', 'lobby', 'entrance', 'courtyard'].includes(r.type))) {
-      const k = K(r.id), reach = lv.reach?.get?.(r.id);
-      push('room:reachable:' + k, `«${r.name}» يُوصل إليها من المدخل`, issues ? (unreach.has(r.id) ? 0 : 1) : null, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k] });
-      push('room:doors:' + k, `أبواب من المدخل إلى «${r.name}»`, reach ? reach.doors : null, { kind: 'metric', unit: 'doors', dir: 'min', tol: 1, deps: [k] });
+      const k = K(r.id), reach = lv.reach?.get?.(r.id), def = ROOM_TYPES[r.type] || {};
+      push('room:reachable:' + k, `«${r.name}» يُوصل إليها من المدخل`, lv.seedKind ? (reach ? 1 : 0) : null, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k] });
+      push('room:doors:' + k, `أبواب من المدخل إلى «${r.name}»`, reach ? reach.doors : null, { kind: 'metric', unit: 'doors', dir: 'min', tol: .5, deps: [k] });
       let metres = null; if (R && entry && entry !== r.id) { const p = R.between(entry, r.id); metres = p ? r2(p.metres) : null; } else if (entry === r.id) metres = 0;
-      push('room:walk:' + k, `مشي من المدخل إلى «${r.name}» (م)`, metres, { unit: 'm', dir: 'min', tol: .75, deps: [k] });
-      if (issues) push('room:window:' + k, `«${r.name}» لها نافذة حيث تلزم`, noWin.has(r.id) ? 0 : 1, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k] });
-      if (issues) push('room:size:' + k, `«${r.name}» فوق الحد الأدنى للمساحة والعرض`, small.has(r.id) ? 0 : 1, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k] });
-      if (['bedroom', 'master'].includes(r.type) && rel.some(x => /^openings:bedroom-windows:/.test(x.id) && x.value != null)) push('room:private-window:' + k, `نافذة «${r.name}» غير مكشوفة للشارع/الجار`, exposedBeds.has(r.id) ? 0 : 1, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k] });
+      push('room:walk:' + k, `مشي من المدخل إلى «${r.name}» (م)`, metres, { unit: 'm', dir: 'min', tol: .3, deps: [k] });
+      if (def.windowRequired) { const n = (lv.openings || []).filter(o => o.window && o.sides.some(sd => sd.room?.id === r.id && sd.exterior)).length; push('room:window:' + k, `«${r.name}» لها نافذة خارجية`, n > 0 ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k], evidence: { windows: n } }); }
+      if (def.minArea || def.minWidth) { const width = r.shape === 'rectangle' ? r.rect?.w : r.eqWidth, ok = (!def.minArea || r.area >= def.minArea - 1e-6) && (!def.minWidth || (Number.isFinite(width) && width >= def.minWidth - 1e-6));
+        push('room:size:' + k, `«${r.name}» فوق الحد الأدنى للمساحة والعرض`, def.minWidth && !Number.isFinite(width) ? null : ok ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k], evidence: { area: r2(r.area), width: Number.isFinite(width) ? r2(width) : null, minArea: def.minArea || null, minWidth: def.minWidth || null } }); }
+      if (['bedroom', 'master'].includes(r.type) && expoByLevel.has(lv.level.id)) { const ex = expoByLevel.get(lv.level.id); push('room:private-window:' + k, `نافذة «${r.name}» غير مكشوفة للشارع/الجار`, ex == null ? null : ex.has(r.id) ? 0 : 1, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k] }); }
     }
   }
   // ملاحظات المسقط: عدد كل رمز (نوافذ، خصوصية، وصول…) — أقل أفضل
@@ -148,38 +154,60 @@ export function guardRelations(before, after, { strict = true, absentOk = null }
   // الغائب يُعامل فقدًا إلا إن أجازه المستدعي صراحة (غرفة اختيارية أزالتها إعادة التوليد) — ويبقى معلنًا في absent
   const absent = of('ABSENT'), absentAllowed = absent.filter(r => typeof absentOk === 'function' && absentOk(r)), lost = [...of('LOST'), ...absent.filter(r => !absentAllowed.includes(r))];
   const protectedRegressed = regressed.filter(r => r.protected), tradeoffs = regressed.filter(r => !r.protected);
-  const block = protectedRegressed.length || lost.length || (strict && tradeoffs.length);
+  // علاقة محمية لم تكن مقيسة ثم ظهرت فاشلة (حالة 0 أو عدد ملاحظات > 0): ليست «لا تغيير» — تمنع كالتراجع
+  const newFailed = fresh.filter(r => r.protected && ((r.kind === 'state' && r.after === 0) || (r.kind === 'count' && r.after > 0)));
+  const block = protectedRegressed.length || newFailed.length || lost.length || (strict && tradeoffs.length);
   const verdict = block ? 'BLOCK' : improved.length ? 'IMPROVED' : 'UNCHANGED';
-  return { v: GUARDIAN_VERSION, verdict, strict, complete: !unknown.length && !fresh.length, regressed, protectedRegressed, tradeoffs, improved, lost, absent: absentAllowed, unknown, new: fresh, withinTol, rows,
+  return { v: GUARDIAN_VERSION, verdict, strict, complete: !unknown.length && !fresh.length && !(before.duplicates || []).length && !(after.duplicates || []).length, duplicates: [...new Set([...(before.duplicates || []), ...(after.duplicates || [])])], regressed, protectedRegressed, newFailed, tradeoffs, improved, lost, absent: absentAllowed, unknown, new: fresh, withinTol, rows,
     counts: Object.fromEntries(['UNCHANGED', 'WITHIN_TOL', 'IMPROVED', 'REGRESSED', 'LOST', 'ABSENT', 'NEW', 'UNKNOWN'].map(c => [c, of(c).length])),
-    note: block ? `تراجعت ${protectedRegressed.length} علاقة محمية${strict && tradeoffs.length ? ` و${tradeoffs.length} مقياس بأكثر من سماحيته` : ''}، وفُقد قياس ${lost.length}؛ لا يعوّضها تحسن غيرها ولا الدرجة الإجمالية.` : unknown.length ? `${unknown.length} علاقة غير مقيسة قبل وبعد: لا تُعدّ ناجحة.` : null };
+    note: block ? `${newFailed.length ? `ظهرت ${newFailed.length} علاقة محمية فاشلة لم تكن مقيسة، و` : ''}تراجعت ${protectedRegressed.length} علاقة محمية${strict && tradeoffs.length ? ` و${tradeoffs.length} مقياس بأكثر من سماحيته` : ''}، وفُقد قياس ${lost.length}؛ لا يعوّضها تحسن غيرها ولا الدرجة الإجمالية.` : unknown.length ? `${unknown.length} علاقة غير مقيسة قبل وبعد: لا تُعدّ ناجحة.` : null };
 }
 
 /**
- * إضاءة كل غرفة في دور: مباشرة (زجاج خارجي / مساحة) أو عبر غرفة مجاورة (SBC 201-2007 §7.5.2.1): الفتحات المفتوحة (arch) على
- * الجدار المشترك تبلغ نصف مساحته وعُشر أرضية الداخلية أو 2.33 م² (الأكبر)، وزجاج الغرفتين ≥ 8٪ من مجموع أرضيتيهما.
+ * إضاءة كل غرفة في دور (سجل القواعد daylight-glazing-8pct و daylight-borrowed — SBC 201-2007 §7.5.2/§7.5.2.1 من نسخة ثانوية):
+ *  مباشرة: مساحة فتحات النوافذ الخارجية (العرض × الارتفاع — لا يُخصم الإطار؛ افتراض معلن) ≥ 8٪ من الأرضية.
+ *  عبر غرفة مجاورة: فقط لأنواع الغرف في applies؛ فتحات مفتوحة (arch) على الجدار المشترك ≥ نصف مساحته وعُشر أرضية الداخلية أو 2.33 م²
+ *  (الأكبر)، والفتحة غير معاقة بأثاث؛ والغرفة المُعيرة تُحسب مرة واحدة: زجاجها وزجاج كل من يستعير منها ≥ 8٪ من مجموع مساحاتهم (لا احتساب مزدوج).
+ *  المُعيرة لا تكون مستعيرة (لا سلاسل).
  */
 export function daylightOf(lv, doc, DL = CODE_RULES['daylight-glazing-8pct'].threshold, BR = CODE_RULES['daylight-borrowed'].threshold) {
-  const glaz = new Map(), open = new Map(), out = new Map(), height = (doc.levels.find(l => l.id === lv.level.id) || {}).height || 3.2;
+  const applies = new Set(CODE_RULES['daylight-borrowed'].applies), glaz = new Map(), arches = new Map(), out = new Map(), height = (doc.levels.find(l => l.id === lv.level.id) || {}).height || 3.2;
   for (const op of lv.openings || []) {
     // الفناء المفتوح للسماء يُعدّ خارجًا: نافذة على الفناء زجاج خارجي للغرفة
     if (op.window) for (const sd of op.sides || []) { const other = (op.sides || []).find(x => x !== sd)?.room; if ((sd.exterior || other?.type === 'courtyard') && sd.room && !sd.room.unlabelled && sd.room.type !== 'courtyard') glaz.set(sd.room.id, (glaz.get(sd.room.id) || 0) + (op.w || 0) * (op.h || 0)); }
-    if (op.kind === 'arch' && op.sides?.length === 2 && op.sides.every(sd => sd.room)) { const [x, y] = op.sides.map(sd => sd.room.id), k = [x, y].sort().join('|'); open.set(k, (open.get(k) || 0) + (op.w || 0) * (op.h || 0)); }
+    if (op.kind === 'arch' && op.sides?.length === 2 && op.sides.every(sd => sd.room)) { const k = op.sides.map(sd => sd.room.id).sort().join('|'); if (!arches.has(k)) arches.set(k, []); arches.get(k).push(op); }
   }
-  for (const r of lv.rooms) {
-    const g = glaz.get(r.id) || 0, ratio = r.area > 0 ? g / r.area : 0;
-    if (ratio >= DL.ratio) { out.set(r.id, { pass: true, ratio, mode: 'direct' }); continue; }
-    let best = null; const all = [];
-    for (const e of r.edges.filter(e => e.space && !e.exterior)) {
-      const o = lv.rooms.find(x => x.spaceId === e.space); if (!o || o.unlabelled || (best && best.via === o.id)) continue;
-      const common = r.edges.filter(x => x.space === o.spaceId).reduce((t, x) => t + x.length, 0), wallA = common * height, oa = open.get([r.id, o.id].sort().join('|')) || 0;
-      const comb = ((glaz.get(o.id) || 0) + g) / (o.area + r.area), need = Math.max(BR.openingShare * r.area, BR.openingMinM2);
-      const ok = oa >= BR.wallOpenShare * wallA - 1e-6 && oa >= need - 1e-6 && comb >= BR.ratio;
-      const cand = { via: o.id, ok, openM2: r2(oa), wallM2: r2(wallA), needM2: r2(Math.max(need, BR.wallOpenShare * wallA)), combined: r2(comb), glazingM2: r2(glaz.get(o.id) || 0), needGlazingM2: r2(BR.ratio * (o.area + r.area) - g) }; all.push(cand);
-      if (!best || (cand.ok && !best.ok) || (cand.ok === best.ok && cand.combined > best.combined)) best = cand;
+  const fixtures = (doc.fixtures || []).filter(f => f.level === lv.level.id);
+  // «غير معاقة»: لا قطعة أثاث تدخل حيّز الفتحة نفسه (امتداد عرضها حتى 0.3 م من وجه الجدار على الجهتين)؛ الأثاث البعيد عنها لا يعيقها
+  const blocking = op => fixtures.filter(f => {
+    if (['rug', 'plant', 'lamp'].includes(f.kind)) return false;
+    const cs = fixtureRect(f).map(c => ({ al: (c.x - op.p.x) * op.u.x + (c.y - op.p.y) * op.u.y, ac: (c.x - op.p.x) * op.n.x + (c.y - op.p.y) * op.n.y }));
+    const a0 = Math.min(...cs.map(c => c.al)), a1 = Math.max(...cs.map(c => c.al)), c0 = Math.min(...cs.map(c => c.ac)), c1 = Math.max(...cs.map(c => c.ac));
+    const dist = c0 < 0 && c1 > 0 ? 0 : Math.min(Math.abs(c0), Math.abs(c1));
+    return a1 > -op.w / 2 + .05 && a0 < op.w / 2 - .05 && dist < (op.wall?.t || .2) / 2 + .3; }), blocked = op => blocking(op).length > 0;
+  const ratioOf = id => { const r = lv.rooms.find(x => x.id === id); return r && r.area > 0 ? (glaz.get(id) || 0) / r.area : 0; };
+  // 1) المباشر
+  for (const r of lv.rooms) { const ratio = ratioOf(r.id); out.set(r.id, ratio >= DL.ratio ? { pass: true, ratio, mode: 'direct' } : { pass: false, ratio, mode: (glaz.get(r.id) || 0) > 0 ? 'direct-insufficient' : 'none', all: [] }); }
+  // 2) مرشحو الإعارة لكل غرفة غير مضاءة من نوع مسموح
+  const want = new Map();
+  for (const r of lv.rooms.filter(r => !out.get(r.id).pass && applies.has(r.type) && r.area > 0)) {
+    for (const o of [...new Set(r.edges.filter(e => e.space && !e.exterior).map(e => lv.rooms.find(x => x.spaceId === e.space)).filter(x => x && !x.unlabelled))]) {
+      const common = r.edges.filter(x => x.space === o.spaceId).reduce((t, x) => t + x.length, 0), wallA = common * height, ops = arches.get([r.id, o.id].sort().join('|')) || [];
+      const free = ops.filter(op => !blocked(op)), oa = free.reduce((t, op) => t + op.w * op.h, 0), need = Math.max(BR.openingShare * r.area, BR.openingMinM2, BR.wallOpenShare * wallA);
+      const cand = { via: o.id, blockers: ops.flatMap(op => blocking(op).map(f => f.id)), openM2: r2(oa), obstructedM2: r2(ops.reduce((t, op) => t + op.w * op.h, 0) - oa), wallM2: r2(wallA), needM2: r2(need), glazingM2: r2(glaz.get(o.id) || 0), opensOk: oa >= need - 1e-6, lenderDirect: (glaz.get(o.id) || 0) > 0 };
+      out.get(r.id).all.push(cand);
     }
-    out.set(r.id, best?.ok ? { pass: true, ratio, mode: 'borrowed', via: best.via, borrow: best, all } : { pass: false, ratio, mode: g > 0 ? 'direct-insufficient' : 'none', borrow: best, all });
+    const ok = out.get(r.id).all.filter(c => c.opensOk && c.lenderDirect).sort((x, y) => ratioOf(y.via) - ratioOf(x.via));
+    if (ok.length) want.set(r.id, ok[0].via);
   }
+  // 3) مجموعات حسب المُعيرة: نسبة زجاج المجموعة كلها
+  const groups = new Map(); for (const [rid, via] of want) { if (want.has(via)) continue; if (!groups.has(via)) groups.set(via, []); groups.get(via).push(rid); }
+  for (const [via, ids] of groups) {
+    const L = lv.rooms.find(x => x.id === via), areas = [L, ...ids.map(id => lv.rooms.find(x => x.id === id))].reduce((t, x) => t + x.area, 0), g = [via, ...ids].reduce((t, id) => t + (glaz.get(id) || 0), 0), comb = g / areas;
+    for (const id of ids) { const d = out.get(id), c = d.all.find(x => x.via === via); c.combined = r2(comb); c.sharedWith = ids.filter(x => x !== id).length; c.needGlazingM2 = r2(BR.ratio * areas - (g - (glaz.get(via) || 0)) ); c.ok = comb >= BR.ratio;
+      if (c.ok) out.set(id, { pass: true, ratio: d.ratio, mode: 'borrowed', via, borrow: c, all: d.all }); else d.borrow = c; }
+  }
+  for (const [id, d] of out) if (!d.pass && !d.borrow && d.all?.length) { const best = [...d.all].sort((x, y) => y.openM2 - x.openM2)[0]; best.combined = r2(((glaz.get(best.via) || 0) + (glaz.get(id) || 0)) / ((lv.rooms.find(x => x.id === best.via)?.area || 0) + (lv.rooms.find(x => x.id === id)?.area || 1))); best.needGlazingM2 = r2(BR.ratio * ((lv.rooms.find(x => x.id === best.via)?.area || 0) + (lv.rooms.find(x => x.id === id)?.area || 0)) - (glaz.get(id) || 0)); d.borrow = best; }
   return out;
 }
 

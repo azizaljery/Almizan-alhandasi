@@ -8,6 +8,7 @@ import { measureRelations, guardRelations, daylightOf } from '../dist/relationsh
 import { runScenario } from '../dist/what-if.mjs';
 import { regenerate, roomCounts, REGEN_TARGETS } from '../dist/aziz-regenerate.mjs';
 import { ruleInfo } from '../dist/code-rules.mjs';
+import { ROOM_TYPES } from '../dist/draw/catalog.mjs';
 
 const IN = (w, l, floors = 1) => ({ land: { width: w, length: l, floors, streets: ['s'], entries: ['s'] }, counts: { bedrooms: floors > 1 ? 5 : 4, majlis: 1, baths: floors > 1 ? 5 : 4, kitchens: 1, halls: 1, dining: 1 }, requirements: {} });
 const R = (id, v, o = {}) => ({ id, label: id, value: v, kind: o.kind || 'metric', unit: 'm', dir: o.dir || 'min', tol: o.tol ?? .5, protected: o.protected ?? false, deps: o.deps || [] });
@@ -31,7 +32,11 @@ test('الحارس على مخطط دورين: معرّفات دلالية فر�
   assert.equal(new Set(ids).size, ids.length); assert.deepEqual(rel.duplicates, []);
   assert.ok(ids.filter(x => /^saudi:hall/.test(x)).length >= 1 && ids.every(x => !/:r\d+$/.test(x)), 'لا معرّف داخلي في المفاتيح');
   const rooms = analyzeDoc(d).levels.flatMap(l => l.rooms.filter(r => !r.unlabelled && !['corridor', 'lobby', 'entrance', 'courtyard'].includes(r.type)));
-  for (const check of ['reachable', 'walk', 'window', 'size']) assert.equal(ids.filter(x => x.startsWith(`room:${check}:`)).length, rooms.length, 'فحص ' + check + ' لكل غرفة');
+  for (const check of ['reachable', 'walk']) assert.equal(ids.filter(x => x.startsWith(`room:${check}:`)).length, rooms.length, 'فحص ' + check + ' لكل غرفة');
+  // الفحص غير المنطبق على نوع الغرفة لا يُنشأ (لا يُعدّ نجاحًا): النافذة للأنواع التي تلزمها، والحد الأدنى لما له حد في الكتالوج
+  assert.equal(ids.filter(x => x.startsWith('room:window:')).length, rooms.filter(r => ROOM_TYPES[r.type]?.windowRequired).length);
+  assert.equal(ids.filter(x => x.startsWith('room:size:')).length, rooms.filter(r => ROOM_TYPES[r.type]?.minArea || ROOM_TYPES[r.type]?.minWidth).length);
+  for (const r of rel.filter(x => x.id.startsWith('room:window:'))) assert.ok(Number.isFinite(r.evidence.windows), 'النافذة مقيسة بعدّ النوافذ الخارجية لا بغياب ملاحظة');
 });
 
 test('إضاءة الصالة الداخلية عبر غرفة مجاورة (SBC 201-2007 §7.5.2.1 من نسخة ثانوية): فتحة بنصف الجدار وزجاج 8٪ من المساحتين، دون ادعاء امتثال', () => {
@@ -91,4 +96,32 @@ test('هوية التصميم: إزالة الفناء أو فقد مدخل ال
   const s = { input, designs: [{ doc: serialize(court.doc) }], current: 0, locks: [] };
   assert.throws(() => adoptAlternative(s, { doc: serialize(plain.doc), plan: 'اختبار' }, { confirm: true, targets: [] }), e => ['IDENTITY', 'TRADEOFF', 'HARD', 'REJECTED', 'LOST'].includes(e.code));
   assert.throws(() => adoptAlternative(s, { doc: serialize(plain.doc) }, { confirm: false }), e => e.code === 'CONFIRM');
+});
+
+test('مراجعة الناقد المستقل: لا احتساب مزدوج لزجاج الغرفة المُعيرة، ولا استعارة لغرفة النوم، والفتحة المعاقة لا تُحسب', () => {
+  const room = (id, type, area, edges) => ({ id, type, area, spaceId: 's' + id, name: id, edges, unlabelled: false });
+  const A = room('A', 'living', 30, [{ space: 'sB', length: 6 }]), C = room('C', 'dining', 30, [{ space: 'sB', length: 6 }]), B = room('B', 'kitchen', 20, [{ exterior: true, length: 6 }, { space: 'sA', length: 6 }, { space: 'sC', length: 6 }]);
+  const Bd = room('D', 'bedroom', 30, [{ space: 'sB', length: 6 }]);
+  const arch = (x, y) => ({ kind: 'arch', w: 4, h: 2.9, p: { x: 0, y: 0 }, u: { x: 1, y: 0 }, n: { x: 0, y: 1 }, wall: { t: .2 }, sides: [{ room: x }, { room: y }] });
+  const win = { window: true, w: 4, h: 1.5, sides: [{ room: B, exterior: true }] }; // 6 م² = 8.6٪ من الغرفتين (70) لكنها 7.5٪ من الثلاث (80)
+  const doc = { levels: [{ id: 'L', height: 3.2 }], fixtures: [] };
+  const one = daylightOf({ level: { id: 'L' }, rooms: [A, B], openings: [win, arch(A, B)] }, doc);
+  assert.equal(one.get('A').mode, 'borrowed', 'غرفة واحدة تستعير: تنجح');
+  const two = daylightOf({ level: { id: 'L' }, rooms: [A, B, C], openings: [win, arch(A, B), arch(C, B)] }, doc);
+  assert.equal(two.get('A').pass, false); assert.equal(two.get('C').pass, false, 'الزجاج نفسه لا يُحسب لغرفتين: 6 م² < 8٪ من 80 م²');
+  const bed = daylightOf({ level: { id: 'L' }, rooms: [Bd, B], openings: [win, arch(Bd, B)] }, doc);
+  assert.equal(bed.get('D').pass, false, 'غرفة النوم لا تُضاء بالاستعارة');
+  const blocked = daylightOf({ level: { id: 'L' }, rooms: [A, B], openings: [win, arch(A, B)] }, { ...doc, fixtures: [{ id: 'f', level: 'L', kind: 'sofa-3', x: 0, y: .5, w: 2.2, d: .9, rot: 0 }] });
+  assert.equal(blocked.get('A').pass, false, 'أريكة في حيّز الفتحة تعيقها');
+});
+
+test('مراجعة الناقد المستقل: العلاقة الجديدة الفاشلة تمنع، والمكرر لا يُقارن، والبديل لتصميم تغيّر يُرفض', async () => {
+  const S = (id, v, o = {}) => ({ id, label: id, value: v, kind: 'state', unit: 'pass', dir: 'max', tol: 0, protected: true, deps: [], ...o });
+  const g = guardRelations([S('x', null)], [S('x', 0), S('y', 0)]);
+  assert.equal(g.verdict, 'BLOCK'); assert.deepEqual(g.newFailed.map(r => r.id).sort(), ['x', 'y']);
+  const ok = guardRelations([S('x', null)], [S('x', 1)]); assert.equal(ok.verdict, 'UNCHANGED'); assert.equal(ok.complete, false, 'الجديد الناجح ليس تحسنًا ولا اكتمالًا');
+  const dupAfter = Object.assign([S('a', 1)], { duplicates: ['a'] }); assert.equal(guardRelations([S('a', 1)], dupAfter).complete, false);
+  const { adoptAlternative } = await import('../dist/aziz-regenerate.mjs');
+  const input = IN(20, 30), ds = generateVillaDesigns({ ...input, keep: 2 }).designs, s = { input, designs: ds.map(d => ({ doc: serialize(d.doc) })), current: 0, locks: [] };
+  assert.throws(() => adoptAlternative(s, { doc: s.designs[1].doc, baseHash: 'deadbeef' }, { confirm: true, acceptTradeoffs: true }), e => e.code === 'STALE');
 });

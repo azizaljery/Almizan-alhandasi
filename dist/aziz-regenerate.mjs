@@ -19,6 +19,8 @@ import { selfCorrect } from './aziz-diagnose.mjs';
 
 export const REGEN_VERSION = 'aziz-regenerate/1';
 const OPTIONAL = /ملابس|مخزن|مستودع|غسيل|خادمة|سائق|مصلى|مكتب/;
+// بصمة نص المستند (FNV-1a 32) لربط البديل بالتصميم الذي وُلّد له
+const hashText = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); };
 
 /** الأهداف المعروفة وكيف تُقاس على المخطط الناتج (null = غير مقيس، لا يُعدّ تحققًا). */
 export const REGEN_TARGETS = Object.freeze({
@@ -83,7 +85,7 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
   const t0 = Date.now(), base = parseDoc(session.designs[session.current].doc), input = session.input || {}, locks = session.locks || [];
   const goals = targets.filter(t => REGEN_TARGETS[t]);
   if (!goals.length) return { v: REGEN_VERSION, targets, tried: 0, accepted: [], alternatives: [], rejected: [], infeasible: { reason: 'لا هدف معروف لإعادة التوليد.' } };
-  const idBase = identityOf(base), relBase = aggregateByType(measureRelations(base), roomTypesOf(base)), rvBase = reviewDesign(base, reviewCtx).findings, sigBase = layoutSignature(base);
+  const baseHash = hashText(serialize(base)), idBase = identityOf(base), relBase = aggregateByType(measureRelations(base), roomTypesOf(base)), rvBase = reviewDesign(base, reviewCtx).findings, sigBase = layoutSignature(base);
   // خطة الطلبات: كل هدف وحده ثم الأهداف معًا، والفناء فقط بإذن صريح. لا يُغيَّر شيء آخر في طلب العميل.
   const tw0 = input.requirements?.tweaks || {}, plans = [];
   const merge = ts => Object.assign({}, ...ts.map(t => REGEN_TARGETS[t].tweak));
@@ -112,7 +114,7 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
   // بحث متعدد الجولات: كل جولة تستبعد أنماط ما ولّدته الجولات السابقة (exclude الأصلي في المولّد) فيأتي المحرك بأفكار أخرى،
   // حتى تنفد الأفكار أو الجولات أو حد المرشحين. ذاكرة الاستراتيجيات (memory) ترتب الخطط بنسبة نجاحها السابقة وتتخطى الخطة التي لم تنجح قط بعد محاولات كافية.
   // الذاكرة مفتاحها السياق (الأرض والبرنامج والأهداف): ما نجح لأرض لا يُعمَّم على غيرها. الخطة الضعيفة تُؤخّر وتُقلَّص جولاتها ولا تُحذف
-  const ctxKey = JSON.stringify([input.land?.width, input.land?.length, input.land?.floors, input.counts || input.requirements?.counts, goals]);
+  const ctxKey = JSON.stringify([input.land?.width, input.land?.length, input.land?.floors, [...(input.land?.streets || [])].sort(), [...(input.land?.entries || [])].sort(), input.counts || input.requirements?.counts, input.requirements?.prefs || null, goals]);
   const mctx = memory?.contexts?.[ctxKey]?.plans || {}, rate = pl => { const m = mctx[pl.label]; return m ? (m.ok + 1) / (m.tried + 2) : .5; };
   plans.sort((a, b) => rate(b) - rate(a));
   const planStats = {};
@@ -138,22 +140,22 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
     const hard = hardConstraints(base, c.doc, { locks, input }); if (!hard.ok) reasons.push(...hard.violations.map(x => 'قيد صلب: ' + x.text));
     // الغرفة الاختيارية (ملابس، مخزن…) التي لا يحكمها عدد صلب قد تختفي مع إعادة التوزيع: تُعلن غائبة ولا تُعدّ فقد قياس
     let g; try { g = guardRelations(relBase, aggregateByType(relC, roomTypesOf(c.doc)), { strict: false, absentOk: r => r.deps.length > 0 && r.deps.every(k => !candKeys.has(k) && OPTIONAL.test(k)) }); } catch (e) { g = null; reasons.push('تعذّر قياس العلاقات: ' + e.message); }
-    if (g) { for (const r of g.protectedRegressed) reasons.push('تراجع علاقة محمية: ' + r.label); for (const r of g.lost) reasons.push('فُقد قياس: ' + r.label); }
+    if (g) { for (const r of g.protectedRegressed) reasons.push('تراجع علاقة محمية: ' + r.label); for (const r of g.newFailed) reasons.push('علاقة محمية جديدة فاشلة: ' + r.label); for (const r of g.lost) reasons.push('فُقد قياس: ' + r.label); }
     let md = { issues: [] }; try { md = mandatoryDelta(rvBase, reviewDesign(c.doc, reviewCtx).findings); } catch { reasons.push('تعذّرت المراجعة'); }
     for (const i of md.issues || []) reasons.push('إلزامي: ' + (i.requirement || i.code || i.id || 'شرط إلزامي'));
     const reached = Object.fromEntries(goals.map(t => [t, REGEN_TARGETS[t].check(c.doc)]));
     for (const [t, ok] of Object.entries(reached)) if (ok !== true) reasons.push(`الهدف لم يتحقق: ${REGEN_TARGETS[t].title}${ok == null ? ' (غير مقيس)' : ''}`);
-    const rec = { plan: c.plan, mode: c.mode, post: c.post, sig, reached, hard, guardian: g ? { counts: g.counts, improved: g.improved.map(r => r.label), tradeoffs: g.tradeoffs.map(r => ({ label: r.label, before: r.before, after: r.after })), complete: g.complete } : null, simToBase: Math.round(similarity(sigBase, sig) * 100) / 100, reasons, doc: c.doc };
+    const rec = { plan: c.plan, mode: c.mode, post: c.post, sig, reached, hard, guardian: g ? { counts: g.counts, improved: g.improved.map(r => r.label), tradeoffs: g.tradeoffs.map(r => ({ label: r.label, before: r.before, after: r.after })), complete: g.complete, unknown: g.unknown.map(r => r.label), absent: g.absent.map(r => r.label) } : null, permitCourtyard: courtOk, baseHash, simToBase: Math.round(similarity(sigBase, sig) * 100) / 100, reasons, doc: c.doc };
     // يحتاج موافقة صريحة: حقق الهدف وسلمت القيود الصلبة والإلزامي ولم يُفقد قياس، لكنه أضعف علاقة محمية — يُعرض بمفاضلته ولا يُطبّق آليًا
     // تغيّر الهوية (إضافة فناء بإذن العميل مقصودة ولا تُعد تغيّرًا)
     const idCh = identityChanges(idBase, identityOf(c.doc)).filter(x => !(courtOk && x === 'أُضيف فناء داخلي'));
     for (const x of idCh) reasons.push('الهوية: ' + x);
     rec.identity = idCh;
-    rec.needsApproval = !!(g && hard.ok && !(md.issues || []).length && !g.lost.length && Object.values(reached).every(v => v === true) && (g.protectedRegressed.length || idCh.length));
-    rec.regressions = g ? [...g.protectedRegressed.map(r => ({ label: r.label, before: r.before, after: r.after })), ...idCh.map(x => ({ label: 'الهوية: ' + x, before: null, after: null }))] : [];
+    rec.needsApproval = !!(g && hard.ok && !(md.issues || []).length && !g.lost.length && Object.values(reached).every(v => v === true) && (g.protectedRegressed.length || g.newFailed.length || idCh.length));
+    rec.regressions = g ? [...g.protectedRegressed.map(r => ({ label: r.label, before: r.before, after: r.after })), ...g.newFailed.map(r => ({ label: r.label + ' (جديدة فاشلة)', before: null, after: r.after })), ...idCh.map(x => ({ label: 'الهوية: ' + x, before: null, after: null }))] : [];
     (reasons.length ? rejected : accepted).push(rec);
   }
-  // بدائل متمايزة: لا يشبه أحدها الآخر ولا الأصل بأكثر من 70٪
+  // بدائل متمايزة: لا يشبه أحدها الآخر بأكثر من 70٪، ولا الأصل بأكثر من 90٪ (بصمة نوع الغرفة ومركزها على شبكة 2 م)
   const alternatives = [];
   for (const a of accepted) if (a.simToBase < .9 && alternatives.every(b => similarity(a.sig, b.sig) < .7)) alternatives.push(a);
   const approvalAlts = [];
@@ -179,7 +181,7 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
   for (const pl of plans) { const m = cur[pl.label] || { tried: 0, ok: 0 }; cur[pl.label] = { tried: m.tried + rejected.filter(r => r.plan === pl.label).length + accepted.filter(r => r.plan === pl.label).length, ok: m.ok + accepted.filter(r => r.plan === pl.label).length }; }
   mem.contexts[ctxKey] = { plans: cur, at: Date.now() };
   const strip = r => { const { doc, sig, ...rest } = r; return { ...rest, doc: serialize(doc) }; };
-  return { v: REGEN_VERSION, targets: goals, plans: plans.map(p => p.label), planStats, memory: mem, tried: pool.length, accepted: accepted.map(strip), alternatives: alternatives.map(strip), needsApproval: approvalAlts.map(strip), rejected: rejected.map(({ doc, sig, ...rest }) => rest), infeasible, pareto, ms: Date.now() - t0, engineeringApproval: false };
+  return { v: REGEN_VERSION, baseHash, targets: goals, plans: plans.map(p => p.label), planStats, memory: mem, tried: pool.length, accepted: accepted.map(strip), alternatives: alternatives.map(strip), needsApproval: approvalAlts.map(strip), rejected: rejected.map(({ doc, sig, ...rest }) => rest), infeasible, pareto, ms: Date.now() - t0, engineeringApproval: false };
 }
 
 
@@ -192,17 +194,20 @@ export function adoptAlternative(session, alt, { confirm = false, acceptTradeoff
   if (!confirm) throw fail('CONFIRM', 'الاعتماد يحتاج تأكيدك.');
   if (!alt?.doc) throw fail('NO_ALT', 'لا بديل.');
   const base = parseDoc(session.designs[session.current].doc), cand = parseDoc(typeof alt.doc === 'string' ? alt.doc : serialize(alt.doc));
+  if (alt.baseHash && alt.baseHash !== hashText(serialize(base))) throw fail('STALE', 'وُلّد هذا البديل لتصميم آخر أو لنسخة سابقة من التصميم الحالي؛ أعد التوزيع.');
   const hard = hardConstraints(base, cand, { locks: session.locks || [], input: session.input || {} });
   if (!hard.ok) throw fail('HARD', 'البديل يخالف قيدًا صلبًا: ' + hard.violations.map(v => v.text).join('، '));
   const md = mandatoryDelta(reviewDesign(base, reviewCtx).findings, reviewDesign(cand, reviewCtx).findings);
   if ((md.issues || []).length) throw fail('REJECTED', 'البديل يكسر شرطًا إلزاميًا.');
   for (const t of targets) if (REGEN_TARGETS[t] && REGEN_TARGETS[t].check(cand) !== true) throw fail('TARGET', 'الهدف لم يعد متحققًا: ' + REGEN_TARGETS[t].title);
-  const g = guardRelations(aggregateByType(measureRelations(base), roomTypesOf(base)), aggregateByType(measureRelations(cand), roomTypesOf(cand)), { strict: false, absentOk: r => r.deps.length > 0 && r.deps.every(k => OPTIONAL.test(k)) });
+  const relC = measureRelations(cand), candKeys = new Set(relC.flatMap(r => r.deps || []));
+  const g = guardRelations(aggregateByType(measureRelations(base), roomTypesOf(base)), aggregateByType(relC, roomTypesOf(cand)), { strict: false, absentOk: r => r.deps.length > 0 && r.deps.every(k => !candKeys.has(k) && OPTIONAL.test(k)) });
   if (g.lost.length) throw fail('LOST', 'فُقد قياس علاقة: ' + g.lost.map(r => r.label).join('، '));
-  const idCh = identityChanges(identityOf(base), identityOf(cand)); if (idCh.length && acceptTradeoffs !== true) throw fail('IDENTITY', `يغيّر هوية التصميم (${idCh.join('، ')})؛ وافق على ذلك صراحةً أولًا.`);
-  if (g.protectedRegressed.length && acceptTradeoffs !== true) throw fail('TRADEOFF', `يُضعف ${g.protectedRegressed.length} علاقة محمية (${g.protectedRegressed.slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`);
+  const idCh = identityChanges(identityOf(base), identityOf(cand)).filter(x => !(alt.permitCourtyard === true && x === 'أُضيف فناء داخلي')); if (idCh.length && acceptTradeoffs !== true) throw fail('IDENTITY', `يغيّر هوية التصميم (${idCh.join('، ')})؛ وافق على ذلك صراحةً أولًا.`);
+  const weak = [...g.protectedRegressed, ...g.newFailed];
+  if (weak.length && acceptTradeoffs !== true) throw fail('TRADEOFF', `يُضعف ${weak.length} علاقة محمية (${weak.slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`);
   const s = JSON.parse(JSON.stringify(session)), idx = s.designs.length;
-  s.designs.push({ doc: serialize(cand), pat: null, summary: `إعادة توليد عزيز: ${alt.plan || ''}`, notes: [...(alt.post || []).map(x => 'إصلاح بعد التوليد: ' + x), ...g.protectedRegressed.map(r => 'مفاضلة وافقت عليها: ' + r.label)], floors: cand.levels.length, feedback: null, engine: 'regeneration', ledger: null, source: 'regeneration', label: alt.plan || 'إعادة توليد', regen: { plan: alt.plan, mode: alt.mode, post: alt.post || [], tradeoffs: g.protectedRegressed.map(r => r.label), at: Date.now() } });
+  s.designs.push({ doc: serialize(cand), pat: null, summary: `إعادة توليد عزيز: ${alt.plan || ''}`, notes: [...(alt.post || []).map(x => 'إصلاح بعد التوليد: ' + x), ...weak.map(r => 'مفاضلة وافقت عليها: ' + r.label)], floors: cand.levels.length, feedback: null, engine: 'regeneration', ledger: null, source: 'regeneration', label: alt.plan || 'إعادة توليد', regen: { plan: alt.plan, mode: alt.mode, post: alt.post || [], tradeoffs: weak.map(r => r.label), identity: idCh, at: Date.now() } });
   s.current = idx;
   return s;
 }

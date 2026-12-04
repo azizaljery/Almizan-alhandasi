@@ -176,19 +176,35 @@ export function scenarioCandidates(doc, spec, { locks = [] } = {}) {
             if (area >= needA - 1e-6) break;
           } }
         let lvD = analyzeDoc(d).levels.find(l => l.level.id === A.lv.level.id), dl = daylightOf(lvD, d).get(A.room.id);
+        // قطعة أثاث تقف في حيّز الفتحة: تُزاح داخل غرفتها (موازاة الجدار أو بعيدًا عنه) ويُقبل أول موضع لا يزيد مشكلات الأثاث في المراجعة
+        let moved = 0;
+        for (const fid of (dl?.all || []).find(x => x.via === B.room.id)?.blockers || []) {
+          const f = d.fixtures.find(x => x.id === fid), op = lvD.openings.filter(o => o.kind === 'arch' && o.sides.some(sd => sd.room?.id === A.room.id) && o.sides.some(sd => sd.room?.id === B.room.id))[0]; if (!f || !op) continue;
+          const bad = x => { try { return reviewDoc(x).filter(i => ['FIXTURE_OUTSIDE', 'FIXTURE_OVERLAP', 'SWING_BLOCKED'].includes(i.code)).length; } catch { return Infinity; } }, b0 = bad(d);
+          let done = false;
+          for (const [du, dn] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const k of [.5, 1, 1.5, 2.2]) {
+            if (done) break; const t = clone(d), g = t.fixtures.find(x => x.id === fid), side = Math.sign((f.x - op.p.x) * op.n.x + (f.y - op.p.y) * op.n.y) || 1;
+            g.x = Math.round((f.x + op.u.x * du * k + op.n.x * dn * side * k) * 100) / 100; g.y = Math.round((f.y + op.u.y * du * k + op.n.y * dn * side * k) * 100) / 100;
+            const lt = analyzeDoc(t).levels.find(l => l.level.id === A.lv.level.id), still = (daylightOf(lt, t).get(A.room.id)?.all || []).find(x => x.via === B.room.id)?.blockers || [];
+            if (!still.includes(fid) && bad(t) <= b0) { Object.assign(d, t); done = true; moved++; }
+          }
+        }
+        if (moved) { lvD = analyzeDoc(d).levels.find(l => l.level.id === A.lv.level.id); dl = daylightOf(lvD, d).get(A.room.id); }
         // عملية مركّبة ذرّية: إن كان زجاج الغرفة المجاورة دون 8٪ من مساحتي الغرفتين معًا تُضاف نوافذ على جدرانها الخارجية الخالية حتى يكفي
         let added = 0;
         if (!dl?.pass && spec.glaze !== false) {
           const mine0 = (dl?.all || []).find(x => x.via === B.room.id);
-          if (mine0 && mine0.openM2 >= mine0.needM2 - 1e-6 && mine0.needGlazingM2 > mine0.glazingM2) {
-            let deficit = mine0.needGlazingM2 - mine0.glazingM2 + .15; // هامش فوق الحد: النسبة عند الحد تمامًا لا تُعد نجاحًا بعد التقريب
+          // العجز يشمل كل من يستعير من الغرفة نفسها (needGlazingM2 من حساب المجموعة)، وإلا الغرفتان وحدهما
+          const needG = mine0?.needGlazingM2 ?? (BR.ratio * (A.room.area + B.room.area) - (dl?.ratio || 0) * A.room.area);
+          if (mine0 && mine0.opensOk && needG > mine0.glazingM2) {
+            let deficit = needG - mine0.glazingM2 + .15; // هامش فوق الحد: النسبة عند الحد تمامًا لا تُعد نجاحًا بعد التقريب
             added = glazeRoom(d, B.room, deficit);
             if (added) { lvD = analyzeDoc(d).levels.find(l => l.level.id === A.lv.level.id); dl = daylightOf(lvD, d).get(A.room.id); }
           }
         }
-        if (dl?.pass) { out.push({ doc: d, desc: `فُتح الجدار بين «${A.room.name}» و«${B.room.name}» (${num(dl.borrow?.openM2 ?? area)} م² من ${num(dl.borrow?.wallM2 ?? common * H)} م²)${added ? ` ووُسّعت نوافذ «${B.room.name}» على ${added === 1 ? 'جدار' : added + ' جدران'}` : ''} لتُضاء «${A.room.name}» عبرها` }); break; }
+        if (dl?.pass) { out.push({ doc: d, desc: `فُتح الجدار بين «${A.room.name}» و«${B.room.name}» (${num(dl.borrow?.openM2 ?? area)} م² من ${num(dl.borrow?.wallM2 ?? common * H)} م²)${added ? ` ووُسّعت نوافذ «${B.room.name}» على ${added === 1 ? 'جدار' : added + ' جدران'}` : ''}${moved ? ` وأُزيحت ${moved} قطعة أثاث عن الفتحة` : ''} لتُضاء «${A.room.name}» عبرها` }); break; }
         const mine = (dl?.all || []).find(x => x.via === B.room.id);
-        if (h === H - .1) reasons.push(mine ? `الإضاءة عبر «${B.room.name}» لا تكفي: الفتحة ${num(mine.openM2)} م² من ${num(mine.needM2)} م² مطلوبة، وزجاج «${B.room.name}» ${num(mine.glazingM2)} م²${mine.needGlazingM2 > mine.glazingM2 ? ` والمطلوب ${num(mine.needGlazingM2)} م² (8٪ من مساحتي الغرفتين)` : ''}.` : 'لا موضع لفتحة كافية على الجدار المشترك.');
+        if (h === H - .1) reasons.push(mine ? `الإضاءة عبر «${B.room.name}» لا تكفي: الفتحة غير المعاقة ${num(mine.openM2)} م² من ${num(mine.needM2)} م² مطلوبة${mine.obstructedM2 > 0 ? ` (${num(mine.obstructedM2)} م² يعيقها أثاث)` : ''}، وزجاج «${B.room.name}» ${num(mine.glazingM2)} م²${mine.needGlazingM2 > mine.glazingM2 ? ` والمطلوب ${num(mine.needGlazingM2)} م² (8٪ من مساحتي الغرفتين)` : ''}.` : 'لا موضع لفتحة كافية على الجدار المشترك.');
       }
       return { candidates: out, reasons };
     }
@@ -435,8 +451,10 @@ export function approveScenario(session, sc, { confirm = false, acceptLocked = f
   let hard = { issues: [] }; try { hard = mandatoryDelta(reviewDesign(before, reviewCtx).findings, reviewDesign(sc.after, reviewCtx).findings); } catch { /* يبقى حكم المدقق */ }
   if (hard.issues.length || fresh.verdict === 'rejected' || sc.verdict === 'rejected') throw fail('REJECTED', 'السيناريو يكسر شرطًا إلزاميًا أو يُفقد دليله؛ لا يُعتمد.');
   if (fresh.verdict === 'needsApproval' && acceptLocked !== true) throw fail('LOCKED', 'السيناريو يغيّر جزءًا اعتمدته؛ وافق على ذلك صراحةً أولًا.');
-  const g = guardDocs(before, sc.after);
-  if (g.verdict === 'BLOCK' && acceptTradeoffs !== true) throw fail('TRADEOFF', `يُضعف ${g.regressed.length + g.lost.length} علاقة معمارية (${[...g.regressed, ...g.lost].slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`);
+  // عند اعتماد العميل: المفاضلات المترية (مشي أطول قليلًا…) معروضة في السيناريو ولا تحتاج موافقة إضافية؛ العلاقة المحمية المتراجعة
+  // أو الجديدة الفاشلة أو المفقودة تحتاج acceptTradeoffs صريحًا. الإصلاح الآلي (selfCorrect) يبقى صارمًا: يرفض أي تراجع مترّي أيضًا.
+  const g = guardDocs(before, sc.after, { strict: false });
+  if (g.verdict === 'BLOCK' && acceptTradeoffs !== true) { const w = [...g.protectedRegressed, ...g.newFailed, ...g.lost]; throw fail('TRADEOFF', `يُضعف ${w.length} علاقة معمارية محمية (${w.slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`); }
   let s = ensureMemory(session);
   s = commitCandidate(s, sc.base, { doc: sc.after, desc: `ماذا لو؟ ${sc.label}`, requirementsAfter: null }, { type: 'commands', label: sc.label }, fresh, { applied: true });
   if (!s.memory?.scenarios?.some(x => x.id === sc.id)) s = rememberScenario(s, sc);

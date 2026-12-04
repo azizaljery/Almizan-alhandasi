@@ -708,7 +708,7 @@ function paintWhatIf() {
 let azizDx = null, azizDxKey = null;
 function azizFixCard() {
   const key = session.designs[session.current]?.doc;
-  if (azizDxKey !== key) { azizDxKey = key; try { azizDx = diagnose(doc, { reviewCtx: reviewContext() }); } catch { azizDx = null; } }
+  if (azizDxKey !== key) { azizDxKey = key; regenOut = null; try { azizDx = diagnose(doc, { reviewCtx: reviewContext() }); } catch { azizDx = null; } }
   const card = el('details', { class: 'card wi-mem', id: 'azizFix' }, el('summary', {}, el('b', {}, 'عزيز: أسباب الملاحظات وإصلاحها'), azizDx ? ` · ${azizDx.counts.total} ملاحظة، ${azizDx.counts.repairable} قابلة لإصلاح موضعي` : ''));
   if (!azizDx) return card;
   card.append(el('ul', { class: 'wi-log' }, azizDx.items.slice(0, 12).map(it => el('li', {}, el('b', {}, it.problem), it.cause ? ' — ' + it.cause : '',
@@ -717,7 +717,7 @@ function azizFixCard() {
   const regenTargets = [...(azizDx.items.some(it => /^daily:food/.test(it.id) && !it.repairable) ? ['majlis-service'] : []), ...(azizDx.items.some(it => /^drawing:NO_WINDOW/.test(it.id) && /الصالة|معيشة/.test(it.problem + (it.cause || ''))) ? ['living-daylight'] : [])];
   if (regenTargets.length) {
     const court = el('input', { type: 'checkbox', id: 'regenCourt' });
-    card.append(el('div', { class: 'regen-box', id: 'azizRegen' }, el('p', {}, el('b', {}, 'إعادة التوزيع: '), regenTargets.map(t => REGEN_TARGETS[t].title).join('، '), '. عزيز يطلب من المولّد توزيعات جديدة بهذا القيد، ويقبل منها فقط ما يحفظ عدد الغرف وطلبك ولا يُضعف علاقة سليمة.'),
+    card.append(el('div', { class: 'regen-box', id: 'azizRegen' }, el('p', {}, el('b', {}, 'إعادة التوزيع: '), regenTargets.map(t => REGEN_TARGETS[t].title).join('، '), '. عزيز يطلب من المولّد توزيعات جديدة بهذا القيد. المتوافق: يحفظ عدد الغرف وطلبك وهوية التصميم ولا يُضعف علاقة سليمة. وما يُضعف علاقة أو يغيّر الهوية يُعرض مفاضلةً لا تُضاف إلا بموافقتك.'),
       el('label', {}, court, ' أسمح بفناء داخلي'),
       el('button', { type: 'button', id: 'azizRegenRun', onclick: () => {
         wiBusy = true; regenOut = null; wiMsg = 'عزيز يعيد التوزيع ويقيس كل بديل علاقةً علاقة… قد يستغرق دقيقة.'; paintWhatIf();
@@ -773,8 +773,9 @@ function regenResult(r) {
     catch (e) { wiMsg = String(e?.message || e); paintWhatIf(); } } }, trade ? 'أقبل المفاضلة وأضفه' : 'أضفه تصميمًا جديدًا');
   const box = el('div', { class: 'regen-out', id: 'regenOut' }, el('p', {}, `جرّب عزيز ${r.tried} توزيعًا جديدًا: ${r.alternatives.length} متوافق${r.needsApproval.length ? `، و${r.needsApproval.length} يحتاج موافقتك على مفاضلة` : ''}.`));
   if (r.infeasible) box.append(el('p', { class: 'hint' }, r.infeasible.reason), el('ul', { class: 'wi-log' }, [...r.infeasible.generator.map(x => el('li', {}, `المولّد (${x.plan}): ${x.text}`)), ...r.infeasible.top.slice(0, 4).map(x => el('li', {}, `${x.text} (${x.n})`))]));
-  r.alternatives.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${i + 1}: `), a.plan, a.post?.length ? ` — ثم: ${a.post.join('، ')}` : '', ' ', adopt(a, false))));
-  r.needsApproval.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${r.alternatives.length + i + 1} (يحتاج موافقتك): `), 'يُضعف أو يغيّر: ', a.regressions.map(x => x.before == null ? x.label : `${x.label} (${x.before} ← ${x.after})`).join('، '), ' ', adopt(a, true))));
+  const unk = a => a.guardian?.unknown?.length ? ` · ${a.guardian.unknown.length} علاقة غير مقيسة في الأصل والبديل (لا تُعد ناجحة)` : '';
+  r.alternatives.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${i + 1}: `), a.plan, a.post?.length ? ` — ثم: ${a.post.join('، ')}` : '', unk(a), ' ', adopt(a, false))));
+  r.needsApproval.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${r.alternatives.length + i + 1} (يحتاج موافقتك): `), 'يُضعف أو يغيّر: ', a.regressions.map(x => x.before == null ? x.label : `${x.label} (${x.before} ← ${x.after})`).join('، '), unk(a), ' ', adopt(a, true))));
   if (r.pareto?.axes) box.append(el('table', { class: 'regen-pareto' }, el('caption', {}, 'المفاضلة بالمحاور الموسعة (★ لا يتفوق عليه غيره)'),
     el('tr', {}, el('th', {}, 'المحور'), ...(r.pareto.values || []).map(v => el('th', {}, name(v.index) + (r.pareto.front.includes(v.index) ? ' ★' : '')))),
     ...r.pareto.axes.map((ax, k) => el('tr', {}, el('td', {}, ax), ...(r.pareto.values || []).map(v => el('td', {}, v.v[k] == null ? 'غير مقيس' : String(v.v[k])))))));
