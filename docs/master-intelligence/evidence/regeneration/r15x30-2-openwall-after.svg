@@ -21,7 +21,7 @@
 <polygon class="wall" points="5.05,12.01 1,12.01 1,11.89 5.05,11.89" fill="#2a2a2e"/>
 <polygon class="wall" points="7.05,7.91 4.95,7.91 4.95,7.79 7.05,7.79" fill="#2a2a2e"/>
 <polygon class="wall" points="12.7,1.125 1,1.125 1,0.875 12.7,0.875" fill="#2a2a2e"/>
-<polygon class="fixture" points="8.475,14.225 8.475,12.025 7.525,12.025 7.525,14.225" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="8.475,13.72 8.475,11.52 7.525,11.52 7.525,13.72" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
 <polygon class="fixture" points="5.225,12.025 5.225,14.225 6.175,14.225 6.175,12.025" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
 <polygon class="fixture" points="8.15,14.825 8.15,11.425 5.55,11.425 5.55,14.825" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
 <polygon class="fixture" points="7.15,13.675 7.15,12.575 6.55,12.575 6.55,13.675" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
