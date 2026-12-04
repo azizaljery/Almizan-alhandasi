@@ -72,9 +72,12 @@ test('إعادة التوليد: كل بديل مقبول يحفظ عدد الغ
   if (r.alternatives.length < 4) { assert.ok(r.infeasible); assert.equal(r.infeasible.found, r.alternatives.length); assert.ok(r.infeasible.top.length || r.infeasible.generator.length); }
   for (const a of r.needsApproval) assert.ok(a.regressions.length > 0 && a.needsApproval, 'البديل الذي يضعف علاقة محمية يحتاج موافقة صريحة ولا يُعد متوافقًا');
   assert.equal(r.engineeringApproval, false);
-  // ذاكرة الاستراتيجيات: تتراكم بالأعداد، والخطة التي لم تنجح في 6 محاولات تُتخطى
-  const mem = { v: 1, plans: { [r.plans[0]]: { tried: 6, ok: 0 } } };
-  const r2 = regenerate(s, { targets: ['majlis-service'], keep: 4, rounds: 1, repairUnits: 0, memory: mem });
-  assert.ok(r2.planStats[r.plans[0]].skipped); assert.equal(r2.tried, 0);
-  assert.ok(r.memory.plans[r.plans[0]].tried >= r.tried);
+  // ذاكرة الاستراتيجيات: مفتاحها سياق الأرض والبرنامج والأهداف، تتراكم بالأعداد، والخطة التي لم تنجح في 6 محاولات تُقلَّص لجولة ولا تُحذف
+  const ctx = Object.keys(r.memory.contexts)[0], plan = r.plans[0];
+  assert.ok(r.memory.contexts[ctx].plans[plan].tried >= r.tried);
+  const mem = { v: 2, contexts: { [ctx]: { plans: { [plan]: { tried: 6, ok: 0 } } } } };
+  const r2 = regenerate(s, { targets: ['majlis-service'], keep: 4, rounds: 3, repairUnits: 0, memory: mem });
+  assert.ok(r2.planStats[plan].deprioritized && r2.planStats[plan].rounds <= 1);
+  const other = regenerate({ ...s, input: IN(25, 30) , designs: s.designs }, { targets: ['majlis-service'], keep: 4, rounds: 1, repairUnits: 0, memory: mem });
+  assert.ok(!other.planStats[plan]?.deprioritized, 'ذاكرة أرض لا تُعمَّم على أرض أخرى');
 });

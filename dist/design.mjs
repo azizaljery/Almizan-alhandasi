@@ -31,7 +31,8 @@ import { runScenario, approveScenario, discardScenario, keepScenario, quickScena
 import { whatIfCard, memoryCard } from './what-if-ui.mjs';
 import { diagnose, selfCorrect } from './aziz-diagnose.mjs';
 import { recordDecision } from './home-memory.mjs';
-import { profileOf, critique, paretoFront } from './architect-critic.mjs';
+import { profileOf, critique, paretoFront, PARETO_AXES_FULL } from './architect-critic.mjs';
+import { regenerate, adoptAlternative, REGEN_TARGETS } from './aziz-regenerate.mjs';
 import { exteriorQuestions, answerLabel, describeExterior, setExterior, normalizeExterior, parseExteriorText, storeExterior, readExterior } from './exterior-brief.mjs';
 
 const $ = id => document.getElementById(id);
@@ -441,14 +442,19 @@ function renderCompare() {
       k.unmeasured.length ? el('p', { class: 'hint' }, 'غير متحقق: ' + k.unmeasured.join('، ')) : '');
     // المفاضلات بين كل البدائل المعروضة (لا وزن جديد): من لا يتفوق عليه بديل آخر في كل المحاور
     if (session.designs.length >= 3) {
-      const pf = paretoFront(session.designs.map((d, i) => ({ index: i, profile: profileOf(session, d.doc, { reviewCtx: ctx }) })));
+      // المحاور الموسعة: إضاءة كل غرفة، فصل الضيف والأسرة، الطعام، المطبخ، الحركة، الكفاءة، البحر الإنشائي التقريبي، طلبات العميل؛
+      // المحور الذي لا قيمة له في أي بديل غير منطبق ويُعلن
+      const profs = session.designs.map((d, i) => ({ index: i, profile: profileOf(session, d.doc, { reviewCtx: ctx }) }));
+      const axes = PARETO_AXES_FULL.filter(ax => profs.some(p => ax.get(p.profile) != null)), na = PARETO_AXES_FULL.filter(ax => !axes.includes(ax)).map(ax => ax.label);
+      const pf = { ...paretoFront(profs, axes), notApplicable: na };
       const nm = i => `التصميم ${i + 1}`;
       host.append(el('div', { class: 'cmp-pareto', id: 'cmpPareto' }, el('b', {}, 'أفضل المفاضلات بين كل البدائل'),
         el('p', {}, pf.front.length ? `لا يتفوق عليها غيرها في ${pf.axes.join('، ')}: ${pf.front.map(nm).join('، ')}.` : 'لا بديل مكتمل القياس.'),
         el('ul', {}, pf.explain.map(x => el('li', {}, el('b', {}, nm(x.index) + ': '), x.wins.length ? 'يتفوق في ' + x.wins.join('، ') : x.sole ? 'الوحيد الذي لم يتفوق عليه بديل آخر' : 'لا يتصدر محورًا بعينه، ولا يتفوق عليه غيره في كل المحاور', x.dominates?.length ? ' — ' + x.dominates.map(d => `أفضل من ${nm(d.index)} في ${d.axes.join('، ')}`).join('؛ ') : '', x.concedes.length ? ' — ويتنازل عن ' + x.concedes.map(c => `${c.axis} (${c.mine} مقابل ${c.theirs} في ${nm(c.other)})`).join('، ') : ''))),
         pf.dominated.length ? el('p', { class: 'hint' }, pf.dominated.map(x => `${nm(x.index)}: يساويه أو يتفوق عليه ${x.by.map(nm).join(' و')} في كل المحاور (ويتفوق في واحد على الأقل)`).join(' · ')) : '',
         pf.rejected.length ? el('p', { class: 'hint' }, 'مستبعد لمخالفة إلزامية: ' + pf.rejected.map(nm).join('، ')) : '',
-        pf.review.length ? el('p', { class: 'hint' }, 'يحتاج مراجعة (محور غير مقيس): ' + pf.review.map(nm).join('، ')) : ''));
+        pf.review.length ? el('p', { class: 'hint' }, 'يحتاج مراجعة (محور غير مقيس، لا يُعدّ ناجحًا): ' + pf.missing.map(x => `${nm(x.index)} (${x.axes.join('، ')})`).join('؛ ')) : '',
+        pf.notApplicable.length ? el('p', { class: 'hint' }, 'غير منطبق على هذه البدائل: ' + pf.notApplicable.join('، ')) : ''));
     }
   } catch (e) { host.replaceChildren(el('p', { class: 'hint' }, 'تعذّرت المقارنة: ' + String(e?.message || e).slice(0, 120))); } }, 30);
   $('cmpPick').onclick = () => { $('compare').hidden = true; show(ib); scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -705,6 +711,20 @@ function azizFixCard() {
   if (!azizDx) return card;
   card.append(el('ul', { class: 'wi-log' }, azizDx.items.slice(0, 12).map(it => el('li', {}, el('b', {}, it.problem), it.cause ? ' — ' + it.cause : '',
     ...it.specs.slice(0, 2).map(sp => el('button', { type: 'button', class: 'ghost', onclick: () => runWhatIf(sp) }, sp.title)), it.needs ? el('small', {}, ' ' + it.needs) : ''))));
+  // إعادة التوزيع: للمشكلات التي لا يصلحها تعديل موضعي (المجلس بلا خدمة للطعام، الصالة بلا إضاءة)
+  const regenTargets = [...(azizDx.items.some(it => /^daily:food/.test(it.id) && !it.repairable) ? ['majlis-service'] : []), ...(azizDx.items.some(it => /^drawing:NO_WINDOW/.test(it.id) && /الصالة|معيشة/.test(it.problem + (it.cause || ''))) ? ['living-daylight'] : [])];
+  if (regenTargets.length) {
+    const court = el('input', { type: 'checkbox', id: 'regenCourt' });
+    card.append(el('div', { class: 'regen-box', id: 'azizRegen' }, el('p', {}, el('b', {}, 'إعادة التوزيع: '), regenTargets.map(t => REGEN_TARGETS[t].title).join('، '), '. عزيز يطلب من المولّد توزيعات جديدة بهذا القيد، ويقبل منها فقط ما يحفظ عدد الغرف وطلبك ولا يُضعف علاقة سليمة.'),
+      el('label', {}, court, ' أسمح بفناء داخلي'),
+      el('button', { type: 'button', id: 'azizRegenRun', onclick: () => {
+        wiBusy = true; regenOut = null; wiMsg = 'عزيز يعيد التوزيع ويقيس كل بديل علاقةً علاقة… قد يستغرق دقيقة.'; paintWhatIf();
+        const opts = { targets: regenTargets, permit: { courtyard: court.checked }, keep: 3, rounds: 2, maxCandidates: 8, repairUnits: 2, memory: session.regenMemory || null, reviewCtx: reviewContext() };
+        runRegenOffThread(session, opts).then(r => { regenOut = r; session = { ...session, regenMemory: r.memory }; saveSessionQuiet(); wiMsg = ''; })
+          .catch(e => { wiMsg = 'تعذّر: ' + String(e?.message || e).slice(0, 140); })
+          .finally(() => { wiBusy = false; paintWhatIf(); $('azizRegen')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }); } }, 'أعد التوزيع لهذه المشكلات'),
+      regenOut ? regenResult(regenOut) : ''));
+  }
   if (azizDx.counts.repairable) card.append(el('button', { type: 'button', id: 'azizSelfFix', onclick: () => {
     wiBusy = true; wiMsg = 'عزيز يجرب الإصلاحات على نسخ منفصلة ويُبقي ما يتحسن دون ضرر…'; paintWhatIf();
     setTimeout(() => { try { const r = selfCorrect(session, { units: 8, rates: wiRates(), reviewCtx: reviewContext() });
@@ -713,6 +733,33 @@ function azizFixCard() {
       catch (e) { wiMsg = 'تعذّر: ' + String(e?.message || e).slice(0, 140); }
       wiBusy = false; paintWhatIf(); $('whatIfCard')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }, 20); } }, 'دع عزيز يجرب الإصلاحات'));
   return card;
+}
+let regenOut = null;
+// الحساب في عامل منفصل حتى لا تتجمد الصفحة؛ إن تعذّر العامل يُحسب هنا مباشرة. حد زمني 5 دقائق معلن.
+function runRegenOffThread(sess, opts) {
+  if (typeof Worker === 'undefined') return Promise.resolve().then(() => regenerate(sess, opts));
+  return new Promise((resolve, reject) => {
+    let w; try { w = new Worker(new URL('./aziz-worker.mjs', import.meta.url), { type: 'module' }); } catch { resolve(regenerate(sess, opts)); return; }
+    const t = setTimeout(() => { w.terminate(); reject(Error('استغرقت إعادة التوزيع أكثر من 5 دقائق؛ أوقفتها دون تغيير شيء.')); }, 300000);
+    w.onmessage = e => { clearTimeout(t); w.terminate(); e.data?.ok ? resolve(e.data.result) : reject(Error(e.data?.error || 'تعذّر')); };
+    w.onerror = () => { clearTimeout(t); w.terminate(); try { resolve(regenerate(sess, opts)); } catch (e) { reject(e); } };
+    w.postMessage({ op: 'regenerate', session: JSON.parse(JSON.stringify(sess)), opts });
+  });
+}
+function regenResult(r) {
+  const opt = r.pareto?.options || [], name = i => i === 0 ? 'الحالي' : `بديل ${i}${opt[i]?.kind === 'needs-approval' ? ' (يحتاج موافقتك)' : ''}`;
+  const adopt = (a, trade) => el('button', { type: 'button', class: 'ghost', onclick: () => {
+    if (!confirm(trade ? `هذا البديل يُضعف: ${a.regressions.map(x => x.label).join('، ')}. أتقبل المفاضلة وتضيفه تصميمًا جديدًا؟` : 'يُضاف البديل تصميمًا جديدًا بجانب الحالي؛ لا يتغير الحالي. أتابع؟')) return;
+    try { session = adoptAlternative(session, a, { confirm: true, acceptTradeoffs: trade, targets: r.targets, reviewCtx: reviewContext() }); regenOut = null; saveSessionQuiet(); show(session.current); }
+    catch (e) { wiMsg = String(e?.message || e); paintWhatIf(); } } }, trade ? 'أقبل المفاضلة وأضفه' : 'أضفه تصميمًا جديدًا');
+  const box = el('div', { class: 'regen-out', id: 'regenOut' }, el('p', {}, `جرّب عزيز ${r.tried} توزيعًا جديدًا: ${r.alternatives.length} متوافق${r.needsApproval.length ? `، و${r.needsApproval.length} يحتاج موافقتك على مفاضلة` : ''}.`));
+  if (r.infeasible) box.append(el('p', { class: 'hint' }, r.infeasible.reason), el('ul', { class: 'wi-log' }, [...r.infeasible.generator.map(x => el('li', {}, `المولّد (${x.plan}): ${x.text}`)), ...r.infeasible.top.slice(0, 4).map(x => el('li', {}, `${x.text} (${x.n})`))]));
+  r.alternatives.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${i + 1}: `), a.plan, a.post?.length ? ` — ثم: ${a.post.join('، ')}` : '', ' ', adopt(a, false))));
+  r.needsApproval.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${r.alternatives.length + i + 1} (يحتاج موافقتك): `), 'يُضعف ', a.regressions.map(x => `${x.label} (${x.before} ← ${x.after})`).join('، '), ' ', adopt(a, true))));
+  if (r.pareto?.axes) box.append(el('table', { class: 'regen-pareto' }, el('caption', {}, 'المفاضلة بالمحاور الموسعة (★ لا يتفوق عليه غيره)'),
+    el('tr', {}, el('th', {}, 'المحور'), ...(r.pareto.values || []).map(v => el('th', {}, name(v.index) + (r.pareto.front.includes(v.index) ? ' ★' : '')))),
+    ...r.pareto.axes.map((ax, k) => el('tr', {}, el('td', {}, ax), ...(r.pareto.values || []).map(v => el('td', {}, v.v[k] == null ? 'غير مقيس' : String(v.v[k])))))));
+  return box;
 }
 function runWhatIf(spec) {
   if (wiBusy) return; wiBusy = true; wiMsg = ''; wiArmed = false; paintWhatIf();

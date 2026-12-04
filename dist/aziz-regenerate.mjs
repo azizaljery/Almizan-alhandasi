@@ -92,15 +92,19 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
   };
   // بحث متعدد الجولات: كل جولة تستبعد أنماط ما ولّدته الجولات السابقة (exclude الأصلي في المولّد) فيأتي المحرك بأفكار أخرى،
   // حتى تنفد الأفكار أو الجولات أو حد المرشحين. ذاكرة الاستراتيجيات (memory) ترتب الخطط بنسبة نجاحها السابقة وتتخطى الخطة التي لم تنجح قط بعد محاولات كافية.
-  const rate = pl => { const m = memory?.plans?.[pl.label]; return m ? (m.ok + 1) / (m.tried + 2) : .5; };
-  if (memory) plans.sort((a, b) => rate(b) - rate(a));
+  // الذاكرة مفتاحها السياق (الأرض والبرنامج والأهداف): ما نجح لأرض لا يُعمَّم على غيرها. الخطة الضعيفة تُؤخّر وتُقلَّص جولاتها ولا تُحذف
+  const ctxKey = JSON.stringify([input.land?.width, input.land?.length, input.land?.floors, input.counts || input.requirements?.counts, goals]);
+  const mctx = memory?.contexts?.[ctxKey]?.plans || {}, rate = pl => { const m = mctx[pl.label]; return m ? (m.ok + 1) / (m.tried + 2) : .5; };
+  plans.sort((a, b) => rate(b) - rate(a));
   const planStats = {};
   for (const pl of plans) {
-    const m = memory?.plans?.[pl.label]; if (m && m.tried >= 6 && m.ok === 0) { planStats[pl.label] = { skipped: 'لم تنجح في محاولات سابقة' }; continue; }
-    const req = { ...(input.requirements || {}), tweaks: { ...tw0, ...pl.tweaks }, ...(pl.prefs ? { prefs: { ...(input.requirements?.prefs || {}), ...pl.prefs } } : {}) };
-    const exclude = []; planStats[pl.label] = { rounds: 0, designs: 0 };
-    for (let k = 0; k < rounds && pool.length < maxCandidates; k++) {
-      let out; try { out = gen({ land: input.land, counts: input.counts, requirements: req, keep, exclude: [...exclude] }); } catch (e) { if (!k) genErrors.push({ plan: pl.label, code: e.code || 'ERROR', text: String(e.message).slice(0, 160) }); break; }
+    const m = mctx[pl.label], weak = m && m.tried >= 6 && m.ok === 0, myRounds = weak ? 1 : rounds;
+    // بذرة التصميم (designSeed) ليست طلبًا للعميل: تُترك لتأتي أفكار جديدة؛ والأعداد من طلب شرعاء إن لم تكن في المدخل
+    const { designSeed, ...twKeep } = tw0;
+    const req = { ...(input.requirements || {}), tweaks: { ...twKeep, ...pl.tweaks }, ...(pl.prefs ? { prefs: { ...(input.requirements?.prefs || {}), ...pl.prefs } } : {}) };
+    const exclude = []; planStats[pl.label] = { rounds: 0, designs: 0, ...(weak ? { deprioritized: 'لم تنجح في محاولات سابقة لهذه الأرض: جولة واحدة' } : {}) };
+    for (let k = 0; k < myRounds && pool.length < maxCandidates; k++) {
+      let out; try { out = gen({ land: input.land, counts: input.counts || input.requirements?.counts, requirements: req, keep, exclude: [...exclude] }); } catch (e) { if (!k) genErrors.push({ plan: pl.label, code: e.code || 'ERROR', text: e.code === 'VILLA_NO_FIT' ? 'لم يجد المولّد توزيعًا يحقق هذا القيد مع بقية طلبك في هذه الأرض' : String(e.message).slice(0, 160), raw: String(e.message).slice(0, 200) }); break; }
       const fresh = (out.designs || []).filter(d => d.pat && !exclude.includes(d.pat)); if (!fresh.length) break;
       planStats[pl.label].rounds++; planStats[pl.label].designs += fresh.length;
       for (const d of fresh) { exclude.push(d.pat); if (pool.length >= maxCandidates) break; const pr = postRepair(parseDoc(serialize(d.doc))); pool.push({ plan: pl.label, mode: d.mode, pat: d.pat, doc: pr.doc, post: pr.steps }); }
@@ -148,10 +152,35 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
     pareto = { ...paretoFront(profs, axes), options: [{ index: 0, kind: 'current' }, ...opts.map((o, i) => ({ index: i + 1, kind: o.kind, plan: o.a.plan }))], notApplicable: dropped, values: profs.map(p => ({ index: p.index, v: axes.map(ax => ax.get(p.profile)) })) };
   } catch (e) { pareto = { error: e.message }; }
   // ذاكرة الاستراتيجيات: لكل خطة عدد مرشحيها وعدد المقبول منها (تُحفظ مع الجلسة ويُعاد استعمالها في الطلب التالي)
-  const mem = { v: 1, plans: { ...(memory?.plans || {}) } };
-  for (const pl of plans) { if (planStats[pl.label]?.skipped) continue; const m = mem.plans[pl.label] || { tried: 0, ok: 0 }; mem.plans[pl.label] = { tried: m.tried + rejected.filter(r => r.plan === pl.label).length + accepted.filter(r => r.plan === pl.label).length, ok: m.ok + accepted.filter(r => r.plan === pl.label).length }; }
+  const mem = { v: 2, contexts: { ...(memory?.contexts || {}) } }, cur = { ...mctx };
+  for (const pl of plans) { const m = cur[pl.label] || { tried: 0, ok: 0 }; cur[pl.label] = { tried: m.tried + rejected.filter(r => r.plan === pl.label).length + accepted.filter(r => r.plan === pl.label).length, ok: m.ok + accepted.filter(r => r.plan === pl.label).length }; }
+  mem.contexts[ctxKey] = { plans: cur, at: Date.now() };
   const strip = r => { const { doc, sig, ...rest } = r; return { ...rest, doc: serialize(doc) }; };
   return { v: REGEN_VERSION, targets: goals, plans: plans.map(p => p.label), planStats, memory: mem, tried: pool.length, accepted: accepted.map(strip), alternatives: alternatives.map(strip), needsApproval: approvalAlts.map(strip), rejected: rejected.map(({ doc, sig, ...rest }) => rest), infeasible, pareto, ms: Date.now() - t0, engineeringApproval: false };
 }
 
-export default { REGEN_VERSION, REGEN_TARGETS, regenerate, hardConstraints, roomCounts, layoutSignature, similarity };
+
+/**
+ * اعتماد بديل معاد توليده بقرار العميل: يُعاد القياس كله لحظة الاعتماد (لا يُعتمد على حكم محفوظ)، ويُضاف تصميمًا جديدًا بجانب
+ * الحالي (لا يُستبدل به أي تصميم ولا يمس المعتمد). البديل الذي يُضعف علاقة محمية يحتاج acceptTradeoffs صريحًا.
+ */
+export function adoptAlternative(session, alt, { confirm = false, acceptTradeoffs = false, targets = alt?.targets || Object.keys(alt?.reached || {}), reviewCtx = {} } = {}) {
+  const fail = (code, msg) => Object.assign(new Error(msg), { code });
+  if (!confirm) throw fail('CONFIRM', 'الاعتماد يحتاج تأكيدك.');
+  if (!alt?.doc) throw fail('NO_ALT', 'لا بديل.');
+  const base = parseDoc(session.designs[session.current].doc), cand = parseDoc(typeof alt.doc === 'string' ? alt.doc : serialize(alt.doc));
+  const hard = hardConstraints(base, cand, { locks: session.locks || [], input: session.input || {} });
+  if (!hard.ok) throw fail('HARD', 'البديل يخالف قيدًا صلبًا: ' + hard.violations.map(v => v.text).join('، '));
+  const md = mandatoryDelta(reviewDesign(base, reviewCtx).findings, reviewDesign(cand, reviewCtx).findings);
+  if ((md.issues || []).length) throw fail('REJECTED', 'البديل يكسر شرطًا إلزاميًا.');
+  for (const t of targets) if (REGEN_TARGETS[t] && REGEN_TARGETS[t].check(cand) !== true) throw fail('TARGET', 'الهدف لم يعد متحققًا: ' + REGEN_TARGETS[t].title);
+  const g = guardRelations(aggregateByType(measureRelations(base), roomTypesOf(base)), aggregateByType(measureRelations(cand), roomTypesOf(cand)), { strict: false, absentOk: r => r.deps.length > 0 && r.deps.every(k => OPTIONAL.test(k)) });
+  if (g.lost.length) throw fail('LOST', 'فُقد قياس علاقة: ' + g.lost.map(r => r.label).join('، '));
+  if (g.protectedRegressed.length && acceptTradeoffs !== true) throw fail('TRADEOFF', `يُضعف ${g.protectedRegressed.length} علاقة محمية (${g.protectedRegressed.slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`);
+  const s = JSON.parse(JSON.stringify(session)), idx = s.designs.length;
+  s.designs.push({ doc: serialize(cand), pat: null, summary: `إعادة توليد عزيز: ${alt.plan || ''}`, notes: [...(alt.post || []).map(x => 'إصلاح بعد التوليد: ' + x), ...g.protectedRegressed.map(r => 'مفاضلة وافقت عليها: ' + r.label)], floors: cand.levels.length, feedback: null, engine: 'regeneration', ledger: null, source: 'regeneration', label: alt.plan || 'إعادة توليد', regen: { plan: alt.plan, mode: alt.mode, post: alt.post || [], tradeoffs: g.protectedRegressed.map(r => r.label), at: Date.now() } });
+  s.current = idx;
+  return s;
+}
+
+export default { REGEN_VERSION, REGEN_TARGETS, regenerate, adoptAlternative, hardConstraints, roomCounts, layoutSignature, similarity };
