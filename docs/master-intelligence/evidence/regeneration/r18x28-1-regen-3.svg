@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.7 19.4" width="835" height="970" direction="rtl" font-family="Tahoma,Arial,sans-serif">
+<title>تصميم أولي من شرعاء — الدور الأرضي</title>
+<rect width="100%" height="100%" fill="#fbf9f4"/>
+<polygon class="wall" points="10.69,18.4 10.69,1 10.81,1 10.81,18.4" fill="#2a2a2e"/>
+<polygon class="wall" points="5.89,18.4 5.89,1 6.01,1 6.01,18.4" fill="#2a2a2e"/>
+<polygon class="wall" points="15.575,18.4 15.575,1 15.825,1 15.825,18.4" fill="#2a2a2e"/>
+<polygon class="wall" points="13.54,12.35 13.54,10.75 13.66,10.75 13.66,12.35" fill="#2a2a2e"/>
+<polygon class="wall" points="0.875,18.4 0.875,1 1.125,1 1.125,18.4" fill="#2a2a2e"/>
+<polygon class="wall" points="3.44,15 3.44,13.3 3.56,13.3 3.56,15" fill="#2a2a2e"/>
+<polygon class="wall" points="3.39,13.3 3.39,11.6 3.51,11.6 3.51,13.3" fill="#2a2a2e"/>
+<polygon class="wall" points="4.14,8.2 4.14,6 4.26,6 4.26,8.2" fill="#2a2a2e"/>
+<polygon class="wall" points="15.7,18.525 1,18.525 1,18.275 15.7,18.275" fill="#2a2a2e"/>
+<polygon class="wall" points="10.75,13.36 1,13.36 1,13.24 10.75,13.24" fill="#2a2a2e"/>
+<polygon class="wall" points="15.7,1.125 1,1.125 1,0.875 15.7,0.875" fill="#2a2a2e"/>
+<polygon class="wall" points="15.7,12.41 10.75,12.41 10.75,12.29 15.7,12.29" fill="#2a2a2e"/>
+<polygon class="wall" points="15.7,10.81 10.75,10.81 10.75,10.69 15.7,10.69" fill="#2a2a2e"/>
+<polygon class="wall" points="15.7,7.31 10.75,7.31 10.75,7.19 15.7,7.19" fill="#2a2a2e"/>
+<polygon class="wall" points="15.7,4.31 10.75,4.31 10.75,4.19 15.7,4.19" fill="#2a2a2e"/>
+<polygon class="wall" points="5.95,15.06 1,15.06 1,14.94 5.95,14.94" fill="#2a2a2e"/>
+<polygon class="wall" points="5.95,11.66 1,11.66 1,11.54 5.95,11.54" fill="#2a2a2e"/>
+<polygon class="wall" points="5.95,8.26 1,8.26 1,8.14 5.95,8.14" fill="#2a2a2e"/>
+<polygon class="wall" points="5.95,6.06 1,6.06 1,5.94 5.95,5.94" fill="#2a2a2e"/>
+<polygon class="fixture" points="9.675,8.25 9.675,6.05 8.725,6.05 8.725,8.25" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="6.725,6.05 6.725,8.25 7.675,8.25 7.675,6.05" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="9.65,8.85 9.65,5.45 7.05,5.45 7.05,8.85" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="8.65,7.7 8.65,6.6 8.05,6.6 8.05,7.7" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="15.6,17.575 15.6,13.175 14.8,13.175 14.8,17.575" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="10.85,13.175 10.85,17.575 11.65,17.575 11.65,13.175" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="11.85,16.675 14.6,16.675 14.6,14.075 11.85,14.075" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="12.675,15.675 13.775,15.675 13.775,15.075 12.675,15.075" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="13.85,12.28 14.25,12.28 14.25,11.58 13.85,11.58" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="14.45,12.225 15.05,12.225 15.05,11.775 14.45,11.775" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="11.725,9.5 14.725,9.5 14.725,8.5 11.725,8.5" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="15.6,7.125 15.6,5.275 15,5.275 15,7.125" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="15.59,5.125 15.59,4.375 14.89,4.375 14.89,5.125" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="14.725,4.35 11.725,4.35 11.725,4.95 14.725,4.95" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="15.6,3.525 15.6,1.725 13.5,1.725 13.5,3.525" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="15.58,4.075 15.58,3.575 15.18,3.575 15.18,4.075" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="15.58,1.675 15.58,1.175 15.18,1.175 15.18,1.675" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="14.325,1.1 12.125,1.1 12.125,1.7 14.325,1.7" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="2.575,18.3 4.375,18.3 4.375,16.2 2.575,16.2" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="4.425,18.28 4.925,18.28 4.925,17.88 4.425,17.88" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="2.025,18.28 2.525,18.28 2.525,17.88 2.025,17.88" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="3.25,13.37 2.85,13.37 2.85,14.07 3.25,14.07" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="2.65,13.425 2.05,13.425 2.05,13.875 2.65,13.875" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="2,13.4 1.1,13.4 1.1,14.3 2,14.3" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="5.8,13.4 3.65,13.4 3.65,14 5.8,14" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="4.375,8.3 2.575,8.3 2.575,10.4 4.375,10.4" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="4.925,8.32 4.425,8.32 4.425,8.72 4.925,8.72" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="2.525,8.32 2.025,8.32 2.025,8.72 2.525,8.72" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="5.3,13.23 5.7,13.23 5.7,12.53 5.3,12.53" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="4.5,13.175 5.1,13.175 5.1,12.725 4.5,12.725" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="3.55,13.2 4.45,13.2 4.45,12.3 3.55,12.3" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="1.15,13.2 3.3,13.2 3.3,12.6 1.15,12.6" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="4.375,1.1 2.575,1.1 2.575,3.2 4.375,3.2" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="4.925,1.12 4.425,1.12 4.425,1.52 4.925,1.52" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="2.525,1.12 2.025,1.12 2.025,1.52 2.525,1.52" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="1.25,8.13 1.65,8.13 1.65,7.43 1.25,7.43" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="1.85,8.075 2.45,8.075 2.45,7.625 1.85,7.625" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="3.2,8.1 4.1,8.1 4.1,7.2 3.2,7.2" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<polygon class="fixture" points="5.85,8.05 5.85,6.15 5.25,6.15 5.25,8.05" fill="#fffdf8" stroke="#6b6559" stroke-width="0.02"/>
+<line class="door" x1="9.15" y1="18.4" x2="7.55" y2="18.4" stroke="#c6a15b" stroke-width="0.15"/>
+<line class="door" x1="9.55" y1="13.3" x2="7.15" y2="13.3" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="13.925" y1="18.4" x2="12.525" y2="18.4" stroke="#c6a15b" stroke-width="0.15"/>
+<line class="door" x1="12.875" y1="12.35" x2="11.475" y2="12.35" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="13.6" y1="11.925" x2="13.6" y2="11.175" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="10.75" y1="9.9" x2="10.75" y2="8.1" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="10.75" y1="6.225" x2="10.75" y2="5.275" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="10.75" y1="3.1" x2="10.75" y2="2.15" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="5.95" y1="16.125" x2="5.95" y2="15.175" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="3.35" y1="15" x2="2.55" y2="15" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="5.325" y1="15" x2="4.125" y2="15" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="5.95" y1="9.325" x2="5.95" y2="8.375" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="5.95" y1="12.85" x2="5.95" y2="12.05" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="2.825" y1="11.6" x2="1.625" y2="11.6" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="5.95" y1="5.825" x2="5.95" y2="4.875" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="4.05" y1="6" x2="3.25" y2="6" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="5.675" y1="6" x2="4.475" y2="6" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="12.625" y1="10.75" x2="11.725" y2="10.75" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="door" x1="13.7" y1="7.25" x2="12.75" y2="7.25" stroke="#c6a15b" stroke-width="0.072"/>
+<line class="window" x1="12.425" y1="18.4" x2="10.925" y2="18.4" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="15.7" y1="16.475" x2="15.7" y2="14.275" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="15.7" y1="11.85" x2="15.7" y2="11.25" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="15.7" y1="10.1" x2="15.7" y2="7.9" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="15.7" y1="6.45" x2="15.7" y2="5.05" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="13.925" y1="1" x2="12.525" y2="1" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="15.7" y1="3.325" x2="15.7" y2="1.925" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="4.175" y1="18.4" x2="2.775" y2="18.4" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="1" y1="17.4" x2="1" y2="16" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="1" y1="14.45" x2="1" y2="13.85" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="1" y1="10.6" x2="1" y2="9.2" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="4.575" y1="1" x2="2.375" y2="1" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="1" y1="4.6" x2="1" y2="2.4" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="1" y1="7.4" x2="1" y2="6.8" stroke="#7fb7d6" stroke-width="0.15"/>
+<line class="window" x1="9.912" y1="1" x2="6.788" y2="1" stroke="#7fb7d6" stroke-width="0.15"/>
+<text x="8.35" y="15.85" font-size="0.35" text-anchor="middle" fill="#3a3631">مدخل العائلة</text>
+<text x="8.35" y="7.15" font-size="0.35" text-anchor="middle" fill="#3a3631">الصالة</text>
+<text x="13.225" y="15.375" font-size="0.35" text-anchor="middle" fill="#3a3631">المجلس</text>
+<text x="14.65" y="11.55" font-size="0.35" text-anchor="middle" fill="#3a3631">دورة مياه الرجال</text>
+<text x="12.175" y="11.55" font-size="0.35" text-anchor="middle" fill="#3a3631">مغاسل</text>
+<text x="13.225" y="9" font-size="0.35" text-anchor="middle" fill="#3a3631">صالة الطعام</text>
+<text x="13.225" y="5.75" font-size="0.35" text-anchor="middle" fill="#3a3631">المطبخ</text>
+<text x="13.225" y="2.625" font-size="0.35" text-anchor="middle" fill="#3a3631">غرفة نوم 4</text>
+<text x="3.475" y="16.7" font-size="0.35" text-anchor="middle" fill="#3a3631">غرفة نوم 2</text>
+<text x="2.25" y="14.15" font-size="0.35" text-anchor="middle" fill="#3a3631">حمام غرفة 2</text>
+<text x="4.725" y="14.15" font-size="0.35" text-anchor="middle" fill="#3a3631">خزانة ملابس</text>
+<text x="3.475" y="9.9" font-size="0.35" text-anchor="middle" fill="#3a3631">غرفة نوم 3</text>
+<text x="4.7" y="12.45" font-size="0.35" text-anchor="middle" fill="#3a3631">دورة مياه مشتركة</text>
+<text x="2.225" y="12.45" font-size="0.35" text-anchor="middle" fill="#3a3631">خزانة ملابس</text>
+<text x="3.475" y="3.5" font-size="0.35" text-anchor="middle" fill="#3a3631">غرفة النوم الرئيسية</text>
+<text x="2.6" y="7.1" font-size="0.35" text-anchor="middle" fill="#3a3631">حمام الرئيسية</text>
+<text x="5.075" y="7.1" font-size="0.35" text-anchor="middle" fill="#3a3631">غرفة ملابس</text>
+</svg>
