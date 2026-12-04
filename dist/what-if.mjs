@@ -408,7 +408,7 @@ export function runScenario(session, spec, { rates = {}, reviewCtx = {}, index =
   const label = specLabel(spec, before), sid = id || `sc-${(session.memory?.scenarios?.length || 0) + 1}`;
   let cands, reasons;
   try { ({ candidates: cands, reasons } = scenarioCandidates(before, spec, { locks })); }
-  catch (e) { return { id: sid, label, spec, base: index, status: 'failed', reason: e.message, reasons: [] }; }
+  catch (e) { return { id: sid, label, spec, base: index, status: 'failed', reason: e?.message || (e?.code ? 'تعذّر التعديل: ' + e.code : 'تعذّر التعديل: اختر الغرفتين أو العنصر المطلوب.'), reasons: [] }; }
   if (!cands.length) return { id: sid, label, spec, base: index, status: 'failed', reason: reasons.join(' | ') || 'لا مرشح ممكن.', reasons };
   // يختار المرشح الأقل ضررًا بالمدقق المستقل (كما في proposeChange): المقبول أولًا ثم الأقل تراجعًا
   const rank = { accepted: 0, needsApproval: 1, rejected: 2 };
@@ -454,7 +454,9 @@ export function approveScenario(session, sc, { confirm = false, acceptLocked = f
   // عند اعتماد العميل: المفاضلات المترية (مشي أطول قليلًا…) معروضة في السيناريو ولا تحتاج موافقة إضافية؛ العلاقة المحمية المتراجعة
   // أو الجديدة الفاشلة أو المفقودة تحتاج acceptTradeoffs صريحًا. الإصلاح الآلي (selfCorrect) يبقى صارمًا: يرفض أي تراجع مترّي أيضًا.
   const g = guardDocs(before, sc.after, { strict: false });
-  if (g.verdict === 'BLOCK' && acceptTradeoffs !== true) { const w = [...g.protectedRegressed, ...g.newFailed, ...g.lost]; throw fail('TRADEOFF', `يُضعف ${w.length} علاقة معمارية محمية (${w.slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`); }
+  // فقد دليل علاقة لا يُقبل ولو وافق العميل (قرار المالك): يوقف الاعتماد كالمخالفة الإلزامية
+  if (g.lost.length) throw fail('LOST', `فُقد قياس ${g.lost.length} علاقة (${g.lost.slice(0, 3).map(r => r.label).join('، ')})؛ لا اعتماد دون دليلها.`);
+  if (g.verdict === 'BLOCK' && acceptTradeoffs !== true) { const w = [...g.protectedRegressed, ...g.newFailed]; throw fail('TRADEOFF', `يُضعف ${w.length} علاقة معمارية محمية (${w.slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`); }
   let s = ensureMemory(session);
   s = commitCandidate(s, sc.base, { doc: sc.after, desc: `ماذا لو؟ ${sc.label}`, requirementsAfter: null }, { type: 'commands', label: sc.label }, fresh, { applied: true });
   if (!s.memory?.scenarios?.some(x => x.id === sc.id)) s = rememberScenario(s, sc);
