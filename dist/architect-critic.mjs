@@ -160,7 +160,19 @@ export function paretoFront(profiles, axes = PARETO_AXES) {
 export function explainScenario(sc) {
   if (!sc || sc.status === 'failed') return { lines: [sc?.reason || 'تعذّر القياس.'] };
   const lines = [];
-  if (sc.status === 'rejected') lines.push(`لا أنصح به: ${sc.impact?.mandatoryRegressions?.map(r => r.requirement).slice(0, 2).join('، ') || 'يكسر شرطًا إلزاميًا'}.`);
+  if (sc.status === 'rejected') {
+    const lostCount = sc.guardian?.lost?.length ?? 0;
+    const hasMandatoryIssue = Boolean(sc.hard?.issues?.length);
+    if (lostCount > 0 && !hasMandatoryIssue) {
+      lines.push(`فُقد قياس ${lostCount} علاقة، ولا اعتماد دون دليلها.`);
+    } else {
+      const reason = sc.impact?.mandatoryRegressions
+        ?.map(regression => regression.requirement)
+        .slice(0, 2)
+        .join('، ');
+      lines.push(`لا أنصح به: ${reason || 'يكسر شرطًا إلزاميًا'}.`);
+    }
+  }
   if (sc.area?.before != null && sc.area?.after != null && Math.abs(sc.area.after - sc.area.before) >= .05) lines.push(`«${sc.area.name}» ${sc.area.after >= sc.area.before ? 'تكبر' : 'تصغر'} ${fmt(Math.abs(sc.area.after - sc.area.before))} م².`);
   const s = sc.score || {}; if (s.before != null && s.after != null && s.before !== s.after) lines.push(`درجة الميزان ${s.after > s.before ? 'ترتفع' : 'تنخفض'} من ${s.before} إلى ${s.after}.`);
   const harmed = sc.review?.harmed || [], fixed = sc.review?.fixed || [];

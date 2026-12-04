@@ -6,6 +6,7 @@ import { analyzeDoc } from '../dist/draw/digest.mjs';
 import { runScenario, approveScenario, discardScenario, keepScenario, quickScenarios, economyDelta } from '../dist/what-if.mjs';
 import { ensureMemory, originalIntact, memoryView, recordDecision } from '../dist/home-memory.mjs';
 import { lockParts } from '../dist/design-lock-edit.mjs';
+import { explainScenario } from '../dist/architect-critic.mjs';
 
 const land = { width: 20, length: 30, floors: 1, streets: ['s'], entries: ['s'] };
 const gen = generateVillaDesigns({ land, counts: { bedrooms: 4, majlis: 1, baths: 4, kitchens: 1, halls: 1, dining: 1 }, requirements: {}, keep: 1 });
@@ -102,6 +103,12 @@ test('ماذا لو: فقد دليل علاقة يُرفض من أول معاي�
   const sc = runScenario(fresh(), { op: 'merge', a: byType('dining').id, b: byType('kitchen').id });
   assert.ok(sc.guardian?.lost?.length > 0, 'الدمج يفقد قياس علاقات');
   assert.equal(sc.status, 'rejected');
+  const { lines } = explainScenario(sc);
+  assert.equal(
+    lines[0],
+    `فُقد قياس ${sc.guardian.lost.length} علاقة، ولا اعتماد دون دليلها.`,
+  );
+  assert.doesNotMatch(lines.join('\n'), /يكسر شرطًا إلزاميًا/);
   assert.match(sc.reasons[0], /فُقد قياس/);
   assert.throws(() => approveScenario(fresh(), sc, { confirm: true, acceptTradeoffs: true, acceptLocked: true }), e => e.code === 'LOST' || /يُفقد دليله|فُقد/.test(e.message));
 });
