@@ -57,6 +57,25 @@ export function hardConstraints(base, cand, { locks = [], input = {} } = {}) {
 }
 
 /**
+ * هوية التصميم المقيسة: وجود فناء داخلي، جهة المدخل الرئيسي، جهة باب المجلس الخارجي. تغيّرها في البديل لا يُعد توافقًا:
+ * يُعرض «يحتاج موافقتك» مع ذكر ما تغيّر (هوية المعماري ليست قرار عزيز).
+ */
+export function identityOf(doc) {
+  const m = analyzeDoc(doc), g = m.levels[0] || { rooms: [], openings: [] };
+  const entry = g.openings.find(o => o.door && o.o.entry) || null, mj = g.rooms.find(r => r.type === 'majlis');
+  const mjDoor = mj ? g.openings.find(o => o.door && o.sides.length === 1 && o.sides[0].room.id === mj.id) : null;
+  return { courtyard: m.levels.some(l => l.rooms.some(r => r.type === 'courtyard')), entrySide: entry?.sides?.[0]?.compass || null, majlisOwnEntry: !!mjDoor, majlisEntrySide: mjDoor?.sides?.[0]?.compass || null };
+}
+export function identityChanges(a, b) {
+  const out = [];
+  if (a.courtyard && !b.courtyard) out.push('أُزيل الفناء الداخلي');
+  if (!a.courtyard && b.courtyard) out.push('أُضيف فناء داخلي');
+  if (a.entrySide && b.entrySide && a.entrySide !== b.entrySide) out.push('تغيّرت جهة المدخل الرئيسي');
+  if (a.majlisOwnEntry && !b.majlisOwnEntry) out.push('فقد المجلس مدخله الخارجي المستقل');
+  return out;
+}
+
+/**
  * يعيد توليد بدائل للتصميم الحالي تحقق الأهداف المطلوبة. permit.courtyard = true فقط إن أذن العميل صراحة بالفناء.
  * يعيد { targets, tried, accepted, alternatives, rejected, infeasible, pareto, engineeringApproval:false }.
  */
@@ -64,7 +83,7 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
   const t0 = Date.now(), base = parseDoc(session.designs[session.current].doc), input = session.input || {}, locks = session.locks || [];
   const goals = targets.filter(t => REGEN_TARGETS[t]);
   if (!goals.length) return { v: REGEN_VERSION, targets, tried: 0, accepted: [], alternatives: [], rejected: [], infeasible: { reason: 'لا هدف معروف لإعادة التوليد.' } };
-  const relBase = aggregateByType(measureRelations(base), roomTypesOf(base)), rvBase = reviewDesign(base, reviewCtx).findings, sigBase = layoutSignature(base);
+  const idBase = identityOf(base), relBase = aggregateByType(measureRelations(base), roomTypesOf(base)), rvBase = reviewDesign(base, reviewCtx).findings, sigBase = layoutSignature(base);
   // خطة الطلبات: كل هدف وحده ثم الأهداف معًا، والفناء فقط بإذن صريح. لا يُغيَّر شيء آخر في طلب العميل.
   const tw0 = input.requirements?.tweaks || {}, plans = [];
   const merge = ts => Object.assign({}, ...ts.map(t => REGEN_TARGETS[t].tweak));
@@ -126,8 +145,12 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
     for (const [t, ok] of Object.entries(reached)) if (ok !== true) reasons.push(`الهدف لم يتحقق: ${REGEN_TARGETS[t].title}${ok == null ? ' (غير مقيس)' : ''}`);
     const rec = { plan: c.plan, mode: c.mode, post: c.post, sig, reached, hard, guardian: g ? { counts: g.counts, improved: g.improved.map(r => r.label), tradeoffs: g.tradeoffs.map(r => ({ label: r.label, before: r.before, after: r.after })), complete: g.complete } : null, simToBase: Math.round(similarity(sigBase, sig) * 100) / 100, reasons, doc: c.doc };
     // يحتاج موافقة صريحة: حقق الهدف وسلمت القيود الصلبة والإلزامي ولم يُفقد قياس، لكنه أضعف علاقة محمية — يُعرض بمفاضلته ولا يُطبّق آليًا
-    rec.needsApproval = !!(g && hard.ok && !(md.issues || []).length && !g.lost.length && Object.values(reached).every(v => v === true) && g.protectedRegressed.length);
-    rec.regressions = g ? g.protectedRegressed.map(r => ({ label: r.label, before: r.before, after: r.after })) : [];
+    // تغيّر الهوية (إضافة فناء بإذن العميل مقصودة ولا تُعد تغيّرًا)
+    const idCh = identityChanges(idBase, identityOf(c.doc)).filter(x => !(courtOk && x === 'أُضيف فناء داخلي'));
+    for (const x of idCh) reasons.push('الهوية: ' + x);
+    rec.identity = idCh;
+    rec.needsApproval = !!(g && hard.ok && !(md.issues || []).length && !g.lost.length && Object.values(reached).every(v => v === true) && (g.protectedRegressed.length || idCh.length));
+    rec.regressions = g ? [...g.protectedRegressed.map(r => ({ label: r.label, before: r.before, after: r.after })), ...idCh.map(x => ({ label: 'الهوية: ' + x, before: null, after: null }))] : [];
     (reasons.length ? rejected : accepted).push(rec);
   }
   // بدائل متمايزة: لا يشبه أحدها الآخر ولا الأصل بأكثر من 70٪
@@ -176,6 +199,7 @@ export function adoptAlternative(session, alt, { confirm = false, acceptTradeoff
   for (const t of targets) if (REGEN_TARGETS[t] && REGEN_TARGETS[t].check(cand) !== true) throw fail('TARGET', 'الهدف لم يعد متحققًا: ' + REGEN_TARGETS[t].title);
   const g = guardRelations(aggregateByType(measureRelations(base), roomTypesOf(base)), aggregateByType(measureRelations(cand), roomTypesOf(cand)), { strict: false, absentOk: r => r.deps.length > 0 && r.deps.every(k => OPTIONAL.test(k)) });
   if (g.lost.length) throw fail('LOST', 'فُقد قياس علاقة: ' + g.lost.map(r => r.label).join('، '));
+  const idCh = identityChanges(identityOf(base), identityOf(cand)); if (idCh.length && acceptTradeoffs !== true) throw fail('IDENTITY', `يغيّر هوية التصميم (${idCh.join('، ')})؛ وافق على ذلك صراحةً أولًا.`);
   if (g.protectedRegressed.length && acceptTradeoffs !== true) throw fail('TRADEOFF', `يُضعف ${g.protectedRegressed.length} علاقة محمية (${g.protectedRegressed.slice(0, 3).map(r => r.label).join('، ')})؛ وافق على المفاضلة صراحةً أولًا.`);
   const s = JSON.parse(JSON.stringify(session)), idx = s.designs.length;
   s.designs.push({ doc: serialize(cand), pat: null, summary: `إعادة توليد عزيز: ${alt.plan || ''}`, notes: [...(alt.post || []).map(x => 'إصلاح بعد التوليد: ' + x), ...g.protectedRegressed.map(r => 'مفاضلة وافقت عليها: ' + r.label)], floors: cand.levels.length, feedback: null, engine: 'regeneration', ledger: null, source: 'regeneration', label: alt.plan || 'إعادة توليد', regen: { plan: alt.plan, mode: alt.mode, post: alt.post || [], tradeoffs: g.protectedRegressed.map(r => r.label), at: Date.now() } });
@@ -183,4 +207,4 @@ export function adoptAlternative(session, alt, { confirm = false, acceptTradeoff
   return s;
 }
 
-export default { REGEN_VERSION, REGEN_TARGETS, regenerate, adoptAlternative, hardConstraints, roomCounts, layoutSignature, similarity };
+export default { REGEN_VERSION, REGEN_TARGETS, regenerate, adoptAlternative, identityOf, identityChanges, hardConstraints, roomCounts, layoutSignature, similarity };

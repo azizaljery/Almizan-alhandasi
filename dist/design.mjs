@@ -768,13 +768,13 @@ function runRegenOffThread(sess, opts) {
 function regenResult(r) {
   const opt = r.pareto?.options || [], name = i => i === 0 ? 'الحالي' : `بديل ${i}${opt[i]?.kind === 'needs-approval' ? ' (يحتاج موافقتك)' : ''}`;
   const adopt = (a, trade) => el('button', { type: 'button', class: 'ghost', onclick: () => {
-    if (!confirm(trade ? `هذا البديل يُضعف: ${a.regressions.map(x => x.label).join('، ')}. أتقبل المفاضلة وتضيفه تصميمًا جديدًا؟` : 'يُضاف البديل تصميمًا جديدًا بجانب الحالي؛ لا يتغير الحالي. أتابع؟')) return;
+    if (!confirm(trade ? `هذا البديل يُضعف أو يغيّر: ${a.regressions.map(x => x.label).join('، ')}. أتقبل ذلك وتضيفه تصميمًا جديدًا؟` : 'يُضاف البديل تصميمًا جديدًا بجانب الحالي؛ لا يتغير الحالي. أتابع؟')) return;
     try { session = adoptAlternative(session, a, { confirm: true, acceptTradeoffs: trade, targets: r.targets, reviewCtx: reviewContext() }); regenOut = null; saveSessionQuiet(); show(session.current); }
     catch (e) { wiMsg = String(e?.message || e); paintWhatIf(); } } }, trade ? 'أقبل المفاضلة وأضفه' : 'أضفه تصميمًا جديدًا');
   const box = el('div', { class: 'regen-out', id: 'regenOut' }, el('p', {}, `جرّب عزيز ${r.tried} توزيعًا جديدًا: ${r.alternatives.length} متوافق${r.needsApproval.length ? `، و${r.needsApproval.length} يحتاج موافقتك على مفاضلة` : ''}.`));
   if (r.infeasible) box.append(el('p', { class: 'hint' }, r.infeasible.reason), el('ul', { class: 'wi-log' }, [...r.infeasible.generator.map(x => el('li', {}, `المولّد (${x.plan}): ${x.text}`)), ...r.infeasible.top.slice(0, 4).map(x => el('li', {}, `${x.text} (${x.n})`))]));
   r.alternatives.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${i + 1}: `), a.plan, a.post?.length ? ` — ثم: ${a.post.join('، ')}` : '', ' ', adopt(a, false))));
-  r.needsApproval.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${r.alternatives.length + i + 1} (يحتاج موافقتك): `), 'يُضعف ', a.regressions.map(x => `${x.label} (${x.before} ← ${x.after})`).join('، '), ' ', adopt(a, true))));
+  r.needsApproval.forEach((a, i) => box.append(el('p', {}, el('b', {}, `بديل ${r.alternatives.length + i + 1} (يحتاج موافقتك): `), 'يُضعف أو يغيّر: ', a.regressions.map(x => x.before == null ? x.label : `${x.label} (${x.before} ← ${x.after})`).join('، '), ' ', adopt(a, true))));
   if (r.pareto?.axes) box.append(el('table', { class: 'regen-pareto' }, el('caption', {}, 'المفاضلة بالمحاور الموسعة (★ لا يتفوق عليه غيره)'),
     el('tr', {}, el('th', {}, 'المحور'), ...(r.pareto.values || []).map(v => el('th', {}, name(v.index) + (r.pareto.front.includes(v.index) ? ' ★' : '')))),
     ...r.pareto.axes.map((ax, k) => el('tr', {}, el('td', {}, ax), ...(r.pareto.values || []).map(v => el('td', {}, v.v[k] == null ? 'غير مقيس' : String(v.v[k])))))));

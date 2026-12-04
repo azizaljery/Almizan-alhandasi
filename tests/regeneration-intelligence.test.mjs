@@ -81,3 +81,14 @@ test('إعادة التوليد: كل بديل مقبول يحفظ عدد الغ
   const other = regenerate({ ...s, input: IN(25, 30) , designs: s.designs }, { targets: ['majlis-service'], keep: 4, rounds: 1, repairUnits: 0, memory: mem });
   assert.ok(!other.planStats[plan]?.deprioritized, 'ذاكرة أرض لا تُعمَّم على أرض أخرى');
 });
+
+test('هوية التصميم: إزالة الفناء أو فقد مدخل المجلس المستقل لا تُعد توافقًا، والاعتماد يحتاج موافقة صريحة', async () => {
+  const { identityOf, identityChanges, adoptAlternative } = await import('../dist/aziz-regenerate.mjs');
+  const input = IN(20, 30), ds = generateVillaDesigns({ ...input, keep: 3 }).designs;
+  const court = ds.find(d => identityOf(d.doc).courtyard), plain = ds.find(d => !identityOf(d.doc).courtyard);
+  assert.ok(court && plain);
+  assert.ok(identityChanges(identityOf(court.doc), identityOf(plain.doc)).includes('أُزيل الفناء الداخلي'));
+  const s = { input, designs: [{ doc: serialize(court.doc) }], current: 0, locks: [] };
+  assert.throws(() => adoptAlternative(s, { doc: serialize(plain.doc), plan: 'اختبار' }, { confirm: true, targets: [] }), e => ['IDENTITY', 'TRADEOFF', 'HARD', 'REJECTED', 'LOST'].includes(e.code));
+  assert.throws(() => adoptAlternative(s, { doc: serialize(plain.doc) }, { confirm: false }), e => e.code === 'CONFIRM');
+});
