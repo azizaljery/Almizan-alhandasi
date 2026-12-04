@@ -45,9 +45,11 @@ export function whatIfCard(opts) {
   if (message) card.append(el('p', { class: 'hint', role: 'status' }, message));
   if (!scenario) return card;
 
-  const sc = scenario, [cls, text] = VERDICT[sc.status] || VERDICT.failed;
+  const sc = scenario, lostN = sc.guardian?.lost?.length || 0, [cls, text0] = VERDICT[sc.status] || VERDICT.failed;
+  const text = sc.status === 'rejected' && lostN && !sc.hard?.issues?.length ? `مرفوض: فُقد قياس ${lostN} علاقة — لا اعتماد دون دليلها` : text0;
   const res = el('div', { class: 'wi-result', id: 'wiResult' }, el('h3', {}, sc.label), el('p', { class: 'wi-verdict ' + cls }, text));
   if (sc.status === 'failed') { res.append(el('p', {}, sc.reason || '')); card.append(res); return card; }
+  if (lostN) res.append(el('div', { class: 'wi-confirm-list' }, el('p', {}, el('b', {}, `العلاقات التي فُقد قياسها (${lostN}):`)), el('ul', {}, sc.guardian.lost.map(r => el('li', {}, `${r.label}: ${r.before ?? '—'} ← غير مقيس`)))));
   if (sc.area && sc.area.before != null && (sc.area.after == null || Math.abs(sc.area.after - sc.area.before) >= .05)) { // عملية لا تغيّر المساحة (فتح جدار، نوافذ) لا تُعرض لها مساحة
     const d = sc.area.after != null ? sc.area.after - sc.area.before : null;
     res.append(el('div', { class: 'wi-area' },

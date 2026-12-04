@@ -424,8 +424,11 @@ export function runScenario(session, spec, { rates = {}, reviewCtx = {}, index =
   try { hard = mandatoryDelta(reviewDesign(before, reviewCtx).findings, reviewDesign(after, reviewCtx).findings); } catch { /* المراجعة تعذّرت: يبقى حكم المدقق */ }
   // حارس العلاقات: كل علاقة على حدة؛ التراجع أو فقد القياس يُعرض ولا يُعتمد إلا بقبول صريح للمفاضلة
   let guardian = null; try { guardian = guardDocs(before, after); } catch { guardian = null; }
-  const verdict = hard.issues.length ? 'rejected' : impact.verdict;
+  // فقد دليل علاقة يُرفض من أول معاينة كالمخالفة الإلزامية (نفس شرط approveScenario)
+  const lostN = guardian?.lost?.length || 0;
+  const verdict = hard.issues.length || lostN ? 'rejected' : impact.verdict;
   const status = verdict === 'accepted' ? 'ready' : verdict;
+  if (lostN) reasons.unshift(`فُقد قياس ${lostN} علاقة (${guardian.lost.slice(0, 3).map(r => r.label).join('، ')}${lostN > 3 ? '…' : ''})؛ لا اعتماد دون دليلها.`);
   return {
     binding: scenarioBinding(session, index), seal: canonical(after), hard, guardian,
     v: WHATIF_VERSION, id: sid, label, spec, base: index, status, verdict, desc: c.desc, reasons,

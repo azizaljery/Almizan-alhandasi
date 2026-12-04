@@ -98,3 +98,10 @@ test('شرعاء → ماذا لو: فهم محدود للطلب الموضعي�
   assert.equal(parseEditRequest('وسع غرفة نوم 4 م²', R)?.status, 'NEEDS_CLARIFICATION');
   assert.equal(parseEditRequest('أريد تصميمًا أفخم', R), null);
 });
+test('ماذا لو: فقد دليل علاقة يُرفض من أول معاينة ولا يظهر «جاهز للاعتماد»', () => {
+  const sc = runScenario(fresh(), { op: 'merge', a: byType('dining').id, b: byType('kitchen').id });
+  assert.ok(sc.guardian?.lost?.length > 0, 'الدمج يفقد قياس علاقات');
+  assert.equal(sc.status, 'rejected');
+  assert.match(sc.reasons[0], /فُقد قياس/);
+  assert.throws(() => approveScenario(fresh(), sc, { confirm: true, acceptTradeoffs: true, acceptLocked: true }), e => e.code === 'LOST' || /يُفقد دليله|فُقد/.test(e.message));
+});
