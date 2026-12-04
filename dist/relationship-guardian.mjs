@@ -114,7 +114,7 @@ export function measureRelations(doc) {
       push('room:doors:' + k, `أبواب من المدخل إلى «${r.name}»`, reach ? reach.doors : null, { kind: 'metric', unit: 'doors', dir: 'min', tol: .5, deps: [k] });
       let metres = null; if (R && entry && entry !== r.id) { const p = R.between(entry, r.id); metres = p ? r2(p.metres) : null; } else if (entry === r.id) metres = 0;
       push('room:walk:' + k, `مشي من المدخل إلى «${r.name}» (م)`, metres, { unit: 'm', dir: 'min', tol: .3, deps: [k] });
-      if (def.windowRequired) { const n = (lv.openings || []).filter(o => o.window && o.sides.some(sd => sd.room?.id === r.id && sd.exterior)).length; push('room:window:' + k, `«${r.name}» لها نافذة خارجية`, n > 0 ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k], evidence: { windows: n } }); }
+      if (def.windowRequired) { const n = (lv.openings || []).filter(o => o.window && o.sides.some(sd => sd.room?.id === r.id && (sd.exterior || o.sides.some(x => x !== sd && x.room?.type === 'courtyard')))).length; push('room:window:' + k, `«${r.name}» لها نافذة خارجية`, n > 0 ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k], evidence: { windows: n } }); }
       if (def.minArea || def.minWidth) { const width = r.shape === 'rectangle' ? r.rect?.w : r.eqWidth, ok = (!def.minArea || r.area >= def.minArea - 1e-6) && (!def.minWidth || (Number.isFinite(width) && width >= def.minWidth - 1e-6));
         push('room:size:' + k, `«${r.name}» فوق الحد الأدنى للمساحة والعرض`, def.minWidth && !Number.isFinite(width) ? null : ok ? 1 : 0, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k], evidence: { area: r2(r.area), width: Number.isFinite(width) ? r2(width) : null, minArea: def.minArea || null, minWidth: def.minWidth || null } }); }
       if (['bedroom', 'master'].includes(r.type) && expoByLevel.has(lv.level.id)) { const ex = expoByLevel.get(lv.level.id); push('room:private-window:' + k, `نافذة «${r.name}» غير مكشوفة للشارع/الجار`, ex == null ? null : ex.has(r.id) ? 0 : 1, { kind: 'state', unit: 'pass', dir: 'max', tol: 0, deps: [k] }); }
@@ -198,14 +198,23 @@ export function daylightOf(lv, doc, DL = CODE_RULES['daylight-glazing-8pct'].thr
       out.get(r.id).all.push(cand);
     }
     const ok = out.get(r.id).all.filter(c => c.opensOk && c.lenderDirect).sort((x, y) => ratioOf(y.via) - ratioOf(x.via));
-    if (ok.length) want.set(r.id, ok[0].via);
+    if (ok.length) want.set(r.id, ok.map(c => c.via));
   }
+  // تُجرَّب المُعيرات بالترتيب: إن فشلت مجموعة غرفةٍ انتقلت إلى المُعيرة التالية (لا رفض خاطئ لأن الاختيار الأول لم يكفِ)
   // 3) مجموعات حسب المُعيرة: نسبة زجاج المجموعة كلها
-  const groups = new Map(); for (const [rid, via] of want) { if (want.has(via)) continue; if (!groups.has(via)) groups.set(via, []); groups.get(via).push(rid); }
-  for (const [via, ids] of groups) {
-    const L = lv.rooms.find(x => x.id === via), areas = [L, ...ids.map(id => lv.rooms.find(x => x.id === id))].reduce((t, x) => t + x.area, 0), g = [via, ...ids].reduce((t, id) => t + (glaz.get(id) || 0), 0), comb = g / areas;
-    for (const id of ids) { const d = out.get(id), c = d.all.find(x => x.via === via); c.combined = r2(comb); c.sharedWith = ids.filter(x => x !== id).length; c.needGlazingM2 = r2(BR.ratio * areas - (g - (glaz.get(via) || 0)) ); c.ok = comb >= BR.ratio;
-      if (c.ok) out.set(id, { pass: true, ratio: d.ratio, mode: 'borrowed', via, borrow: c, all: d.all }); else d.borrow = c; }
+  const pick = new Map([...want].map(([rid]) => [rid, 0]));
+  for (let round = 0; round < 8; round++) {
+    const groups = new Map();
+    for (const [rid, vs] of want) { const via = vs[pick.get(rid)]; if (via == null || want.has(via)) continue; if (!groups.has(via)) groups.set(via, []); groups.get(via).push(rid); }
+    let moved = false;
+    for (const [via, ids] of groups) {
+      const L = lv.rooms.find(x => x.id === via), areas = [L, ...ids.map(id => lv.rooms.find(x => x.id === id))].reduce((t, x) => t + x.area, 0), g = [via, ...ids].reduce((t, id) => t + (glaz.get(id) || 0), 0), comb = g / areas;
+      for (const id of ids) { const d = out.get(id), c = d.all.find(x => x.via === via); c.combined = r2(comb); c.sharedWith = ids.length - 1; c.needGlazingM2 = r2(BR.ratio * areas - (g - (glaz.get(via) || 0))); c.ok = comb >= BR.ratio;
+        if (c.ok) out.set(id, { pass: true, ratio: d.ratio, mode: 'borrowed', via, borrow: c, all: d.all }); else { out.set(id, { ...d, pass: false, borrow: c }); } }
+      // مجموعة فاشلة: آخر من انضم إليها ينتقل إلى مُعيرته التالية إن وُجدت
+      if (comb < BR.ratio) { const mover = [...ids].reverse().find(id => pick.get(id) + 1 < want.get(id).length); if (mover) { pick.set(mover, pick.get(mover) + 1); moved = true; } }
+    }
+    if (!moved) break;
   }
   for (const [id, d] of out) if (!d.pass && !d.borrow && d.all?.length) { const best = [...d.all].sort((x, y) => y.openM2 - x.openM2)[0]; best.combined = r2(((glaz.get(best.via) || 0) + (glaz.get(id) || 0)) / ((lv.rooms.find(x => x.id === best.via)?.area || 0) + (lv.rooms.find(x => x.id === id)?.area || 1))); best.needGlazingM2 = r2(BR.ratio * ((lv.rooms.find(x => x.id === best.via)?.area || 0) + (lv.rooms.find(x => x.id === id)?.area || 0)) - (glaz.get(id) || 0)); d.borrow = best; }
   return out;

@@ -88,13 +88,13 @@ test('إعادة التوليد: كل بديل مقبول يحفظ عدد الغ
 });
 
 test('هوية التصميم: إزالة الفناء أو فقد مدخل المجلس المستقل لا تُعد توافقًا، والاعتماد يحتاج موافقة صريحة', async () => {
-  const { identityOf, identityChanges, adoptAlternative } = await import('../dist/aziz-regenerate.mjs');
+  const { identityOf, identityChanges, adoptAlternative, docHash } = await import('../dist/aziz-regenerate.mjs');
   const input = IN(20, 30), ds = generateVillaDesigns({ ...input, keep: 3 }).designs;
   const court = ds.find(d => identityOf(d.doc).courtyard), plain = ds.find(d => !identityOf(d.doc).courtyard);
   assert.ok(court && plain);
   assert.ok(identityChanges(identityOf(court.doc), identityOf(plain.doc)).includes('أُزيل الفناء الداخلي'));
   const s = { input, designs: [{ doc: serialize(court.doc) }], current: 0, locks: [] };
-  assert.throws(() => adoptAlternative(s, { doc: serialize(plain.doc), plan: 'اختبار' }, { confirm: true, targets: [] }), e => ['IDENTITY', 'TRADEOFF', 'HARD', 'REJECTED', 'LOST'].includes(e.code));
+  assert.throws(() => adoptAlternative(s, { doc: serialize(plain.doc), plan: 'اختبار', baseHash: docHash(s.designs[0].doc) }, { confirm: true, targets: [] }), e => ['IDENTITY', 'TRADEOFF', 'HARD', 'REJECTED', 'LOST'].includes(e.code));
   assert.throws(() => adoptAlternative(s, { doc: serialize(plain.doc) }, { confirm: false }), e => e.code === 'CONFIRM');
 });
 
@@ -124,4 +124,19 @@ test('مراجعة الناقد المستقل: العلاقة الجديدة ا
   const { adoptAlternative } = await import('../dist/aziz-regenerate.mjs');
   const input = IN(20, 30), ds = generateVillaDesigns({ ...input, keep: 2 }).designs, s = { input, designs: ds.map(d => ({ doc: serialize(d.doc) })), current: 0, locks: [] };
   assert.throws(() => adoptAlternative(s, { doc: s.designs[1].doc, baseHash: 'deadbeef' }, { confirm: true, acceptTradeoffs: true }), e => e.code === 'STALE');
+});
+
+test('مراجعة الناقد (الجولة الثانية): إن لم تكفِ المُعيرة الأولى تُجرَّب التالية، والبديل بلا بصمة أصله لا يُعتمد', async () => {
+  const room = (id, type, area, edges) => ({ id, type, area, spaceId: 's' + id, name: id, edges, unlabelled: false });
+  const arch = (x, y) => ({ kind: 'arch', w: 4, h: 2.9, p: { x: 0, y: 0 }, u: { x: 1, y: 0 }, n: { x: 0, y: 1 }, wall: { t: .2 }, sides: [{ room: x }, { room: y }] });
+  // C تستعير من E (أعلى نسبة زجاج لنفسها) لكن A تستعير من E أيضًا فتفشل مجموعتهما؛ عبر B تكفي C وحدها
+  const A = room('A', 'living', 30, [{ space: 'sE', length: 6 }]), C = room('C', 'dining', 25, [{ space: 'sE', length: 6 }, { space: 'sB', length: 6 }]);
+  const E = room('E', 'kitchen', 10, [{ exterior: true, length: 6 }, { space: 'sA', length: 6 }, { space: 'sC', length: 6 }]), B = room('B', 'lobby', 20, [{ exterior: true, length: 6 }, { space: 'sC', length: 6 }]);
+  const win = (r, w) => ({ window: true, w, h: 1.5, sides: [{ room: r, exterior: true }] });
+  const lv = { level: { id: 'L' }, rooms: [A, C, E, B], openings: [win(E, 2.8), win(B, 2.6), arch(A, E), arch(C, E), arch(C, B)] };
+  const d = daylightOf(lv, { levels: [{ id: 'L', height: 3.2 }], fixtures: [] });
+  assert.equal(d.get('C').pass, true); assert.equal(d.get('C').via, 'B', 'انتقلت C إلى المُعيرة التالية');
+  const { adoptAlternative } = await import('../dist/aziz-regenerate.mjs');
+  const input = IN(20, 30), ds = generateVillaDesigns({ ...input, keep: 2 }).designs, s = { input, designs: ds.map(x => ({ doc: serialize(x.doc) })), current: 0, locks: [] };
+  assert.throws(() => adoptAlternative(s, { doc: s.designs[1].doc }, { confirm: true, acceptTradeoffs: true }), e => e.code === 'STALE', 'بلا بصمة الأصل لا اعتماد');
 });

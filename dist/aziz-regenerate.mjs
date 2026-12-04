@@ -194,7 +194,7 @@ export function adoptAlternative(session, alt, { confirm = false, acceptTradeoff
   if (!confirm) throw fail('CONFIRM', 'الاعتماد يحتاج تأكيدك.');
   if (!alt?.doc) throw fail('NO_ALT', 'لا بديل.');
   const base = parseDoc(session.designs[session.current].doc), cand = parseDoc(typeof alt.doc === 'string' ? alt.doc : serialize(alt.doc));
-  if (alt.baseHash && alt.baseHash !== hashText(serialize(base))) throw fail('STALE', 'وُلّد هذا البديل لتصميم آخر أو لنسخة سابقة من التصميم الحالي؛ أعد التوزيع.');
+  if (!alt.baseHash || alt.baseHash !== hashText(serialize(base))) throw fail('STALE', 'وُلّد هذا البديل لتصميم آخر أو لنسخة سابقة من التصميم الحالي؛ أعد التوزيع.');
   const hard = hardConstraints(base, cand, { locks: session.locks || [], input: session.input || {} });
   if (!hard.ok) throw fail('HARD', 'البديل يخالف قيدًا صلبًا: ' + hard.violations.map(v => v.text).join('، '));
   const md = mandatoryDelta(reviewDesign(base, reviewCtx).findings, reviewDesign(cand, reviewCtx).findings);
@@ -212,4 +212,5 @@ export function adoptAlternative(session, alt, { confirm = false, acceptTradeoff
   return s;
 }
 
-export default { REGEN_VERSION, REGEN_TARGETS, regenerate, adoptAlternative, identityOf, identityChanges, hardConstraints, roomCounts, layoutSignature, similarity };
+export const docHash = doc => hashText(serialize(typeof doc === "string" ? parseDoc(doc) : doc));
+export default { REGEN_VERSION, REGEN_TARGETS, regenerate, adoptAlternative, docHash, identityOf, identityChanges, hardConstraints, roomCounts, layoutSignature, similarity };
