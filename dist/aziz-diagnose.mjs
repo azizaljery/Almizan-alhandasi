@@ -5,12 +5,21 @@ import { analyzeDoc } from './draw/digest.mjs';
 import { reviewDesign } from './design-review.mjs';
 import { runScenario } from './what-if.mjs';
 import { parseDoc } from './draw/doc.mjs';
-import { evaluateSaudiQuality } from './architect/saudi-quality.mjs';
+import { evaluateSaudiQuality, doorRoutes } from './architect/saudi-quality.mjs';
 
 export const DIAGNOSE_VERSION = 'aziz-diagnose/1';
+// فراغ مجاور للمجلس يصلح لباب خدمة: من جهة الخدمة، وله مسار أبواب إلى المطبخ لا يعبر غرف الأسرة الخاصة ولا المجلس نفسه (doorRoutes الأصلي)
+function serveVia(lv, majlis, kitchen) {
+  if (!kitchen) return [];
+  let R; try { R = doorRoutes(lv); } catch { return []; }
+  const ban = lv.rooms.filter(r => ['bedroom', 'master', 'bath', 'living'].includes(r.type) || r.id === majlis.id).map(r => r.id);
+  return [...new Set(majlis.edges.filter(e => e.space && !e.exterior).map(e => lv.rooms.find(x => x.spaceId === e.space)).filter(Boolean))]
+    .filter(n => SERVE_VIA.has(n.type) && (n.id === kitchen.id || R.between(n.id, kitchen.id, ban)));
+}
 const PUBLIC = new Set(['majlis', 'living', 'dining', 'entrance', 'kitchen']);
 // باب دورة المياه يُنقل إلى ممر فقط: نقله إلى غرفة نوم يحوّل المشتركة إلى خاصة ويحرم بقية الغرف منها
 const PRIVATE_OK = new Set(['corridor', 'lobby']);
+const BORROW_FROM = new Set(['dining', 'living', 'kitchen', 'lobby', 'entrance']), SERVE_VIA = new Set(['dining', 'kitchen', 'corridor', 'lobby']);
 
 /** تشخيص: [{ id, problem, cause, specs:[spec], repairable, severity }] */
 export function diagnose(doc, { reviewCtx = {} } = {}) {
@@ -29,14 +38,22 @@ export function diagnose(doc, { reviewCtx = {} } = {}) {
       const a = room(ids[0]); if (!a) continue;
       const ext = a.r.edges.filter(e => e.exterior && e.length >= 1.2);
       out.push({ id: f.id, severity: f.severity, problem: f.title, cause: ext.length ? `«${a.r.name}» يلامس جدارًا خارجيًا (${ext.map(e => e.length.toFixed(1)).join('، ')} م) بلا نافذة.` : `«${a.r.name}» لا يلامس أي جدار خارجي.`,
-        specs: ext.length ? [{ op: 'window', target: a.r.id, title: `أضف نافذة في «${a.r.name}»` }] : [], repairable: ext.length > 0, needs: ext.length ? null : 'تحتاج الغرفة موضعًا على الواجهة: إعادة توزيع.' });
+        // بلا جدار خارجي: الإضاءة عبر غرفة مجاورة من فراغات الأسرة لها زجاج خارجي (لا مجلس ولا نوم ولا خدمة) — SBC 201-2007 §7.5.2.1 (نسخة ثانوية)
+        specs: ext.length ? [{ op: 'window', target: a.r.id, title: `أضف نافذة في «${a.r.name}»` }]
+          : nbrs(a.lv, a.r).filter(n => BORROW_FROM.has(n.type) && n.edges.some(e => e.exterior)).map(n => ({ op: 'open-wall', a: a.r.id, b: n.id, title: `افتح الجدار بين «${a.r.name}» و«${n.name}» لتُضاء عبرها` })),
+        repairable: true, needs: ext.length ? null : 'لا جدار خارجي: الإضاءة عبر غرفة مجاورة إن تحققت شروطها، وإلا إعادة توزيع.' });
+      out.at(-1).repairable = out.at(-1).specs.length > 0;
     } else if (/^daily:food/.test(f.id)) {
       const p = (f.evidence?.paths || [])[0], k = m.levels.flatMap(l => l.rooms).find(r => r.type === 'kitchen');
       const via = (p?.via || p?.rooms || []).filter(Boolean);
       const tgt = ids.map(room).find(x => x && x.r.type !== 'kitchen');
       const share = k && tgt && k.edges.some(e => e.space === tgt.r.spaceId);
       out.push({ id: f.id, severity: f.severity, problem: f.title, cause: `المسار ${p?.lengthM ?? '؟'} م${via.length ? ' عبر ' + via.join(' ← ') : ''}.`,
-        specs: share ? [{ op: 'connect', a: k.id, b: tgt.r.id, title: `باب مباشر بين «${k.name}» و«${tgt.r.name}»` }] : [], repairable: !!share, needs: share ? null : 'المطبخ لا يجاور الوجهة؛ التصحيح بإعادة التوزيع (عزيز يجربه عند التوليد).' });
+        // باب خدمة: مباشر من المطبخ إن تجاورا، وإلا من المجلس إلى فراغ مجاور من جهة الخدمة (طعام/مطبخ/ممر/ردهة) — الحارس يحكم على خصوصية الضيف
+        specs: share ? [{ op: 'connect', a: k.id, b: tgt.r.id, title: `باب مباشر بين «${k.name}» و«${tgt.r.name}»` }]
+          : tgt?.r.type === 'majlis' ? serveVia(tgt.lv, tgt.r, k).map(n => ({ op: 'connect', a: tgt.r.id, b: n.id, title: `باب خدمة بين «${tgt.r.name}» و«${n.name}»` })) : [],
+        repairable: false, needs: 'المطبخ لا يجاور الوجهة ولا فراغ خدمة مجاورًا للمجلس؛ يحتاج إعادة توزيع.' });
+      out.at(-1).repairable = out.at(-1).specs.length > 0; if (out.at(-1).repairable) out.at(-1).needs = null;
     } else if (/^daily:furniture-doorzone/.test(f.id)) {
       const hits = (f.evidence?.hits || []).slice(0, 3);
       out.push({ id: f.id, severity: f.severity, problem: f.title, cause: hits.length ? hits.map(h => `${h.kind} في «${h.room}» أمام باب`).join('؛ ') : (f.reason || null),

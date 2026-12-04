@@ -6,6 +6,8 @@ import { parseDoc } from './draw/doc.mjs';
 import { scoreDesign } from './design-session.mjs';
 import { reviewDesign } from './design-review.mjs';
 import { computeDocQuantities } from './draw/quantities-doc.mjs';
+import { measureRelations } from './relationship-guardian.mjs';
+import { analyzeDoc } from './draw/digest.mjs';
 
 export const CRITIC_VERSION = 'architect-critic/1';
 const r1 = v => Math.round(v * 10) / 10;
@@ -21,7 +23,23 @@ export function profileOf(session, docText, { reviewCtx = {} } = {}) {
   const warnings = f.filter(x => x.severity === 'warning' && x.state === 'violated');
   const path = re => { const xs = f.filter(x => re.test(x.id)).flatMap(x => (x.evidence?.paths || []).map(p => p.lengthM).filter(Number.isFinite)); return xs.length ? r1(Math.max(...xs)) : null; };
   let q = null; try { q = Object.fromEntries(computeDocQuantities(doc).rows.map(r => [r.id, r.value])); } catch { q = null; }
+  // محاور إضافية من حارس العلاقات والهندسة (قياس لا وزن): ما لم يُقَس يبقى null فيُحال البديل إلى المراجعة ولا يُحسب ناجحًا
+  let rel = []; try { rel = measureRelations(doc); } catch { rel = []; }
+  const states = re => { const xs = rel.filter(r => re.test(r.id)); return xs.length && xs.every(r => r.value != null) ? xs.filter(r => r.value === 0).length : null; };
+  const metric = re => { const xs = rel.filter(r => re.test(r.id) && r.value != null).map(r => r.value); return xs.length ? r1(Math.max(...xs)) : null; };
+  // أكبر بحر صافٍ: الضلع القصير للمستطيل المحيط الأصغر لكل غرفة (minRect.w)، والأكبر بينها — مؤشر تقريبي لا تحليل إنشائي
+  let span = null; try { const spans = analyzeDoc(doc).levels.flatMap(l => l.rooms.filter(r => !r.unlabelled && r.type !== 'courtyard' && r.rect).map(r => r.rect.w)).filter(Number.isFinite); span = spans.length ? r1(Math.max(...spans)) : null; } catch { span = null; }
+  const req = (score?.parts || []).find(x => x.id === 'req');
+  const extra = {
+    daylightFail: states(/^room:light:/),
+    separationFail: states(/^(ok:guest-|state:exposure-|guest-dining-ok:|room:private-window:)/),
+    // وصول الضيف للطعام: المسار دون عبور خاص الأسرة إن وُجد، وإلا أقصر مسار فعلي (العبور نفسه يظهر في محور الفصل)
+    diningAccess: (() => { const xs = rel.filter(r => /^guest-dining:/.test(r.id)).map(r => r.value ?? r.evidence?.anyRoute ?? null); return xs.length && xs.every(v => v != null) ? r1(Math.max(...xs)) : null; })(),
+    kitchenService: (() => { const xs = rel.filter(r => /^path:food/.test(r.id) && /طعام/.test(r.label) && !/مجلس/.test(r.label) && r.value != null); return xs.length ? r1(Math.min(...xs.map(r => r.value))) : null; })(),
+    span, preference: req?.score ?? null,
+  };
   return {
+    ...extra,
     total: score?.total ?? null, parts: score?.parts || [], mandatory, warnings,
     paths: { guest: path(/^daily:guest-/), family: path(/^daily:family-/), food: path(/^daily:food/) },
     built: q?.footprint ?? null, roomsArea: q?.rooms ?? null, circulation: q?.circulation ?? null,
@@ -76,15 +94,30 @@ export const PARETO_AXES = Object.freeze([
   { id: 'circulation', label: 'مساحة الحركة (م²)', dir: 'min', get: p => p.circulation },
 ]);
 /**
+ * المحاور الموسعة للبدائل المعاد توليدها: إضاءة كل غرفة، فصل الضيف والأسرة، وصول الضيف للطعام، خدمة المطبخ للطعام، الحركة،
+ * كفاءة المساحة، الجدوى الإنشائية (أكبر بحر صافٍ لغرفة — مؤشر تقريبي معلن لا تحليل إنشائي)، والتزام طلبات العميل (جزء «مطابقة ما طلبته» من الميزان).
+ */
+export const PARETO_AXES_FULL = Object.freeze([
+  { id: 'score', label: 'درجة الميزان', dir: 'max', get: p => p.total },
+  { id: 'daylight', label: 'غرف دون الإضاءة الطبيعية', dir: 'min', get: p => p.daylightFail },
+  { id: 'separation', label: 'إخفاقات فصل الضيف والأسرة', dir: 'min', get: p => p.separationFail },
+  { id: 'dining', label: 'وصول الضيف للطعام (م)', dir: 'min', get: p => p.diningAccess },
+  { id: 'kitchen', label: 'خدمة المطبخ للطعام (م)', dir: 'min', get: p => p.kitchenService },
+  { id: 'circulation', label: 'مساحة الحركة (م²)', dir: 'min', get: p => p.circulation },
+  { id: 'efficiency', label: 'كفاءة المساحة (الغرف ÷ البناء)', dir: 'max', get: p => p.roomsArea != null && p.built ? Math.round(p.roomsArea / p.built * 100) / 100 : null },
+  { id: 'span', label: 'أكبر بحر صافٍ (م، مؤشر إنشائي تقريبي)', dir: 'min', get: p => p.span },
+  { id: 'preference', label: 'مطابقة طلبات العميل', dir: 'max', get: p => p.preference },
+]);
+/**
  * واجهة المفاضلات (Pareto) بين البدائل الأصلية: المخالف إلزاميًا مستبعد، وما نقصه محور مقيس «يحتاج مراجعة» لا يدخل المقارنة.
  * المتفوَّق عليه: بديل آخر أفضل أو مساوٍ في كل المحاور وأفضل في واحد على الأقل. profiles: [{ index, profile }]
  */
 export function paretoFront(profiles, axes = PARETO_AXES) {
-  const eligible = [], review = [], rejected = [];
+  const eligible = [], review = [], rejected = [], missing = [];
   for (const x of profiles) {
     if (x.profile.mandatory.length) { rejected.push(x.index); continue; }
     const v = axes.map(a => a.get(x.profile));
-    if (v.some(n => n == null || !Number.isFinite(n))) { review.push(x.index); continue; }
+    if (v.some(n => n == null || !Number.isFinite(n))) { review.push(x.index); missing.push({ index: x.index, axes: axes.filter((a, i) => v[i] == null || !Number.isFinite(v[i])).map(a => a.label) }); continue; }
     eligible.push({ index: x.index, v });
   }
   const better = (a, b) => { let strict = false; for (let i = 0; i < axes.length; i++) { const d = (a.v[i] - b.v[i]) * (axes[i].dir === 'max' ? 1 : -1); if (d < 0) return false; if (d > 0) strict = true; } return strict; };
@@ -104,7 +137,7 @@ export function paretoFront(profiles, axes = PARETO_AXES) {
     const dominates = eligible.filter(b => (dominatedBy.get(b.index) || []).includes(a.index)).map(b => ({ index: b.index, axes: axes.flatMap((ax, i) => (a.v[i] - b.v[i]) * (ax.dir === 'max' ? 1 : -1) > 0 ? [`${ax.label} (${fmt(i, a.v[i])} مقابل ${fmt(i, b.v[i])})`] : []) }));
     return { index: a.index, wins, concedes, dominates, sole: front.length === 1 };
   });
-  return { explain, front: front.map(a => a.index), dominated: [...dominatedBy].map(([index, by]) => ({ index, by })), review, rejected, axes: axes.map(a => a.label) };
+  return { explain, front: front.map(a => a.index), dominated: [...dominatedBy].map(([index, by]) => ({ index, by })), review, missing, rejected, axes: axes.map(a => a.label) };
 }
 
 /** شرح سيناريو «ماذا لو؟» بلغة العميل: الأهم أولًا، من تقرير الأثر نفسه. */
@@ -122,4 +155,4 @@ export function explainScenario(sc) {
   return { lines };
 }
 
-export default { CRITIC_VERSION, profileOf, critique, explainScenario, paretoFront, PARETO_AXES };
+export default { CRITIC_VERSION, profileOf, critique, explainScenario, paretoFront, PARETO_AXES, PARETO_AXES_FULL };

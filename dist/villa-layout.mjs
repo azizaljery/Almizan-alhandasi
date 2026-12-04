@@ -131,7 +131,7 @@ export function buildProgram(counts = {}, req = {}) {
   if (pr.elderlyRoom) { const e = blocks.find(b => b.kind === 'suite' && !b.master) || blocks.find(b => b.master); if (e) { e.rank = 1.95; e.elderly = true; e.name = e.master ? e.name : 'غرفة كبار السن'; } }
   // ممر الضيوف ودورة مياههم يُقتطعان من كتلة المجلس: نضيف مساحتهما حتى يبقى المجلس بمقاسه
   for (const b of blocks) if (b.guestWc) b.area += 7;
-  return { ...(tw.spatial===true?{strictSpatialCaps:true,spatialFocus:tw.spatialFocus}:{}), ...(tw.serviceAdjacent===true?{serviceAdjacent:true}:{}), blocks, rules: Array.isArray(req.rules) ? req.rules : [], entry: req.entry || 's', hall: H > 0, hallArea, hallFixed: !!ar.hall, extraBaths: extraBathsLeft, guestWc, attached, notes, prefs: pr, kitchenStrip, counts: { bedrooms: N, majlis: M, baths: B, kitchens: K, halls: H, dining: Dn } };
+  return { ...(tw.spatial===true?{strictSpatialCaps:true,spatialFocus:tw.spatialFocus}:{}), ...(tw.serviceAdjacent===true?{serviceAdjacent:true}:{}),...(tw.majlisService===true?{majlisService:true}:{}),...(tw.livingDaylight===true?{livingDaylight:true}:{}), blocks, rules: Array.isArray(req.rules) ? req.rules : [], entry: req.entry || 's', hall: H > 0, hallArea, hallFixed: !!ar.hall, extraBaths: extraBathsLeft, guestWc, attached, notes, prefs: pr, kitchenStrip, counts: { bedrooms: N, majlis: M, baths: B, kitchens: K, halls: H, dining: Dn } };
 }
 
 /** أعداد من قائمة غرف المحرك القديم (normalizeRooms/defaultRooms). */
@@ -353,6 +353,8 @@ function score(placed, circ, W, D, program = {}, onReject, voids = []) {
   if (k && dn) { if (touch(k.r, dn.r) >= 1.2) pen -= 14; else if (program.serviceAdjacent) return no('kitchen-dining-apart'); else pen += program.twoFloor ? 16 : 40; } // المطبخ بجوار الطعام أصل وظيفي: في الدور الواحد عقوبته أقوى من فروق التناسب الجديدة (في أرضي الدورين تبقى 16 لقلة كتله)
   for (const p of placed) if (p.block.kind === 'majlis') {
     if (p.block.men && p.r.y0 > EPS) return no('men-not-front');
+    // قيد إعادة التوليد (tweaks.majlisService): المجلس يلامس الطعام أو المطبخ بطول باب خدمة، فيُنقل الطعام إليه دون عبور العائلة
+    if (program.majlisService && !placed.some(q => ['dining', 'kitchen'].includes(q.block.kind) && touch(p.r, q.r) >= 1.2)) return no('majlis-no-service');
     if (p.block.men && p.block.guestWc) { const mp = menMajlisPlan(W_(p.r), H_(p.r)); if (!mp.plan) pen += 45; else if (mp.plan === 'back') pen += 8; }
     if (p.block.kind === 'majlis') {
       // نسبة المجلس بعد اقتطاع ممر الضيوف ودورة المياه: المجلس المستطيل الطويل غير مريح للجلسة العربية
@@ -380,6 +382,8 @@ function score(placed, circ, W, D, program = {}, onReject, voids = []) {
   const circA = circ.reduce((a, c) => a + A_(c.r), 0), ratio = circA / (W * D);
   if (ratio > .2) pen += 160 * (ratio - .2);
   const hall = circ.find(c => c.id === 'hall');
+  // قيد إعادة التوليد (tweaks.livingDaylight): للصالة واجهة خارجية (أو على الفناء) تتسع لنافذة؛ الصالة الداخلية مرفوضة
+  if (hall && program.livingDaylight) { const r = hall.r, ext = voids.reduce((t, v) => t + touch(r, v), 0) + (r.x0 < EPS ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0) + (court ? touch(r, court.r) : 0); if (ext < 1.5) return no('living-interior'); }
   if (hall) { const ha = A_(hall.r), ht = program.hallArea || DESIGN_TARGETS.hall; if (program.caps !== false && !program.hallFixed) pen += 6 * Math.max(0, ha - ht * ROOM_CAPS.hall); pen += (program.upperLounge ? 4.5 : 1.1) * Math.max(0, ha - ht * 1.3) + 2 * Math.max(0, ht * .5 - ha); if (program.hallFixed) pen += 6 * Math.max(0, Math.abs(ha - ht * 1.12) - ht * .12);
     // تناسب الصالة بالصافي (محاور الجدران ناقص سماكة الجدار الداخلي): نسبة ≤ 1.6 وعرض ≥ 4.5 م
     const nw = Math.min(W_(hall.r), H_(hall.r)) - INT, nl = Math.max(W_(hall.r), H_(hall.r)) - INT;

@@ -1,0 +1,157 @@
+// إعادة التوليد المعمارية لعزيز: حين لا يكفي التعديل الموضعي (الصالة داخلية بلا جدار خارجي، المجلس بلا جوار للطعام أو المطبخ)
+// يطلب من المولّد الأصلي نفسه (generateVillaDesigns / generateVillaTwoFloors) توزيعات جديدة بقيود علاقة صريحة
+// (tweaks.majlisService، tweaks.livingDaylight، والفناء عند الإذن الصريح فقط)، ثم يقيّم كل مرشح كاملًا وذريًا:
+//   1) القيود الصلبة: عدد الغرف بأنواعها، عدد الأدوار، الأرض، الأجزاء المعتمدة (الأقفال) — أي إخلال = رفض.
+//   2) حارس العلاقات علاقةً علاقة (غير صارم): تراجع علاقة محمية أو فقد قياس = رفض؛ تراجع المقاييس المترية مفاضلة معلنة.
+//   3) الإلزامي في المراجعة: أي إلزامي جديد = رفض. 4) العلاقة المستهدفة تتحقق فعلًا (المجهول ليس تحققًا).
+// المرشح المرفوض يُهمل كما هو (لا يمس الأصل)، والمقبول يُعرض بديلًا يحتاج قرار العميل — لا يُستبدل به التصميم المعتمد.
+// إن قلّت البدائل المتمايزة المقبولة عن المطلوب يُشرح سبب الرفض بالأعداد، ولا يُختلق بديل.
+import { parseDoc, serialize } from './draw/doc.mjs';
+import { analyzeDoc } from './draw/digest.mjs';
+import { analyzeDailyLife } from './daily-life.mjs';
+import { reviewDesign } from './design-review.mjs';
+import { mandatoryDelta, scenarioCandidates } from './what-if.mjs';
+import { measureRelations, guardRelations, aggregateByType, roomTypesOf } from './relationship-guardian.mjs';
+import { verifyLocks } from './design-lock.mjs';
+import { profileOf, paretoFront, PARETO_AXES_FULL } from './architect-critic.mjs';
+import { generateVillaDesigns, generateVillaTwoFloors } from './villa-layout.mjs';
+import { selfCorrect } from './aziz-diagnose.mjs';
+
+export const REGEN_VERSION = 'aziz-regenerate/1';
+const OPTIONAL = /ملابس|مخزن|مستودع|غسيل|خادمة|سائق|مصلى|مكتب/;
+
+/** الأهداف المعروفة وكيف تُقاس على المخطط الناتج (null = غير مقيس، لا يُعدّ تحققًا). */
+export const REGEN_TARGETS = Object.freeze({
+  'majlis-service': { title: 'نقل الطعام من المطبخ إلى المجلس دون عبور العائلة', tweak: { majlisService: true },
+    check: doc => { const xs = analyzeDailyLife(doc).items.filter(i => /^food:/.test(i.code) && /مجلس/.test(i.title)); return xs.length ? xs.every(i => i.state === 'verified') : null; } },
+  'living-daylight': { title: 'الصالة على واجهة خارجية بنافذة', tweak: { livingDaylight: true },
+    check: doc => { const rel = measureRelations(doc).filter(r => /^room:light:/.test(r.id) && /الصالة|معيشة|جلوس/.test(r.label)); return rel.length && rel.every(r => r.value != null) ? rel.every(r => r.value === 1) : null; } },
+});
+
+const TYPE_GROUP = { master: 'bedroom' };
+/** بصمة عدد الغرف بأنواعها لكل دور. */
+export function roomCounts(doc) {
+  const out = {};
+  for (const lv of analyzeDoc(doc).levels) for (const r of lv.rooms.filter(r => !r.unlabelled)) { const t = TYPE_GROUP[r.type] || r.type; out[t] = (out[t] || 0) + 1; }
+  return out;
+}
+/** بصمة التوزيع لقياس التمايز: نوع الغرفة ومركزها على شبكة 2 م. */
+export function layoutSignature(doc) {
+  const s = new Set();
+  for (const [i, lv] of analyzeDoc(doc).levels.entries()) for (const r of lv.rooms.filter(r => !r.unlabelled)) s.add(`${i}:${TYPE_GROUP[r.type] || r.type}@${Math.round(r.centroid.x / 2)},${Math.round(r.centroid.y / 2)}`);
+  return s;
+}
+export const similarity = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n++; return n / Math.max(1, new Set([...a, ...b]).size); };
+
+/** القيود الصلبة بين الأصل والمرشح. */
+export function hardConstraints(base, cand, { locks = [], input = {} } = {}) {
+  const v = [];
+  const cb = roomCounts(base), cc = roomCounts(cand);
+  for (const t of new Set([...Object.keys(cb), ...Object.keys(cc)])) if (['bedroom', 'majlis', 'kitchen', 'dining', 'living', 'bath'].includes(t) && (cb[t] || 0) !== (cc[t] || 0)) v.push({ id: 'count:' + t, text: `عدد «${t}» ${cb[t] || 0} ← ${cc[t] || 0}` });
+  if (base.levels.length !== cand.levels.length) v.push({ id: 'floors', text: `عدد الأدوار ${base.levels.length} ← ${cand.levels.length}` });
+  const pb = base.plot || {}, pc = cand.plot || {};
+  if (pb.width != null && (Math.abs((pb.width || 0) - (pc.width || 0)) > .01 || Math.abs((pb.depth ?? pb.length ?? 0) - (pc.depth ?? pc.length ?? 0)) > .01)) v.push({ id: 'plot', text: 'الأرض تغيّرت' });
+  if (locks.length) { let r; try { r = verifyLocks(cand, locks); } catch { r = null; } if (!r || !r.ok) v.push({ id: 'locks', text: `جزء معتمد لم يبق كما هو (${locks.length} قفل)` }); }
+  if (input.requirements?.prefs?.courtyard === false && analyzeDoc(cand).levels.some(l => l.rooms.some(r => r.type === 'courtyard'))) v.push({ id: 'pref:courtyard', text: 'فناء رغم رفض العميل له' });
+  return { ok: !v.length, violations: v };
+}
+
+/**
+ * يعيد توليد بدائل للتصميم الحالي تحقق الأهداف المطلوبة. permit.courtyard = true فقط إن أذن العميل صراحة بالفناء.
+ * يعيد { targets, tried, accepted, alternatives, rejected, infeasible, pareto, engineeringApproval:false }.
+ */
+export function regenerate(session, { targets = [], permit = {}, keep = 6, rounds = 3, maxCandidates = 24, repairUnits = 6, minAlternatives = 4, memory = null, reviewCtx = {} } = {}) {
+  const t0 = Date.now(), base = parseDoc(session.designs[session.current].doc), input = session.input || {}, locks = session.locks || [];
+  const goals = targets.filter(t => REGEN_TARGETS[t]);
+  if (!goals.length) return { v: REGEN_VERSION, targets, tried: 0, accepted: [], alternatives: [], rejected: [], infeasible: { reason: 'لا هدف معروف لإعادة التوليد.' } };
+  const relBase = aggregateByType(measureRelations(base), roomTypesOf(base)), rvBase = reviewDesign(base, reviewCtx).findings, sigBase = layoutSignature(base);
+  // خطة الطلبات: كل هدف وحده ثم الأهداف معًا، والفناء فقط بإذن صريح. لا يُغيَّر شيء آخر في طلب العميل.
+  const tw0 = input.requirements?.tweaks || {}, plans = [];
+  const merge = ts => Object.assign({}, ...ts.map(t => REGEN_TARGETS[t].tweak));
+  for (const g of goals) plans.push({ label: REGEN_TARGETS[g].title, tweaks: merge([g]) });
+  if (goals.length > 1) plans.push({ label: 'الأهداف معًا', tweaks: merge(goals) });
+  const courtOk = permit.courtyard === true && input.requirements?.prefs?.courtyard !== false;
+  if (courtOk) plans.push({ label: 'فناء داخلي (بإذن العميل)', tweaks: merge(goals), prefs: { courtyard: true } });
+  const floors = base.levels.length, gen = floors > 1 ? generateVillaTwoFloors : generateVillaDesigns;
+  const pool = [], genErrors = [];
+  // إصلاح لاحق ذري على المرشح المولَّد (عملية مركبة): الصالة على واجهة لكن زجاجها دون 8٪ ← توسيع زجاجها بالعملية الأصلية «glaze»
+  // ثم تصحيح ذاتي محدود على المرشح نفسه (selfCorrect الأصلي بميزانية repairUnits) يعالج ما أفسده التوزيع الجديد محليًا
+  // (نافذة نوم مكشوفة، باب حمام…) — كل خطوة بقبولها الصارم، والسلسلة كلها تُقيَّم بعدها مرة واحدة مقابل الأصل.
+  const postRepair = doc => {
+    const steps = [];
+    if (goals.includes('living-daylight') && REGEN_TARGETS['living-daylight'].check(doc) === false) {
+      for (const lv of analyzeDoc(doc).levels) for (const r of lv.rooms.filter(r => r.type === 'living')) {
+        try { const c = scenarioCandidates(doc, { op: 'glaze', target: r.id }).candidates[0]; if (c) { doc = c.doc; steps.push(c.desc); } } catch { /* لا تعديل */ }
+      }
+    }
+    if (repairUnits > 0) {
+      try { const sc = selfCorrect({ input, designs: [{ doc: serialize(doc) }], current: 0, locks: [] }, { units: repairUnits, reviewCtx });
+        if (sc.best?.after) { doc = parseDoc(serialize(sc.best.after)); steps.push(...sc.steps.map(x => x.title || x.op)); } } catch { /* بلا تصحيح */ }
+    }
+    return { doc, steps };
+  };
+  // بحث متعدد الجولات: كل جولة تستبعد أنماط ما ولّدته الجولات السابقة (exclude الأصلي في المولّد) فيأتي المحرك بأفكار أخرى،
+  // حتى تنفد الأفكار أو الجولات أو حد المرشحين. ذاكرة الاستراتيجيات (memory) ترتب الخطط بنسبة نجاحها السابقة وتتخطى الخطة التي لم تنجح قط بعد محاولات كافية.
+  const rate = pl => { const m = memory?.plans?.[pl.label]; return m ? (m.ok + 1) / (m.tried + 2) : .5; };
+  if (memory) plans.sort((a, b) => rate(b) - rate(a));
+  const planStats = {};
+  for (const pl of plans) {
+    const m = memory?.plans?.[pl.label]; if (m && m.tried >= 6 && m.ok === 0) { planStats[pl.label] = { skipped: 'لم تنجح في محاولات سابقة' }; continue; }
+    const req = { ...(input.requirements || {}), tweaks: { ...tw0, ...pl.tweaks }, ...(pl.prefs ? { prefs: { ...(input.requirements?.prefs || {}), ...pl.prefs } } : {}) };
+    const exclude = []; planStats[pl.label] = { rounds: 0, designs: 0 };
+    for (let k = 0; k < rounds && pool.length < maxCandidates; k++) {
+      let out; try { out = gen({ land: input.land, counts: input.counts, requirements: req, keep, exclude: [...exclude] }); } catch (e) { if (!k) genErrors.push({ plan: pl.label, code: e.code || 'ERROR', text: String(e.message).slice(0, 160) }); break; }
+      const fresh = (out.designs || []).filter(d => d.pat && !exclude.includes(d.pat)); if (!fresh.length) break;
+      planStats[pl.label].rounds++; planStats[pl.label].designs += fresh.length;
+      for (const d of fresh) { exclude.push(d.pat); if (pool.length >= maxCandidates) break; const pr = postRepair(parseDoc(serialize(d.doc))); pool.push({ plan: pl.label, mode: d.mode, pat: d.pat, doc: pr.doc, post: pr.steps }); }
+    }
+  }
+  // تقييم ذري لكل مرشح؛ المكرر بالبصمة يُقيَّم مرة
+  const seen = [], rejected = [], accepted = [];
+  for (const c of pool) {
+    const sig = layoutSignature(c.doc);
+    if (seen.some(s => similarity(s, sig) >= .999)) continue; seen.push(sig);
+    const reasons = [], relC = measureRelations(c.doc), candKeys = new Set(relC.flatMap(r => r.deps || []));
+    const hard = hardConstraints(base, c.doc, { locks, input }); if (!hard.ok) reasons.push(...hard.violations.map(x => 'قيد صلب: ' + x.text));
+    // الغرفة الاختيارية (ملابس، مخزن…) التي لا يحكمها عدد صلب قد تختفي مع إعادة التوزيع: تُعلن غائبة ولا تُعدّ فقد قياس
+    let g; try { g = guardRelations(relBase, aggregateByType(relC, roomTypesOf(c.doc)), { strict: false, absentOk: r => r.deps.length > 0 && r.deps.every(k => !candKeys.has(k) && OPTIONAL.test(k)) }); } catch (e) { g = null; reasons.push('تعذّر قياس العلاقات: ' + e.message); }
+    if (g) { for (const r of g.protectedRegressed) reasons.push('تراجع علاقة محمية: ' + r.label); for (const r of g.lost) reasons.push('فُقد قياس: ' + r.label); }
+    let md = { issues: [] }; try { md = mandatoryDelta(rvBase, reviewDesign(c.doc, reviewCtx).findings); } catch { reasons.push('تعذّرت المراجعة'); }
+    for (const i of md.issues || []) reasons.push('إلزامي: ' + (i.requirement || i.code || i.id || 'شرط إلزامي'));
+    const reached = Object.fromEntries(goals.map(t => [t, REGEN_TARGETS[t].check(c.doc)]));
+    for (const [t, ok] of Object.entries(reached)) if (ok !== true) reasons.push(`الهدف لم يتحقق: ${REGEN_TARGETS[t].title}${ok == null ? ' (غير مقيس)' : ''}`);
+    const rec = { plan: c.plan, mode: c.mode, post: c.post, sig, reached, hard, guardian: g ? { counts: g.counts, improved: g.improved.map(r => r.label), tradeoffs: g.tradeoffs.map(r => ({ label: r.label, before: r.before, after: r.after })), complete: g.complete } : null, simToBase: Math.round(similarity(sigBase, sig) * 100) / 100, reasons, doc: c.doc };
+    // يحتاج موافقة صريحة: حقق الهدف وسلمت القيود الصلبة والإلزامي ولم يُفقد قياس، لكنه أضعف علاقة محمية — يُعرض بمفاضلته ولا يُطبّق آليًا
+    rec.needsApproval = !!(g && hard.ok && !(md.issues || []).length && !g.lost.length && Object.values(reached).every(v => v === true) && g.protectedRegressed.length);
+    rec.regressions = g ? g.protectedRegressed.map(r => ({ label: r.label, before: r.before, after: r.after })) : [];
+    (reasons.length ? rejected : accepted).push(rec);
+  }
+  // بدائل متمايزة: لا يشبه أحدها الآخر ولا الأصل بأكثر من 70٪
+  const alternatives = [];
+  for (const a of accepted) if (a.simToBase < .9 && alternatives.every(b => similarity(a.sig, b.sig) < .7)) alternatives.push(a);
+  const approvalAlts = [];
+  for (const a of rejected.filter(r => r.needsApproval).sort((x, y) => x.regressions.length - y.regressions.length)) if (a.simToBase < .9 && [...alternatives, ...approvalAlts].every(b => similarity(a.sig, b.sig) < .7)) approvalAlts.push(a);
+  const tally = {}; for (const r of rejected) for (const x of r.reasons) { const k = x.replace(/: .*$/, ''); tally[k] = (tally[k] || 0) + 1; }
+  const topReasons = {}; for (const r of rejected) for (const x of r.reasons) topReasons[x] = (topReasons[x] || 0) + 1;
+  const infeasible = alternatives.length < minAlternatives ? {
+    found: alternatives.length, wanted: minAlternatives,
+    reason: `وُجد ${alternatives.length} بديل متمايز متوافق من ${pool.length} مرشحًا ولّدها المحرك (${rejected.length} مرفوض)، والمطلوب ${minAlternatives}. لم أختلق بديلًا.`,
+    tally, top: Object.entries(topReasons).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([text, n]) => ({ text, n })), generator: genErrors,
+  } : null;
+  // المفاضلة على الأصل والبدائل المقبولة بالمحاور الموسعة
+  let pareto = null;
+  try {
+    const opts = [...alternatives.map(a => ({ a, kind: 'compliant' })), ...approvalAlts.map(a => ({ a, kind: 'needs-approval' }))];
+    const profs = [{ index: 0, profile: profileOf(session, base, { reviewCtx }) }, ...opts.map((o, i) => ({ index: i + 1, profile: profileOf(session, o.a.doc, { reviewCtx }) }))];
+    // محور لا قيمة له في أي بديل (مثل «مطابقة الطلبات» بلا طلبات معلنة) غير منطبق: يُسقط ويُعلن. محور ناقص في بعضها يُبقي ذلك البديل للمراجعة.
+    const axes = PARETO_AXES_FULL.filter(ax => profs.some(p => ax.get(p.profile) != null)), dropped = PARETO_AXES_FULL.filter(ax => !axes.includes(ax)).map(ax => ax.label);
+    pareto = { ...paretoFront(profs, axes), options: [{ index: 0, kind: 'current' }, ...opts.map((o, i) => ({ index: i + 1, kind: o.kind, plan: o.a.plan }))], notApplicable: dropped, values: profs.map(p => ({ index: p.index, v: axes.map(ax => ax.get(p.profile)) })) };
+  } catch (e) { pareto = { error: e.message }; }
+  // ذاكرة الاستراتيجيات: لكل خطة عدد مرشحيها وعدد المقبول منها (تُحفظ مع الجلسة ويُعاد استعمالها في الطلب التالي)
+  const mem = { v: 1, plans: { ...(memory?.plans || {}) } };
+  for (const pl of plans) { if (planStats[pl.label]?.skipped) continue; const m = mem.plans[pl.label] || { tried: 0, ok: 0 }; mem.plans[pl.label] = { tried: m.tried + rejected.filter(r => r.plan === pl.label).length + accepted.filter(r => r.plan === pl.label).length, ok: m.ok + accepted.filter(r => r.plan === pl.label).length }; }
+  const strip = r => { const { doc, sig, ...rest } = r; return { ...rest, doc: serialize(doc) }; };
+  return { v: REGEN_VERSION, targets: goals, plans: plans.map(p => p.label), planStats, memory: mem, tried: pool.length, accepted: accepted.map(strip), alternatives: alternatives.map(strip), needsApproval: approvalAlts.map(strip), rejected: rejected.map(({ doc, sig, ...rest }) => rest), infeasible, pareto, ms: Date.now() - t0, engineeringApproval: false };
+}
+
+export default { REGEN_VERSION, REGEN_TARGETS, regenerate, hardConstraints, roomCounts, layoutSignature, similarity };

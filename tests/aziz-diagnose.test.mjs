@@ -7,6 +7,7 @@ import { OPS, runScenario } from '../dist/what-if.mjs';
 import { docToLegacy } from '../dist/draw/export-legacy.mjs';
 import { assessOpenings } from '../dist/opening-aware.mjs';
 import { measureRelations } from '../dist/relationship-guardian.mjs';
+import { ruleInfo } from '../dist/code-rules.mjs';
 
 const land = { width: 15, length: 30, floors: 1, streets: ['s'], entries: ['s'] };
 const designs = generateVillaDesigns({ land, counts: { bedrooms: 4, majlis: 1, baths: 4, kitchens: 1, halls: 1, dining: 1 }, requirements: {}, keep: 3 }).designs;
@@ -45,10 +46,10 @@ test('خصوصية النوافذ: إعادة توجيه نافذة غرفة ا�
       assert.ok(a.every(id => b.includes(id)), 'لا غرفة جديدة مكشوفة');
       const row = sc.guardian.rows.find(r => /^openings:bedroom-windows/.test(r.id));
       assert.equal(row.change, 'IMPROVED'); assert.equal(row.after, row.before - 1);
-      const lightLost = sc.guardian.rows.filter(r => /^light:/.test(r.id) && r.change === 'REGRESSED');
+      const lightLost = sc.guardian.rows.filter(r => /^room:light:/.test(r.id) && r.change === 'REGRESSED');
       if (lightLost.length) assert.equal(sc.guardian.verdict, 'BLOCK', 'نزول غرفة دون 8٪ زجاج يُمنع');
     }
   }
   assert.ok(tried > 0, 'جُرّبت إعادة توجيه فعلية');
-  assert.ok(measureRelations(ds[0].doc).some(r => /^light:/.test(r.id) && r.evidence?.basis), 'قياس الإضاءة معلن المرجع');
+  assert.ok(measureRelations(ds[0].doc).some(r => /^room:light:/.test(r.id) && ruleInfo(r.evidence?.rule)?.refs.length && ruleInfo(r.evidence.rule).compliance === false), 'قياس الإضاءة مربوط بسجل القواعد ولا يدّعي امتثالًا للكود الساري');
 });

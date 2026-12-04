@@ -4,7 +4,7 @@
 // والكميات (computeDocQuantities) والتكلفة بأسعار العميل الموثقة فقط (computeCost)؛ ما لا سعر له يظهر «غير معروف».
 // العمليات: توسعة، تصغير، نقل جدار، دمج، تقسيم، وصل (باب بين غرفتين)، فصل (إزالة الباب بينهما).
 import { parseDoc, serialize, applyCommandInPlace } from './draw/doc.mjs';
-import { analyzeDoc } from './draw/digest.mjs';
+import { analyzeDoc, isWindowKind } from './draw/digest.mjs';
 import { planEnlargeRoom, commitCandidate } from './design-lock-edit.mjs';
 import { protectedIds } from './design-lock.mjs';
 import { impactReport } from './design-impact.mjs';
@@ -21,12 +21,16 @@ import { analyzeDailyLife } from './daily-life.mjs';
 import { reviewDoc } from './draw/review.mjs';
 import { docToLegacy } from './draw/export-legacy.mjs';
 import { assessOpenings } from './opening-aware.mjs';
+import { daylightOf } from './relationship-guardian.mjs';
+import { CODE_RULES } from './code-rules.mjs';
 
 export const WHATIF_VERSION = 'what-if/1';
 export const OPS = Object.freeze({
   enlarge: 'توسعة', shrink: 'تصغير', move: 'نقل جدار', merge: 'دمج', split: 'تقسيم', connect: 'وصل بباب', disconnect: 'فصل',
   relocate: 'نقل باب', window: 'نافذة', resnug: 'إعادة ترتيب الأثاث', 'move-fixture': 'إبعاد قطعة عن باب',
   'reorient-window': 'إعادة توجيه نافذة',
+  'open-wall': 'فتح جدار لإضاءة عبر غرفة مجاورة',
+  glaze: 'توسيع زجاج غرفة',
 });
 // نوافذ غرفة النوم المكشوفة (على شارع أو حد جار عند الارتداد) بفحص opening-aware الأصلي نفسه الذي تقرأ منه المراجعة
 const exposedWindows = (doc, levelId, roomId) => {
@@ -34,6 +38,26 @@ const exposedWindows = (doc, levelId, roomId) => {
   return (ax?.evidence || []).filter(e => e.roomId === roomId && (e.kind === 'window-street' || (e.kind === 'window-neighbour' && e.near !== false)));
 };
 const clone = v => JSON.parse(JSON.stringify(v));
+/** يوسّع زجاج غرفة على جدرانها الخارجية (الأطول أولًا) حتى يسد عجزًا بالمتر المربع؛ يستبدل نوافذ الضلع بنافذة كبيرة واحدة، ولا يمس ضلعًا عليه باب.
+ * العرض حتى 3.6 م بارتفاع 1.5 م، فإن ضاق الضلع يرتفع الزجاج حتى 2.0 م (جلسة 0.6 م). يعدّل d في مكانه ويعيد عدد الأضلاع المعدلة. */
+function glazeRoom(d, room, deficit) {
+  let added = 0;
+  for (const e of room.edges.filter(e => e.exterior && e.length >= 1.6).sort((x, y) => y.length - x.length)) for (const wid of e.wallIds || []) {
+    if (deficit <= 0) break;
+    const w = d.walls.find(x => x.id === wid); if (!w) continue;
+    const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L, pp = q => (q.x - w.a.x) * ux + (q.y - w.a.y) * uy;
+    const lo2 = Math.max(.3, Math.min(pp(e.a), pp(e.b)) + .3), hi2 = Math.min(L - .3, Math.max(pp(e.a), pp(e.b)) - .3);
+    const here = d.openings.filter(o => o.wall === wid && o.at >= lo2 - .3 && o.at <= hi2 + .3);
+    if (here.some(o => !isWindowKind(o.kind))) continue;
+    const have = here.reduce((t, o) => t + o.w * o.h, 0), want = have + deficit, ww = Math.min(3.6, Math.floor((hi2 - lo2) * 100) / 100, Math.max(1.2, want / 1.5));
+    const hh = Math.min(2, Math.max(1.5, Math.ceil(want / ww * 100) / 100)), sill = hh > 1.5 ? .6 : .8; if (ww < 1.2 || ww * hh <= have + 1e-6) continue;
+    const trial = clone(d);
+    try { if (here.length) applyCommandInPlace(trial, { type: 'delete', ids: here.map(o => o.id) }); applyCommandInPlace(trial, { type: 'add-opening', wall: wid, kind: 'window2', at: (lo2 + hi2) / 2, w: ww, h: hh, sill }); } catch { continue; }
+    Object.assign(d, trial); deficit -= ww * hh - have; added++;
+  }
+  return added;
+}
+
 const r2 = v => Math.round(v * 100) / 100;
 const num = v => new Intl.NumberFormat('ar-SA-u-nu-latn', { maximumFractionDigits: 2 }).format(v);
 const fail = (code, message) => Object.assign(new Error(message), { code });
@@ -126,6 +150,55 @@ export function scenarioCandidates(doc, spec, { locks = [] } = {}) {
         return { candidates: [{ doc: d, desc: `باب جديد بين «${A.room.name}» و«${B.room.name}»` }], reasons };
       }
       return { candidates: [], reasons: ['لا موضع صالح للباب على الجدار المشترك.'] };
+    }
+    case 'open-wall': { // إضاءة عبر غرفة مجاورة (SBC 201-2007 §7.5.2.1 — نسخة ثانوية): فتحة مفتوحة على الجدار المشترك بنصف مساحته على الأقل
+      const A = need(spec.a), B = need(spec.b); if (A.lv !== B.lv) throw fail('LEVELS', 'الغرفتان في دورين مختلفين.');
+      guardLocked(A.room); guardLocked(B.room);
+      const BR = CODE_RULES['daylight-borrowed'].threshold, H = (doc.levels.find(l => l.id === A.lv.level.id) || {}).height || 3.2;
+      const edges = A.room.edges.filter(e => e.space === B.room.spaceId).sort((x, y) => y.length - x.length);
+      if (!edges.length) return { candidates: [], reasons: [`«${A.room.name}» و«${B.room.name}» لا تتشاركان جدارًا.`] };
+      const common = edges.reduce((t, e) => t + e.length, 0), needA = Math.max(BR.wallOpenShare * common * H, BR.openingShare * A.room.area, BR.openingMinM2);
+      // الفتحات الحالية على الجدار المشترك تُستبدل (الباب يُعيق «المفتوح»؛ الفتحة الجديدة تحمل الحركة نفسها)
+      const old = A.lv.openings.filter(o => o.door && [o.left?.id, o.right?.id].includes(A.room.id) && [o.left?.id, o.right?.id].includes(B.room.id));
+      const out = [];
+      for (const h of [H - .3, H - .1]) {
+        const d = clone(doc); if (old.length) applyCommandInPlace(d, { type: 'delete', ids: old.map(o => o.id) });
+        let area = 0;
+        for (const e of edges) { if (area >= needA - 1e-6) break;
+          for (const wid of e.wallIds || []) {
+            const w = d.walls.find(x => x.id === wid); if (!w) continue;
+            const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L;
+            const p = q => (q.x - w.a.x) * ux + (q.y - w.a.y) * uy, lo = Math.max(.15, Math.min(p(e.a), p(e.b)) + .15), hi = Math.min(L - .15, Math.max(p(e.a), p(e.b)) - .15);
+            const wd = Math.min(8, hi - lo, Math.max(.8, (needA - area) / h)); if (wd < .8) continue;
+            const wr = Math.min(Math.floor((hi - lo) * 100) / 100, Math.ceil(wd * 100) / 100); try { applyCommandInPlace(d, { type: 'add-opening', wall: wid, kind: 'arch', at: lo + wr / 2, w: wr, h: Math.round(h * 100) / 100, sill: 0 }); area += wr * Math.round(h * 100) / 100; } catch { /* موضع غير صالح */ }
+            if (area >= needA - 1e-6) break;
+          } }
+        let lvD = analyzeDoc(d).levels.find(l => l.level.id === A.lv.level.id), dl = daylightOf(lvD, d).get(A.room.id);
+        // عملية مركّبة ذرّية: إن كان زجاج الغرفة المجاورة دون 8٪ من مساحتي الغرفتين معًا تُضاف نوافذ على جدرانها الخارجية الخالية حتى يكفي
+        let added = 0;
+        if (!dl?.pass && spec.glaze !== false) {
+          const mine0 = (dl?.all || []).find(x => x.via === B.room.id);
+          if (mine0 && mine0.openM2 >= mine0.needM2 - 1e-6 && mine0.needGlazingM2 > mine0.glazingM2) {
+            let deficit = mine0.needGlazingM2 - mine0.glazingM2 + .15; // هامش فوق الحد: النسبة عند الحد تمامًا لا تُعد نجاحًا بعد التقريب
+            added = glazeRoom(d, B.room, deficit);
+            if (added) { lvD = analyzeDoc(d).levels.find(l => l.level.id === A.lv.level.id); dl = daylightOf(lvD, d).get(A.room.id); }
+          }
+        }
+        if (dl?.pass) { out.push({ doc: d, desc: `فُتح الجدار بين «${A.room.name}» و«${B.room.name}» (${num(dl.borrow?.openM2 ?? area)} م² من ${num(dl.borrow?.wallM2 ?? common * H)} م²)${added ? ` ووُسّعت نوافذ «${B.room.name}» على ${added === 1 ? 'جدار' : added + ' جدران'}` : ''} لتُضاء «${A.room.name}» عبرها` }); break; }
+        const mine = (dl?.all || []).find(x => x.via === B.room.id);
+        if (h === H - .1) reasons.push(mine ? `الإضاءة عبر «${B.room.name}» لا تكفي: الفتحة ${num(mine.openM2)} م² من ${num(mine.needM2)} م² مطلوبة، وزجاج «${B.room.name}» ${num(mine.glazingM2)} م²${mine.needGlazingM2 > mine.glazingM2 ? ` والمطلوب ${num(mine.needGlazingM2)} م² (8٪ من مساحتي الغرفتين)` : ''}.` : 'لا موضع لفتحة كافية على الجدار المشترك.');
+      }
+      return { candidates: out, reasons };
+    }
+    case 'glaze': { // الإضاءة المباشرة: توسيع زجاج الغرفة على جدرانها الخارجية حتى 8٪ من أرضيتها (daylight-glazing-8pct)
+      const { lv, room } = need(spec.target); guardLocked(room);
+      const DLr = CODE_RULES['daylight-glazing-8pct'].threshold.ratio, cur0 = daylightOf(lv, doc).get(room.id);
+      if (cur0?.mode === 'direct' && cur0.pass) return { candidates: [], reasons: [`«${room.name}» زجاجها كافٍ (${Math.round(cur0.ratio * 100)}٪).`] };
+      if (!room.edges.some(e => e.exterior && e.length >= 1.6)) return { candidates: [], reasons: [`«${room.name}» بلا جدار خارجي يتسع لنافذة.`] };
+      const d = clone(doc), deficit = DLr * room.area - (cur0?.ratio || 0) * room.area + .15, added = glazeRoom(d, room, deficit);
+      const dl = daylightOf(analyzeDoc(d).levels.find(l => l.level.id === lv.level.id), d).get(room.id);
+      if (added && dl?.pass) return { candidates: [{ doc: d, desc: `وُسّع زجاج «${room.name}» إلى ${Math.round(dl.ratio * 100)}٪ من أرضيتها` }], reasons };
+      return { candidates: [], reasons: [`جدران «${room.name}» الخارجية لا تتسع لزجاج 8٪ (بلغ ${Math.round((dl?.ratio || 0) * 100)}٪).`] };
     }
     case 'relocate': { // يُغلق باب a على from ويفتح بابًا بين a وto (نقل مدخل غرفة إلى جهة أخرى)
       const A = need(spec.a), F = need(spec.from), T = need(spec.to); if (A.lv !== F.lv || A.lv !== T.lv) throw fail('LEVELS', 'الغرف في أدوار مختلفة.');
@@ -281,6 +354,8 @@ const specLabel = (spec, doc) => {
   if (spec.op === 'split') return `تقسيم «${nm(spec.target)}»`;
   if (spec.op === 'window') return `نافذة في «${nm(spec.target)}»`;
   if (spec.op === 'resnug') return 'إعادة ترتيب الأثاث';
+  if (spec.op === 'glaze') return `توسيع زجاج «${nm(spec.target)}»`;
+  if (spec.op === 'open-wall') return `فتح الجدار بين «${nm(spec.a)}» و«${nm(spec.b)}» لإضاءة «${nm(spec.a)}»`;
   if (spec.op === 'reorient-window') return `إعادة توجيه نافذة «${nm(spec.target)}» بعيدًا عن الشارع/الجار`;
   if (spec.op === 'move-fixture') return 'إبعاد قطعة أثاث عن باب';
   if (spec.op === 'composite') return 'إصلاحات عزيز: ' + (spec.steps || []).map(x => x.title || x.op).join('، ');

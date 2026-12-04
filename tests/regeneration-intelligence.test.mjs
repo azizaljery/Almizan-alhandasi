@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { generateVillaDesigns, generateVillaTwoFloors } from '../dist/villa-layout.mjs';
+import { serialize, parseDoc } from '../dist/draw/doc.mjs';
+import { analyzeDoc } from '../dist/draw/digest.mjs';
+import { reviewDoc } from '../dist/draw/review.mjs';
+import { measureRelations, guardRelations, daylightOf } from '../dist/relationship-guardian.mjs';
+import { runScenario } from '../dist/what-if.mjs';
+import { regenerate, roomCounts, REGEN_TARGETS } from '../dist/aziz-regenerate.mjs';
+import { ruleInfo } from '../dist/code-rules.mjs';
+
+const IN = (w, l, floors = 1) => ({ land: { width: w, length: l, floors, streets: ['s'], entries: ['s'] }, counts: { bedrooms: floors > 1 ? 5 : 4, majlis: 1, baths: floors > 1 ? 5 : 4, kitchens: 1, halls: 1, dining: 1 }, requirements: {} });
+const R = (id, v, o = {}) => ({ id, label: id, value: v, kind: o.kind || 'metric', unit: 'm', dir: o.dir || 'min', tol: o.tol ?? .5, protected: o.protected ?? false, deps: o.deps || [] });
+
+test('الحارس: لا معرّف مكرر، وكل تغيّر بصنفه (لا تغيير / داخل السماحية / تحسن / تراجع / مفقود / غائب / جديد / مجهول)', () => {
+  assert.throws(() => guardRelations([R('a', 1), R('a', 2)], [R('a', 1)]), e => e.code === 'DUPLICATE_RELATION_ID');
+  const g = guardRelations(
+    [R('same', 5), R('tol', 5), R('imp', 5), R('reg', 5), R('lost', 5), R('gone', 5), R('new', null), R('unk', null), R('st', 1, { kind: 'state', dir: 'max', tol: 0, protected: true })],
+    [R('same', 5), R('tol', 5.4), R('imp', 3), R('reg', 7), R('lost', null), R('new', 4), R('unk', null), R('st', 0, { kind: 'state', dir: 'max', tol: 0, protected: true })]);
+  const ch = Object.fromEntries(g.rows.map(r => [r.id, r.change]));
+  assert.deepEqual(ch, { same: 'UNCHANGED', tol: 'WITHIN_TOL', imp: 'IMPROVED', reg: 'REGRESSED', lost: 'LOST', gone: 'ABSENT', new: 'NEW', unk: 'UNKNOWN', st: 'REGRESSED' });
+  assert.equal(g.verdict, 'BLOCK'); assert.equal(g.complete, false, 'المجهول والجديد غير المقيس قبلًا يمنعان «الاكتمال»');
+  assert.deepEqual(g.protectedRegressed.map(r => r.id), ['st']); assert.deepEqual(g.tradeoffs.map(r => r.id), ['reg']);
+  assert.deepEqual(g.lost.map(r => r.id).sort(), ['gone', 'lost'], 'الغائب فقد ما لم يُجِزه المستدعي');
+  const loose = guardRelations([R('reg', 5), R('gone', 5, { deps: ['x'] })], [R('reg', 7)], { strict: false, absentOk: r => r.deps.includes('x') });
+  assert.equal(loose.verdict, 'UNCHANGED', 'غير الصارم: تراجع مترّي مفاضلة، والغائب المُجاز معلن'); assert.equal(loose.tradeoffs.length, 1); assert.equal(loose.absent.length, 1);
+});
+
+test('الحارس على مخطط دورين: معرّفات دلالية فريدة (صالة كل دور باسمه)، وعلاقات لكل غرفة', () => {
+  const d = generateVillaTwoFloors({ ...IN(20, 30, 2), keep: 1 }).designs[0].doc, rel = measureRelations(d), ids = rel.map(r => r.id);
+  assert.equal(new Set(ids).size, ids.length); assert.deepEqual(rel.duplicates, []);
+  assert.ok(ids.filter(x => /^saudi:hall/.test(x)).length >= 1 && ids.every(x => !/:r\d+$/.test(x)), 'لا معرّف داخلي في المفاتيح');
+  const rooms = analyzeDoc(d).levels.flatMap(l => l.rooms.filter(r => !r.unlabelled && !['corridor', 'lobby', 'entrance', 'courtyard'].includes(r.type)));
+  for (const check of ['reachable', 'walk', 'window', 'size']) assert.equal(ids.filter(x => x.startsWith(`room:${check}:`)).length, rooms.length, 'فحص ' + check + ' لكل غرفة');
+});
+
+test('إضاءة الصالة الداخلية عبر غرفة مجاورة (SBC 201-2007 §7.5.2.1 من نسخة ثانوية): فتحة بنصف الجدار وزجاج 8٪ من المساحتين، دون ادعاء امتثال', () => {
+  const input = IN(15, 30), ds = generateVillaDesigns({ ...input, keep: 3 }).designs;
+  let done = 0;
+  for (let i = 0; i < ds.length && !done; i++) {
+    const lv = analyzeDoc(ds[i].doc).levels[0], L = lv.rooms.find(r => r.type === 'living');
+    if (!L || L.edges.some(e => e.exterior)) continue;
+    for (const B of lv.rooms.filter(r => ['dining', 'kitchen'].includes(r.type) && L.edges.some(e => e.space === r.spaceId))) {
+      const sc = runScenario({ input, designs: ds.map(d => ({ doc: serialize(d.doc) })), current: i, locks: [] }, { op: 'open-wall', a: L.id, b: B.id });
+      if (sc.status !== 'ready') continue;
+      const after = parseDoc(serialize(sc.after)), lv2 = analyzeDoc(after).levels[0], dl = daylightOf(lv2, after).get(L.id);
+      assert.equal(dl.mode, 'borrowed'); assert.ok(dl.borrow.openM2 >= .5 * dl.borrow.wallM2 - 1e-6 && dl.borrow.openM2 >= Math.max(.1 * L.area, 2.33) - 1e-6 && dl.borrow.combined >= .08);
+      assert.ok(reviewDoc(after).some(x => x.code === 'NO_WINDOW' && x.targetIds.includes(L.id)), 'ملاحظة «بلا نافذة» تبقى معلنة: الإضاءة مستعارة لا نافذة مباشرة');
+      assert.equal(sc.guardian.protectedRegressed.length + sc.guardian.lost.length, 0);
+      assert.ok(sc.guardian.improved.some(r => r.id.startsWith('room:light:')));
+      const info = ruleInfo('daylight-borrowed'); assert.equal(info.compliance, false); assert.match(info.label, /نسخة ثانوية/);
+      done++; break;
+    }
+  }
+  assert.ok(done, 'جُرّبت الإضاءة المستعارة فعليًا على مخطط حقيقي');
+});
+
+test('إعادة التوليد: كل بديل مقبول يحفظ عدد الغرف والأدوار ويحقق هدفه بلا تراجع علاقة محمية؛ النقص يُشرح ولا يُختلق', () => {
+  const input = IN(20, 30), ds = generateVillaDesigns({ ...input, keep: 3 }).designs;
+  const i = ds.findIndex(d => REGEN_TARGETS['majlis-service'].check(d.doc) === false); assert.ok(i >= 0, 'تصميم بلا خدمة للمجلس');
+  const s = { input, designs: ds.map(d => ({ doc: serialize(d.doc) })), current: i, locks: [] };
+  const r = regenerate(s, { targets: ['majlis-service'], keep: 4, rounds: 1, repairUnits: 2 });
+  assert.ok(r.tried > 0);
+  const base = roomCounts(ds[i].doc);
+  for (const a of r.accepted) {
+    const d = parseDoc(a.doc), c = roomCounts(d);
+    for (const t of ['bedroom', 'majlis', 'kitchen', 'dining', 'living']) assert.equal(c[t] || 0, base[t] || 0, t);
+    assert.equal(a.reached['majlis-service'], true); assert.equal(REGEN_TARGETS['majlis-service'].check(d), true, 'الهدف يتحقق بإعادة القياس');
+    assert.equal(a.reasons.length, 0);
+  }
+  for (const x of r.rejected) assert.ok(x.reasons.length, 'كل مرفوض بسببه');
+  if (r.alternatives.length < 4) { assert.ok(r.infeasible); assert.equal(r.infeasible.found, r.alternatives.length); assert.ok(r.infeasible.top.length || r.infeasible.generator.length); }
+  for (const a of r.needsApproval) assert.ok(a.regressions.length > 0 && a.needsApproval, 'البديل الذي يضعف علاقة محمية يحتاج موافقة صريحة ولا يُعد متوافقًا');
+  assert.equal(r.engineeringApproval, false);
+  // ذاكرة الاستراتيجيات: تتراكم بالأعداد، والخطة التي لم تنجح في 6 محاولات تُتخطى
+  const mem = { v: 1, plans: { [r.plans[0]]: { tried: 6, ok: 0 } } };
+  const r2 = regenerate(s, { targets: ['majlis-service'], keep: 4, rounds: 1, repairUnits: 0, memory: mem });
+  assert.ok(r2.planStats[r.plans[0]].skipped); assert.equal(r2.tried, 0);
+  assert.ok(r.memory.plans[r.plans[0]].tried >= r.tried);
+});
