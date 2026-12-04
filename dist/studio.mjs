@@ -19,7 +19,7 @@ import { mountTutorial } from './studio-tutorial.mjs';
 import { Editor } from './draw/editor/editor.mjs';
 import { docBounds } from './draw/editor/render2d.mjs';
 import { reviewDoc } from './draw/review.mjs';
-import { digestDoc, describeDigestAr } from './draw/digest.mjs';
+import { digestDoc, describeDigestAr, analyzeDoc } from './draw/digest.mjs';
 import { askDrawingAssistant } from './draw/assistant-client.mjs';
 import { wallRect, fixtureRect } from './draw/review.mjs';
 import { downloadManifest } from './export-manifest.mjs';
@@ -520,7 +520,33 @@ document.querySelectorAll('.seg [data-view]').forEach(b => b.addEventListener('c
 window.addEventListener('resize', () => { editor.resize(); viewer?.resize(); });
 
 // ------------------------------------------------------------------------------------------------ files and export
-function loadDoc(doc, msg) { userOrbited = false; editor.load(doc); econBase = serialize(editor.doc); econLast = null; if ($('stEcon')) $('stEcon').textContent = ''; $('docTitle').value = doc.title; built3D = false; renderLevels(); renderProps(); renderRooms(); syncTool(); if (msg) toast(msg); }
+function loadDoc(doc, msg) { if (editor?.doc && serialize(editor.doc) !== serialize(doc)) snapshotVersion('قبل: ' + (msg || 'استبدال المخطط').slice(0, 40)); userOrbited = false; editor.load(doc); econBase = serialize(editor.doc); econLast = null; if ($('stEcon')) $('stEcon').textContent = ''; $('docTitle').value = doc.title; built3D = false; renderLevels(); renderProps(); renderRooms(); syncTool(); if (msg) toast(msg); }
+// سجل الإصدارات: لقطة عند «حفظ نسخة» وقبل كل استبدال للمخطط (استيراد، فتح، مثال، جديد)، حتى 20 لقطة في هذا المتصفح.
+// لكل لقطة فرقها المقيس عن الحالي (الغرف، المساحة الصافية، الجدران، الفتحات). الاسترجاع يحفظ الحالي نسخةً أولًا، فالعودة إليه من السجل نفسه.
+const VERSIONS_KEY = 'mizan.studio.versions.v1';
+function versionStats(d) { try { const m = analyzeDoc(d); const rooms = m.levels.flatMap(l => l.rooms.filter(r => !r.unlabelled)); return { rooms: rooms.length, area: Math.round(rooms.reduce((t, r) => t + r.area, 0) * 10) / 10, walls: d.walls.length, openings: d.openings.length, names: rooms.map(r => r.name) }; } catch { return null; } }
+function readVersions() { try { return JSON.parse(store.get(VERSIONS_KEY) || '[]'); } catch { return []; } }
+function snapshotVersion(label) {
+  if (!editor?.doc?.walls?.length) return;
+  const text = serialize(editor.doc), list = readVersions();
+  if (list[0]?.text === text) return;
+  list.unshift({ at: Date.now(), label, title: editor.doc.title, stats: versionStats(editor.doc), text });
+  while (list.length > 20 || JSON.stringify(list).length > 4e6) list.pop();
+  store.set(VERSIONS_KEY, JSON.stringify(list));
+}
+function showVersions() {
+  const list = readVersions(), cur = versionStats(editor.doc) || { rooms: 0, area: 0, walls: 0, openings: 0, names: [] };
+  const dlg = el('dialog', { id: 'versionsDialog', class: 'import-dialog', dir: 'rtl' }, el('h3', {}, 'سجل الإصدارات'),
+    list.length ? el('p', { class: 'hint' }, 'الفرق محسوب بالقياس بين كل نسخة والمخطط الحالي. قبل الاسترجاع يُحفظ الحالي نسخةً، فتعود إليه من هنا.') : el('p', {}, 'لا نسخ محفوظة بعد؛ تُحفظ نسخة عند «حفظ نسخة» وقبل أي استبدال للمخطط.'));
+  for (const [i, v] of list.entries()) {
+    const st = v.stats || {}, gone = cur.names.filter(n => !(st.names || []).includes(n)), added = (st.names || []).filter(n => !cur.names.includes(n));
+    const diff = [`غرف ${st.rooms ?? '؟'} (الحالي ${cur.rooms})`, `مساحة صافية ${st.area ?? '؟'} م² (الحالي ${cur.area})`, `جدران ${st.walls ?? '؟'}، فتحات ${st.openings ?? '؟'}`, added.length ? 'فيها: ' + added.slice(0, 4).join('، ') : '', gone.length ? 'ليست فيها: ' + gone.slice(0, 4).join('، ') : ''].filter(Boolean).join(' · ');
+    dlg.append(el('div', { class: 'version-row' }, el('b', {}, `${new Date(v.at).toLocaleString('ar-SA-u-nu-latn')} — ${v.label}`), el('p', {}, diff),
+      el('button', { type: 'button', class: 'btn', onclick: () => { if (!confirm('تُستبدل اللوحة بهذه النسخة، ويُحفظ الحالي نسخةً في السجل أولًا. أتابع؟')) return; snapshotVersion('قبل الاسترجاع'); loadDoc(parseDoc(v.text), 'استُرجعت النسخة'); dlg.close(); dlg.remove(); } }, 'استرجع هذه النسخة')));
+  }
+  dlg.append(el('button', { type: 'button', class: 'btn', onclick: () => { dlg.close(); dlg.remove(); } }, 'إغلاق'));
+  document.body.append(dlg); dlg.showModal();
+}
 function loadExample() { loadDoc(sampleVilla(), 'فُتح المثال: عدّل عليه كما تشاء'); }
 $('btnExample').addEventListener('click', loadExample);
 $('btnNew').addEventListener('click', () => { if (editor.doc.walls.length && !confirm('سيُغلق المشروع الحالي. احفظه أولًا إن أردت. هل تبدأ مشروعًا جديدًا؟')) return; loadDoc(createDoc({ title: 'مشروع جديد' })); editor.setTool('wall'); });
@@ -592,7 +618,8 @@ async function importLegacy(raw) {
   globalThis.__mizanImportReport = report; // للاختبارات الحية
 }
 const saveJson = () => download((editor.doc.title || 'mizan').replace(/[\\/:*?"<>|]/g, '_') + '.mizan.json', new Blob([serialize(editor.doc)], { type: 'application/json' }));
-$('btnSave').addEventListener('click', () => { saveJson(); toast('حُفظ الملف على جهازك'); });
+$('btnSave').addEventListener('click', () => { snapshotVersion('حفظ نسخة'); saveJson(); toast('حُفظ الملف على جهازك'); });
+$('btnVersions')?.addEventListener('click', () => { $('studioProjectMenu')?.removeAttribute('open'); showVersions(); });
 $('btnExport').addEventListener('click', e => { e.stopPropagation(); $('exportMenu').hidden = !$('exportMenu').hidden; });
 document.addEventListener('click', () => { $('exportMenu').hidden = true; });
 $('exportMenu').addEventListener('click', async e => {
