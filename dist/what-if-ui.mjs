@@ -48,7 +48,7 @@ export function whatIfCard(opts) {
   const sc = scenario, [cls, text] = VERDICT[sc.status] || VERDICT.failed;
   const res = el('div', { class: 'wi-result', id: 'wiResult' }, el('h3', {}, sc.label), el('p', { class: 'wi-verdict ' + cls }, text));
   if (sc.status === 'failed') { res.append(el('p', {}, sc.reason || '')); card.append(res); return card; }
-  if (sc.area && sc.area.before != null) {
+  if (sc.area && sc.area.before != null && (sc.area.after == null || Math.abs(sc.area.after - sc.area.before) >= .05)) { // عملية لا تغيّر المساحة (فتح جدار، نوافذ) لا تُعرض لها مساحة
     const d = sc.area.after != null ? sc.area.after - sc.area.before : null;
     res.append(el('div', { class: 'wi-area' },
       el('div', {}, el('small', {}, 'المساحة الحالية'), el('b', {}, `${fmt(sc.area.before)} م²`)),

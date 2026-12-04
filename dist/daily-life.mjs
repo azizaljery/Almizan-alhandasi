@@ -6,7 +6,7 @@
 import { analyzeDoc } from './draw/digest.mjs';
 import { isDoorKind } from './draw/catalog.mjs';
 import { pointInPolygon } from './draw/geom.mjs';
-import { roomLeg } from './architect/saudi-quality.mjs';
+import { roomLeg, doorRoutes } from './architect/saudi-quality.mjs';
 
 export const DAILY_VERSION = 'daily-life/1';
 /** افتراضات معلنة. تُعرض مع كل بند في evidence.assumptions. */
@@ -441,4 +441,61 @@ export function analyzeDailyLife(doc, { model = null } = {}) {
   run('الضيوف', guestItems); run('الأسرة', familyItems); run('الطعام', foodItems); run('الحمامات', bathItems); run('الأثاث', furnitureItems); run('الانكشاف', exposureItems);
   return { version: DAILY_VERSION, items, assumptions: DAILY_ASSUMPTIONS, limits: DAILY_LIMITS };
 }
-export default { DAILY_VERSION, DAILY_LIMITS, DAILY_ASSUMPTIONS, analyzeDailyLife };
+
+/**
+ * محاكاة سيناريوهات الحياة (قراءة فقط) بمسارات doorRoutes على الأبواب المرسومة. الحدود افتراضات تصميمية معلنة في LIFE_LIMITS
+ * لا نصوص نظامية؛ ما لا تتوفر بياناته «unverified» ولا يُعد نجاحًا.
+ *  - كبير السن: غرفة نوم في الدور الأرضي، حمام يُبلغ منها ≤ 5 م، مسار من المدخل إليها ≤ 20 م، وأضيق باب على المسار ≥ 0.8 م.
+ *  - الأطفال: كل غرفة نوم غير رئيسية على مسافة مشي ≤ 12 م من الرئيسية في الدور نفسه.
+ *  - المناسبة: سعة جلوس المجلس على الجدران (طول الجدران ناقص الأبواب ÷ 0.6 م للشخص)، ودورة مياه للضيوف تُبلغ من المجلس دون غرف الأسرة.
+ *  - المشي اليومي: رحلات يومية مفترضة معلنة × أطوال المسارات المقيسة = أمتار في اليوم (مقارنة بين البدائل، لا رقم مطلق).
+ */
+export const LIFE_LIMITS = Object.freeze({ elderBathM: 5, elderEntryM: 20, elderDoorMinW: .8, childParentM: 12, seatM: .6, cornerLossM: .6,
+  trips: Object.freeze([['kitchen', 'dining', 6], ['bedroom', 'bath', 8], ['entrance', 'living', 4], ['kitchen', 'living', 4], ['living', 'bedroom', 6]]) });
+export function lifeScenarios(doc, { model = null } = {}) {
+  const m = model || analyzeDoc(doc), out = [], L = LIFE_LIMITS;
+  const push = (id, title, state, reason, evidence = {}) => out.push({ id, title, state, reason, evidence });
+  const g = m.levels[0]; if (!g) { push('life', 'محاكاة الحياة', 'unverified', 'لا دور أرضي.'); return { items: out, limits: L }; }
+  let R; try { R = doorRoutes(g); } catch { push('life', 'محاكاة الحياة', 'unverified', 'تعذّر بناء شبكة المسارات.'); return { items: out, limits: L }; }
+  const entry = g.entries?.[0]?.room || null, rooms = g.rooms.filter(r => !r.unlabelled), wOf = new Map(g.openings.map(o => [o.id, o.w]));
+  // كبير السن
+  const beds = rooms.filter(r => ['bedroom', 'master'].includes(r.type)), baths = rooms.filter(r => r.type === 'bath');
+  if (!entry) push('elder', 'كبير السن في الدور الأرضي', 'unverified', 'لا مدخل محدد في الدور الأرضي.');
+  else if (!beds.length) push('elder', 'كبير السن في الدور الأرضي', 'violated', 'لا غرفة نوم في الدور الأرضي؛ الوصول يحتاج الدرج.');
+  else {
+    const opts = beds.map(b => { const toB = R.between(entry, b.id), bath = baths.map(x => ({ x, p: R.between(b.id, x.id) })).filter(y => y.p).sort((u, v) => u.p.metres - v.p.metres)[0];
+      const narrow = toB ? Math.min(...toB.openingIds.map(id => wOf.get(id) ?? Infinity)) : null;
+      return { b, toB, bath, narrow, ok: !!toB && !!bath && toB.metres <= L.elderEntryM && bath.p.metres <= L.elderBathM && narrow >= L.elderDoorMinW }; })
+      .sort((u, v) => (v.ok - u.ok) || ((u.toB?.metres ?? 99) - (v.toB?.metres ?? 99)));
+    const o = opts[0];
+    push('elder', 'كبير السن في الدور الأرضي', o.ok ? 'verified' : 'violated', o.toB ? `أنسب غرفة «${o.b.name}»: ${num(o.toB.metres)} م من المدخل، أقرب حمام ${o.bath ? num(o.bath.p.metres) + ' م' : 'لا حمام يُبلغ'}، أضيق باب ${o.narrow === Infinity || o.narrow == null ? '—' : num(o.narrow) + ' م'}.` : `لا مسار من المدخل إلى غرف النوم الأرضية.`,
+      { room: o.b.name, entryM: o.toB?.metres ?? null, bathM: o.bath?.p.metres ?? null, narrowDoorM: Number.isFinite(o.narrow) ? o.narrow : null });
+  }
+  // الأطفال
+  for (const lv of m.levels) {
+    const ms = lv.rooms.find(r => r.type === 'master'), kids = lv.rooms.filter(r => r.type === 'bedroom'); if (!ms || !kids.length) continue;
+    let RR; try { RR = doorRoutes(lv); } catch { continue; }
+    const d = kids.map(k => ({ k, p: RR.between(ms.id, k.id) })), far = d.filter(x => !x.p || x.p.metres > L.childParentM);
+    push('children:' + lv.level.id, `قرب غرف الأطفال من الوالدين — ${lv.level.name}`, d.some(x => !x.p) ? 'violated' : far.length ? 'violated' : 'verified',
+      d.map(x => `«${x.k.name}» ${x.p ? num(x.p.metres) + ' م' : 'لا مسار'}`).join('، ') + ` (الحد ${L.childParentM} م).`, { distances: d.map(x => ({ room: x.k.name, m: x.p?.metres ?? null })) });
+  }
+  // المناسبة
+  const mj = rooms.filter(r => r.type === 'majlis');
+  if (!mj.length) push('gathering', 'استقبال مناسبة', 'unverified', 'لا مجلس مسمّى.');
+  for (const r of mj) {
+    const doors = g.openings.filter(o => o.door && o.sides.some(sd => sd.room.id === r.id)).reduce((t, o) => t + o.w, 0);
+    const seats = Math.max(0, Math.floor((r.perimeter - doors - 4 * L.cornerLossM) / L.seatM));
+    const fam = rooms.filter(x => ['bedroom', 'master', 'living', 'kitchen'].includes(x.type)).map(x => x.id);
+    const wc = baths.map(x => ({ x, p: R.between(r.id, x.id, fam) })).filter(y => y.p).sort((u, v) => u.p.metres - v.p.metres)[0];
+    push('gathering:' + r.id, `استقبال مناسبة في «${r.name}»`, wc ? 'verified' : 'violated', `جلوس على الجدران لنحو ${seats} شخصًا (${L.seatM} م للشخص، بعد الأبواب والأركان)؛ ${wc ? `دورة مياه «${wc.x.name}» على ${num(wc.p.metres)} م دون عبور الأسرة` : 'لا دورة مياه تُبلغ دون عبور الأسرة'}.`, { seats, wcM: wc?.p.metres ?? null });
+  }
+  // المشي اليومي
+  let total = 0, missing = 0; const legs = [];
+  const near = (a, bType) => { const ts = rooms.filter(x => x.type === bType || (bType === 'bedroom' && x.type === 'master')); const ps = ts.map(t => R.between(a.id, t.id)).filter(Boolean); return ps.length ? Math.min(...ps.map(p => p.metres)) : null; };
+  for (const [a, b, n] of L.trips) for (const ra of rooms.filter(x => x.type === a || (a === 'bedroom' && x.type === 'master') || (a === 'entrance' && x.id === entry))) {
+    const d = near(ra, b); if (d == null) { missing++; continue; } total += d * n * 2; legs.push({ from: ra.name, to: b, m: d, trips: n });
+  }
+  push('walking', 'المشي اليومي المقدّر', missing ? 'unverified' : 'verified', `${Math.round(total)} م يوميًا تقريبًا من ${legs.length} مسارًا متكررًا (رحلات مفترضة معلنة ذهابًا وإيابًا)${missing ? `؛ ${missing} مسار غير مقيس فلا يُعد الرقم كاملًا` : ''}.`, { metresPerDay: missing ? null : Math.round(total), partial: Math.round(total), legs });
+  return { items: out, limits: L };
+}
+export default { DAILY_VERSION, DAILY_LIMITS, DAILY_ASSUMPTIONS, analyzeDailyLife, lifeScenarios, LIFE_LIMITS };

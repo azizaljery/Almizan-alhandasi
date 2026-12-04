@@ -7,7 +7,7 @@ import { deliveryClientKey, deliveryRequest } from './delivery-ui.mjs';
 import { azizPanelModel, azizPanelCard, PANEL_TITLE, PANEL_DISCLAIMER } from './aziz-panel.mjs';
 import { loadSession, saveSession, redesign, mergeDesigns, approve, approveReviewed, FEEDBACK, ZONES, zoneOf, summarizeDoc, currentDoc, ledgerFor, fitFor, scoreDesign, rankedIndexes, MAX_DESIGNS, exhaustedMessage, cappedMessage, softEndMessage } from './design-session.mjs';
 import { redesignInWorker, fixInWorker, mergeInWorker, extendInWorker, refineInWorker, warm as warmGenerator, ticking, pending } from './design-client.mjs';
-import { analyzeDoc } from './draw/digest.mjs';
+import { analyzeDoc, SIDE_AR } from './draw/digest.mjs';
 import { reviewDesign, planVersion as reviewPlanVersion, ctxOfSession as reviewCtx, reviewEnforced } from './design-review.mjs';
 import { reviewCard, drawFindingOverlay } from './design-review-ui.mjs';
 import { lockCard, impactCard } from './design-lock-ui.mjs';
@@ -33,6 +33,8 @@ import { diagnose, selfCorrect } from './aziz-diagnose.mjs';
 import { recordDecision } from './home-memory.mjs';
 import { profileOf, critique, paretoFront, PARETO_AXES_FULL } from './architect-critic.mjs';
 import { regenerate, adoptAlternative, REGEN_TARGETS } from './aziz-regenerate.mjs';
+import { lifeScenarios } from './daily-life.mjs';
+import { aestheticMetrics } from './architect/aesthetic.mjs';
 import { exteriorQuestions, answerLabel, describeExterior, setExterior, normalizeExterior, parseExteriorText, storeExterior, readExterior } from './exterior-brief.mjs';
 
 const $ = id => document.getElementById(id);
@@ -700,7 +702,7 @@ function paintWhatIf() {
     onApprove: () => { try { session = approveScenario(session, wiScenario, { confirm: true, acceptLocked: wiScenario.status === 'needsApproval', acceptTradeoffs: wiScenario.guardian?.verdict === 'BLOCK', reviewCtx: reviewContext() }); saveSessionQuiet(); wiMsg = `اعتُمد «${wiScenario.label}» تصميمًا جديدًا؛ الأصل محفوظ في ذاكرة المنزل.`; wiScenario = null; wiArmed = false; show(session.current); }
       catch (e) { wiMsg = String(e?.message || e); wiArmed = false; paintWhatIf(); } },
     onDiscard: () => { if (wiScenario) { session = discardScenario(session, wiScenario); saveSessionQuiet(); } wiScenario = null; wiArmed = false; wiMsg = 'استُبعد السيناريو؛ لم يتغير شيء.'; paintWhatIf(); } }),
-    memoryCard(session), azizFixCard());
+    memoryCard(session), azizFixCard(), lifeAestheticCard());
 }
 // عزيز: التشخيص السببي وخطة الإصلاح والتصحيح الذاتي المحدود — يعرض النتيجة في «ماذا لو؟» ولا يعتمد شيئًا
 let azizDx = null, azizDxKey = null;
@@ -732,6 +734,23 @@ function azizFixCard() {
       if (r.best) { session = keepScenario(session, r.best); saveSessionQuiet(); } }
       catch (e) { wiMsg = 'تعذّر: ' + String(e?.message || e).slice(0, 140); }
       wiBusy = false; paintWhatIf(); $('whatIfCard')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }, 20); } }, 'دع عزيز يجرب الإصلاحات'));
+  return card;
+}
+// محاكاة الحياة والجمال المقيس (إرشادي، لا يدخل الميزان): سيناريوهات كبير السن والأطفال والمناسبة والمشي اليومي، وإيقاع الواجهات
+let lifeKey = null, lifeOut = null;
+function lifeAestheticCard() {
+  const key = session.designs[session.current]?.doc;
+  if (lifeKey !== key) { lifeKey = key; try { lifeOut = { life: lifeScenarios(doc).items, aes: aestheticMetrics(doc) }; } catch { lifeOut = null; } }
+  const card = el('details', { class: 'card wi-mem', id: 'lifeAes' }, el('summary', {}, el('b', {}, 'محاكاة الحياة وجمال الواجهات'), ' · إرشادي مقيس من الرسم'));
+  if (!lifeOut) return card;
+  const mark = st => st === 'verified' ? 'متحقق' : st === 'violated' ? 'لم يتحقق' : 'غير متحقق';
+  card.append(el('ul', { class: 'wi-log' }, lifeOut.life.map(it => el('li', {}, el('b', {}, it.title + ': '), mark(it.state), ' — ', it.reason))));
+  const a = lifeOut.aes, pct = v => v == null ? 'غير مقيس' : Math.round(v * 100) + '٪';
+  card.append(el('ul', { class: 'wi-log' }, a.facades.map(f => el('li', {}, el('b', {}, `الواجهة ${SIDE_AR[f.side] || f.side}: `), `${f.windows} نوافذ، المفتوح ${pct(f.voidRatio)} من المصمت، محاذاة الرؤوس ${pct(f.headAligned)}، تباين التباعد ${f.rhythmCV == null ? 'غير مقيس' : f.rhythmCV}`)),
+    a.front ? el('li', {}, el('b', {}, 'الواجهة الأمامية: '), `تناظر ${pct(a.front.symmetry)}، المدخل يبعد ${a.front.entryOffsetFromMidM} م عن منتصفها`) : '',
+    a.proportion ? el('li', {}, el('b', {}, 'تناسب الغرف: '), `${a.proportion.within16} من ${a.proportion.rooms} غرفة بنسبة ≤ 1:1.6`) : ''));
+  if (a.facades.some(f => f.headAligned != null && f.headAligned < 1)) card.append(el('button', { type: 'button', class: 'ghost', onclick: () => runWhatIf({ op: 'align-windows', title: 'محاذاة رؤوس النوافذ' }) }, 'جرّب محاذاة رؤوس النوافذ'));
+  card.append(el('p', { class: 'hint' }, a.note));
   return card;
 }
 let regenOut = null;
@@ -866,7 +885,7 @@ $('fbGo').addEventListener('click', async () => {
   if (!picks.length && text) {
     const m = analyzeDoc(doc), rooms = m.levels.flatMap(l => l.rooms.filter(r => !r.unlabelled).map(r => ({ id: r.id, name: r.name })));
     const q = parseEditRequest(text, rooms);
-    if (q?.status === 'NEEDS_CLARIFICATION') { $('fbStatus').textContent = q.why; return; }
+    if (q?.status === 'NEEDS_CLARIFICATION' || q?.status === 'NEEDS_REGENERATION') { $('fbStatus').textContent = q.why; if (q.status === 'NEEDS_REGENERATION') { $('shara').hidden = true; const d = $('azizFix'); if (d) { d.open = true; d.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); } } return; }
     if (q?.status === 'PREVIEW') {
       $('shara').hidden = true; wiBusy = true; wiMsg = 'شرعاء: أجرّب طلبك على نسخة منفصلة — لن يتغير شيء حتى تعتمده.'; wiArmed = false; paintWhatIf(); $('whatIfCard')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
       setTimeout(() => { try { wiScenario = runScenario(session, q.spec, { rates: wiRates(), reviewCtx: reviewContext() }); if (wiScenario.status !== 'failed') { session = recordDecision(keepScenario(session, wiScenario), { kind: 'request', text: 'طلب من شرعاء: ' + text }); saveSessionQuiet(); } }

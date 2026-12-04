@@ -23,6 +23,7 @@ import { docToLegacy } from './draw/export-legacy.mjs';
 import { assessOpenings } from './opening-aware.mjs';
 import { daylightOf } from './relationship-guardian.mjs';
 import { CODE_RULES } from './code-rules.mjs';
+import { aestheticMetrics } from './architect/aesthetic.mjs';
 
 export const WHATIF_VERSION = 'what-if/1';
 export const OPS = Object.freeze({
@@ -31,6 +32,7 @@ export const OPS = Object.freeze({
   'reorient-window': 'إعادة توجيه نافذة',
   'open-wall': 'فتح جدار لإضاءة عبر غرفة مجاورة',
   glaze: 'توسيع زجاج غرفة',
+  'align-windows': 'محاذاة رؤوس النوافذ',
 });
 // نوافذ غرفة النوم المكشوفة (على شارع أو حد جار عند الارتداد) بفحص opening-aware الأصلي نفسه الذي تقرأ منه المراجعة
 const exposedWindows = (doc, levelId, roomId) => {
@@ -189,6 +191,21 @@ export function scenarioCandidates(doc, spec, { locks = [] } = {}) {
         if (h === H - .1) reasons.push(mine ? `الإضاءة عبر «${B.room.name}» لا تكفي: الفتحة ${num(mine.openM2)} م² من ${num(mine.needM2)} م² مطلوبة، وزجاج «${B.room.name}» ${num(mine.glazingM2)} م²${mine.needGlazingM2 > mine.glazingM2 ? ` والمطلوب ${num(mine.needGlazingM2)} م² (8٪ من مساحتي الغرفتين)` : ''}.` : 'لا موضع لفتحة كافية على الجدار المشترك.');
       }
       return { candidates: out, reasons };
+    }
+    case 'align-windows': { // جمالي: رؤوس نوافذ الواجهة على خط واحد (الارتفاع الأكثر تكرارًا)، بتعديل الجلسة فقط — المساحة والعرض لا يتغيران
+      const lvA = analyzeDoc(doc).levels[0], side = spec.side || null, d = clone(doc); let n = 0;
+      const ws = lvA.openings.filter(o => o.window && o.sides.some(sd => sd.exterior && (!side || sd.compass === side)));
+      const bySide = new Map(); for (const o of ws) { const sd = o.sides.find(x => x.exterior).compass; if (!bySide.has(sd)) bySide.set(sd, []); bySide.get(sd).push(o); }
+      const H = doc.levels[0]?.height || 3.2;
+      for (const [, os] of bySide) {
+        if (os.length < 2) continue;
+        const heads = os.map(o => Math.round(((o.o.sill ?? 0) + o.h) * 100) / 100), mode = [...heads].sort((a, b) => heads.filter(h => Math.abs(h - b) < .05).length - heads.filter(h => Math.abs(h - a) < .05).length)[0];
+        for (const o of os) { const sill = Math.round((mode - o.h) * 100) / 100; if (Math.abs((o.o.sill ?? 0) - sill) < .01 || sill < .3 || sill + o.h > H - .2) continue;
+          try { applyCommandInPlace(d, { type: 'update', id: o.id, patch: { sill } }); n++; } catch { /* حقل غير قابل */ } }
+      }
+      if (!n) return { candidates: [], reasons: ['رؤوس النوافذ على خط واحد أصلًا، أو لا يمكن محاذاتها دون تجاوز ارتفاع الجدار.'] };
+      const before = aestheticMetrics(doc).facades, after = aestheticMetrics(d).facades, avg = fs => { const xs = fs.map(f => f.headAligned).filter(v => v != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0; };
+      return { candidates: [{ doc: d, desc: `محاذاة رؤوس ${n} نافذة على واجهاتها (المحاذاة ${Math.round(avg(before) * 100)}٪ ← ${Math.round(avg(after) * 100)}٪)` }], reasons };
     }
     case 'glaze': { // الإضاءة المباشرة: توسيع زجاج الغرفة على جدرانها الخارجية حتى 8٪ من أرضيتها (daylight-glazing-8pct)
       const { lv, room } = need(spec.target); guardLocked(room);
@@ -354,6 +371,7 @@ const specLabel = (spec, doc) => {
   if (spec.op === 'split') return `تقسيم «${nm(spec.target)}»`;
   if (spec.op === 'window') return `نافذة في «${nm(spec.target)}»`;
   if (spec.op === 'resnug') return 'إعادة ترتيب الأثاث';
+  if (spec.op === 'align-windows') return 'محاذاة رؤوس النوافذ';
   if (spec.op === 'glaze') return `توسيع زجاج «${nm(spec.target)}»`;
   if (spec.op === 'open-wall') return `فتح الجدار بين «${nm(spec.a)}» و«${nm(spec.b)}» لإضاءة «${nm(spec.a)}»`;
   if (spec.op === 'reorient-window') return `إعادة توجيه نافذة «${nm(spec.target)}» بعيدًا عن الشارع/الجار`;
@@ -446,6 +464,11 @@ export function parseEditRequest(text, rooms) {
   if ((m = s.match(/^(?:ماذا لو\s+)?(?:ادمج|دمج)\s+(.+?)\s+(?:مع|و)\s*(.+)$/))) return two(m[1], m[2], 'merge');
   if ((m = s.match(/^(?:ماذا لو\s+)?(?:افصل)\s+(.+?)\s+عن\s+(.+)$/))) return two(m[1], m[2], 'disconnect');
   if ((m = s.match(/^(?:ماذا لو\s+)?(?:افتح باب|اضف باب|باب|اربط|صل)\s+بين\s+(.+?)\s+و\s*(.+)$/))) return two(m[1], m[2], 'connect');
+  if ((m = s.match(/^(?:ماذا لو\s+)?(?:افتح|فتح)\s+(?:الجدار|جدار)\s+بين\s+(.+?)\s+و\s*(.+)$/))) return two(m[1], m[2], 'open-wall');
+  if ((m = s.match(/^(?:ماذا لو\s+)?(?:وسع|كبر|زد)\s+(?:نوافذ|نافذه|نافذة|شبابيك|زجاج)\s+(.+)$/))) return one(m[1], r => ({ op: 'glaze', target: r.id }));
+  if ((m = s.match(/^(?:ماذا لو\s+)?(?:وجه|انقل)\s+(?:نافذه|نافذة|شباك)\s+(.+?)(?:\s+بعيدا عن (?:الشارع|الجار))?$/))) return one(m[1], r => ({ op: 'reorient-window', target: r.id }));
+  if (/^(?:ماذا لو\s+)?(?:حاذ|ساو)\s*(?:رؤوس\s+)?(?:النوافذ|الشبابيك)/.test(s)) return { status: 'PREVIEW', spec: { op: 'align-windows', title: 'محاذاة رؤوس النوافذ' } };
+  if (/^(?:ماذا لو\s+)?(?:اعد|أعد)\s+(?:توزيع|التوزيع)/.test(s.replace(/^أ/, 'ا'))) return { status: 'NEEDS_REGENERATION', why: 'إعادة التوزيع الكامل تتم من بطاقة عزيز «أعد التوزيع لهذه المشكلات»: يقيس كل بديل علاقةً علاقة ولا يُطبَّق شيء دون قرارك.' };
   if ((m = s.match(/^(?:ماذا لو\s+)?(?:قسم|تقسيم)\s+(.+)$/))) return one(m[1], r => ({ op: 'split', target: r.id }));
   return null;
 }

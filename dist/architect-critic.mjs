@@ -8,6 +8,8 @@ import { reviewDesign } from './design-review.mjs';
 import { computeDocQuantities } from './draw/quantities-doc.mjs';
 import { measureRelations } from './relationship-guardian.mjs';
 import { analyzeDoc } from './draw/digest.mjs';
+import { aestheticMetrics, aestheticSummary } from './architect/aesthetic.mjs';
+import { lifeScenarios } from './daily-life.mjs';
 
 export const CRITIC_VERSION = 'architect-critic/1';
 const r1 = v => Math.round(v * 10) / 10;
@@ -38,8 +40,12 @@ export function profileOf(session, docText, { reviewCtx = {} } = {}) {
     kitchenService: (() => { const xs = rel.filter(r => /^path:food/.test(r.id) && /طعام/.test(r.label) && !/مجلس/.test(r.label) && r.value != null); return xs.length ? r1(Math.min(...xs.map(r => r.value))) : null; })(),
     span, preference: req?.score ?? null,
   };
+  // جمالي وحياة (إرشادي مقيس، لا يدخل الحكم ولا الميزان)
+  let aesthetic = null, life = null; try { aesthetic = aestheticSummary(aestheticMetrics(doc)); } catch { aesthetic = null; }
+  try { const L = lifeScenarios(doc).items, st = id => { const x = L.filter(i => i.id === id || i.id.startsWith(id + ':')); return x.length ? (x.every(i => i.state === 'verified') ? 1 : x.some(i => i.state === 'unverified') ? null : 0) : null; };
+    life = { walking: L.find(i => i.id === 'walking')?.evidence?.metresPerDay ?? null, seats: L.filter(i => i.id.startsWith('gathering:')).reduce((t, i) => t + (i.evidence.seats || 0), 0) || null, elder: st('elder'), children: st('children') }; } catch { life = null; }
   return {
-    ...extra,
+    ...extra, aesthetic, life,
     total: score?.total ?? null, parts: score?.parts || [], mandatory, warnings,
     paths: { guest: path(/^daily:guest-/), family: path(/^daily:family-/), food: path(/^daily:food/) },
     built: q?.footprint ?? null, roomsArea: q?.rooms ?? null, circulation: q?.circulation ?? null,
@@ -67,6 +73,16 @@ export function critique(pa, pb, { a = 'الأول', b = 'الثاني' } = {}) 
   put('food', 'أطول مسار لنقل الطعام (م)', pa.paths.food, pb.paths.food, 'lower', w => `نقل الطعام أقصر في ${w === 'a' ? a : b}`);
   put('circulation', 'مساحة الحركة (م²)', pa.circulation, pb.circulation, 'lower', w => `حركة أقل هدرًا في ${w === 'a' ? a : b}`);
   put('built', 'مسطح البناء (م²)', pa.built, pb.built, 'lower', w => `${w === 'a' ? a : b} أصغر بناءً (أقل كميات)`);
+  // صفوف إرشادية (لا تغيّر الحكم): جمال الواجهات ومحاكاة الحياة
+  const A = pa.aesthetic || {}, B = pb.aesthetic || {}, LA = pa.life || {}, LB = pb.life || {};
+  put('aes:rhythm', 'جمالي: تباين تباعد النوافذ (أقل أكثر انتظامًا)', A.rhythmCV, B.rhythmCV, 'lower', w => `إيقاع نوافذ أكثر انتظامًا في ${w === 'a' ? a : b}`);
+  put('aes:heads', 'جمالي: محاذاة رؤوس النوافذ', A.headAligned, B.headAligned, 'higher', w => `رؤوس النوافذ أكثر محاذاة في ${w === 'a' ? a : b}`);
+  put('aes:symmetry', 'جمالي: تناظر الواجهة الأمامية', A.frontSymmetry, B.frontSymmetry, 'higher', w => `واجهة أمامية أكثر تناظرًا في ${w === 'a' ? a : b}`);
+  put('aes:proportion', 'جمالي: غرف بتناسب ≤ 1:1.6', A.proportion, B.proportion, 'higher', w => `غرف أحسن تناسبًا في ${w === 'a' ? a : b}`);
+  put('life:walking', 'حياة: المشي اليومي المقدّر (م)', LA.walking, LB.walking, 'lower', w => `مشي يومي أقل في ${w === 'a' ? a : b}`);
+  put('life:seats', 'حياة: سعة جلوس المجلس (شخص)', LA.seats, LB.seats, 'higher', w => `مجلس يتسع لعدد أكبر في ${w === 'a' ? a : b}`);
+  put('life:elder', 'حياة: غرفة مناسبة لكبير السن (1 = متحقق)', LA.elder, LB.elder, 'higher', w => `${w === 'a' ? a : b} يناسب كبير السن`);
+  put('life:children', 'حياة: غرف الأطفال قريبة من الوالدين (1 = متحقق)', LA.children, LB.children, 'higher', w => `غرف الأطفال أقرب في ${w === 'a' ? a : b}`);
   const winsA = rows.filter(r => r.winner === 'a'), winsB = rows.filter(r => r.winner === 'b');
   // الحكم: الإلزامي أولًا؛ ثم درجة الميزان (الحكم المستقل)؛ عدد المعايير شرح لا حَكَم
   let verdict, reason;
@@ -145,7 +161,7 @@ export function explainScenario(sc) {
   if (!sc || sc.status === 'failed') return { lines: [sc?.reason || 'تعذّر القياس.'] };
   const lines = [];
   if (sc.status === 'rejected') lines.push(`لا أنصح به: ${sc.impact?.mandatoryRegressions?.map(r => r.requirement).slice(0, 2).join('، ') || 'يكسر شرطًا إلزاميًا'}.`);
-  if (sc.area?.before != null && sc.area?.after != null) lines.push(`«${sc.area.name}» ${sc.area.after >= sc.area.before ? 'تكبر' : 'تصغر'} ${fmt(Math.abs(sc.area.after - sc.area.before))} م².`);
+  if (sc.area?.before != null && sc.area?.after != null && Math.abs(sc.area.after - sc.area.before) >= .05) lines.push(`«${sc.area.name}» ${sc.area.after >= sc.area.before ? 'تكبر' : 'تصغر'} ${fmt(Math.abs(sc.area.after - sc.area.before))} م².`);
   const s = sc.score || {}; if (s.before != null && s.after != null && s.before !== s.after) lines.push(`درجة الميزان ${s.after > s.before ? 'ترتفع' : 'تنخفض'} من ${s.before} إلى ${s.after}.`);
   const harmed = sc.review?.harmed || [], fixed = sc.review?.fixed || [];
   if (harmed.length) lines.push(`يظهر ${harmed.length} ${harmed.length === 1 ? 'ملاحظة جديدة' : 'ملاحظات جديدة'} في المراجعة، أولها: ${harmed[0].title}.`);
