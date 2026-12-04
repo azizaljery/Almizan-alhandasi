@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T08:54:55.972Z",
+ "generatedAt": "2026-12-04T09:25:28.692Z",
  "seeds": "generateVillaDesigns بذوره الثابتة: 5 أراضٍ × 3 بدائل، 4 غرف نوم، دور واحد، شارع جنوبي",
  "cases": [
   {
@@ -213,7 +213,7 @@
      ],
      "missing": []
     },
-    "ms": 42731
+    "ms": 36057
    },
    "regenerationUI": {
     "tried": 4,
@@ -234,7 +234,7 @@
      }
     ],
     "generator": [],
-    "ms": 19355
+    "ms": 16728
    }
   },
   {
@@ -509,7 +509,7 @@
       }
      ]
     },
-    "ms": 86916
+    "ms": 84309
    },
    "regenerationUI": {
     "tried": 8,
@@ -530,7 +530,7 @@
      }
     ],
     "generator": [],
-    "ms": 32682
+    "ms": 28720
    }
   },
   {
@@ -801,7 +801,7 @@
       }
      ]
     },
-    "ms": 52497
+    "ms": 45152
    },
    "regenerationUI": {
     "tried": 5,
@@ -822,7 +822,7 @@
      }
     ],
     "generator": [],
-    "ms": 14806
+    "ms": 12467
    }
   },
   {
@@ -1036,7 +1036,7 @@
      ],
      "missing": []
     },
-    "ms": 29858
+    "ms": 23792
    },
    "regenerationUI": {
     "tried": 4,
@@ -1057,7 +1057,7 @@
      }
     ],
     "generator": [],
-    "ms": 15208
+    "ms": 15317
    }
   },
   {
@@ -1286,7 +1286,7 @@
       }
      ]
     },
-    "ms": 39178
+    "ms": 36693
    },
    "regenerationUI": {
     "tried": 5,
@@ -1307,7 +1307,7 @@
      }
     ],
     "generator": [],
-    "ms": 14358
+    "ms": 15230
    }
   },
   {
@@ -1596,7 +1596,7 @@
       }
      ]
     },
-    "ms": 79417
+    "ms": 75637
    },
    "regenerationUI": {
     "tried": 8,
@@ -1617,7 +1617,7 @@
      }
     ],
     "generator": [],
-    "ms": 21368
+    "ms": 23079
    }
   },
   {
@@ -1786,7 +1786,7 @@
      ],
      "missing": []
     },
-    "ms": 8820
+    "ms": 7879
    },
    "regenerationUI": {
     "tried": 1,
@@ -1807,7 +1807,7 @@
      }
     ],
     "generator": [],
-    "ms": 5263
+    "ms": 4688
    }
   },
   {
@@ -2101,7 +2101,7 @@
       }
      ]
     },
-    "ms": 33860
+    "ms": 37676
    },
    "regenerationUI": {
     "tried": 6,
@@ -2129,7 +2129,7 @@
       "raw": "تعذّر بناء أي بديل سليم من التوزيعات المرشحة."
      }
     ],
-    "ms": 13088
+    "ms": 15248
    }
   },
   {
@@ -2294,7 +2294,7 @@
      ],
      "missing": []
     },
-    "ms": 7838
+    "ms": 8937
    },
    "regenerationUI": {
     "tried": 1,
@@ -2315,7 +2315,7 @@
      }
     ],
     "generator": [],
-    "ms": 4239
+    "ms": 4808
    }
   },
   {
@@ -2603,7 +2603,7 @@
      ],
      "missing": []
     },
-    "ms": 67968
+    "ms": 71630
    },
    "regenerationUI": {
     "tried": 4,
@@ -2624,7 +2624,7 @@
      }
     ],
     "generator": [],
-    "ms": 21744
+    "ms": 24119
    }
   },
   {
@@ -2839,7 +2839,7 @@
       }
      ]
     },
-    "ms": 179323
+    "ms": 179313
    },
    "regenerationUI": {
     "tried": 8,
@@ -2860,7 +2860,7 @@
      }
     ],
     "generator": [],
-    "ms": 29219
+    "ms": 27645
    }
   },
   {
@@ -3074,7 +3074,7 @@
      ],
      "missing": []
     },
-    "ms": 24453
+    "ms": 25229
    },
    "regenerationUI": {
     "tried": 4,
@@ -3095,7 +3095,7 @@
      }
     ],
     "generator": [],
-    "ms": 13753
+    "ms": 14184
    }
   },
   {
@@ -3324,7 +3324,7 @@
       }
      ]
     },
-    "ms": 38640
+    "ms": 40150
    },
    "regenerationUI": {
     "tried": 5,
@@ -3345,7 +3345,7 @@
      }
     ],
     "generator": [],
-    "ms": 14557
+    "ms": 16649
    }
   },
   {
@@ -3634,7 +3634,7 @@
       }
      ]
     },
-    "ms": 79777
+    "ms": 75319
    },
    "regenerationUI": {
     "tried": 8,
@@ -3655,7 +3655,7 @@
      }
     ],
     "generator": [],
-    "ms": 23716
+    "ms": 24832
    }
   }
  ],
@@ -3669,7 +3669,7 @@
       "ok": 0
      }
     },
-    "at": 1796373492516
+    "at": 1796375336379
    },
    "[20,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"majlis-service\",\"living-daylight\"]]": {
     "plans": {
@@ -3686,7 +3686,7 @@
       "ok": 0
      }
     },
-    "at": 1796373614886
+    "at": 1796375452160
    },
    "[20,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"majlis-service\"]]": {
     "plans": {
@@ -3695,7 +3695,7 @@
       "ok": 0
      }
     },
-    "at": 1796373683874
+    "at": 1796375511509
    },
    "[25,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"living-daylight\"]]": {
     "plans": {
@@ -3704,7 +3704,7 @@
       "ok": 0
      }
     },
-    "at": 1796373735093
+    "at": 1796375555563
    },
    "[25,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"majlis-service\"]]": {
     "plans": {
@@ -3713,7 +3713,7 @@
       "ok": 0
      }
     },
-    "at": 1796373790938
+    "at": 1796375610168
    },
    "[25,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"majlis-service\",\"living-daylight\"]]": {
     "plans": {
@@ -3730,7 +3730,7 @@
       "ok": 0
      }
     },
-    "at": 1796373894416
+    "at": 1796375711743
    },
    "[15,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"living-daylight\"]]": {
     "plans": {
@@ -3739,7 +3739,7 @@
       "ok": 0
      }
     },
-    "at": 1796373980201
+    "at": 1796375805176
    },
    "[15,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"majlis-service\",\"living-daylight\"]]": {
     "plans": {
@@ -3756,7 +3756,7 @@
       "ok": 0
      }
     },
-    "at": 1796373963925
+    "at": 1796375786577
    },
    "[18,28,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"living-daylight\"]]": {
     "plans": {
@@ -3765,7 +3765,7 @@
       "ok": 0
      }
     },
-    "at": 1796374074869
+    "at": 1796375906784
    },
    "[18,28,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"majlis-service\",\"living-daylight\"]]": {
     "plans": {
@@ -3782,7 +3782,7 @@
       "ok": 0
      }
     },
-    "at": 1796374290643
+    "at": 1796376121198
    },
    "[30,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"living-daylight\"]]": {
     "plans": {
@@ -3791,7 +3791,7 @@
       "ok": 0
      }
     },
-    "at": 1796374334073
+    "at": 1796376166184
    },
    "[30,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"majlis-service\"]]": {
     "plans": {
@@ -3800,7 +3800,7 @@
       "ok": 0
      }
     },
-    "at": 1796374389785
+    "at": 1796376225214
    },
    "[30,30,1,[\"s\"],[\"s\"],{\"bedrooms\":4,\"majlis\":1,\"baths\":4,\"kitchens\":1,\"halls\":1,\"dining\":1},null,[\"majlis-service\",\"living-daylight\"]]": {
     "plans": {
@@ -3817,7 +3817,7 @@
       "ok": 0
      }
     },
-    "at": 1796374495965
+    "at": 1796376328680
    }
   }
  },
@@ -3839,7 +3839,7 @@
   "tried": 71,
   "alternatives": 0,
   "needsApproval": 18,
-  "msMax": 32682
+  "msMax": 28720
  },
  "totals": {
   "living": 11,
