@@ -87,7 +87,8 @@ function entry(result, feedback) {
 }
 export const currentDoc = s => parseDoc(s.designs[s.current].doc);
 
-const landKey = l => JSON.stringify([l?.length, l?.width, [...(l?.streets || [])].sort(), [...(l?.entries || [])].sort()]);
+// جهة الجدار الصامت والارتداد الأمامي جزء من الأرض: تغييرهما لا يُبقي تصاميم وُلّدت بارتدادات أخرى
+const landKey = l => JSON.stringify([l?.length, l?.width, [...(l?.streets || [])].sort(), [...(l?.entries || [])].sort(), ...(l?.partyWall ? [l.partyWall, l.frontSetback ?? 4] : [])]);
 /** هل الأرض نفسها (الأبعاد والشوارع والمداخل)؟ عدد الأدوار من الطلب لا من الأرض. */
 export const sameLand = (a, b) => !!a && !!b && landKey(a) === landKey(b);
 /**

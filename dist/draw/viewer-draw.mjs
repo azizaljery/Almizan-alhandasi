@@ -1,3 +1,5 @@
+import { frameDistance } from '../project-design-quality.mjs';
+import { projectViews } from '../project-design-insights.mjs';
 // DrawViewer: the interactive 3D view of a drawing document.
 //
 //   const viewer = new DrawViewer(container, { THREE, onState });
@@ -294,9 +296,13 @@ export class DrawViewer {
   frameBuilding() {
     this.stopEasing?.();
     if (!this.built) return;
-    const R = this.radius(), fov = this.camera.fov * DEG;
-    Object.assign(this.orbit, { target: this.center(), dist: clamp(R / Math.sin(fov / 2) * 1.15, 6, 300), minDist: 2, maxDist: R * 14 });
-    this.orbit.target.y = Math.max(1.5, this.built.bounds.maxY * .42);
+    const target = this.center();
+    const bounds = this.built.bounds;
+    target.y = Math.max(1.5, bounds.maxY * .42);
+    const verticalReach = Math.max(Math.abs(bounds.maxY - target.y), Math.abs(bounds.minY - target.y));
+    const radius = Math.hypot(this.radius(), verticalReach);
+    const dist = Math.max(6, frameDistance(radius, this.camera.fov, this.camera.aspect));
+    Object.assign(this.orbit, { target, dist, minDist: 2, maxDist: Math.max(dist, radius * 14) });
     if (this.mode !== 'walk') this.applyOrbitCamera();
   }
 
@@ -835,6 +841,41 @@ export class DrawViewer {
     const t0 = performance.now();
     this.renderer.render(this.scene, this.projectionCamera());
     this.frameMs = performance.now() - t0;
+  }
+
+  /**
+   * لقطات العرض الثلاث (واجهة الشارع، منظور الركن، منظور علوي مائل) بكاميرا مستقلة على نفس المشهد ونفس إصدار المستند:
+   * جولة العميل وكاميرته لا تتحركان. front: جهة الشارع الرئيسية (n/s/e/w). يعيد [{ id, label, dataUrl, position, target }].
+   */
+  captureProjectViews(front, { type = 'image/png' } = {}) {
+    if (this.lost || !this.renderer || !this.built?.bounds) throw Error('المشهد غير جاهز للتصوير');
+    const el = this.renderer.domElement, aspect = el.width / el.height, cam = this.camera.clone();
+    const LABEL = { street: 'واجهة الشارع', corner: 'منظور الركن', overview: 'منظور علوي مائل' }, out = [];
+    for (const shot of projectViews(this.built.bounds, front, aspect, this.camera.fov)) {
+      cam.position.set(shot.position.x, shot.position.y, shot.position.z); cam.lookAt(shot.target.x, shot.target.y, shot.target.z);
+      Object.assign(cam, { aspect, fov: shot.fov, near: shot.near, far: Math.max(shot.far, this.camera.far) }); // السماء خارج كرة المبنى: لا تُقص cam.updateProjectionMatrix();
+      this.sky.position.copy(cam.position); this.renderer.render(this.scene, cam);
+      out.push({ id: shot.id, label: LABEL[shot.id], dataUrl: el.toDataURL(type), position: shot.position, target: shot.target });
+    }
+    this.renderNow(); // يعود المشهد إلى كاميرا الجولة
+    return out;
+  }
+
+  /** لقطة المدخل: أمام باب المدخل الرئيسي على مستوى النظر (1.6 م) على بعد 3.2 م نحو الشارع، بكاميرا مستقلة كذلك. */
+  captureEntryView(doc, front, { type = 'image/png', distance = 3.2 } = {}) { // داخل الفناء الأمامي: السور على 4 م يحجب ما وراءه
+    if (this.lost || !this.renderer || !this.built?.bounds) throw Error('المشهد غير جاهز للتصوير');
+    const o = (doc.openings || []).find(x => x.entry) || null, w = o && doc.walls.find(x => x.id === o.wall);
+    if (!w) throw Error('لا باب مدخل في المستند');
+    const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) || 1, p = { x: w.a.x + (w.b.x - w.a.x) * o.at / L, y: w.a.y + (w.b.y - w.a.y) * o.at / L };
+    const out = { s: [0, -1], n: [0, 1], e: [1, 0], w: [-1, 0] }[front]; if (!out) throw Error('جهة الواجهة غير معروفة');
+    const el = this.renderer.domElement, aspect = el.width / el.height, cam = this.camera.clone(), ground = this.built.levels?.[0]?.elevation ?? 0;
+    // إحداثيات المشهد: +X شرق، +Y أعلى، -Z شمال (y المستند ↔ -z)
+    cam.position.set(p.x + out[0] * distance, ground + 1.6, -(p.y + out[1] * distance)); cam.lookAt(p.x, ground + 1.5, -p.y);
+    Object.assign(cam, { aspect, fov: 72, near: .1, far: Math.max(400, this.camera.far) }); cam.updateProjectionMatrix();
+    this.sky.position.copy(cam.position); this.renderer.render(this.scene, cam);
+    const shot = { id: 'entry', label: 'لقطة المدخل', dataUrl: el.toDataURL(type) };
+    this.renderNow();
+    return shot;
   }
 
   stats() {

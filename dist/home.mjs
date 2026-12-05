@@ -149,10 +149,23 @@ function readWidths() { const raw = {}; grid.querySelectorAll('input[data-kind=w
 function readGeo() { const city = $('landCity').value; return normalizeGeo(geo?.source === 'map' ? { ...geo, city: city || geo.city } : city ? { city } : null); }
 function readLand() {
   const sw = readWidths(), g = readGeo();
-  return { length: $('landLength').valueAsNumber, width: $('landWidth').valueAsNumber, streets: [...land.streets], entries: [...land.entries], floors: Number($('landFloors').value) || 1, ...(floorsTouched ? { floorsExplicit: true } : {}), ...(Object.keys(sw).length ? { streetWidths: sw } : {}), ...(g ? { geo: g } : {}) };
+  return { length: $('landLength').valueAsNumber, width: $('landWidth').valueAsNumber, streets: [...land.streets], entries: [...land.entries], floors: Number($('landFloors').value) || 1, ...(partyValue() ? { partyWall: partyValue() } : {}), ...(floorsTouched ? { floorsExplicit: true } : {}), ...(Object.keys(sw).length ? { streetWidths: sw } : {}), ...(g ? { geo: g } : {}) };
 }
 let geo = null; // { lat, lng, north, city, cityName, source: 'map' } بعد «اعتمد موقع الأرض»
 // عدد الأدوار يُعدّ «محددًا من العميل» فقط إن غيّر الاختيار بنفسه (أو قاله لشرعاء)؛ وإلا يجوز للموقع اقتراح دورين إن لم تتسع الأرض
+/** الجدار الصامت: يظهر الاختيار للدور الواحد متى وُجد حد جار جانبي مؤهل (ليس شارعًا ولا الواجهة ولا الخلف) */
+const SIDE_ROT = ['n', 'e', 's', 'w']; // يطابق SIDE_ORDER في geo-land.mjs
+const partyValue = () => { const f = $('partyField'); return f && !f.hidden ? $('landParty').value : ''; };
+function paintParty() {
+  const f = $('partyField'), sel = $('landParty'); if (!f || !sel) return;
+  const front = [...land.entries][0], opp = { n: 's', s: 'n', e: 'w', w: 'e' }[front];
+  const sides = front ? ['n', 's', 'e', 'w'].filter(s => s !== front && s !== opp && !land.streets.has(s)) : [];
+  const prev = sel.value, opts = [['', 'لا — الارتدادات النظامية'], ...sides.map(s => [s, `نعم، على حد الجار من ${SIDE_LABELS[s]}`]), ...(sides.length > 1 ? [['auto', 'جرّب الجانبين وقارن']] : [])];
+  sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
+  sel.value = opts.some(([v]) => v === prev) ? prev : '';
+  f.hidden = Number($('landFloors').value) !== 1 || !sides.length;
+}
+$('landParty')?.addEventListener('change', () => { refreshLand(); saveHome(); });
 let floorsTouched = false; $('landFloors')?.addEventListener('change', () => { floorsTouched = true; refreshLand(); });
 function refreshLand() {
   clearLandErrors();
@@ -162,6 +175,7 @@ function refreshLand() {
     if (!onStreet) { entry.checked = false; land.entries.delete(key); }
     const wl = grid.querySelector(`[data-width-label=${key}]`); wl.hidden = !onStreet; if (!onStreet) wl.querySelector('input').value = '';
   }
+  paintParty();
   const raw = readLand();
   $('landPreview').innerHTML = landPreviewSvg(raw);
   const summary=$('landGeometrySummary');
@@ -202,12 +216,14 @@ $('locateBox').addEventListener('toggle', async () => {
       onCity: id => { if (!$('landCity').value && cityById(id)) $('landCity').value = id; },
       onApply: a => {
         $('landWidth').value = a.width; $('landLength').value = a.length;
+        // الجدار الصامت يُحفظ بالأصل الجغرافي: يدور مع أضلاع الأرض كما تدور الشوارع
+        const party0 = $('landParty')?.value || '', party = ['n', 'e', 's', 'w'].includes(party0) && a.turns ? SIDE_ROT[(SIDE_ROT.indexOf(party0) + a.turns) % 4] : party0;
         const widths = a.streetWidths || {}; setStreets(a.streets); land.entries = new Set(a.entries);
         geo = a.geo; if (a.geo?.city && !$('landCity').value) $('landCity').value = a.geo.city;
         refreshLand();
         grid.querySelectorAll('input[data-kind=entry]').forEach(i => { i.checked = land.entries.has(i.value); });
         grid.querySelectorAll('input[data-kind=width]').forEach(i => { i.value = widths[i.dataset.side] ?? ''; });
-        refreshLand(); saveHome();
+        refreshLand(); if ($('landParty')) { $('landParty').value = party; refreshLand(); } saveHome();
       },
       onClear: () => { geo = null; refreshLand(); saveHome(); },
     });
@@ -630,6 +646,7 @@ $('buildRetry').addEventListener('click', () => { chatFor = null; show('Shara');
     grid.querySelectorAll('input[data-kind=width]').forEach(i => { const v = raw.streetWidths?.[i.dataset.side]; if (Number.isFinite(v)) i.value = v; });
     const g = normalizeGeo(raw.geo); if (g?.source === 'map') geo = g; if (g?.city) $('landCity').value = g.city;
     refreshLand();
+    if (raw.partyWall && $('landParty')) { $('landParty').value = raw.partyWall; refreshLand(); }
   }
   const c = saved?.confirmedLand || (ds ? ds.input.land : null);
   if (c) { try { confirmedLand = normalizeLand(c).land; } catch { confirmedLand = null; } }

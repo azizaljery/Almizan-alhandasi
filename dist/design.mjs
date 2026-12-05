@@ -33,6 +33,9 @@ import { diagnose, selfCorrect } from './aziz-diagnose.mjs';
 import { recordDecision } from './home-memory.mjs';
 import { profileOf, critique, paretoFront, PARETO_AXES_FULL } from './architect-critic.mjs';
 import { regenerate, adoptAlternative, REGEN_TARGETS } from './aziz-regenerate.mjs';
+import { clearanceReport, landForDesign } from './ground-party.mjs';
+import { siteModel } from './draw/site-sheet.mjs';
+import { buildEnvelope } from './municipal-rules.mjs';
 import { lifeScenarios } from './daily-life.mjs';
 import { aestheticMetrics } from './architect/aesthetic.mjs';
 import { exteriorQuestions, answerLabel, describeExterior, setExterior, normalizeExterior, parseExteriorText, storeExterior, readExterior } from './exterior-brief.mjs';
@@ -141,11 +144,12 @@ function show(index) {
   ];
   const levels = doc.levels.length > 1 ? el('div', { class: 'seg', role: 'tablist' }, doc.levels.map(l => el('button', { 'data-level': l.id, class: l.id === levelId ? 'on' : '', onclick: () => { levelId = l.id; view = null; goal = null; inertia = null; document.querySelectorAll('[data-level]').forEach(b => b.classList.toggle('on', b.dataset.level === levelId)); paint(); } }, l.name))) : null;
   const zoneToggle = el('label', {}, el('input', { type: 'checkbox', id: 'zonesOn', checked: zonesOn, onchange: e => { zonesOn = e.target.checked; paint(); legend(); } }), 'تلوين المناطق');
+  const siteToggle = el('label', {}, el('input', { type: 'checkbox', id: 'siteOn', checked: siteOn, onchange: e => { siteOn = e.target.checked; view = null; goal = null; inertia = null; paint(); paintSiteFacts(); } }), 'الأرض والارتدادات');
   const plan = el('div', { class: 'card plancard' },
-    el('div', { class: 'planbar' }, levels, zoneToggle, el('div', { class: 'tools' }, el('button', { title: 'تكبير', 'aria-label': 'تكبير', onclick: () => zoom(1.25) }, '+'), el('button', { title: 'تصغير', 'aria-label': 'تصغير', onclick: () => zoom(.8) }, '−'), el('button', { title: 'ملاءمة', 'aria-label': 'ملاءمة', onclick: () => { goal = null; inertia = null; view = null; paint(); } }, '⤢'))),
+    el('div', { class: 'planbar' }, levels, zoneToggle, siteToggle, el('div', { class: 'tools' }, el('button', { title: 'تكبير', 'aria-label': 'تكبير', onclick: () => zoom(1.25) }, '+'), el('button', { title: 'تصغير', 'aria-label': 'تصغير', onclick: () => zoom(.8) }, '−'), el('button', { title: 'ملاءمة', 'aria-label': 'ملاءمة', onclick: () => { goal = null; inertia = null; view = null; paint(); } }, '⤢'))),
     el('div', { class: 'focusbar', id: 'focusBar', hidden: true }, el('span', { id: 'focusText' }), el('button', { type: 'button', class: 'btn', onclick: () => setFocus(null) }, 'إلغاء الإضاءة')),
     el('div', { class: 'planwrap', id: 'planWrap' }, el('canvas', { id: 'plan', 'aria-label': 'مسقط التصميم' })),
-    el('div', { class: 'legend', id: 'legend' }));
+    el('div', { class: 'legend', id: 'legend' }), el('p', { class: 'site-facts hint', id: 'siteFacts', hidden: true }));
   const ledger = ledgerFor(session, doc), done = ledger.filter(x => x.ok), miss = ledger.filter(x => !x.ok);
   const side = el('div', { class: 'actions card' },
     el('h2', {}, 'ما رأيك في هذا التصميم؟'),
@@ -213,7 +217,7 @@ function show(index) {
     ...(sunBox ? [sunBox] : []), ...(regsCard ? [regsCard] : []),
     architecturalExperienceCard(session, i => { show(i); document.getElementById('architectureExperience')?.scrollIntoView({block:'nearest'}); }),
     el('div', { class: 'cols' }, el('div', { class: 'card' }, el('h2', {}, 'جدول الفراغات'), table), notes));
-  legend(); bindPlan(); paint(); reviewFocus = null; reviewDecided = new Set(); paintReview(); paintLocks(); paintWhatIf(); paintAziz(); watchReviewVisibility();
+  legend(); bindPlan(); paint(); paintSiteFacts(); reviewFocus = null; reviewDecided = new Set(); paintReview(); paintLocks(); paintWhatIf(); paintAziz(); watchReviewVisibility();
 }
 
 /** بطاقة «درجة المطابقة»: الدرجة، «لماذا؟» بجملتين من القياسات نفسها، وأشرطة المؤشرات السبعة (كل مؤشر يشرح نفسه عند المرور عليه). */
@@ -577,7 +581,7 @@ function paint() {
   const lv = model.levelById.get(levelId);
   const r = c.getBoundingClientRect(), dpr = Math.min(2.5, devicePixelRatio || 1); let W = Math.max(10, r.width), H = Math.max(10, r.height);
   if (!view) {
-    const b = docBounds(doc, levelId), narrow = W < 560, pad = narrow ? 1.7 : 2.4, box = { x0: b.x0 - pad, y0: b.y0 - (narrow ? 3.9 : pad), x1: b.x1 + pad, y1: b.y1 + (narrow ? 2.7 : 1) }; // الجوال: هامش علوي لسهم الشمال وسفلي للأبعاد ومقياس الرسم
+    const b = siteOn ? siteBounds() : docBounds(doc, levelId), narrow = W < 560, pad = narrow ? 1.7 : 2.4, box = { x0: b.x0 - pad, y0: b.y0 - (narrow ? 3.9 : pad), x1: b.x1 + pad, y1: b.y1 + (narrow ? 2.7 : 1) }; // الجوال: هامش علوي لسهم الشمال وسفلي للأبعاد ومقياس الرسم
     // على الجوال: ارتفاع اللوحة يتبع نسبة المسقط فلا يبقى فراغ أبيض فوقه وتحته، والمسقط يملأ العرض
     if (narrow) { const want = Math.round(Math.max(300, Math.min(innerHeight * .72, (W - 12) * (box.y1 - box.y0) / (box.x1 - box.x0) + 44))); if (Math.abs(want - H) > 3) { $('planWrap').style.height = want + 'px'; $('planWrap').style.minHeight = '0'; H = want; } }
     else if ($('planWrap').style.height) { $('planWrap').style.height = ''; $('planWrap').style.minHeight = ''; H = Math.max(10, c.getBoundingClientRect().height); }
@@ -592,6 +596,37 @@ function paint() {
     roomFill: focus ? rm => (focus.names.has(rm.label?.name) ? '#e2b27e' : '#f3efe8') : zonesOn ? rm => ZONES[zoneOf(rm.label)].color : null,
   });
   if (reviewFocus) drawFindingOverlay(ctx, reviewFocus, { view, W, H, levelId, toScreen });
+  if (siteOn) drawClearances(ctx, W, H);
+}
+// الأرض والارتدادات: المسافة الفعلية من وجه الجدار الخارجي (الدور الأرضي، بلا أسوار) إلى حد الملكية على كل جهة، مرسومة على أطراف المسقط
+let siteOn = false;
+function designLand() { const d = session.designs[session.current]; return landForDesign(session.input?.land || {}, { doc, partySide: d?.partySide }); }
+function siteBounds() { const L = session.input?.land || {}; return Number(L.width) > 0 && Number(L.length) > 0 ? { x0: 0, y0: 0, x1: Number(L.width), y1: Number(L.length) } : docBounds(doc, levelId); }
+function drawClearances(ctx, W, H) {
+  if (levelId !== doc.levels[0]?.id) return;
+  let rep; try { rep = clearanceReport(doc, designLand()); } catch { return; }
+  const L = designLand(), PW = Number(L.width), PL = Number(L.length); if (!(PW > 0 && PL > 0)) return;
+  const fx0 = rep.w.metres, fx1 = PW - rep.e.metres, fy0 = rep.s.metres, fy1 = PL - rep.n.metres, cx = (fx0 + fx1) / 2, cy = (fy0 + fy1) / 2;
+  const seg = { w: [{ x: 0, y: cy }, { x: fx0, y: cy }], e: [{ x: fx1, y: cy }, { x: PW, y: cy }], s: [{ x: cx, y: 0 }, { x: cx, y: fy0 }], n: [{ x: cx, y: fy1 }, { x: cx, y: PL }] };
+  ctx.save(); ctx.font = `600 ${W < 560 ? 12 : 13}px Tahoma, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const [side, [a, b]] of Object.entries(seg)) {
+    const c = rep[side], A = toScreen(view, W, H, a), B = toScreen(view, W, H, b), col = c.ok === false ? '#b3261e' : '#8a5a12';
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.4; ctx.setLineDash(c.metres > .05 ? [] : [3, 3]);
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.setLineDash([]);
+    for (const P of [A, B]) { ctx.beginPath(); ctx.arc(P.x, P.y, 2.4, 0, Math.PI * 2); ctx.fill(); }
+    const t = `${c.sideAr}: ${fmt(c.metres)} م`, m = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 }, tw = ctx.measureText(t).width + 10;
+    const pos = side === 'w' ? { x: Math.max(tw / 2 + 2, m.x), y: m.y - 14 } : side === 'e' ? { x: Math.min(W - tw / 2 - 2, m.x), y: m.y - 14 } : { x: m.x + tw / 2 + 6, y: m.y };
+    ctx.fillStyle = 'rgba(255,253,248,.94)'; ctx.fillRect(pos.x - tw / 2, pos.y - 10, tw, 20); ctx.fillStyle = col; ctx.fillText(t, pos.x, pos.y);
+  }
+  ctx.restore();
+}
+function paintSiteFacts() {
+  const box = $('siteFacts'); if (!box) return; box.hidden = !siteOn; if (!siteOn) return;
+  try {
+    const L = designLand(), rep = clearanceReport(doc, L), S = siteModel(doc), env = buildEnvelope({ ...L, entries: L.entries }), plotA = Number(L.width) * Number(L.length);
+    const sc = L.setbackScenario ? ` سيناريو تصميمي استكشافي: جدار صامت على حد ${rep[L.setbackScenario.silentSide].sideAr}، ليس إذنًا بلديًا.` : '';
+    box.textContent = `مساحة الأرض ${fmt(plotA)} م² · حدود البناء بعد الارتدادات ${fmt(env.face.w * env.face.h)} م² · المساحة المشغولة (أثر الدور الأرضي) ${fmt(S.areas.footprint)} م². المسافات من وجه الجدار الخارجي إلى حد الملكية: ${['n', 's', 'e', 'w'].map(k => `${rep[k].sideAr} ${fmt(rep[k].metres)} م${rep[k].required ? ` (المطلوب ${rep[k].required})` : ''}`).join('، ')}.${sc}`;
+  } catch (e) { box.textContent = 'تعذّر قياس الارتدادات: ' + String(e?.message || e).slice(0, 120); }
 }
 
 // ------------------------------------------------------------------------------------------ مراجعة الميزان الآلية
@@ -705,11 +740,12 @@ function paintWhatIf() {
     memoryCard(session), azizFixCard(), lifeAestheticCard());
 }
 // عزيز: التشخيص السببي وخطة الإصلاح والتصحيح الذاتي المحدود — يعرض النتيجة في «ماذا لو؟» ولا يعتمد شيئًا
-let azizDx = null, azizDxKey = null;
+let azizDx = null, azizDxKey = null, azizOpen = false, regenBusy = false, regenReq = 0;
 function azizFixCard() {
   const key = session.designs[session.current]?.doc;
   if (azizDxKey !== key) { azizDxKey = key; regenOut = null; try { azizDx = diagnose(doc, { reviewCtx: reviewContext() }); } catch { azizDx = null; } }
-  const card = el('details', { class: 'card wi-mem', id: 'azizFix' }, el('summary', {}, el('b', {}, 'عزيز: أسباب الملاحظات وإصلاحها'), azizDx ? ` · ${azizDx.counts.total} ملاحظة، ${azizDx.counts.repairable} قابلة لإصلاح موضعي` : ''));
+  // البطاقة تُعاد رسمها مع كل تحديث: تبقى مفتوحة ما دام العميل فتحها أو الحساب جارٍ أو النتيجة معروضة
+  const card = el('details', { class: 'card wi-mem', id: 'azizFix', ...(azizOpen || regenBusy || regenOut ? { open: '' } : {}), ontoggle: e => { azizOpen = e.currentTarget.open; } }, el('summary', {}, el('b', {}, 'عزيز: أسباب الملاحظات وإصلاحها'), azizDx ? ` · ${azizDx.counts.total} ملاحظة، ${azizDx.counts.repairable} قابلة لإصلاح موضعي` : ''));
   if (!azizDx) return card;
   card.append(el('ul', { class: 'wi-log' }, azizDx.items.slice(0, 12).map(it => el('li', {}, el('b', {}, it.problem), it.cause ? ' — ' + it.cause : '',
     ...it.specs.slice(0, 2).map(sp => el('button', { type: 'button', class: 'ghost', onclick: () => runWhatIf(sp) }, sp.title)), it.needs ? el('small', {}, ' ' + it.needs) : ''))));
@@ -719,12 +755,16 @@ function azizFixCard() {
     const court = el('input', { type: 'checkbox', id: 'regenCourt' });
     card.append(el('div', { class: 'regen-box', id: 'azizRegen' }, el('p', {}, el('b', {}, 'إعادة التوزيع: '), regenTargets.map(t => REGEN_TARGETS[t].title).join('، '), '. عزيز يطلب من المولّد توزيعات جديدة بهذا القيد. المتوافق: يحفظ عدد الغرف وطلبك وهوية التصميم ولا يُضعف علاقة سليمة. وما يُضعف علاقة أو يغيّر الهوية يُعرض مفاضلةً لا تُضاف إلا بموافقتك.'),
       el('label', {}, court, ' أسمح بفناء داخلي'),
-      el('button', { type: 'button', id: 'azizRegenRun', onclick: () => {
-        wiBusy = true; regenOut = null; wiMsg = 'عزيز يعيد التوزيع ويقيس كل بديل علاقةً علاقة… قد يستغرق دقيقة.'; paintWhatIf();
+      el('button', { type: 'button', id: 'azizRegenRun', disabled: regenBusy || null, onclick: () => {
+        // معرّف الطلب: ردٌّ قديم (طلب سابق أو تصميم آخر صار الحالي) لا يستبدل النتيجة ولا يمس الجلسة
+        const req = ++regenReq, forDoc = session.designs[session.current]?.doc;
+        wiBusy = true; regenBusy = true; azizOpen = true; regenOut = null; wiMsg = 'عزيز يعيد التوزيع ويقيس كل بديل علاقةً علاقة… قد يستغرق دقيقة.'; paintWhatIf();
         const opts = { targets: regenTargets, permit: { courtyard: court.checked }, keep: 3, rounds: 2, maxCandidates: 8, repairUnits: 2, memory: session.regenMemory || null, reviewCtx: reviewContext() };
-        runRegenOffThread(session, opts).then(r => { regenOut = r; session = { ...session, regenMemory: r.memory }; saveSessionQuiet(); wiMsg = ''; })
-          .catch(e => { wiMsg = 'تعذّر: ' + String(e?.message || e).slice(0, 140); })
-          .finally(() => { wiBusy = false; paintWhatIf(); $('azizRegen')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }); } }, 'أعد التوزيع لهذه المشكلات'),
+        const fresh = () => req === regenReq && session.designs[session.current]?.doc === forDoc;
+        runRegenOffThread(session, opts).then(r => { if (!fresh()) return; regenOut = r; session = { ...session, regenMemory: r.memory }; saveSessionQuiet(); wiMsg = ''; })
+          .catch(e => { if (fresh()) wiMsg = 'تعذّر: ' + String(e?.message || e).slice(0, 140); })
+          .finally(() => { if (req !== regenReq) return; wiBusy = false; regenBusy = false; paintWhatIf(); $('azizRegen')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }); } }, regenBusy ? 'يحسب…' : 'أعد التوزيع لهذه المشكلات'),
+      regenBusy ? el('p', { class: 'hint', role: 'status', id: 'regenBusy' }, 'عزيز يعيد التوزيع ويقيس كل بديل علاقةً علاقة… البطاقة تبقى مفتوحة حتى تظهر النتيجة.') : '',
       regenOut ? regenResult(regenOut) : ''));
   }
   if (azizDx.counts.repairable) card.append(el('button', { type: 'button', id: 'azizSelfFix', onclick: () => {

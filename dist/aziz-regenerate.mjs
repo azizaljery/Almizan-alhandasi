@@ -16,6 +16,8 @@ import { verifyLocks } from './design-lock.mjs';
 import { profileOf, paretoFront, PARETO_AXES_FULL } from './architect-critic.mjs';
 import { generateVillaDesigns, generateVillaTwoFloors } from './villa-layout.mjs';
 import { selfCorrect } from './aziz-diagnose.mjs';
+import { landForDesign, partySideOf, glazeForDaylight } from './ground-party.mjs';
+import { inspectSilentWall } from './project-design-quality.mjs';
 
 export const REGEN_VERSION = 'aziz-regenerate/1';
 const OPTIONAL = /ملابس|مخزن|مستودع|غسيل|خادمة|سائق|مصلى|مكتب/;
@@ -94,12 +96,15 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
   const courtOk = permit.courtyard === true && input.requirements?.prefs?.courtyard !== false;
   if (courtOk) plans.push({ label: 'فناء داخلي (بإذن العميل)', tweaks: merge(goals), prefs: { courtyard: true } });
   const floors = base.levels.length, gen = floors > 1 ? generateVillaTwoFloors : generateVillaDesigns;
+  // سيناريو الجدار الصامت: إعادة التوزيع على جهة الجار نفسها التي وُلّد عليها التصميم الحالي (لا تُجرَّب جهة أخرى ولا يُسقط السيناريو)
+  const genLand = floors > 1 ? input.land : landForDesign(input.land, { doc: base, partySide: partySideOf(base, input.land) });
   const pool = [], genErrors = [];
   // إصلاح لاحق ذري على المرشح المولَّد (عملية مركبة): الصالة على واجهة لكن زجاجها دون 8٪ ← توسيع زجاجها بالعملية الأصلية «glaze»
   // ثم تصحيح ذاتي محدود على المرشح نفسه (selfCorrect الأصلي بميزانية repairUnits) يعالج ما أفسده التوزيع الجديد محليًا
   // (نافذة نوم مكشوفة، باب حمام…) — كل خطوة بقبولها الصارم، والسلسلة كلها تُقيَّم بعدها مرة واحدة مقابل الأصل.
   const postRepair = doc => {
     const steps = [];
+    if (genLand?.setbackScenario) { try { const g = glazeForDaylight(doc, genLand); doc = g.doc; steps.push(...g.steps); } catch { /* بلا علاج فتحات */ } }
     if (goals.includes('living-daylight') && REGEN_TARGETS['living-daylight'].check(doc) === false) {
       for (const lv of analyzeDoc(doc).levels) for (const r of lv.rooms.filter(r => r.type === 'living')) {
         try { const c = scenarioCandidates(doc, { op: 'glaze', target: r.id }).candidates[0]; if (c) { doc = c.doc; steps.push(c.desc); } } catch { /* لا تعديل */ }
@@ -114,7 +119,7 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
   // بحث متعدد الجولات: كل جولة تستبعد أنماط ما ولّدته الجولات السابقة (exclude الأصلي في المولّد) فيأتي المحرك بأفكار أخرى،
   // حتى تنفد الأفكار أو الجولات أو حد المرشحين. ذاكرة الاستراتيجيات (memory) ترتب الخطط بنسبة نجاحها السابقة وتتخطى الخطة التي لم تنجح قط بعد محاولات كافية.
   // الذاكرة مفتاحها السياق (الأرض والبرنامج والأهداف): ما نجح لأرض لا يُعمَّم على غيرها. الخطة الضعيفة تُؤخّر وتُقلَّص جولاتها ولا تُحذف
-  const ctxKey = JSON.stringify([input.land?.width, input.land?.length, input.land?.floors, [...(input.land?.streets || [])].sort(), [...(input.land?.entries || [])].sort(), input.counts || input.requirements?.counts, input.requirements?.prefs || null, goals]);
+  const ctxKey = JSON.stringify([input.land?.width, input.land?.length, input.land?.floors, genLand?.setbackScenario?.silentSide || null, genLand?.setbackScenario?.sides?.[genLand?.entries?.[0]] ?? null, [...(input.land?.streets || [])].sort(), [...(input.land?.entries || [])].sort(), input.counts || input.requirements?.counts, input.requirements?.prefs || null, goals]);
   const mctx = memory?.contexts?.[ctxKey]?.plans || {}, rate = pl => { const m = mctx[pl.label]; return m ? (m.ok + 1) / (m.tried + 2) : .5; };
   plans.sort((a, b) => rate(b) - rate(a));
   const planStats = {};
@@ -125,7 +130,7 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
     const req = { ...(input.requirements || {}), tweaks: { ...twKeep, ...pl.tweaks }, ...(pl.prefs ? { prefs: { ...(input.requirements?.prefs || {}), ...pl.prefs } } : {}) };
     const exclude = []; planStats[pl.label] = { rounds: 0, designs: 0, ...(weak ? { deprioritized: 'لم تنجح في محاولات سابقة لهذه الأرض: جولة واحدة' } : {}) };
     for (let k = 0; k < myRounds && pool.length < maxCandidates; k++) {
-      let out; try { out = gen({ land: input.land, counts: input.counts || input.requirements?.counts, requirements: req, keep, exclude: [...exclude] }); } catch (e) { if (!k) genErrors.push({ plan: pl.label, code: e.code || 'ERROR', text: e.code === 'VILLA_NO_FIT' ? 'لم يجد المولّد توزيعًا يحقق هذا القيد مع بقية طلبك في هذه الأرض' : String(e.message).slice(0, 160), raw: String(e.message).slice(0, 200) }); break; }
+      let out; try { out = gen({ land: genLand, counts: input.counts || input.requirements?.counts, requirements: req, keep, exclude: [...exclude] }); } catch (e) { if (!k) genErrors.push({ plan: pl.label, code: e.code || 'ERROR', text: e.code === 'VILLA_NO_FIT' ? 'لم يجد المولّد توزيعًا يحقق هذا القيد مع بقية طلبك في هذه الأرض' : String(e.message).slice(0, 160), raw: String(e.message).slice(0, 200) }); break; }
       const fresh = (out.designs || []).filter(d => d.pat && !exclude.includes(d.pat)); if (!fresh.length) break;
       planStats[pl.label].rounds++; planStats[pl.label].designs += fresh.length;
       for (const d of fresh) { exclude.push(d.pat); if (pool.length >= maxCandidates) break; const pr = postRepair(parseDoc(serialize(d.doc))); pool.push({ plan: pl.label, mode: d.mode, pat: d.pat, doc: pr.doc, post: pr.steps }); }
@@ -138,6 +143,7 @@ export function regenerate(session, { targets = [], permit = {}, keep = 6, round
     if (seen.some(s => similarity(s, sig) >= .999)) continue; seen.push(sig);
     const reasons = [], relC = measureRelations(c.doc), candKeys = new Set(relC.flatMap(r => r.deps || []));
     const hard = hardConstraints(base, c.doc, { locks, input }); if (!hard.ok) reasons.push(...hard.violations.map(x => 'قيد صلب: ' + x.text));
+    if (genLand?.setbackScenario) { const sw = inspectSilentWall(c.doc, genLand); if (!sw.pass) reasons.push('قيد صلب: ' + (sw.openings?.length ? `${sw.openings.length} فتحة على الجدار الصامت` : 'الكتلة لا تلامس حد الجار')); }
     // الغرفة الاختيارية (ملابس، مخزن…) التي لا يحكمها عدد صلب قد تختفي مع إعادة التوزيع: تُعلن غائبة ولا تُعدّ فقد قياس
     let g; try { g = guardRelations(relBase, aggregateByType(relC, roomTypesOf(c.doc)), { strict: false, absentOk: r => r.deps.length > 0 && r.deps.every(k => !candKeys.has(k) && OPTIONAL.test(k)) }); } catch (e) { g = null; reasons.push('تعذّر قياس العلاقات: ' + e.message); }
     if (g) { for (const r of g.protectedRegressed) reasons.push('تراجع علاقة محمية: ' + r.label); for (const r of g.newFailed) reasons.push('علاقة محمية جديدة فاشلة: ' + r.label); for (const r of g.lost) reasons.push('فُقد قياس: ' + r.label); }

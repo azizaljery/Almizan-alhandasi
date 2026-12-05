@@ -41,7 +41,8 @@ export function fitFacts(land) {
   const plot = validatePlot({ width: Number(land.width), length: Number(land.length), floors: 1, streets: Object.fromEntries((land.streets || []).map(s => [s, true])), entry: land.entries?.[0] || land.entry });
   const fp = generatorFootprint(land, plot), sn = ['s', 'n'].includes(plot.entry);
   const W = r1(sn ? fp.w : fp.h), D = r1(sn ? fp.h : fp.w);
-  const side = sn ? [fp.sb.w, fp.sb.e] : [fp.sb.s, fp.sb.n], deep = sn ? [fp.sb.s, fp.sb.n] : [fp.sb.w, fp.sb.e];
+  // العمق بترتيب «أمام ثم خلف» حسب جهة المدخل (كان ثابتًا جنوب/غرب أولًا فينقلب عند المدخل الشمالي أو الشرقي)
+  const opp = { n: 's', s: 'n', e: 'w', w: 'e' }, side = sn ? [fp.sb.w, fp.sb.e] : [fp.sb.s, fp.sb.n], deep = [fp.sb[plot.entry], fp.sb[opp[plot.entry]]];
   return { plotW: sn ? plot.width : plot.length, plotD: sn ? plot.length : plot.width, W, D, area: Math.round(W * D), sideSetbacks: side, depthSetbacks: deep, entry: plot.entry };
 }
 /** احتياج البرنامج التقريبي بالمقاسات التصميمية (م²، بين محاور الجدران، قبل الممرات). */

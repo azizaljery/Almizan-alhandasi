@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {levelInsights, roomRoute, projectViews} from '../dist/project-design-insights.mjs';
+import {analyzeDoc} from '../dist/draw/digest.mjs';
+const doc=JSON.parse(readFileSync(new URL('./fixtures/flow-30x20-doc.json',import.meta.url)));
+const lv=analyzeDoc(doc).levels[0], level=lv.level.id;
+const getRoom=name=>lv.rooms.find(r=>r.name===name).id;
+test('measures enclosed area, circulation and shared sleeping walls on a villa',()=>{
+ const report=levelInsights(doc);
+ assert.ok(report.circulationShare>0 && report.circulationShare<1);
+ assert.ok(report.sleepAdjacency.length>0 && report.sleepAdjacency.every(p=>p.sharedM>0));
+ const windowAreas=report.exposure.map(r=>r.windowM2);
+ assert.ok(windowAreas.some(a=>a>0));
+ const blank=structuredClone(doc); blank.openings=[];
+ assert.ok(levelInsights(blank).exposure.every(r=>r.windowM2===0 && r.directions.length===0));
+ assert.throws(()=>levelInsights(doc,'missing'));
+});
+test('route is traced through real openings from men’s entry to majlis',()=>{
+ const start=getRoom('مدخل الرجال'), end=getRoom('المجلس');
+ const route=roomRoute(doc,level,start,end);
+ assert.equal(route.status,'connected');
+ assert.equal(route.rooms[0],start); assert.equal(route.rooms.at(-1),end);
+ assert.equal(route.transitions,route.rooms.length-1);
+ for(const id of route.doors) assert.ok(doc.openings.some(o=>o.id===id));
+ const closed=structuredClone(doc); closed.openings=[];
+ assert.equal(roomRoute(closed,level,start,end).status,'blocked');
+ assert.equal(roomRoute(doc,level,start,'unknown').status,'unmeasured');
+ assert.equal(roomRoute(doc,level,start,end,[end]).status,'blocked');
+});
+const box={x0:2,x1:22,y0:5,y1:35,minY:0,maxY:4};
+for(const front of ['s','n','e','w']) test('street and clipping planes: '+front,()=>{
+ const [shot,...others]=projectViews(box,front,.5);
+ const p=shot.position,t=shot.target;
+ const component={s:p.z-t.z,n:t.z-p.z,w:t.x-p.x,e:p.x-t.x}[front];
+ assert.ok(component>0); assert.equal(others.length,2);
+ const d=Math.hypot(p.x-t.x,p.y-t.y,p.z-t.z),r=Math.hypot(20,30,4)/2;
+ assert.ok(shot.near<d-r && shot.far>d+r);
+ assert.ok(d>r/Math.sin(Math.atan(.5*Math.tan(42*Math.PI/360))));
+});
+test('invalid scene dimensions rejected',()=>assert.throws(()=>projectViews(box,'s',0)));

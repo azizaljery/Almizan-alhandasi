@@ -20,6 +20,7 @@ import { buildBrief, answerToText, GUIDED_STEPS, SOURCE_AR, FLOOR_AR, ADDABLE } 
 import { SPACE } from './shara/lexicon.mjs';
 import { docToLegacy } from './draw/export-legacy.mjs';
 import { climb, fitFacts, programNeed, fitStatement } from './fit-ladder.mjs';
+import { normalizePartyWall, glazeForDaylight, landForDesign, alternativesGate } from './ground-party.mjs';
 import { normalizeGeo } from './geo-land.mjs';
 import { normalizeStreetWidths } from './municipal-rules.mjs';
 
@@ -56,7 +57,9 @@ export function normalizeLand(raw = {}) {
   const plot = validatePlot({ width, length, floors: 1, streets: Object.fromEntries(streets.map(s => [s, true])), entry: entries[0] });
   // اختياريان لا يدخلان التوليد: عروض الشوارع (للارتداد النظامي في بطاقة المطابقة) وموقع الأرض (للشمس والشمال الحقيقي)
   const streetWidths = normalizeStreetWidths(raw.streetWidths, streets), geo = normalizeGeo(raw.geo);
-  return { plot, land: { length, width, streets, entries, floors, ...(raw.floorsExplicit ? { floorsExplicit: true } : {}), ...(Object.keys(streetWidths).length ? { streetWidths } : {}), ...(geo ? { geo } : {}) } };
+  // سيناريو الجدار الصامت (تصميمي استكشافي للدور الأرضي الواحد): جهة جار يحددها العميل أو «auto» لتجربة الجانبين
+  const party = normalizePartyWall(raw, { width, length, streets, entries, floors });
+  return { plot, land: { length, width, streets, entries, floors, ...(raw.floorsExplicit ? { floorsExplicit: true } : {}), ...(Object.keys(streetWidths).length ? { streetWidths } : {}), ...(geo ? { geo } : {}), ...party } };
 }
 
 // ------------------------------------------------------------------------------------------------ شرعاء
@@ -385,13 +388,16 @@ async function generateExact({ land, rooms, discovery, idea = '', seed = 1, coun
   const { plot, land: normLand0 } = normalizeLand(land);
   // عدد الأدوار المذكور في كلام العميل («دورين») يتقدم على الافتراضي في بيانات الأرض
   const reqFloors = requirements?.prefs?.floors ?? null;
-  const normLand = reqFloors && reqFloors !== normLand0.floors ? { ...normLand0, floors: reqFloors } : normLand0;
+  let normLand = reqFloors && reqFloors !== normLand0.floors ? { ...normLand0, floors: reqFloors } : normLand0;
+  // الجدار الصامت للدور الواحد فقط: لا يمر إلى مسار الدورين (ولا يُعتمد نظاميًا)
+  let partyDropped = false;
+  if (normLand.floors >= 2 && (normLand.setbackScenario || normLand.partyWall)) { const { setbackScenario, partyWall, frontSetback, ...rest } = normLand; void setbackScenario; void partyWall; void frontSetback; normLand = rest; partyDropped = true; }
   const disc = normalizeDiscovery(discovery);
   if (normLand.floors >= 2 && engine === 'legacy') return generateMultiFloorDesign({ plot, land: normLand, rooms, discovery: disc, idea, seed });
   if (normLand.floors >= 2) {
     const c2 = counts && Object.values(counts).some(v => Number.isInteger(v) && v > 0) ? counts : countsFromRooms(rooms);
     const req2 = requirements || extractRequirements(idea || '', { counts: c2, discovery: disc });
-    try { return villaTwoFloors({ land: normLand, counts: c2, requirements: req2, exclude, prefer, shown, shownMacro, blend, keep, light, maxFails, maxSim, strategyRecords }); }
+    try { const o2 = villaTwoFloors({ land: normLand, counts: c2, requirements: req2, exclude, prefer, shown, shownMacro, blend, keep, light, maxFails, maxSim, strategyRecords }); if (partyDropped) o2.notes = ['سيناريو الجدار الصامت على حد الجار للدور الأرضي الواحد فقط؛ لم يُطبَّق على الدورين.', ...(o2.notes || [])]; return o2; }
     catch (err) { if (engine === 'villa') throw err; if (!['VILLA_NO_FIT', 'VILLA_BUILD_FAILED', 'VILLA_NO_UPPER', 'VILLA_NO_GROUND'].includes(err.code)) throw err; if (exclude.length || shown.length || blend) throw err; const out = await generateMultiFloorDesign({ plot, land: normLand, rooms, discovery: disc, idea, seed }); out.notes.unshift('المولّد المهني لم يجد توزيعًا لدورين (' + err.message + ')؛ استُخدم المحرك السابق.'); if(err.spatial) out.search={spatial:err.spatial}; return out; }
   }
   // المولّد المهني أولًا (أجنحة نوم بحماماتها، صالة محورية، مجلس بممر ضيوف ودورة مياه)؛ المحرك السابق احتياط فقط
@@ -425,10 +431,15 @@ async function generateExact({ land, rooms, discovery, idea = '', seed = 1, coun
 function villaDesign({ plot, land, rooms, discovery, idea, counts, requirements, exclude = [], prefer = null, shown = [], shownMacro = [], blend = null, keep = undefined, light = false, maxFails = null, maxSim = undefined, strategyRecords = [] }) {
   // حتى خمسة بدائل مختلفة مرئيًا من المرة الأولى
   const out = generateVillaDesigns({ land, counts, requirements, keep: blend ? 1 : keep || (light ? 3 : 5), pick: light ? 1 : undefined, maxFails, maxSim, exclude, prefer, shown, shownMacro, blend, strategyRecords });
+  // الجدار الصامت: علاج الفتحات بعد التوليد (توسيع زجاج الغرفة المعتمة على جدرانها المفتوحة فقط، دون إضعاف أي علاقة محمية)
+  if (land?.setbackScenario || land?.partyWall) for (const d of out.designs) { try { const L = landForDesign(land, d), g = glazeForDaylight(d.doc, L); if (g.steps.length) { d.doc = g.doc; d.notes = [...(d.notes || []), ...g.steps]; } } catch { /* يبقى كما وُلّد */ } }
   const cr = critiqueDesigns(out.designs, { requirements, land, entry: land?.entries?.[0] }); out.designs = cr.designs;
+  // بوابة البدائل (الفحص الكامل على المستند النهائي + توقيع التوزيع): العدد المتحقق وأسباب النقص تُعرض ولا تُخفى
+  let gate = null; if (land?.setbackScenario || land?.partyWall) { try { const g = alternativesGate(out.designs, land, { requirements }); gate = { passed: g.passed, limit: g.limit, duplicates: g.duplicates, topReasons: g.topReasons, partyCompare: out.partyCompare || null }; } catch (e) { gate = { error: String(e.message || e).slice(0, 160) }; } }
   const best = out.designs[0], notes = [...new Set(best.notes)];
+  if (gate && !gate.error) notes.push(gate.passed >= gate.limit ? `اجتاز ${gate.passed} بدائل الفحص الكامل.` : `اجتاز ${gate.passed} من ${gate.limit} بدائل مطلوبة الفحص الكامل. أكثر أسباب النقص: ${gate.topReasons.slice(0, 3).map(r => `${r.reason} (${r.count})`).join('؛ ')}.`);
   { const n = critiqueNote(best.critique); if (n) notes.push(n); }
-  let dna = null; const alternatives = out.designs.map((d, i) => ({ index: i, strategy: 'villa-' + d.mode, doc: d.doc, pat: d.pat, summary: d.summary, notes: d.notes, mirror: d.mirror, same: d.same, fit: d.fit, critique: d.critique }));
+  let dna = null; const alternatives = out.designs.map((d, i) => ({ index: i, strategy: 'villa-' + d.mode, doc: d.doc, pat: d.pat, summary: d.summary, notes: d.notes, mirror: d.mirror, same: d.same, fit: d.fit, critique: d.critique, ...(d.partySide ? { partySide: d.partySide } : {}) }));
   // «تصميم آخر» (light) لا يحتاج بصمة المقارنة: تُحسب للتصميم الأول وحده، فلا تُهدر ثانية على كل بديل
   if (!light) try {
     const models = out.designs.map(d => ({ ...docToLegacy(d.doc).model, strategy: 'villa-' + d.mode }));
@@ -436,7 +447,7 @@ function villaDesign({ plot, land, rooms, discovery, idea, counts, requirements,
     dna.geometryFingerprint = geometryFingerprint(best.doc);
     try { dna.openingAware = compareOpeningAware({ models, selectedIndex: 0 }); } catch { dna.openingAware = null; }
   } catch (err) { notes.push('تعذّر حساب بصمة التصميم: ' + (err.message || err)); }
-  return { doc: best.doc, report: { areaMismatch: [], unmatched: [] }, notes, dna, alternatives, alternativesCount: out.designs.length, selectedIndex: 0, strategy: 'villa-' + best.mode, engine: out.engine, search: out.search || null, summary: best.summary, pat: best.pat, ledger: best.ledger || [], same: !!best.same, mirror: !!best.mirror };
+  return { ...(gate ? { gate } : {}), doc: best.doc, report: { areaMismatch: [], unmatched: [] }, notes, dna, alternatives, alternativesCount: out.designs.length, selectedIndex: 0, strategy: 'villa-' + best.mode, engine: out.engine, search: out.search || null, summary: best.summary, pat: best.pat, ledger: best.ledger || [], same: !!best.same, mirror: !!best.mirror };
 }
 
 /** المولّد المهني لدورين: البدائل مستندات بمستويين؛ بصمة التصميم المقارنة تُعرض لدور واحد فقط كما سبق. */

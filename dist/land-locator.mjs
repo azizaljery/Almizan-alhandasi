@@ -217,7 +217,7 @@ export function mountLandLocator(host, { getLand, onDims = () => {}, onStreets =
     const near = nearestCity(pin.lat, pin.lng), city = near && near.km <= 120 ? near.city : null;
     const geo = normalizeGeo({ lat: pin.lat, lng: pin.lng, north: n.north, city: (getLand()?.geo?.city && cityById(getLand().geo.city)) ? getLand().geo.city : city?.id, cityName: cityName || city?.ar || '' });
     if (rect) rect.bearing = ((n.north % 360) + 360) % 360;
-    onApply({ geo, width: n.width, length: n.length, streets: n.streets, entries: n.entries, streetWidths: n.streetWidths, swapped: n.swapped, hasRect: !!rect });
+    onApply({ geo, width: n.width, length: n.length, streets: n.streets, entries: n.entries, streetWidths: n.streetWidths, swapped: n.swapped, turns: n.turns || 0, hasRect: !!rect });
     render({ settle: false });
     say(rect ? `اعتُمد الموقع وحدود الأرض. ${northText(n.north)}${n.swapped ? ' تبادل الطول والعرض وانتقلت الشوارع مع أضلاعها.' : ''}` : 'اعتُمد موقع الأرض (بلا رسم حدودها: الشمال كما أدخلته في النموذج).');
   }

@@ -1,3 +1,4 @@
+import { groundScenario } from './project-design-quality.mjs';
 import {inspectDrawingFootprint} from './aziz-spatial/drawing-footprint.mjs';
 import {conceptStudy} from './aziz-spatial/study.mjs';
 import {scorePlan} from './plan-score.mjs';
@@ -193,6 +194,16 @@ export const HALL_STRIP = Object.freeze({ ratio: 2.2, area: 1.6, pen: 220, skipB
  */
 export const HALL_RELAX = Object.freeze([null, { ratio: 2.0, minNetW: 4.0, strip: 2.6 }, { ratio: 2.4, minNetW: 3.6, strip: 3.0 }, { ratio: 3.0, minNetW: 3.2, strip: 3.6 }, { ratio: 4.0, minNetW: 3.2, strip: 4.6 }, { ratio: 5.0, minNetW: 3.2, strip: 6 }]);
 let HL = HALL_LIMITS, HS = HALL_STRIP;
+// سيناريو الجدار الصامت (الدور الأرضي على حد الجار): الضلع المحلي x0 للغلاف لا يُعدّ واجهة خارجية فلا تُفتح عليه نافذة
+let BLIND = null;
+/** جهة الجار الصامت إن كان سيناريو «ground-party-wall» مفعّلًا، وهل تقع على يسار المحور المحلي (x=0) لجهة المدخل. */
+export function partyAnchor(land, entry) {
+  const side = land?.setbackScenario?.placement === 'ground-party-wall' ? land.setbackScenario.silentSide : null;
+  if (!side) return null;
+  const left = { s: 'w', n: 'e', e: 's', w: 'n' }[entry], right = { s: 'e', n: 'w', e: 'n', w: 's' }[entry];
+  if (side !== left && side !== right) return null;
+  return { side, left: side === left };
+}
 /** يفعّل مستوى تخفيف الصالة (0 = المعتاد) للتوليد التالي؛ يعيد الحدود الفعلية. تُعاد إلى 0 في finally عند المستدعي. */
 export function setHallRelax(level = 0) { const r = typeof level === 'object' && level ? level : HALL_RELAX[level | 0]; HL = r ? Object.freeze({ ratio: r.ratio, minNetW: r.minNetW }) : HALL_LIMITS; HS = r ? Object.freeze({ ...HALL_STRIP, ratio: r.strip }) : HALL_STRIP; return HL; }
 /** الترتيب ذو الصالة الشريطية (له بديل بصالة محددة): في الأراضي الضيقة (عرض غلاف الدور دون skipBelowW م) يُحذف؛ وفي الأكبر يتأخر بكلفة pen حتى لا يقل عدد التصاميم المختلفة. */
@@ -295,7 +306,7 @@ function score(placed, circ, W, D, program = {}, onReject, voids = []) {
       if (s < C.minSide - .05) return no('open-narrow');
       // يُدخل إليه من فراغ حركة بباب زجاجي، ويقع على حافة الكتلة (حفر في الكتلة لا فناء مغلق)
       if (Math.max(0, ...circ.map(c => touch(r, c.r))) < 1.8) return no('open-no-circ');
-      const edge = (r.x0 < EPS ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0);
+      const edge = ((r.x0 < EPS && BLIND !== 'x0') ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0);
       if (edge < s) return no('open-inner');
       if (a > C.max * 1.15) return no('open-bloat');
       pen += C.cost * a + 10 * Math.abs(Math.log(ratio)) + 8 * Math.max(0, Math.max(W_(r), H_(r)) / s - 2.2);
@@ -343,7 +354,7 @@ function score(placed, circ, W, D, program = {}, onReject, voids = []) {
     // غرفة النوم تفتح على مدخل العائلة مباشرة: يضعف الخصوصية
     if (b.kind === 'suite' && !b.guest && Math.max(0, ...circ.filter(c => c.id !== 'foyer').map(c => touch(r, c.r))) < 1.3) pen += 35;
     // واجهة خارجية للفراغات المعيشية
-    const ext = voids.reduce((sum, v) => sum + touch(r, v), 0) + (r.x0 < EPS ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0) + (court ? touch(r, court.r) : 0) + opens.reduce((t, o) => t + touch(r, o), 0);
+    const ext = voids.reduce((sum, v) => sum + touch(r, v), 0) + ((r.x0 < EPS && BLIND !== 'x0') ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0) + (court ? touch(r, court.r) : 0) + opens.reduce((t, o) => t + touch(r, o), 0);
     // غرفة نوم بلا جدار خارجي لا نافذة لها: مرفوضة من التوليد (لا تحذير فقط)
     if (b.kind === 'suite' && ext < 1.6) return no('bed-no-ext');
     if (ext < 1.5) pen += b.kind === 'family' ? 15 : 60;
@@ -383,7 +394,7 @@ function score(placed, circ, W, D, program = {}, onReject, voids = []) {
   if (ratio > .2) pen += 160 * (ratio - .2);
   const hall = circ.find(c => c.id === 'hall');
   // قيد إعادة التوليد (tweaks.livingDaylight): للصالة واجهة خارجية (أو على الفناء) تتسع لنافذة؛ الصالة الداخلية مرفوضة
-  if (hall && program.livingDaylight) { const r = hall.r, ext = voids.reduce((t, v) => t + touch(r, v), 0) + (r.x0 < EPS ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0) + (court ? touch(r, court.r) : 0); if (ext < 1.5) return no('living-interior'); }
+  if (hall && program.livingDaylight) { const r = hall.r, ext = voids.reduce((t, v) => t + touch(r, v), 0) + ((r.x0 < EPS && BLIND !== 'x0') ? H_(r) : 0) + (r.x1 > W - EPS ? H_(r) : 0) + (r.y0 < EPS ? W_(r) : 0) + (r.y1 > D - EPS ? W_(r) : 0) + (court ? touch(r, court.r) : 0); if (ext < 1.5) return no('living-interior'); }
   if (hall) { const ha = A_(hall.r), ht = program.hallArea || DESIGN_TARGETS.hall; if (program.caps !== false && !program.hallFixed) pen += 6 * Math.max(0, ha - ht * ROOM_CAPS.hall); pen += (program.upperLounge ? 4.5 : 1.1) * Math.max(0, ha - ht * 1.3) + 2 * Math.max(0, ht * .5 - ha); if (program.hallFixed) pen += 6 * Math.max(0, Math.abs(ha - ht * 1.12) - ht * .12);
     // تناسب الصالة بالصافي (محاور الجدران ناقص سماكة الجدار الداخلي): نسبة ≤ 1.6 وعرض ≥ 4.5 م
     const nw = Math.min(W_(hall.r), H_(hall.r)) - INT, nl = Math.max(W_(hall.r), H_(hall.r)) - INT;
@@ -1106,7 +1117,7 @@ export function realizeLayout(cand, program0, W, D, { secondEntry = null } = {})
       const bathName = b.kind === 'maid' ? 'حمام الخادمة' : b.kind === 'driver' ? 'حمام السائق' : null;
       if (b.kind === 'driver') {
         // السائق: مدخل من الخارج، ولا يتصل بداخل البيت
-        const ext = ['x0', 'x1', 'y0'].filter(z => (z === 'x0' && r.x0 < EPS) || (z === 'x1' && r.x1 > W - EPS) || (z === 'y0' && r.y0 < EPS));
+        const ext = ['x0', 'x1', 'y0'].filter(z => (z === 'x0' && (r.x0 < EPS && BLIND !== 'x0')) || (z === 'x1' && r.x1 > W - EPS) || (z === 'y0' && r.y0 < EPS));
         const room = add(b.bath ? cut(r, isX(side) ? 'y1' : (side === 'y0' ? 'x1' : 'x1'), 1.6)[1] : r, { id: b.id, type, name: b.name, kind: 'driver', door: side });
         if (b.bath) { const [strip] = cut(r, isX(side) ? 'y1' : 'x1', 1.6); const bt = add(strip, { id: b.id + '-bath', type: 'bath', name: bathName, kind: 'bath', door: isX(side) ? 'y0' : 'x0' }); const e = shared(bt, room); if (e) doors.push({ a: bt.id, b: room.id, edge: e, pos: (e.from + e.to) / 2, kind: 'door', w: .75 }); }
         if (ext.length) { const e = edgeOf(room, ext[0]); doors.push({ a: room.id, edge: e, pos: (e.from + e.to) / 2, kind: 'door', w: .9, service: true, entry: true }); }
@@ -1166,7 +1177,7 @@ export function realizeLayout(cand, program0, W, D, { secondEntry = null } = {})
       // مطبخ مفتوح على الصالة (طلب صريح): فتحة واسعة بلا باب على جهة الحركة
       if (program.prefs?.kitchenOpenHall && b.id === 'kitchen1') circDoor(k.id, k, side, 'arch', 2.4); else circDoor(k.id, k, side, 'door', .95);
       // باب خدمة على جدار خارجي ليس الواجهة الأمامية
-      const ext = [['x0', r.x0 < EPS], ['x1', r.x1 > W - EPS], ['y1', r.y1 > D - EPS]].filter(([, on]) => on).map(([s]) => s);
+      const ext = [['x0', (r.x0 < EPS && BLIND !== 'x0')], ['x1', r.x1 > W - EPS], ['y1', r.y1 > D - EPS]].filter(([, on]) => on).map(([s]) => s);
       const longest = ext.map(sd => edgeOf(r, sd)).sort((a, b) => (b.to - b.from) - (a.to - a.from))[0];
       if (longest && longest.to - longest.from >= 4.2) doors.push({ a: k.id, edge: longest, pos: longest.to - .7, kind: 'door', w: .9, service: true });
       return;
@@ -1236,7 +1247,7 @@ export function realizeLayout(cand, program0, W, D, { secondEntry = null } = {})
   /** «مغاسل» ودورة مياه في شريط ملاصق للمجلس: دورة المياه في الطرف الخارجي (نافذة) والمغاسل تفتح على المجلس. */
   function washStrip(m, strip, zone) {
     const along = isX(strip.x0 === m.x1 || strip.x1 === m.x0 ? 'x0' : 'y0') ? 'y' : 'x';
-    const ext = along === 'x' ? (strip.x0 < EPS ? 'x0' : strip.x1 > W - EPS ? 'x1' : (strip.x0 + strip.x1 < W ? 'x0' : 'x1')) : (strip.y1 > D - EPS ? 'y1' : 'y0');
+    const ext = along === 'x' ? (strip.x0 < EPS && BLIND !== 'x0' ? 'x0' : strip.x1 > W - EPS ? 'x1' : (strip.x0 + strip.x1 < W ? 'x0' : 'x1')) : (strip.y1 > D - EPS ? 'y1' : 'y0');
     const [wcR, washR] = split(strip, ext, T.guestWcL);
     const wc = add(wcR, { id: m.id + '-wc', type: 'bath', name: zone === 'men' ? 'دورة مياه الرجال' : 'دورة مياه النساء', kind: 'wc', door: opp[ext], far: ext, zone });
     const wash = add(washR, { id: m.id + '-wash', type: 'corridor', name: 'مغاسل', kind: 'lobby', door: 'y0', zone });
@@ -1298,9 +1309,10 @@ function frame(fp, entry, mirror, W, ox = 0, Wfull = W) {
 }
 function exteriorEdges(r, W, D, court = null) {
   const out = [];
+  const blindX0 = BLIND === 'x0';
   if (r.y0 < EPS) out.push({ axis: 'y', at: 0, from: r.x0, to: r.x1, side: 'y0' });
   if (r.y1 > D - EPS) out.push({ axis: 'y', at: D, from: r.x0, to: r.x1, side: 'y1' });
-  if (r.x0 < EPS) out.push({ axis: 'x', at: 0, from: r.y0, to: r.y1, side: 'x0' });
+  if (r.x0 < EPS && !blindX0) out.push({ axis: 'x', at: 0, from: r.y0, to: r.y1, side: 'x0' });
   if (r.x1 > W - EPS) out.push({ axis: 'x', at: W, from: r.y0, to: r.y1, side: 'x1' });
   // الحدود المشتركة مع الحديقة الداخلية واجهات خارجية (نوافذ عليها)
   // court: مستطيل الحديقة الداخلية، أو قائمة فراغات خارجية (حديقة + تراسات/جلسات محفورة في الكتلة)
@@ -1601,7 +1613,11 @@ function poolPut(key, v) { if (!key) return; POOLS.set(key, v); while (POOLS.siz
 function hashBit(str) { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return ((h >>> 3) & 1) === 1; }
 export function clearVillaPools() { POOLS.clear(); }
 
-function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4, pick = null, maxFails = null, maxSim = VISUAL_LIMIT.relaxed, title = 'تصميم أولي من شرعاء', exclude = [], prefer = null, shown = [], shownMacro = [], blend = null }) {
+function generateVillaDesignsLegacy(args) {
+  const prev = BLIND; BLIND = partyAnchor(args.land, args.land?.entries?.[0] || args.land?.entry) ? 'x0' : null;
+  try { return generateVillaDesignsLegacy0(args); } finally { BLIND = prev; }
+}
+function generateVillaDesignsLegacy0({ land, counts, requirements = {}, keep = 4, pick = null, maxFails = null, maxSim = VISUAL_LIMIT.relaxed, title = 'تصميم أولي من شرعاء', exclude = [], prefer = null, shown = [], shownMacro = [], blend = null }) {
   // shown: بصمات بصرية لما عُرض على العميل؛ لا يُعاد ما يشبهها مرئيًا فوق الحد (VISUAL_LIMIT)
   let visLimit = shown.length ? VISUAL_LIMIT.strict : 1, visSkips = 0;
   const gate = {}, gs = k => { gate[k] = (gate[k] || 0) + 1; dg('b.' + k); };
@@ -1614,6 +1630,8 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   const plot = validatePlot({ width: Number(land.width), length: Number(land.length), floors: 1, streets: Object.fromEntries((land.streets || []).map(s => [s, true])), entry: land.entries?.[0] || land.entry });
   const fp = generatorFootprint(land, plot), entry = plot.entry; program.entry = entry;
   const W = ['s', 'n'].includes(entry) ? fp.w : fp.h, D = ['s', 'n'].includes(entry) ? fp.h : fp.w;
+  // الجدار الصامت: الكتلة تُلصق بحد الجار، والمرآة ثابتة بحيث يقع الضلع المحلي x0 (بلا نوافذ) على ذلك الحد
+  const party = partyAnchor(land, entry), oxOf = w => party ? (party.left ? 0 : snap(W - w)) : snap((W - w) / 2);
   const need = program.blocks.reduce((a, b) => a + b.area, 0) + DESIGN_TARGETS.foyer + DESIGN_TARGETS.hall * .6;
   // الغلاف: يُقاس على البرنامج لا على الأرض؛ ما يزيد يبقى ساحات (أمامية/خلفية)
   const target = (program.blocks.reduce((a, b) => a + b.area, 0) + DESIGN_TARGETS.foyer + (program.hall ? program.hallArea : 14)) * 1.18 * (tw.envScale || 1);
@@ -1624,7 +1642,7 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
     w = snap(Math.min(W, w)); d = snap(Math.min(D, d));
     if (w < minW || d < minD) return;
     if (envelopes.some(e => Math.abs(e.w - w) < .6 && Math.abs(e.d - d) < .6)) return;
-    envelopes.push({ w, d, ox: snap((W - w) / 2), ...(only ? { only } : {}) });
+    envelopes.push({ w, d, ox: oxOf(w), ...(only ? { only } : {}) });
   };
   for (const rho of [.75, 1, 1.25, 1.55, 1.9]) {
     let w = Math.sqrt(target / rho), d = rho * w;
@@ -1671,7 +1689,7 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
   if (!blend && !program.prefs?.shape && program.prefs?.courtyard !== true) {
     const pb = { id: 'patio', kind: 'terrace', open: true, rank: 9, area: OPEN_CAPS.patio.area, name: 'جلسة خارجية', note: '«جلسة خارجية» محفورة في الكتلة (لم تطلبها): ركن خارجي تفتح عليه الصالة بباب منزلق زجاجي وتطل عليه الغرف المجاورة؛ لا تُحسب من المسطح المبني، ويمكن حذفها أو تسقيفها في المرسم.' };
     const progP = { ...program, blocks: [...program.blocks, pb] }, tP = target + pb.area * 1.1, envP = [];
-    const addP = (w, d) => { w = snap(Math.min(W, w)); d = snap(Math.min(D, d)); if (w < minW || d < minD) return; if (envP.some(e => Math.abs(e.w - w) < .6 && Math.abs(e.d - d) < .6)) return; envP.push({ w, d, ox: snap((W - w) / 2), only: ['center', 'tee'] }); };
+    const addP = (w, d) => { w = snap(Math.min(W, w)); d = snap(Math.min(D, d)); if (w < minW || d < minD) return; if (envP.some(e => Math.abs(e.w - w) < .6 && Math.abs(e.d - d) < .6)) return; envP.push({ w, d, ox: oxOf(w), only: ['center', 'tee'] }); };
     for (const [rho, k] of [[1, 1], [1.4, 1], [1.2, 1.07]]) { let w = Math.sqrt(tP * k / rho), d = rho * w; if (w > W) { w = W; d = tP * k / w; } if (d > D) { d = D; w = tP * k / d; } addP(w, d); }
     // البحث يتضاعف مع كل كتلة: يُكتفى بثلاثة أغلفة، وبالبرامج التي لا تتجاوز 10 كتل
     if (program.blocks.length <= 10) for (const env of envP) for (const c of searchLayouts(progP, env.w, env.d, { keep: 3, perMode: 1, only: env.only })) cands.push(wrapCand(env, c));
@@ -1735,8 +1753,8 @@ function generateVillaDesignsLegacy({ land, counts, requirements = {}, keep = 4,
       try {
         // المرآة: تحددها جهات العميل الجانبية (شرق/غرب) إن وُجدت، وإلا تنويع الاتجاه بين البدائل
         // المرآة: تحددها جهات العميل الجانبية (شرق/غرب) إن وُجدت، وإلا تنويع الاتجاه بين البدائل (وفي «تصميم آخر» تنويع ثابت بالتوقيع ليُعاد استعمال ما بُني)
-        const mirror0 = cand.rp && cand.rp.p[0] !== cand.rp.p[1] ? cand.rp.p[1] < cand.rp.p[0] : prefPat && cand.pat === prefPat && prefMirror !== null ? prefMirror : hashBit(cand.pat);
-        const forcedM = !!(cand.rp && cand.rp.p[0] !== cand.rp.p[1]) || !!(prefPat && cand.pat === prefPat && prefMirror !== null);
+        const mirror0 = party ? !party.left : cand.rp && cand.rp.p[0] !== cand.rp.p[1] ? cand.rp.p[1] < cand.rp.p[0] : prefPat && cand.pat === prefPat && prefMirror !== null ? prefMirror : hashBit(cand.pat);
+        const forcedM = !!party || !!(cand.rp && cand.rp.p[0] !== cand.rp.p[1]) || !!(prefPat && cand.pat === prefPat && prefMirror !== null);
         const getBase = mirror => {
           const ck = cand.pat + '@' + cand.env.w + 'x' + cand.env.d + 'o' + (cand.env.ox || 0) + (cand.extra ? 'x' : '') + '|' + (mirror ? 1 : 0);
           let base = builtCache ? builtCache.get(ck) : undefined;
@@ -2778,5 +2796,22 @@ function generateWithReview(args,floors,legacy) {
     conceptStudy:{...study,result:matched?(comparison?.selected==='conventional'?'compared-fallback':'matched'):'fallback',...(comparison?{comparison}:{})},
   }};
 }
-export function generateVillaDesigns(args) { return repairServing(generateWithReview(args,1,generateVillaDesignsLegacy), args, a => generateWithReview(a,1,generateVillaDesignsLegacy)); }
+function generateVillaDesigns1(args) { return repairServing(generateWithReview(args,1,generateVillaDesignsLegacy), args, a => generateWithReview(a,1,generateVillaDesignsLegacy)); }
+/**
+ * التوليد الأول للدور الواحد. سيناريو الجدار الصامت: land.setbackScenario (جهة حددها العميل) يُمرَّر كما هو؛
+ * land.partyWall === 'auto' تُجرَّب فيه كل جهة جار جانبية مؤهلة وتُدمج بدائلها بالتناوب، وكل تصميم يحمل partySide،
+ * وتُسجَّل المقارنة في partyCompare. لا يُطبَّق على دورين.
+ */
+export function generateVillaDesigns(args) {
+  const land = args?.land;
+  if (land?.partyWall !== 'auto' || land.setbackScenario) { const out = generateVillaDesigns1(args); if (land?.setbackScenario?.silentSide) for (const d of out.designs) d.partySide = land.setbackScenario.silentSide; return out; }
+  const front = land.entries?.[0] ?? land.entry, opp = { n: 's', s: 'n', e: 'w', w: 'e' }[front];
+  const sides = ['n', 's', 'e', 'w'].filter(s => s !== front && s !== opp && !(land.streets || []).includes(s));
+  const runs = sides.map(side => { try { const out = generateVillaDesigns1({ ...args, land: { ...land, setbackScenario: groundScenario(land, side, land.frontSetback ?? 4) } }); for (const d of out.designs) d.partySide = side; return { side, out }; } catch (error) { return { side, error }; } });
+  const ok = runs.filter(r => r.out);
+  if (!ok.length) throw runs[0]?.error || Object.assign(new Error('لا جهة جار مؤهلة للجدار الصامت.'), { code: 'VILLA_NO_FIT' });
+  const keep = Math.max(1, args.keep || 4), merged = [];
+  for (let i = 0; merged.length < keep * ok.length && ok.some(r => r.out.designs[i]); i++) for (const r of ok) if (r.out.designs[i]) merged.push(r.out.designs[i]);
+  return { ...ok[0].out, designs: merged.slice(0, Math.max(keep, ok.length)), partyCompare: runs.map(r => ({ side: r.side, designs: r.out?.designs.length ?? 0, error: r.error ? String(r.error.message || r.error).slice(0, 160) : null })) };
+}
 export function generateVillaTwoFloors(args) { return repairServing(generateWithReview(args,2,generateVillaTwoFloorsLegacy), args, a => generateWithReview(a,2,generateVillaTwoFloorsLegacy)); }

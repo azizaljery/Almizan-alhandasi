@@ -42,10 +42,11 @@ const exposedWindows = (doc, levelId, roomId) => {
 const clone = v => JSON.parse(JSON.stringify(v));
 /** يوسّع زجاج غرفة على جدرانها الخارجية (الأطول أولًا) حتى يسد عجزًا بالمتر المربع؛ يستبدل نوافذ الضلع بنافذة كبيرة واحدة، ولا يمس ضلعًا عليه باب.
  * العرض حتى 3.6 م بارتفاع 1.5 م، فإن ضاق الضلع يرتفع الزجاج حتى 2.0 م (جلسة 0.6 م). يعدّل d في مكانه ويعيد عدد الأضلاع المعدلة. */
-function glazeRoom(d, room, deficit) {
+function glazeRoom(d, room, deficit, avoid = null) {
   let added = 0;
   for (const e of room.edges.filter(e => e.exterior && e.length >= 1.6).sort((x, y) => y.length - x.length)) for (const wid of e.wallIds || []) {
     if (deficit <= 0) break;
+    if (avoid?.has(wid)) continue; // جدار صامت على حد الجار: لا فتحة عليه
     const w = d.walls.find(x => x.id === wid); if (!w) continue;
     const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L, pp = q => (q.x - w.a.x) * ux + (q.y - w.a.y) * uy;
     const lo2 = Math.max(.3, Math.min(pp(e.a), pp(e.b)) + .3), hi2 = Math.min(L - .3, Math.max(pp(e.a), pp(e.b)) - .3);
@@ -228,7 +229,7 @@ export function scenarioCandidates(doc, spec, { locks = [] } = {}) {
       const DLr = CODE_RULES['daylight-glazing-8pct'].threshold.ratio, cur0 = daylightOf(lv, doc).get(room.id);
       if (cur0?.mode === 'direct' && cur0.pass) return { candidates: [], reasons: [`«${room.name}» زجاجها كافٍ (${Math.round(cur0.ratio * 100)}٪).`] };
       if (!room.edges.some(e => e.exterior && e.length >= 1.6)) return { candidates: [], reasons: [`«${room.name}» بلا جدار خارجي يتسع لنافذة.`] };
-      const d = clone(doc), deficit = DLr * room.area - (cur0?.ratio || 0) * room.area + .15, added = glazeRoom(d, room, deficit);
+      const d = clone(doc), deficit = DLr * room.area - (cur0?.ratio || 0) * room.area + .15, added = glazeRoom(d, room, deficit, spec.avoidWalls?.length ? new Set(spec.avoidWalls) : null);
       const dl = daylightOf(analyzeDoc(d).levels.find(l => l.level.id === lv.level.id), d).get(room.id);
       if (added && dl?.pass) return { candidates: [{ doc: d, desc: `وُسّع زجاج «${room.name}» إلى ${Math.round(dl.ratio * 100)}٪ من أرضيتها` }], reasons };
       return { candidates: [], reasons: [`جدران «${room.name}» الخارجية لا تتسع لزجاج 8٪ (بلغ ${Math.round((dl?.ratio || 0) * 100)}٪).`] };

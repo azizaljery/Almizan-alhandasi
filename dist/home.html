@@ -69,6 +69,7 @@
           <label>العرض <small>شرق ↔ غرب</small><input id="landWidth" type="number" inputmode="decimal" min="8" max="100" step="0.5" required><span class="field-error" id="errWidth" role="alert" hidden></span></label>
         </div>
         <label>عدد الأدوار <small>دور واحد أو أرضي وعلوي بسلم في الموضع نفسه</small><select id="landFloors"><option value="1">دور واحد (أرضي)</option><option value="2">دوران (أرضي وعلوي)</option></select></label>
+        <label id="partyField" hidden>الجدار الصامت على حد الجار <small>سيناريو تصميمي للدور الأرضي الواحد: الكتلة تلتصق بحد الجار بلا نوافذ، 4 م أمامًا و2 م خلفًا. ليس إذنًا بلديًا.</small><select id="landParty"><option value="">لا — الارتدادات النظامية</option></select></label>
         <fieldset class="sides"><legend>الشوارع والمداخل</legend>
           <p class="hint">اختر الجهات المطلّة على شارع، ثم جهة المدخل. يمكن أن يكون للأرض مدخلان على جهتين. عرض الشارع اختياري ويحدّد الارتداد النظامي بدقة.</p>
           <div class="side-grid" id="sideGrid"></div>
