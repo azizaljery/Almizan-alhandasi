@@ -1,0 +1,134 @@
+[
+ {
+  "layout": "A",
+  "viewport": 390,
+  "loadMs": 4986,
+  "stats": {
+   "drawCalls": 111,
+   "triangles": 157994,
+   "geometries": 120,
+   "textures": 46,
+   "frameMs": 1.8000000000029104,
+   "meshes": 108,
+   "sceneTriangles": 149870
+  },
+  "frameMedianMs": 2.2999999999956344,
+  "pixelRatio": 1,
+  "shadowType": 2,
+  "shadowMap": 2048,
+  "tone": 4,
+  "maxTex": 16384,
+  "msaa": true,
+  "programs": 17
+ },
+ {
+  "layout": "A",
+  "viewport": 1440,
+  "loadMs": 6034,
+  "stats": {
+   "drawCalls": 111,
+   "triangles": 157994,
+   "geometries": 120,
+   "textures": 46,
+   "frameMs": 0.8000000000029104,
+   "meshes": 108,
+   "sceneTriangles": 149870
+  },
+  "frameMedianMs": 1.6000000000058208,
+  "pixelRatio": 1,
+  "shadowType": 2,
+  "shadowMap": 2048,
+  "tone": 4,
+  "maxTex": 16384,
+  "msaa": true,
+  "programs": 17
+ },
+ {
+  "layout": "B",
+  "viewport": 390,
+  "loadMs": 5025,
+  "stats": {
+   "drawCalls": 117,
+   "triangles": 157198,
+   "geometries": 126,
+   "textures": 45,
+   "frameMs": 1.4000000000014552,
+   "meshes": 114,
+   "sceneTriangles": 149074
+  },
+  "frameMedianMs": 1.5999999999985448,
+  "pixelRatio": 1,
+  "shadowType": 2,
+  "shadowMap": 2048,
+  "tone": 4,
+  "maxTex": 16384,
+  "msaa": true,
+  "programs": 17
+ },
+ {
+  "layout": "B",
+  "viewport": 1440,
+  "loadMs": 4114,
+  "stats": {
+   "drawCalls": 117,
+   "triangles": 157198,
+   "geometries": 126,
+   "textures": 45,
+   "frameMs": 1.5,
+   "meshes": 114,
+   "sceneTriangles": 149074
+  },
+  "frameMedianMs": 4.400000000001455,
+  "pixelRatio": 1,
+  "shadowType": 2,
+  "shadowMap": 2048,
+  "tone": 4,
+  "maxTex": 16384,
+  "msaa": true,
+  "programs": 17
+ },
+ {
+  "layout": "C",
+  "viewport": 390,
+  "loadMs": 6428,
+  "stats": {
+   "drawCalls": 119,
+   "triangles": 182588,
+   "geometries": 128,
+   "textures": 46,
+   "frameMs": 2.8000000000029104,
+   "meshes": 116,
+   "sceneTriangles": 173042
+  },
+  "frameMedianMs": 4.30000000000291,
+  "pixelRatio": 1,
+  "shadowType": 2,
+  "shadowMap": 2048,
+  "tone": 4,
+  "maxTex": 16384,
+  "msaa": true,
+  "programs": 18
+ },
+ {
+  "layout": "C",
+  "viewport": 1440,
+  "loadMs": 4978,
+  "stats": {
+   "drawCalls": 119,
+   "triangles": 182588,
+   "geometries": 128,
+   "textures": 46,
+   "frameMs": 1.3000000000029104,
+   "meshes": 116,
+   "sceneTriangles": 173042
+  },
+  "frameMedianMs": 6.100000000005821,
+  "pixelRatio": 1,
+  "shadowType": 2,
+  "shadowMap": 2048,
+  "tone": 4,
+  "maxTex": 16384,
+  "msaa": true,
+  "programs": 18
+ }
+]
