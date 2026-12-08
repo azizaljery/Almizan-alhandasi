@@ -11,13 +11,15 @@ const ROOT = path.resolve(arg('--root', 'dist/client')), OUT = path.resolve(arg(
 fs.mkdirSync(OUT, { recursive: true });
 const imp = p => import(pathToFileURL(path.resolve(p)).href);
 const { generateVillaDesigns } = await imp('dist/villa-layout.mjs');
+const { buildBrief } = await imp('dist/shara/brief-engine.mjs'), { generateInitialDesign } = await imp('dist/home-flow.mjs');
 const { serialize } = await imp('dist/draw/doc.mjs');
 const { analyzeDoc } = await imp('dist/draw/digest.mjs');
 const { STUDIO_KEY } = await imp('dist/draw/handoff.mjs');
 const { chromium } = await import('playwright');
 
 const counts = { bedrooms: 4, majlis: 1, baths: 4, kitchens: 1, halls: 1, dining: 1 };
-const LAYOUTS = [
+const FROZEN = arg('--frozen', null); // مثال: --frozen C01,C06,C12 → المخططات من المجموعة المجمّدة (الدور الأول لكل حالة)
+const LAYOUTS = FROZEN ? JSON.parse(fs.readFileSync(path.resolve('docs/frozen-clients/frozen.json'), 'utf8')).cases.filter(c => FROZEN.split(',').includes(c.id)).map(c => ({ id: c.id, land: c.land, text: c.text, frozen: true })) : [
   { id: 'A', land: { width: 20, length: 20, floors: 2 }, pick: 0 },
   { id: 'B', land: { width: 25, length: 30, floors: 2 }, pick: 1 },
   { id: 'C', land: { width: 15, length: 30, floors: 1 }, pick: 0 },
@@ -42,9 +44,11 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const index = { generated: new Date().toISOString(), renderer: null, layouts: [], shots: [], errors: [] };
 try {
   for (const L of LAYOUTS) {
-    const land = { ...L.land, streets: ['s'], entries: ['s'] };
-    const out = generateVillaDesigns({ land, counts, requirements: {}, keep: 3 });
-    const d = out.designs[Math.min(L.pick, out.designs.length - 1)], text = serialize(d.doc);
+    const land = { streets: ['s'], entries: ['s'], ...L.land };
+    let d;
+    if (L.frozen) { const b = buildBrief(L.text, { land }); const r = await generateInitialDesign({ land, rooms: [], discovery: b.discovery, idea: L.text, counts: b.counts, requirements: b.requirements }); const { createSession, currentDoc } = await imp('dist/design-session.mjs'); const sess = createSession({ land, counts: b.counts, requirements: b.requirements, discovery: b.discovery, idea: L.text, result: r }); d = { doc: currentDoc(sess), mode: 'frozen' }; }
+    else { const out = generateVillaDesigns({ land, counts, requirements: {}, keep: 3 }); d = out.designs[Math.min(L.pick, out.designs.length - 1)]; }
+    const text = serialize(d.doc), FRONT = land.entries[0];
     const rigs = { majlis: roomRig(d.doc, 'majlis'), living: roomRig(d.doc, 'living') };
     index.layouts.push({ id: L.id, land, mode: d.mode, majlisRoom: rigs.majlis?.room, livingRoom: rigs.living?.room });
     for (const W of WIDTHS) {
@@ -83,7 +87,7 @@ try {
               meta = { position: v.camera.position.toArray(), mode: cam }; v.setMode('orbit', { animate: false }); v.renderNow();
             }
             return { url, meta, w: el.width, h: el.height };
-          }, { cam, front: 's', rig: rigs[cam] || null, docText: text }).catch(e => ({ error: String(e) }));
+          }, { cam, front: FRONT, rig: rigs[cam] || null, docText: text }).catch(e => ({ error: String(e) }));
           const base = `${L.id}-${style}-${cam}-${W.w}`;
           if (r.url) fs.writeFileSync(path.join(OUT, base + '.png'), Buffer.from(r.url.split(',')[1], 'base64'));
           index.shots.push({ layout: L.id, style, camera: cam, width: W.w, file: r.url ? base + '.png' : null, canvas: r.w ? `${r.w}x${r.h}` : null, ms: Date.now() - t0, skip: r.skip, error: r.error, meta: r.meta });

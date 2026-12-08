@@ -1,0 +1,1671 @@
+{
+ "measuredAt": "2026-12-08T17:51:56.167Z",
+ "frozenCommit": "7020d7161b9891f6c85cc912b028eaa92529b437",
+ "atCommit": "ff6fc79eb8fd733564cb772948bae8018d249012",
+ "enginesChangedSinceFreeze": [],
+ "rows": [
+  {
+   "id": "C01",
+   "text": "عائلة من ستة أفراد، أبغى أربع غرف نوم ومجلس رجال ومجلس نساء ومطبخ ومقلط",
+   "land": "20×25 م، 2 دور، مدخل s",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": false,
+     "why": "«صالة الطعام» لا يلاصق «مجلس الرجال» (بينهما 6.5 م)."
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرف الأبناء» متجاورة",
+     "ok": false,
+     "why": "«غرفة نوم 2» لا تلاصق أيًّا من بقية المجموعة."
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "4 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس للرجال ومجلس للنساء",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس الرجال بمدخله المستقل، ومجلس النساء منفصل عنه (لا باب بينهما)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 12,
+   "met": 10,
+   "unmet": [
+    "«الطعام» بجوار «المجلس»",
+    "«غرف الأبناء» متجاورة"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-majlis",
+     "title": "مسار الضيف إلى مجلس النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-bath",
+     "title": "مسار الضيف إلى دورة مياه النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى مجلس الرجال",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:guest-majlis:r8",
+    "daily:guest-bath:r10",
+    "daily:food:r5",
+    "daily:furniture-clearance",
+    "daily:furniture-doorzone",
+    "saudi:hall:r2",
+    "saudi:hall:r11"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service"
+    ],
+    "tried": 5,
+    "compliant": 0,
+    "needsApproval": 1,
+    "top": [
+     {
+      "text": "تراجع علاقة محمية: خدمة المطبخ إلى الطعام",
+      "n": 5
+     },
+     {
+      "text": "قيد صلب: عدد «living» 2 ← 3",
+      "n": 4
+     },
+     {
+      "text": "تراجع علاقة محمية: إخفاقات light في living",
+      "n": 4
+     }
+    ]
+   },
+   "diversity": {
+    "alternatives": 3,
+    "modes": [
+     "center",
+     "tee",
+     "center"
+    ],
+    "maxPairSim": 0.696,
+    "meanPairSim": 0.607
+   },
+   "notes": 13,
+   "gate": null
+  },
+  {
+   "id": "C02",
+   "text": "عندنا ضيوف كثير كل أسبوع، ابغى مجلس رجال كبير بمدخل مستقل ودورة مياه للضيوف وثلاث غرف نوم",
+   "land": "15×30 م، 2 دور، مدخل s",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": false,
+     "why": "«صالة الطعام» لا يلاصق «المجلس» (بينهما 1.7 م)."
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "3 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس واسع (30 م² صافية أو أكثر)",
+     "ok": true,
+     "why": "الفعلي 44.6 م²."
+    }
+   ],
+   "designs": 1,
+   "requested": 10,
+   "met": 9,
+   "unmet": [
+    "«الطعام» بجوار «المجلس»"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:family-bedrooms",
+     "title": "مسار الأسرة من المدخل إلى غرف النوم",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى المجلس",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:family-bedrooms",
+    "daily:food:r4",
+    "daily:furniture-clearance"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service"
+    ],
+    "tried": 3,
+    "compliant": 0,
+    "needsApproval": 2,
+    "top": [
+     {
+      "text": "تراجع علاقة محمية: صالة متناسبة قابلة للتأثيث",
+      "n": 5
+     },
+     {
+      "text": "تراجع علاقة محمية: إخفاقات light في dining",
+      "n": 1
+     },
+     {
+      "text": "قيد صلب: عدد «living» 2 ← 4",
+      "n": 1
+     }
+    ]
+   },
+   "diversity": {
+    "alternatives": 3,
+    "modes": [
+     "tee",
+     "center",
+     "center"
+    ],
+    "maxPairSim": 0.737,
+    "meanPairSim": 0.534
+   },
+   "notes": 10,
+   "gate": null
+  },
+  {
+   "id": "C03",
+   "text": "والدتي تسكن معنا وعندي ثلاثة عيال صغار، ابي غرفة للوالدة في الدور الأرضي وصالة عائلية",
+   "land": "25×30 م، 2 دور، مدخل n",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرف الأبناء» متجاورة",
+     "ok": false,
+     "why": "«غرفة نوم 3» لا تلاصق أيًّا من بقية المجموعة."
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة كبار السن» في الدور الأرضي",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "4 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "غرفة لكبار السن قرب الصالة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 12,
+   "met": 11,
+   "unmet": [
+    "«غرف الأبناء» متجاورة"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "openings:guestPath",
+     "title": "مسار الضيف إلى المجلس ودورة مياه دون عبور أبواب العائلة",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:stair-landing-s1",
+     "title": "فتحة الدرج في الدور الأعلى",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:family-bedrooms",
+     "title": "مسار الأسرة من المدخل إلى غرف النوم",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "openings:guestPath:L1",
+    "levels:stair-landing-s1",
+    "levels:wet-L2",
+    "daily:family-bedrooms",
+    "daily:furniture-clearance",
+    "daily:furniture-doorzone",
+    "saudi:hall:r12"
+   ],
+   "regeneration": {
+    "targets": [],
+    "note": "لا مانع مشخّص يستدعي إعادة التوليد"
+   },
+   "diversity": {
+    "alternatives": 2,
+    "modes": [
+     "court",
+     "center"
+    ],
+    "maxPairSim": 0.5,
+    "meanPairSim": 0.5
+   },
+   "notes": 13,
+   "gate": null
+  },
+  {
+   "id": "C04",
+   "text": "اسرة صغيرة، غرفتين نوم ومجلس واحد ومطبخ مفتوح على الصالة",
+   "land": "12.5×25 م، 2 دور، مدخل s",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": false,
+     "why": "«صالة الطعام» لا يلاصق «المجلس» (بينهما 4.7 م)."
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«المطبخ» بجوار «الصالة»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "2 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 10,
+   "met": 9,
+   "unmet": [
+    "«الطعام» بجوار «المجلس»"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:family-bedrooms",
+     "title": "مسار الأسرة من المدخل إلى غرف النوم",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى المجلس",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:family-bedrooms",
+    "daily:food:r3",
+    "daily:furniture-clearance",
+    "saudi:hall:r2",
+    "saudi:hall:r8"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service"
+    ],
+    "tried": 5,
+    "compliant": 1,
+    "needsApproval": 0,
+    "top": [
+     {
+      "text": "تراجع علاقة محمية: منطقة الحركة أمام الأبواب",
+      "n": 4
+     },
+     {
+      "text": "تراجع علاقة محمية: خدمة المطبخ إلى الطعام",
+      "n": 4
+     },
+     {
+      "text": "علاقة محمية جديدة فاشلة: صالة متناسبة قابلة للتأثيث",
+      "n": 3
+     }
+    ]
+   },
+   "error": "لم أجد توزيعًا مهنيًا لهذا البرنامج داخل المساحة القابلة للبناء (9.2 × 20.2 م = 186 م²)؛ البرنامج بالمقاسات التصميمية المستهدفة يحتاج نحو 141 م²."
+  },
+  {
+   "id": "C05",
+   "text": "أبغى مسبح وحديقة كبيرة ومجلسين وخمس غرف نوم وغرفة سائق وغرفة خادمة",
+   "land": "30×30 م، 2 دور، مدخل e",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": false,
+     "why": "«صالة الطعام» لا يلاصق «مجلس الرجال» (بينهما 5.3 م)."
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة الخادمة» قرب «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "غرفة الخادمة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام الخادمة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "غرفة السائق",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "5 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس للرجال ومجلس للنساء",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مسبح 4.5 × 9 م",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حديقة بعشب",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "أحواض زراعة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس الرجال بمدخله المستقل، ومجلس النساء منفصل عنه (لا باب بينهما)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة الخادمة» بباب خارجي",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 19,
+   "met": 18,
+   "unmet": [
+    "«الطعام» بجوار «المجلس»"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "drawing:NO_WINDOW",
+     "title": "غرفة بلا نافذة خارجية",
+     "severity": "warning"
+    },
+    {
+     "id": "drawing:NO_WINDOW",
+     "title": "غرفة بلا نافذة خارجية",
+     "severity": "warning"
+    },
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-majlis",
+     "title": "مسار الضيف إلى مجلس النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-bath",
+     "title": "مسار الضيف إلى دورة مياه النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:family-bedrooms",
+     "title": "مسار الأسرة من المدخل إلى غرف النوم",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى مجلس الرجال",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "drawing:NO_WINDOW:r2",
+    "drawing:NO_WINDOW:r9",
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:guest-majlis:r12",
+    "daily:guest-bath:r14",
+    "daily:family-bedrooms",
+    "daily:food:r6",
+    "daily:furniture-doorzone",
+    "saudi:hall:r15",
+    "saudi:hall:r17"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service",
+     "living-daylight"
+    ],
+    "tried": 8,
+    "compliant": 0,
+    "needsApproval": 0,
+    "top": [
+     {
+      "text": "تراجع علاقة محمية: الممر الصافي حول الأثاث",
+      "n": 8
+     },
+     {
+      "text": "الهدف لم يتحقق: نقل الطعام من المطبخ إلى المجلس دون عبور العائلة",
+      "n": 7
+     },
+     {
+      "text": "فُقد قياس: صالة متناسبة قابلة للتأثيث",
+      "n": 6
+     }
+    ]
+   },
+   "diversity": {
+    "alternatives": 3,
+    "modes": [
+     "center",
+     "court",
+     "tee"
+    ],
+    "maxPairSim": 0.633,
+    "meanPairSim": 0.524
+   },
+   "notes": 15,
+   "gate": null
+  },
+  {
+   "id": "C06",
+   "text": "بيت دور واحد، ثلاث غرف نوم ومجلس رجال ومطبخ مغلق ومستودع",
+   "land": "20×20 م، 1 دور، مدخل s",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "المخزن",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "3 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دور واحد",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 10,
+   "met": 10,
+   "unmet": [],
+   "reviewWarnings": [
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "openings:bedroomWindowExposure:L1",
+    "daily:furniture-clearance",
+    "saudi:hall:r2"
+   ],
+   "regeneration": {
+    "targets": [],
+    "note": "لا مانع مشخّص يستدعي إعادة التوليد"
+   },
+   "diversity": {
+    "alternatives": 2,
+    "modes": [
+     "center",
+     "center"
+    ],
+    "maxPairSim": 0.389,
+    "meanPairSim": 0.389
+   },
+   "notes": 9,
+   "gate": null
+  },
+  {
+   "id": "C07",
+   "text": "ابي مكتب بمدخل مستقل ومصلى قرب المجلس وأربع غرف نوم ومصعد",
+   "land": "18×35 م، 2 دور، مدخل w",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": false,
+     "why": "«صالة الطعام» لا يلاصق «المجلس» (بينهما 4.9 م)."
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«المصلى» قرب «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "المكتب",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "المصلى",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "4 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مصعد يخدم كل الأدوار",
+     "ok": true,
+     "why": "كابينة المصعد ناقصة."
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«المكتب» بباب خارجي",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 14,
+   "met": 13,
+   "unmet": [
+    "«الطعام» بجوار «المجلس»"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "drawing:MIN_WIDTH",
+     "title": "عرض دون الإرشاد",
+     "severity": "mandatory"
+    },
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى المجلس",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "drawing:MIN_WIDTH:r2",
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:food:r6",
+    "daily:furniture-clearance",
+    "daily:furniture-move",
+    "saudi:hall:r10"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service"
+    ],
+    "tried": 5,
+    "compliant": 0,
+    "needsApproval": 0,
+    "top": [
+     {
+      "text": "تراجع علاقة محمية: إخفاقات light في living",
+      "n": 4
+     },
+     {
+      "text": "علاقة محمية جديدة فاشلة: صالة متناسبة قابلة للتأثيث",
+      "n": 4
+     },
+     {
+      "text": "إلزامي: drawing:MIN_WIDTH:r2",
+      "n": 3
+     }
+    ]
+   },
+   "diversity": {
+    "alternatives": 2,
+    "modes": [
+     "rows",
+     "rows"
+    ],
+    "maxPairSim": 0.318,
+    "meanPairSim": 0.318
+   },
+   "notes": 15,
+   "gate": null
+  },
+  {
+   "id": "C08",
+   "text": "عندنا مناسبات عائلية كبيرة، ابغى صالتين ومجلسين وصالة طعام واسعة وست غرف نوم",
+   "land": "22×28 م، 2 دور، مدخل s",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "6 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس للرجال ومجلس للنساء",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس الرجال بمدخله المستقل، ومجلس النساء منفصل عنه (لا باب بينهما)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "صالة واسعة (35 م² صافية أو أكثر)",
+     "ok": true,
+     "why": "الفعلي 59.5 م²."
+    }
+   ],
+   "designs": 1,
+   "requested": 12,
+   "met": 12,
+   "unmet": [],
+   "reviewWarnings": [
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-majlis",
+     "title": "مسار الضيف إلى مجلس النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-bath",
+     "title": "مسار الضيف إلى دورة مياه النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:family-bedrooms",
+     "title": "مسار الأسرة من المدخل إلى غرف النوم",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى مجلس النساء",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:guest-majlis:r11",
+    "daily:guest-bath:r13",
+    "daily:family-bedrooms",
+    "daily:food:r11",
+    "daily:furniture-clearance",
+    "saudi:hall:r16"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service"
+    ],
+    "tried": 6,
+    "compliant": 0,
+    "needsApproval": 0,
+    "top": [
+     {
+      "text": "تراجع علاقة محمية: تحقق: نقل الطعام من المطبخ إلى مجلس الرجال",
+      "n": 6
+     },
+     {
+      "text": "تراجع علاقة محمية: خدمة المطبخ إلى الطعام",
+      "n": 6
+     },
+     {
+      "text": "فُقد قياس: إخفاقات reachable في office",
+      "n": 6
+     }
+    ]
+   },
+   "diversity": {
+    "alternatives": 2,
+    "modes": [
+     "court",
+     "tee"
+    ],
+    "maxPairSim": 0.625,
+    "meanPairSim": 0.625
+   },
+   "notes": 14,
+   "gate": null
+  },
+  {
+   "id": "C09",
+   "text": "ما ابي مجلس نساء، مجلس رجال بس ومقلط وثلاث غرف نوم وغرفة غسيل",
+   "land": "16×24 م، 2 دور، مدخل s",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": false,
+     "why": "«صالة الطعام» لا يلاصق «المجلس» (بينهما 5.3 م)."
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "غرفة الغسيل",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "3 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 10,
+   "met": 9,
+   "unmet": [
+    "«الطعام» بجوار «المجلس»"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "drawing:MIN_WIDTH",
+     "title": "عرض دون الإرشاد",
+     "severity": "warning"
+    },
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى المجلس",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "drawing:MIN_WIDTH:r9",
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:food:r5",
+    "daily:furniture-clearance",
+    "saudi:hall:r2",
+    "saudi:hall:r8",
+    "saudi:hall:r11",
+    "saudi:hall:r10"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service"
+    ],
+    "tried": 5,
+    "compliant": 0,
+    "needsApproval": 0,
+    "top": [
+     {
+      "text": "فُقد قياس: صالة متناسبة قابلة للتأثيث",
+      "n": 5
+     },
+     {
+      "text": "قيد صلب: عدد «living» 4 ← 2",
+      "n": 2
+     },
+     {
+      "text": "تراجع علاقة محمية: خدمة المطبخ إلى الطعام",
+      "n": 2
+     }
+    ]
+   },
+   "diversity": {
+    "alternatives": 2,
+    "modes": [
+     "center",
+     "tee"
+    ],
+    "maxPairSim": 0.4,
+    "meanPairSim": 0.4
+   },
+   "notes": 16,
+   "gate": null
+  },
+  {
+   "id": "C10",
+   "text": "اسرة كبيرة سبعة أفراد والداي معنا، ابغى خمس غرف نوم ومجلسين ومطبخين وغرفة خادمة",
+   "land": "25×40 م، 2 دور، مدخل n",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": false,
+     "why": "«صالة الطعام» لا يلاصق «مجلس الرجال» (بينهما 5.9 م)."
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرف الأبناء» متجاورة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة الخادمة» قرب «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "غرفة الخادمة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام الخادمة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "5 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس للرجال ومجلس للنساء",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس الرجال بمدخله المستقل، ومجلس النساء منفصل عنه (لا باب بينهما)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة الخادمة» بباب خارجي",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "غرفة لكبار السن قرب الصالة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 17,
+   "met": 16,
+   "unmet": [
+    "«الطعام» بجوار «المجلس»"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "drawing:NO_WINDOW",
+     "title": "غرفة بلا نافذة خارجية",
+     "severity": "warning"
+    },
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-majlis",
+     "title": "مسار الضيف إلى مجلس النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-bath",
+     "title": "مسار الضيف إلى دورة مياه النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:family-bedrooms",
+     "title": "مسار الأسرة من المدخل إلى غرف النوم",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من مطبخ تحضيري إلى مجلس الرجال",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من مطبخ تحضيري إلى مجلس النساء",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "drawing:NO_WINDOW:r2",
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:guest-majlis:r4",
+    "daily:guest-bath:r6",
+    "daily:family-bedrooms",
+    "daily:food:r10",
+    "daily:food:r4",
+    "daily:furniture-clearance",
+    "daily:furniture-doorzone",
+    "saudi:hall:r19",
+    "saudi:hall:r27"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service",
+     "living-daylight"
+    ],
+    "tried": 8,
+    "compliant": 0,
+    "needsApproval": 0,
+    "top": [
+     {
+      "text": "فُقد قياس: نقل الطعام من مطبخ تحضيري إلى صالة الطعام",
+      "n": 8
+     },
+     {
+      "text": "فُقد قياس: تحقق: نقل الطعام من مطبخ تحضيري إلى صالة الطعام",
+      "n": 8
+     },
+     {
+      "text": "فُقد قياس: نقل الطعام من مطبخ تحضيري إلى مجلس الرجال",
+      "n": 8
+     }
+    ]
+   },
+   "diversity": {
+    "alternatives": 3,
+    "modes": [
+     "center",
+     "court",
+     "tee"
+    ],
+    "maxPairSim": 0.6,
+    "meanPairSim": 0.523
+   },
+   "notes": 17,
+   "gate": null
+  },
+  {
+   "id": "C11",
+   "text": "زوجين بدون عيال، غرفتين نوم ومكتب ومجلس ومطبخ مفتوح",
+   "land": "14×28 م، 1 دور، مدخل s",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": false,
+     "why": "«صالة الطعام» لا يلاصق «المجلس» (بينهما 3.7 م)."
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "المكتب",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "2 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مطبخ مفتوح على الطعام",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 10,
+   "met": 9,
+   "unmet": [
+    "«الطعام» بجوار «المجلس»"
+   ],
+   "reviewWarnings": [
+    {
+     "id": "drawing:NO_WINDOW",
+     "title": "غرفة بلا نافذة خارجية",
+     "severity": "warning"
+    },
+    {
+     "id": "drawing:MIN_AREA",
+     "title": "مساحة دون الإرشاد",
+     "severity": "warning"
+    },
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى المجلس",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "drawing:NO_WINDOW:r2",
+    "drawing:MIN_AREA:r8",
+    "openings:bedroomWindowExposure:L1",
+    "daily:food:r6",
+    "daily:furniture-clearance",
+    "daily:furniture-doorzone",
+    "saudi:hall:r2"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service",
+     "living-daylight"
+    ],
+    "tried": 0,
+    "compliant": 0,
+    "needsApproval": 0,
+    "top": []
+   },
+   "diversity": {
+    "alternatives": 1,
+    "modes": [
+     "center"
+    ],
+    "maxPairSim": 0,
+    "meanPairSim": null
+   },
+   "notes": 6,
+   "gate": null
+  },
+  {
+   "id": "C12",
+   "text": "ابغى بيت فيه فناء داخلي وأربع غرف نوم ومجلس رجال ومجلس نساء ومطبخ وصالة وحديقة",
+   "land": "24×24 م، 2 دور، مدخل e",
+   "items": [
+    {
+     "text": "«غرف النوم» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«الطعام» بجوار «المطبخ»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "«غرفة النوم الرئيسية» بعيدًا عن «المجلس»",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "4 غرف نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس للرجال ومجلس للنساء",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حديقة بعشب",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "أحواض زراعة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دوران",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "حمام خاص لكل غرفة نوم",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مجلس الرجال بمدخله المستقل، ومجلس النساء منفصل عنه (لا باب بينهما)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "دورات المياه لا تفتح على الصالة مباشرة",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "text": "مدخل مستقل للضيوف إلى المجلس",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "designs": 1,
+   "requested": 13,
+   "met": 13,
+   "unmet": [],
+   "reviewWarnings": [
+    {
+     "id": "openings:bedroomWindowExposure",
+     "title": "نوافذ غرف النوم المطلة على الشارع أو الجار",
+     "severity": "warning"
+    },
+    {
+     "id": "levels:wet-L2",
+     "title": "الأعمدة المبللة",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-majlis",
+     "title": "مسار الضيف إلى مجلس النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:guest-bath",
+     "title": "مسار الضيف إلى دورة مياه النساء",
+     "severity": "warning"
+    },
+    {
+     "id": "daily:food",
+     "title": "نقل الطعام من المطبخ إلى مجلس النساء",
+     "severity": "warning"
+    }
+   ],
+   "diagnose": [
+    "openings:bedroomWindowExposure:L2",
+    "levels:wet-L2",
+    "daily:guest-majlis:r11",
+    "daily:guest-bath:r13",
+    "daily:food:r11",
+    "daily:furniture-clearance",
+    "saudi:hall:r16"
+   ],
+   "regeneration": {
+    "targets": [
+     "majlis-service"
+    ],
+    "tried": 4,
+    "compliant": 0,
+    "needsApproval": 0,
+    "top": [
+     {
+      "text": "تراجع علاقة محمية: صالة متناسبة قابلة للتأثيث",
+      "n": 4
+     },
+     {
+      "text": "تراجع علاقة محمية: خدمة المطبخ إلى الطعام",
+      "n": 4
+     },
+     {
+      "text": "فُقد قياس: صالة متناسبة قابلة للتأثيث",
+      "n": 4
+     }
+    ]
+   },
+   "diversity": {
+    "alternatives": 1,
+    "modes": [
+     "court"
+    ],
+    "maxPairSim": 0,
+    "meanPairSim": null
+   },
+   "notes": 16,
+   "gate": null
+  }
+ ]
+}

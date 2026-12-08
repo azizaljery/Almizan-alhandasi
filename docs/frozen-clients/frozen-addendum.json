@@ -1,0 +1,12 @@
+{
+ "note": "ملحق بصمات: ملفات لم تكن في القائمة الثمانية الأصلية. محسوبة من git show على إيداع التجميد نفسه، لا من لحظة لاحقة. plan-score.mjs (أوزان الميزان) مطابق لما هو الآن.",
+ "frozenCommit": "7020d7161b9891f6c85cc912b028eaa92529b437",
+ "addedFingerprints": {
+  "dist/plan-score.mjs": "e964e264448009ef",
+  "dist/design-review.mjs": "eb6019e2287fe24c",
+  "dist/aziz-diagnose.mjs": "9a163e964c84ca13",
+  "dist/home-design-engine.mjs": "f3956d4d6a2a2e57",
+  "dist/design-session.mjs": "641c04f58b805968",
+  "dist/arch-concept.mjs": "غير موجود"
+ }
+}

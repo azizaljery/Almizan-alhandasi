@@ -1,0 +1,2746 @@
+{
+ "generated": "2026-12-08T17:52:41.459Z",
+ "renderer": {
+  "three": "160",
+  "gl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+ },
+ "layouts": [
+  {
+   "id": "C01",
+   "land": {
+    "streets": [
+     "s"
+    ],
+    "entries": [
+     "s"
+    ],
+    "width": 20,
+    "length": 25,
+    "floors": 2
+   },
+   "mode": "frozen",
+   "majlisRoom": "r5",
+   "livingRoom": "r2"
+  },
+  {
+   "id": "C06",
+   "land": {
+    "streets": [
+     "s"
+    ],
+    "entries": [
+     "s"
+    ],
+    "width": 20,
+    "length": 20,
+    "floors": 1
+   },
+   "mode": "frozen",
+   "majlisRoom": "r3",
+   "livingRoom": "r2"
+  },
+  {
+   "id": "C12",
+   "land": {
+    "streets": [
+     "e"
+    ],
+    "entries": [
+     "e"
+    ],
+    "width": 24,
+    "length": 24,
+    "floors": 2
+   },
+   "mode": "frozen",
+   "majlisRoom": "r6",
+   "livingRoom": "r3"
+  }
+ ],
+ "shots": [
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "street",
+   "width": 390,
+   "file": "C01-day-street-390.png",
+   "canvas": "372x547",
+   "ms": 1333,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 11.782851955503718,
+     "z": 35.63909293649571
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "corner45",
+   "width": 390,
+   "file": "C01-day-corner45-390.png",
+   "canvas": "372x547",
+   "ms": 1233,
+   "meta": {
+    "position": {
+     "x": 32.20856889625793,
+     "y": 20.87653494938399,
+     "z": 26.65614800849469
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "entry",
+   "width": 390,
+   "file": "C01-day-entry-390.png",
+   "canvas": "372x547",
+   "ms": 622,
+   "meta": {}
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "majlis",
+   "width": 390,
+   "file": "C01-day-majlis-390.png",
+   "canvas": "372x547",
+   "ms": 682,
+   "meta": {
+    "position": {
+     "x": 3.55,
+     "y": 1.6,
+     "z": -4.38
+    },
+    "target": {
+     "x": 6.35,
+     "y": 1.4,
+     "z": -6.2575
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "living",
+   "width": 390,
+   "file": "C01-day-living-390.png",
+   "canvas": "372x547",
+   "ms": 524,
+   "meta": {
+    "position": {
+     "x": 9.31,
+     "y": 1.6,
+     "z": -7.7
+    },
+    "target": {
+     "x": 12.67,
+     "y": 1.4,
+     "z": -10.2925
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "top",
+   "width": 390,
+   "file": "C01-day-top-390.png",
+   "canvas": "372x547",
+   "ms": 1162,
+   "meta": {
+    "position": {
+     "x": 1.8927899893120035,
+     "y": 44.93684655282699,
+     "z": 8.407355300932045
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 390,
+   "file": "C01-day-dollhouse-390.png",
+   "canvas": "372x547",
+   "ms": 1064,
+   "meta": {
+    "position": [
+     23.660954636510027,
+     31.7403465090292,
+     10.620568834494799
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "section",
+   "width": 390,
+   "file": "C01-day-section-390.png",
+   "canvas": "372x547",
+   "ms": 2141,
+   "meta": {
+    "position": [
+     21.70328437189048,
+     25.36854819923691,
+     7.824725948220083
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "street",
+   "width": 390,
+   "file": "C01-dusk-street-390.png",
+   "canvas": "372x547",
+   "ms": 1316,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 11.782851955503718,
+     "z": 35.63909293649571
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 390,
+   "file": "C01-dusk-corner45-390.png",
+   "canvas": "372x547",
+   "ms": 1127,
+   "meta": {
+    "position": {
+     "x": 32.20856889625793,
+     "y": 20.87653494938399,
+     "z": 26.65614800849469
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 390,
+   "file": "C01-dusk-entry-390.png",
+   "canvas": "372x547",
+   "ms": 626,
+   "meta": {}
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 390,
+   "file": "C01-dusk-majlis-390.png",
+   "canvas": "372x547",
+   "ms": 740,
+   "meta": {
+    "position": {
+     "x": 3.55,
+     "y": 1.6,
+     "z": -4.38
+    },
+    "target": {
+     "x": 6.35,
+     "y": 1.4,
+     "z": -6.2575
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "living",
+   "width": 390,
+   "file": "C01-dusk-living-390.png",
+   "canvas": "372x547",
+   "ms": 603,
+   "meta": {
+    "position": {
+     "x": 9.31,
+     "y": 1.6,
+     "z": -7.7
+    },
+    "target": {
+     "x": 12.67,
+     "y": 1.4,
+     "z": -10.2925
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "top",
+   "width": 390,
+   "file": "C01-dusk-top-390.png",
+   "canvas": "372x547",
+   "ms": 1200,
+   "meta": {
+    "position": {
+     "x": 1.8927899893120035,
+     "y": 44.93684655282699,
+     "z": 8.407355300932045
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 390,
+   "file": "C01-dusk-dollhouse-390.png",
+   "canvas": "372x547",
+   "ms": 1103,
+   "meta": {
+    "position": [
+     23.660954636510027,
+     31.7403465090292,
+     10.620568834494799
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "section",
+   "width": 390,
+   "file": "C01-dusk-section-390.png",
+   "canvas": "372x547",
+   "ms": 1280,
+   "meta": {
+    "position": [
+     21.70328437189048,
+     25.36854819923691,
+     7.824725948220083
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "street",
+   "width": 820,
+   "file": "C01-day-street-820.png",
+   "canvas": "714x765",
+   "ms": 2553,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 9.809781153466854,
+     "z": 24.44925236808551
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "corner45",
+   "width": 820,
+   "file": "C01-day-corner45-820.png",
+   "canvas": "714x765",
+   "ms": 2247,
+   "meta": {
+    "position": {
+     "x": 26.62582110936998,
+     "y": 16.620081805734387,
+     "z": 17.72188395821039
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "entry",
+   "width": 820,
+   "file": "C01-day-entry-820.png",
+   "canvas": "714x765",
+   "ms": 1198,
+   "meta": {}
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "majlis",
+   "width": 820,
+   "file": "C01-day-majlis-820.png",
+   "canvas": "714x765",
+   "ms": 1184,
+   "meta": {
+    "position": {
+     "x": 3.55,
+     "y": 1.6,
+     "z": -4.38
+    },
+    "target": {
+     "x": 6.35,
+     "y": 1.4,
+     "z": -6.2575
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "living",
+   "width": 820,
+   "file": "C01-day-living-820.png",
+   "canvas": "714x765",
+   "ms": 1008,
+   "meta": {
+    "position": {
+     "x": 9.31,
+     "y": 1.6,
+     "z": -7.7
+    },
+    "target": {
+     "x": 12.67,
+     "y": 1.4,
+     "z": -10.2925
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "top",
+   "width": 820,
+   "file": "C01-day-top-820.png",
+   "canvas": "714x765",
+   "ms": 2120,
+   "meta": {
+    "position": {
+     "x": 3.9221960761560366,
+     "y": 34.63895885664528,
+     "z": 4.05527990317079
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 820,
+   "file": "C01-day-dollhouse-820.png",
+   "canvas": "714x765",
+   "ms": 1621,
+   "meta": {
+    "position": [
+     23.660954636510027,
+     31.7403465090292,
+     10.620568834494799
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "section",
+   "width": 820,
+   "file": "C01-day-section-820.png",
+   "canvas": "714x765",
+   "ms": 2428,
+   "meta": {
+    "position": [
+     21.70328437189048,
+     25.36854819923691,
+     7.824725948220083
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "street",
+   "width": 820,
+   "file": "C01-dusk-street-820.png",
+   "canvas": "714x765",
+   "ms": 2443,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 9.809781153466854,
+     "z": 24.44925236808551
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 820,
+   "file": "C01-dusk-corner45-820.png",
+   "canvas": "714x765",
+   "ms": 2153,
+   "meta": {
+    "position": {
+     "x": 26.62582110936998,
+     "y": 16.620081805734387,
+     "z": 17.72188395821039
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 820,
+   "file": "C01-dusk-entry-820.png",
+   "canvas": "714x765",
+   "ms": 1174,
+   "meta": {}
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 820,
+   "file": "C01-dusk-majlis-820.png",
+   "canvas": "714x765",
+   "ms": 1228,
+   "meta": {
+    "position": {
+     "x": 3.55,
+     "y": 1.6,
+     "z": -4.38
+    },
+    "target": {
+     "x": 6.35,
+     "y": 1.4,
+     "z": -6.2575
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "living",
+   "width": 820,
+   "file": "C01-dusk-living-820.png",
+   "canvas": "714x765",
+   "ms": 1043,
+   "meta": {
+    "position": {
+     "x": 9.31,
+     "y": 1.6,
+     "z": -7.7
+    },
+    "target": {
+     "x": 12.67,
+     "y": 1.4,
+     "z": -10.2925
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "top",
+   "width": 820,
+   "file": "C01-dusk-top-820.png",
+   "canvas": "714x765",
+   "ms": 2045,
+   "meta": {
+    "position": {
+     "x": 3.9221960761560366,
+     "y": 34.63895885664528,
+     "z": 4.05527990317079
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 820,
+   "file": "C01-dusk-dollhouse-820.png",
+   "canvas": "714x765",
+   "ms": 1614,
+   "meta": {
+    "position": [
+     23.660954636510027,
+     31.7403465090292,
+     10.620568834494799
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "section",
+   "width": 820,
+   "file": "C01-dusk-section-820.png",
+   "canvas": "714x765",
+   "ms": 2105,
+   "meta": {
+    "position": [
+     21.70328437189048,
+     25.36854819923691,
+     7.824725948220083
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "street",
+   "width": 1440,
+   "file": "C01-day-street-1440.png",
+   "canvas": "826x798",
+   "ms": 2721,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 9.463492716042287,
+     "z": 22.485353048575732
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "corner45",
+   "width": 1440,
+   "file": "C01-day-corner45-1440.png",
+   "canvas": "826x798",
+   "ms": 2503,
+   "meta": {
+    "position": {
+     "x": 25.646007812421317,
+     "y": 15.873042973390564,
+     "z": 16.153854907089894
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "entry",
+   "width": 1440,
+   "file": "C01-day-entry-1440.png",
+   "canvas": "826x798",
+   "ms": 1403,
+   "meta": {}
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "majlis",
+   "width": 1440,
+   "file": "C01-day-majlis-1440.png",
+   "canvas": "826x798",
+   "ms": 1345,
+   "meta": {
+    "position": {
+     "x": 3.55,
+     "y": 1.6,
+     "z": -4.38
+    },
+    "target": {
+     "x": 6.35,
+     "y": 1.4,
+     "z": -6.2575
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "living",
+   "width": 1440,
+   "file": "C01-day-living-1440.png",
+   "canvas": "826x798",
+   "ms": 1207,
+   "meta": {
+    "position": {
+     "x": 9.31,
+     "y": 1.6,
+     "z": -7.7
+    },
+    "target": {
+     "x": 12.67,
+     "y": 1.4,
+     "z": -10.2925
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "top",
+   "width": 1440,
+   "file": "C01-day-top-1440.png",
+   "canvas": "826x798",
+   "ms": 2421,
+   "meta": {
+    "position": {
+     "x": 4.278371770402611,
+     "y": 32.83160382640354,
+     "z": 3.291458661941716
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 1440,
+   "file": "C01-day-dollhouse-1440.png",
+   "canvas": "826x798",
+   "ms": 1833,
+   "meta": {
+    "position": [
+     23.660954636510027,
+     31.7403465090292,
+     10.620568834494799
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "day",
+   "camera": "section",
+   "width": 1440,
+   "file": "C01-day-section-1440.png",
+   "canvas": "826x798",
+   "ms": 2623,
+   "meta": {
+    "position": [
+     21.70328437189048,
+     25.36854819923691,
+     7.824725948220083
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "street",
+   "width": 1440,
+   "file": "C01-dusk-street-1440.png",
+   "canvas": "826x798",
+   "ms": 2819,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 9.463492716042287,
+     "z": 22.485353048575732
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 1440,
+   "file": "C01-dusk-corner45-1440.png",
+   "canvas": "826x798",
+   "ms": 2527,
+   "meta": {
+    "position": {
+     "x": 25.646007812421317,
+     "y": 15.873042973390564,
+     "z": 16.153854907089894
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 1440,
+   "file": "C01-dusk-entry-1440.png",
+   "canvas": "826x798",
+   "ms": 1358,
+   "meta": {}
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 1440,
+   "file": "C01-dusk-majlis-1440.png",
+   "canvas": "826x798",
+   "ms": 1403,
+   "meta": {
+    "position": {
+     "x": 3.55,
+     "y": 1.6,
+     "z": -4.38
+    },
+    "target": {
+     "x": 6.35,
+     "y": 1.4,
+     "z": -6.2575
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "living",
+   "width": 1440,
+   "file": "C01-dusk-living-1440.png",
+   "canvas": "826x798",
+   "ms": 1218,
+   "meta": {
+    "position": {
+     "x": 9.31,
+     "y": 1.6,
+     "z": -7.7
+    },
+    "target": {
+     "x": 12.67,
+     "y": 1.4,
+     "z": -10.2925
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "top",
+   "width": 1440,
+   "file": "C01-dusk-top-1440.png",
+   "canvas": "826x798",
+   "ms": 2406,
+   "meta": {
+    "position": {
+     "x": 4.278371770402611,
+     "y": 32.83160382640354,
+     "z": 3.291458661941716
+    },
+    "target": {
+     "x": 9.975,
+     "y": 3.9250000000000003,
+     "z": -8.924999999999999
+    }
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 1440,
+   "file": "C01-dusk-dollhouse-1440.png",
+   "canvas": "826x798",
+   "ms": 1802,
+   "meta": {
+    "position": [
+     23.660954636510027,
+     31.7403465090292,
+     10.620568834494799
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C01",
+   "style": "dusk",
+   "camera": "section",
+   "width": 1440,
+   "file": "C01-dusk-section-1440.png",
+   "canvas": "826x798",
+   "ms": 2237,
+   "meta": {
+    "position": [
+     21.70328437189048,
+     25.36854819923691,
+     7.824725948220083
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "street",
+   "width": 390,
+   "file": "C06-day-street-390.png",
+   "canvas": "372x547",
+   "ms": 948,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 10.682344362385251,
+     "z": 36.646855142680046
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "corner45",
+   "width": 390,
+   "file": "C06-day-corner45-390.png",
+   "canvas": "372x547",
+   "ms": 842,
+   "meta": {
+    "position": {
+     "x": 33.621868472840035,
+     "y": 20.35407662873235,
+     "z": 27.092900120778133
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "entry",
+   "width": 390,
+   "file": "C06-day-entry-390.png",
+   "canvas": "372x547",
+   "ms": 459,
+   "meta": {}
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "majlis",
+   "width": 390,
+   "file": "C06-day-majlis-390.png",
+   "canvas": "372x547",
+   "ms": 470,
+   "meta": {
+    "position": {
+     "x": 3.52,
+     "y": 1.6,
+     "z": -4.34
+    },
+    "target": {
+     "x": 6.39,
+     "y": 1.4,
+     "z": -6.1575
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "living",
+   "width": 390,
+   "file": "C06-day-living-390.png",
+   "canvas": "372x547",
+   "ms": 394,
+   "meta": {
+    "position": {
+     "x": 7.76,
+     "y": 1.6,
+     "z": -9.75
+    },
+    "target": {
+     "x": 11.12,
+     "y": 1.4,
+     "z": -12.9425
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "top",
+   "width": 390,
+   "file": "C06-day-top-390.png",
+   "canvas": "372x547",
+   "ms": 873,
+   "meta": {
+    "position": {
+     "x": 1.379036032884633,
+     "y": 45.94380657973102,
+     "z": 7.684104215929704
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 390,
+   "file": "C06-day-dollhouse-390.png",
+   "canvas": "372x547",
+   "ms": 736,
+   "meta": {
+    "position": [
+     25.386045895256636,
+     35.5899051405675,
+     11.259254477122013
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "section",
+   "width": 390,
+   "file": "C06-day-section-390.png",
+   "canvas": "372x547",
+   "ms": 1395,
+   "meta": {
+    "position": [
+     23.181614629983613,
+     28.440162171615885,
+     8.111000359622345
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "street",
+   "width": 390,
+   "file": "C06-dusk-street-390.png",
+   "canvas": "372x547",
+   "ms": 943,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 10.682344362385251,
+     "z": 36.646855142680046
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 390,
+   "file": "C06-dusk-corner45-390.png",
+   "canvas": "372x547",
+   "ms": 946,
+   "meta": {
+    "position": {
+     "x": 33.621868472840035,
+     "y": 20.35407662873235,
+     "z": 27.092900120778133
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 390,
+   "file": "C06-dusk-entry-390.png",
+   "canvas": "372x547",
+   "ms": 501,
+   "meta": {}
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 390,
+   "file": "C06-dusk-majlis-390.png",
+   "canvas": "372x547",
+   "ms": 570,
+   "meta": {
+    "position": {
+     "x": 3.52,
+     "y": 1.6,
+     "z": -4.34
+    },
+    "target": {
+     "x": 6.39,
+     "y": 1.4,
+     "z": -6.1575
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "living",
+   "width": 390,
+   "file": "C06-dusk-living-390.png",
+   "canvas": "372x547",
+   "ms": 448,
+   "meta": {
+    "position": {
+     "x": 7.76,
+     "y": 1.6,
+     "z": -9.75
+    },
+    "target": {
+     "x": 11.12,
+     "y": 1.4,
+     "z": -12.9425
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "top",
+   "width": 390,
+   "file": "C06-dusk-top-390.png",
+   "canvas": "372x547",
+   "ms": 855,
+   "meta": {
+    "position": {
+     "x": 1.379036032884633,
+     "y": 45.94380657973102,
+     "z": 7.684104215929704
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 390,
+   "file": "C06-dusk-dollhouse-390.png",
+   "canvas": "372x547",
+   "ms": 814,
+   "meta": {
+    "position": [
+     25.386045895256636,
+     35.5899051405675,
+     11.259254477122013
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "section",
+   "width": 390,
+   "file": "C06-dusk-section-390.png",
+   "canvas": "372x547",
+   "ms": 989,
+   "meta": {
+    "position": [
+     23.181614629983613,
+     28.440162171615885,
+     8.111000359622345
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "street",
+   "width": 820,
+   "file": "C06-day-street-820.png",
+   "canvas": "714x765",
+   "ms": 1778,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 8.583853294169055,
+     "z": 24.745720898875376
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "corner45",
+   "width": 820,
+   "file": "C06-day-corner45-820.png",
+   "canvas": "714x765",
+   "ms": 1563,
+   "meta": {
+    "position": {
+     "x": 27.684247605512837,
+     "y": 15.827057681916791,
+     "z": 17.590720426439738
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "entry",
+   "width": 820,
+   "file": "C06-day-entry-820.png",
+   "canvas": "714x765",
+   "ms": 912,
+   "meta": {}
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "majlis",
+   "width": 820,
+   "file": "C06-day-majlis-820.png",
+   "canvas": "714x765",
+   "ms": 928,
+   "meta": {
+    "position": {
+     "x": 3.52,
+     "y": 1.6,
+     "z": -4.34
+    },
+    "target": {
+     "x": 6.39,
+     "y": 1.4,
+     "z": -6.1575
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "living",
+   "width": 820,
+   "file": "C06-day-living-820.png",
+   "canvas": "714x765",
+   "ms": 799,
+   "meta": {
+    "position": {
+     "x": 7.76,
+     "y": 1.6,
+     "z": -9.75
+    },
+    "target": {
+     "x": 11.12,
+     "y": 1.4,
+     "z": -12.9425
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "top",
+   "width": 820,
+   "file": "C06-day-top-820.png",
+   "canvas": "714x765",
+   "ms": 1629,
+   "meta": {
+    "position": {
+     "x": 3.5374433959804765,
+     "y": 34.99132310593875,
+     "z": 3.055384688491877
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 820,
+   "file": "C06-day-dollhouse-820.png",
+   "canvas": "714x765",
+   "ms": 1324,
+   "meta": {
+    "position": [
+     25.386045895256636,
+     35.5899051405675,
+     11.259254477122013
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "section",
+   "width": 820,
+   "file": "C06-day-section-820.png",
+   "canvas": "714x765",
+   "ms": 1964,
+   "meta": {
+    "position": [
+     23.181614629983613,
+     28.440162171615885,
+     8.111000359622345
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "street",
+   "width": 820,
+   "file": "C06-dusk-street-820.png",
+   "canvas": "714x765",
+   "ms": 1886,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 8.583853294169055,
+     "z": 24.745720898875376
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 820,
+   "file": "C06-dusk-corner45-820.png",
+   "canvas": "714x765",
+   "ms": 1676,
+   "meta": {
+    "position": {
+     "x": 27.684247605512837,
+     "y": 15.827057681916791,
+     "z": 17.590720426439738
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 820,
+   "file": "C06-dusk-entry-820.png",
+   "canvas": "714x765",
+   "ms": 890,
+   "meta": {}
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 820,
+   "file": "C06-dusk-majlis-820.png",
+   "canvas": "714x765",
+   "ms": 922,
+   "meta": {
+    "position": {
+     "x": 3.52,
+     "y": 1.6,
+     "z": -4.34
+    },
+    "target": {
+     "x": 6.39,
+     "y": 1.4,
+     "z": -6.1575
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "living",
+   "width": 820,
+   "file": "C06-dusk-living-820.png",
+   "canvas": "714x765",
+   "ms": 814,
+   "meta": {
+    "position": {
+     "x": 7.76,
+     "y": 1.6,
+     "z": -9.75
+    },
+    "target": {
+     "x": 11.12,
+     "y": 1.4,
+     "z": -12.9425
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "top",
+   "width": 820,
+   "file": "C06-dusk-top-820.png",
+   "canvas": "714x765",
+   "ms": 1617,
+   "meta": {
+    "position": {
+     "x": 3.5374433959804765,
+     "y": 34.99132310593875,
+     "z": 3.055384688491877
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 820,
+   "file": "C06-dusk-dollhouse-820.png",
+   "canvas": "714x765",
+   "ms": 1272,
+   "meta": {
+    "position": [
+     25.386045895256636,
+     35.5899051405675,
+     11.259254477122013
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "section",
+   "width": 820,
+   "file": "C06-dusk-section-820.png",
+   "canvas": "714x765",
+   "ms": 1545,
+   "meta": {
+    "position": [
+     23.181614629983613,
+     28.440162171615885,
+     8.111000359622345
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "street",
+   "width": 1440,
+   "file": "C06-day-street-1440.png",
+   "canvas": "826x798",
+   "ms": 2158,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 8.215552677581035,
+     "z": 22.65698430786575
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "corner45",
+   "width": 1440,
+   "file": "C06-day-corner45-1440.png",
+   "canvas": "826x798",
+   "ms": 1803,
+   "meta": {
+    "position": {
+     "x": 26.642151472903898,
+     "y": 15.032532561142704,
+     "z": 15.92301800284551
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "entry",
+   "width": 1440,
+   "file": "C06-day-entry-1440.png",
+   "canvas": "826x798",
+   "ms": 1058,
+   "meta": {}
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "majlis",
+   "width": 1440,
+   "file": "C06-day-majlis-1440.png",
+   "canvas": "826x798",
+   "ms": 1100,
+   "meta": {
+    "position": {
+     "x": 3.52,
+     "y": 1.6,
+     "z": -4.34
+    },
+    "target": {
+     "x": 6.39,
+     "y": 1.4,
+     "z": -6.1575
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "living",
+   "width": 1440,
+   "file": "C06-day-living-1440.png",
+   "canvas": "826x798",
+   "ms": 978,
+   "meta": {
+    "position": {
+     "x": 7.76,
+     "y": 1.6,
+     "z": -9.75
+    },
+    "target": {
+     "x": 11.12,
+     "y": 1.4,
+     "z": -12.9425
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "top",
+   "width": 1440,
+   "file": "C06-day-top-1440.png",
+   "canvas": "826x798",
+   "ms": 2028,
+   "meta": {
+    "position": {
+     "x": 3.9162597629960647,
+     "y": 33.06908170226354,
+     "z": 2.2430103678246596
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 1440,
+   "file": "C06-day-dollhouse-1440.png",
+   "canvas": "826x798",
+   "ms": 1490,
+   "meta": {
+    "position": [
+     25.386045895256636,
+     35.5899051405675,
+     11.259254477122013
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "day",
+   "camera": "section",
+   "width": 1440,
+   "file": "C06-day-section-1440.png",
+   "canvas": "826x798",
+   "ms": 2120,
+   "meta": {
+    "position": [
+     23.181614629983613,
+     28.440162171615885,
+     8.111000359622345
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "street",
+   "width": 1440,
+   "file": "C06-dusk-street-1440.png",
+   "canvas": "826x798",
+   "ms": 2158,
+   "meta": {
+    "position": {
+     "x": 9.975,
+     "y": 8.215552677581035,
+     "z": 22.65698430786575
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 1440,
+   "file": "C06-dusk-corner45-1440.png",
+   "canvas": "826x798",
+   "ms": 1736,
+   "meta": {
+    "position": {
+     "x": 26.642151472903898,
+     "y": 15.032532561142704,
+     "z": 15.92301800284551
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 1440,
+   "file": "C06-dusk-entry-1440.png",
+   "canvas": "826x798",
+   "ms": 1069,
+   "meta": {}
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 1440,
+   "file": "C06-dusk-majlis-1440.png",
+   "canvas": "826x798",
+   "ms": 1037,
+   "meta": {
+    "position": {
+     "x": 3.52,
+     "y": 1.6,
+     "z": -4.34
+    },
+    "target": {
+     "x": 6.39,
+     "y": 1.4,
+     "z": -6.1575
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "living",
+   "width": 1440,
+   "file": "C06-dusk-living-1440.png",
+   "canvas": "826x798",
+   "ms": 909,
+   "meta": {
+    "position": {
+     "x": 7.76,
+     "y": 1.6,
+     "z": -9.75
+    },
+    "target": {
+     "x": 11.12,
+     "y": 1.4,
+     "z": -12.9425
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "top",
+   "width": 1440,
+   "file": "C06-dusk-top-1440.png",
+   "canvas": "826x798",
+   "ms": 1842,
+   "meta": {
+    "position": {
+     "x": 3.9162597629960647,
+     "y": 33.06908170226354,
+     "z": 2.2430103678246596
+    },
+    "target": {
+     "x": 9.975,
+     "y": 2.3249999999999997,
+     "z": -10.75
+    }
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 1440,
+   "file": "C06-dusk-dollhouse-1440.png",
+   "canvas": "826x798",
+   "ms": 1320,
+   "meta": {
+    "position": [
+     25.386045895256636,
+     35.5899051405675,
+     11.259254477122013
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C06",
+   "style": "dusk",
+   "camera": "section",
+   "width": 1440,
+   "file": "C06-dusk-section-1440.png",
+   "canvas": "826x798",
+   "ms": 1669,
+   "meta": {
+    "position": [
+     23.181614629983613,
+     28.440162171615885,
+     8.111000359622345
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "street",
+   "width": 390,
+   "file": "C12-day-street-390.png",
+   "canvas": "372x547",
+   "ms": 1303,
+   "meta": {
+    "position": {
+     "x": 66.76001511308598,
+     "y": 13.404341147731897,
+     "z": -11.999999999999996
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "corner45",
+   "width": 390,
+   "file": "C12-day-corner45-390.png",
+   "canvas": "372x547",
+   "ms": 1115,
+   "meta": {
+    "position": {
+     "x": 55.92341498801389,
+     "y": 24.374530440741196,
+     "z": -38.82152650529534
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "entry",
+   "width": 390,
+   "file": "C12-day-entry-390.png",
+   "canvas": "372x547",
+   "ms": 554,
+   "meta": {}
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "majlis",
+   "width": 390,
+   "file": "C12-day-majlis-390.png",
+   "canvas": "372x547",
+   "ms": 472,
+   "meta": {
+    "position": {
+     "x": 15.33,
+     "y": 1.6,
+     "z": -4.29
+    },
+    "target": {
+     "x": 20.16,
+     "y": 1.4,
+     "z": -5.5075
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "living",
+   "width": 390,
+   "file": "C12-day-living-390.png",
+   "canvas": "372x547",
+   "ms": 506,
+   "meta": {
+    "position": {
+     "x": 12.29,
+     "y": 1.6,
+     "z": -8.97
+    },
+    "target": {
+     "x": 17.330000000000002,
+     "y": 1.4,
+     "z": -11.25
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "top",
+   "width": 390,
+   "file": "C12-day-top-390.png",
+   "canvas": "372x547",
+   "ms": 1152,
+   "meta": {
+    "position": {
+     "x": 33.90893411095093,
+     "y": 53.399752995363365,
+     "z": -2.2500039002053036
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 390,
+   "file": "C12-day-dollhouse-390.png",
+   "canvas": "372x547",
+   "ms": 1052,
+   "meta": {
+    "position": [
+     29.922996523618185,
+     38.963838294746154,
+     12.168543753309045
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "section",
+   "width": 390,
+   "file": "C12-day-section-390.png",
+   "canvas": "372x547",
+   "ms": 1745,
+   "meta": {
+    "position": [
+     27.502292381126928,
+     31.132268257062496,
+     8.711419957297775
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "street",
+   "width": 390,
+   "file": "C12-dusk-street-390.png",
+   "canvas": "372x547",
+   "ms": 1418,
+   "meta": {
+    "position": {
+     "x": 66.76001511308598,
+     "y": 13.404341147731897,
+     "z": -11.999999999999996
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 390,
+   "file": "C12-dusk-corner45-390.png",
+   "canvas": "372x547",
+   "ms": 1253,
+   "meta": {
+    "position": {
+     "x": 55.92341498801389,
+     "y": 24.374530440741196,
+     "z": -38.82152650529534
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 390,
+   "file": "C12-dusk-entry-390.png",
+   "canvas": "372x547",
+   "ms": 605,
+   "meta": {}
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 390,
+   "file": "C12-dusk-majlis-390.png",
+   "canvas": "372x547",
+   "ms": 523,
+   "meta": {
+    "position": {
+     "x": 15.33,
+     "y": 1.6,
+     "z": -4.29
+    },
+    "target": {
+     "x": 20.16,
+     "y": 1.4,
+     "z": -5.5075
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "living",
+   "width": 390,
+   "file": "C12-dusk-living-390.png",
+   "canvas": "372x547",
+   "ms": 558,
+   "meta": {
+    "position": {
+     "x": 12.29,
+     "y": 1.6,
+     "z": -8.97
+    },
+    "target": {
+     "x": 17.330000000000002,
+     "y": 1.4,
+     "z": -11.25
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "top",
+   "width": 390,
+   "file": "C12-dusk-top-390.png",
+   "canvas": "372x547",
+   "ms": 1228,
+   "meta": {
+    "position": {
+     "x": 33.90893411095093,
+     "y": 53.399752995363365,
+     "z": -2.2500039002053036
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 390,
+   "file": "C12-dusk-dollhouse-390.png",
+   "canvas": "372x547",
+   "ms": 1012,
+   "meta": {
+    "position": [
+     29.922996523618185,
+     38.963838294746154,
+     12.168543753309045
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "section",
+   "width": 390,
+   "file": "C12-dusk-section-390.png",
+   "canvas": "372x547",
+   "ms": 1486,
+   "meta": {
+    "position": [
+     27.502292381126928,
+     31.132268257062496,
+     8.711419957297775
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "street",
+   "width": 820,
+   "file": "C12-day-street-820.png",
+   "canvas": "714x765",
+   "ms": 2592,
+   "meta": {
+    "position": {
+     "x": 53.261120410393545,
+     "y": 11.024121801904649,
+     "z": -11.999999999999998
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "corner45",
+   "width": 820,
+   "file": "C12-day-corner45-820.png",
+   "canvas": "714x765",
+   "ms": 2184,
+   "meta": {
+    "position": {
+     "x": 45.14554117260771,
+     "y": 19.239746576592406,
+     "z": -32.08676347930198
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "entry",
+   "width": 820,
+   "file": "C12-day-entry-820.png",
+   "canvas": "714x765",
+   "ms": 1069,
+   "meta": {}
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "majlis",
+   "width": 820,
+   "file": "C12-day-majlis-820.png",
+   "canvas": "714x765",
+   "ms": 955,
+   "meta": {
+    "position": {
+     "x": 15.33,
+     "y": 1.6,
+     "z": -4.29
+    },
+    "target": {
+     "x": 20.16,
+     "y": 1.4,
+     "z": -5.5075
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "living",
+   "width": 820,
+   "file": "C12-day-living-820.png",
+   "canvas": "714x765",
+   "ms": 932,
+   "meta": {
+    "position": {
+     "x": 12.29,
+     "y": 1.6,
+     "z": -8.97
+    },
+    "target": {
+     "x": 17.330000000000002,
+     "y": 1.4,
+     "z": -11.25
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "top",
+   "width": 820,
+   "file": "C12-day-top-820.png",
+   "canvas": "714x765",
+   "ms": 2167,
+   "meta": {
+    "position": {
+     "x": 28.658796079636325,
+     "y": 40.976868073897606,
+     "z": -4.698183470578112
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 820,
+   "file": "C12-day-dollhouse-820.png",
+   "canvas": "714x765",
+   "ms": 1789,
+   "meta": {
+    "position": [
+     29.922996523618185,
+     38.963838294746154,
+     12.168543753309045
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "section",
+   "width": 820,
+   "file": "C12-day-section-820.png",
+   "canvas": "714x765",
+   "ms": 2537,
+   "meta": {
+    "position": [
+     27.502292381126928,
+     31.132268257062496,
+     8.711419957297775
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "street",
+   "width": 820,
+   "file": "C12-dusk-street-820.png",
+   "canvas": "714x765",
+   "ms": 2515,
+   "meta": {
+    "position": {
+     "x": 53.261120410393545,
+     "y": 11.024121801904649,
+     "z": -11.999999999999998
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 820,
+   "file": "C12-dusk-corner45-820.png",
+   "canvas": "714x765",
+   "ms": 2054,
+   "meta": {
+    "position": {
+     "x": 45.14554117260771,
+     "y": 19.239746576592406,
+     "z": -32.08676347930198
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 820,
+   "file": "C12-dusk-entry-820.png",
+   "canvas": "714x765",
+   "ms": 1279,
+   "meta": {}
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 820,
+   "file": "C12-dusk-majlis-820.png",
+   "canvas": "714x765",
+   "ms": 1105,
+   "meta": {
+    "position": {
+     "x": 15.33,
+     "y": 1.6,
+     "z": -4.29
+    },
+    "target": {
+     "x": 20.16,
+     "y": 1.4,
+     "z": -5.5075
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "living",
+   "width": 820,
+   "file": "C12-dusk-living-820.png",
+   "canvas": "714x765",
+   "ms": 1048,
+   "meta": {
+    "position": {
+     "x": 12.29,
+     "y": 1.6,
+     "z": -8.97
+    },
+    "target": {
+     "x": 17.330000000000002,
+     "y": 1.4,
+     "z": -11.25
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "top",
+   "width": 820,
+   "file": "C12-dusk-top-820.png",
+   "canvas": "714x765",
+   "ms": 2113,
+   "meta": {
+    "position": {
+     "x": 28.658796079636325,
+     "y": 40.976868073897606,
+     "z": -4.698183470578112
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 820,
+   "file": "C12-dusk-dollhouse-820.png",
+   "canvas": "714x765",
+   "ms": 1576,
+   "meta": {
+    "position": [
+     29.922996523618185,
+     38.963838294746154,
+     12.168543753309045
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "section",
+   "width": 820,
+   "file": "C12-dusk-section-820.png",
+   "canvas": "714x765",
+   "ms": 2034,
+   "meta": {
+    "position": [
+     27.502292381126928,
+     31.132268257062496,
+     8.711419957297775
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "street",
+   "width": 1440,
+   "file": "C12-day-street-1440.png",
+   "canvas": "826x798",
+   "ms": 2769,
+   "meta": {
+    "position": {
+     "x": 50.89196510753849,
+     "y": 10.606375800522766,
+     "z": -11.999999999999998
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "corner45",
+   "width": 1440,
+   "file": "C12-day-corner45-1440.png",
+   "canvas": "826x798",
+   "ms": 2388,
+   "meta": {
+    "position": {
+     "x": 43.25394504820952,
+     "y": 18.33855424279812,
+     "z": -30.904763034975087
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "entry",
+   "width": 1440,
+   "file": "C12-day-entry-1440.png",
+   "canvas": "826x798",
+   "ms": 1298,
+   "meta": {}
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "majlis",
+   "width": 1440,
+   "file": "C12-day-majlis-1440.png",
+   "canvas": "826x798",
+   "ms": 1129,
+   "meta": {
+    "position": {
+     "x": 15.33,
+     "y": 1.6,
+     "z": -4.29
+    },
+    "target": {
+     "x": 20.16,
+     "y": 1.4,
+     "z": -5.5075
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "living",
+   "width": 1440,
+   "file": "C12-day-living-1440.png",
+   "canvas": "826x798",
+   "ms": 1151,
+   "meta": {
+    "position": {
+     "x": 12.29,
+     "y": 1.6,
+     "z": -8.97
+    },
+    "target": {
+     "x": 17.330000000000002,
+     "y": 1.4,
+     "z": -11.25
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "top",
+   "width": 1440,
+   "file": "C12-day-top-1440.png",
+   "canvas": "826x798",
+   "ms": 2392,
+   "meta": {
+    "position": {
+     "x": 27.73735824109025,
+     "y": 38.796560401553265,
+     "z": -5.127856991205936
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "dollhouse",
+   "width": 1440,
+   "file": "C12-day-dollhouse-1440.png",
+   "canvas": "826x798",
+   "ms": 1817,
+   "meta": {
+    "position": [
+     29.922996523618185,
+     38.963838294746154,
+     12.168543753309045
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "day",
+   "camera": "section",
+   "width": 1440,
+   "file": "C12-day-section-1440.png",
+   "canvas": "826x798",
+   "ms": 2584,
+   "meta": {
+    "position": [
+     27.502292381126928,
+     31.132268257062496,
+     8.711419957297775
+    ],
+    "mode": "section"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "street",
+   "width": 1440,
+   "file": "C12-dusk-street-1440.png",
+   "canvas": "826x798",
+   "ms": 2796,
+   "meta": {
+    "position": {
+     "x": 50.89196510753849,
+     "y": 10.606375800522766,
+     "z": -11.999999999999998
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "corner45",
+   "width": 1440,
+   "file": "C12-dusk-corner45-1440.png",
+   "canvas": "826x798",
+   "ms": 2315,
+   "meta": {
+    "position": {
+     "x": 43.25394504820952,
+     "y": 18.33855424279812,
+     "z": -30.904763034975087
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "entry",
+   "width": 1440,
+   "file": "C12-dusk-entry-1440.png",
+   "canvas": "826x798",
+   "ms": 1235,
+   "meta": {}
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "majlis",
+   "width": 1440,
+   "file": "C12-dusk-majlis-1440.png",
+   "canvas": "826x798",
+   "ms": 1083,
+   "meta": {
+    "position": {
+     "x": 15.33,
+     "y": 1.6,
+     "z": -4.29
+    },
+    "target": {
+     "x": 20.16,
+     "y": 1.4,
+     "z": -5.5075
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "living",
+   "width": 1440,
+   "file": "C12-dusk-living-1440.png",
+   "canvas": "826x798",
+   "ms": 1118,
+   "meta": {
+    "position": {
+     "x": 12.29,
+     "y": 1.6,
+     "z": -8.97
+    },
+    "target": {
+     "x": 17.330000000000002,
+     "y": 1.4,
+     "z": -11.25
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "top",
+   "width": 1440,
+   "file": "C12-dusk-top-1440.png",
+   "canvas": "826x798",
+   "ms": 2261,
+   "meta": {
+    "position": {
+     "x": 27.73735824109025,
+     "y": 38.796560401553265,
+     "z": -5.127856991205936
+    },
+    "target": {
+     "x": 13,
+     "y": 3.9250000000000003,
+     "z": -12
+    }
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "dollhouse",
+   "width": 1440,
+   "file": "C12-dusk-dollhouse-1440.png",
+   "canvas": "826x798",
+   "ms": 1681,
+   "meta": {
+    "position": [
+     29.922996523618185,
+     38.963838294746154,
+     12.168543753309045
+    ],
+    "mode": "dollhouse"
+   }
+  },
+  {
+   "layout": "C12",
+   "style": "dusk",
+   "camera": "section",
+   "width": 1440,
+   "file": "C12-dusk-section-1440.png",
+   "canvas": "826x798",
+   "ms": 2174,
+   "meta": {
+    "position": [
+     27.502292381126928,
+     31.132268257062496,
+     8.711419957297775
+    ],
+    "mode": "section"
+   }
+  }
+ ],
+ "errors": []
+}

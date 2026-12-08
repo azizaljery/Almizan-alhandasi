@@ -22,10 +22,10 @@ export const CASES = [
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 16);
 const ENGINES = ['dist/villa-layout.mjs', 'dist/home-flow.mjs', 'dist/aziz-regenerate.mjs', 'dist/rules.mjs', 'dist/shara/brief-engine.mjs', 'dist/ground-party.mjs', 'dist/draw/digest.mjs', 'dist/fit-ladder.mjs'];
 const stamp = () => ({ commit: execSync('git rev-parse HEAD').toString().trim(), engines: Object.fromEntries(ENGINES.map(f => [f, sha(f)])) });
-if (arg('--freeze')) { const f = path.join(OUT, 'frozen.json'); if (fs.existsSync(f)) { console.error('المجموعة مجمّدة مسبقًا: لا إعادة تجميد.'); process.exit(2); } fs.writeFileSync(f, JSON.stringify({ frozenAt: new Date().toISOString(), ...stamp(), cases: CASES }, null, 1)); console.log('frozen', CASES.length); }
-if (arg('--measure')) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href && arg("--freeze")) { const f = path.join(OUT, 'frozen.json'); if (fs.existsSync(f)) { console.error('المجموعة مجمّدة مسبقًا: لا إعادة تجميد.'); process.exit(2); } fs.writeFileSync(f, JSON.stringify({ frozenAt: new Date().toISOString(), ...stamp(), cases: CASES }, null, 1)); console.log('frozen', CASES.length); }
+if (import.meta.url === pathToFileURL(process.argv[1]).href && arg("--measure")) {
   const frozen = JSON.parse(fs.readFileSync(path.join(OUT, 'frozen.json'), 'utf8')), now = stamp();
-  const { buildBrief } = await imp('dist/shara/brief-engine.mjs'), { generateInitialDesign } = await imp('dist/home-flow.mjs'), { verifyRequest } = await imp('dist/rules.mjs'), { createSession, currentDoc } = await imp('dist/design-session.mjs');
+  const { reviewDesign } = await imp('dist/design-review.mjs'), { diagnose } = await imp('dist/aziz-diagnose.mjs'), { regenerate } = await imp('dist/aziz-regenerate.mjs'), { generateVillaDesigns, visualSig, visualSim } = await imp('dist/villa-layout.mjs'), { serialize } = await imp('dist/draw/doc.mjs'), { buildBrief } = await imp('dist/shara/brief-engine.mjs'), { generateInitialDesign } = await imp('dist/home-flow.mjs'), { verifyRequest } = await imp('dist/rules.mjs'), { createSession, currentDoc } = await imp('dist/design-session.mjs');
   const rows = [];
   for (const c of frozen.cases) {
     const row = { id: c.id, text: c.text, land: `${c.land.width}×${c.land.length} م، ${c.land.floors} دور، مدخل ${c.land.entries[0]}` };
@@ -34,7 +34,15 @@ if (arg('--measure')) {
       const r = await generateInitialDesign({ land: c.land, rooms: [], discovery: b.discovery, idea: c.text, counts: b.counts, requirements: b.requirements });
       const s = createSession({ land: c.land, counts: b.counts, requirements: b.requirements, discovery: b.discovery, idea: c.text, result: r });
       const items = verifyRequest(currentDoc(s), b.requirements, { entry: c.land.entries[0] });
-      row.designs = s.designs.length; row.requested = items.length; row.met = items.filter(x => x.ok).length; row.unmet = items.filter(x => !x.ok).map(x => x.text);
+      row.items = items.map(x => ({ text: x.text, ok: x.ok, why: x.why })); row.designs = s.designs.length; row.requested = items.length; row.met = items.filter(x => x.ok).length; row.unmet = items.filter(x => !x.ok).map(x => x.text);
+      const doc0 = currentDoc(s), warn = reviewDesign(doc0).findings.filter(x => x.state === 'violated' && x.severity !== 'info');
+      row.reviewWarnings = warn.map(x => ({ id: x.id.replace(/:[rL]\d+$/, ''), title: x.title || '', severity: x.severity }));
+      const dx = diagnose(doc0).items; row.diagnose = dx.map(x => x.id);
+      const targets = [...(dx.some(x => /daily:food/.test(x.id)) ? ['majlis-service'] : []), ...(dx.some(x => /NO_WINDOW/.test(x.id)) ? ['living-daylight'] : [])];
+      if (targets.length) { const sx = { input: { land: c.land, counts: b.counts, requirements: b.requirements }, designs: s.designs.map(d => ({ doc: d.doc })), current: 0, locks: [] }; const ui = regenerate(sx, { targets, keep: 3, rounds: 2, maxCandidates: 8, repairUnits: 2 }); row.regeneration = { targets, tried: ui.tried, compliant: ui.alternatives.length, needsApproval: ui.needsApproval.length, top: ui.infeasible?.top?.slice(0, 3) || [] }; } else row.regeneration = { targets: [], note: 'لا مانع مشخّص يستدعي إعادة التوليد' };
+      const alts = generateVillaDesigns({ land: c.land, counts: b.counts, requirements: b.requirements, keep: 4 }).designs, sigs = alts.map(d => visualSig(d.doc)); let mx = 0, sm = 0, n = 0;
+      for (let i = 0; i < sigs.length; i++) for (let j = i + 1; j < sigs.length; j++) { const v = visualSim(sigs[i], sigs[j]); mx = Math.max(mx, v); sm += v; n++; }
+      row.diversity = { alternatives: alts.length, modes: alts.map(d => d.mode), maxPairSim: +mx.toFixed(3), meanPairSim: n ? +(sm / n).toFixed(3) : null };
       row.notes = (r.notes || []).length; row.gate = r.gate ? { passed: r.gate.passed, limit: r.gate.limit } : null;
     } catch (e) { row.error = String(e.message || e).slice(0, 200); }
     rows.push(row);
