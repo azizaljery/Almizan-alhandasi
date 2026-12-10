@@ -61,7 +61,12 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK (preinstalled on the runner) with API 36
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" > /dev/null
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with: { name: app-web, path: dist/app }
       - name: Generate Android project
@@ -75,6 +80,11 @@ jobs:
       - name: Build debug APK
         working-directory: mobile/android
         run: ./gradlew --no-daemon assembleDebug
+      - name: Inspect APK (package, SDK levels, permissions, size)
+        run: |
+          APK=$(ls mobile/android/app/build/outputs/apk/debug/*.apk | head -1); ls -la "$APK"
+          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT" dump badging "$APK" | grep -E "^package:|sdkVersion|targetSdkVersion|uses-permission|application-label|launchable-activity" || true
       - name: Build signed release AAB (only with keystore secrets)
         if: ${{ env.HAS_KEYSTORE == 'true' }}
         env:
@@ -110,6 +120,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Locate APK
+        run: echo "APK=$(find beta -name '*.apk' | head -1)" >> "$GITHUB_ENV"
       - name: Run on Android emulator (API 35)
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -120,7 +132,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash mobile/scripts/android-smoke.sh "$(ls beta/apk/debug/*.apk 2>/dev/null || ls beta/*.apk beta/**/*.apk | head -1)" android-report
+          script: bash mobile/scripts/android-smoke.sh "$APK" android-report
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-device-report, path: android-report, retention-days: 14 }
@@ -159,6 +171,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build | tail -40
       - name: Run on iPhone and iPad simulators
         run: bash mobile/scripts/ios-smoke.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" ios-report
+      - name: Inspect app bundle (Info.plist keys, privacy manifest, size)
+        if: always()
+        run: |
+          A="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"; du -sh "$A" || true
+          plutil -p "$A/Info.plist" | grep -E "CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|NSCamera|NSPhotoLibrary|UIFileSharing|LSSupportsOpening|almizan|ITSAppUses|CFBundleDevelopmentRegion|UIRequiredDeviceCapabilities" || true
+          ls -la "$A/PrivacyInfo.xcprivacy" && plutil -lint "$A/PrivacyInfo.xcprivacy" || echo "لا بيان خصوصية في الحزمة"
       - name: Package simulator build
         if: always()
         run: cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" && zip -qry "$GITHUB_WORKSPACE/ios-report/AlMizan-simulator.app.zip" App.app || true

@@ -10,7 +10,7 @@ const read = p => readFileSync(p, 'utf8');
 
 test('بناء نسخة التطبيق: الصفحات نفسها مع غلاف التطبيق، والإدارة مستبعدة، ولا نسخ للمحركات', { skip: !built && 'ابنِ الموقع أولًا' }, () => {
   execFileSync(process.execPath, ['scripts/build-app.mjs'], { env: { ...process.env, MIZAN_API_ORIGIN: 'https://almizan-handasi.aljeryabod.workers.dev' }, stdio: 'pipe' });
-  for (const f of ['home.html', 'studio.html', 'view3d.html', 'final.html', 'design.html', 'request.html', 'app-home.html', 'app-selftest.html', 'mep/systems.html']) {
+  for (const f of ['home.html', 'studio.html', 'view3d.html', 'final.html', 'design.html', 'request.html', 'privacy.html', 'app-home.html', 'app-selftest.html', 'mep/systems.html']) {
     const h = read('dist/app/' + f);
     assert.match(h, /<html lang="ar" dir="rtl">/, f);
     const boot = h.indexOf('app-boot.js'), firstModule = h.search(/<script[^>]*type="module"/);
@@ -57,4 +57,33 @@ test('الإعداد الأصلي: Capacitor 8، الهوية، الأذونات
   const wf = read('.github/workflows/mobile.yml');
   assert.match(wf, /inputs\.testflight/); assert.doesNotMatch(wf, /upload-to-play|r0adkll\/upload-google-play|fastlane supply/, 'لا نشر في Google Play من المسار');
   for (const f of readdirSync('mobile/web')) if (/\.(m?js|html|css)$/.test(f)) assert.doesNotMatch(read('mobile/web/' + f), /sk-(?:proj-|ant-)?[a-zA-Z0-9_-]{20,}/, f);
+});
+
+test('ملفات الجهاز: المكتبة في مجلد خاص، وفحص الوجود لا يطلب ملفًا غائبًا', async () => {
+  const calls = [], tree = { LIBRARY: { '': ['Caches', 'Preferences', 'projects'], projects: ['index.json', 'p1.json'] }, DATA: { '': [] } };
+  let plat = 'ios';
+  globalThis.Capacitor = {
+    isNativePlatform: () => true, getPlatform: () => plat,
+    Plugins: { Filesystem: {
+      readdir: async ({ path, directory }) => { calls.push(['readdir', directory, path]); const l = tree[directory]?.[path]; if (!l) throw new Error('missing dir'); return { files: l.map(name => ({ name })) }; },
+      readFile: async ({ path, directory }) => { calls.push(['readFile', directory, path]); throw new Error('should not read'); },
+    } },
+  };
+  try {
+    const N = await import('../mobile/web/native.mjs');
+    assert.equal(N.privateDir(), 'LIBRARY', 'iOS: Library لا Documents (لا تظهر المكتبة في «الملفات»)');
+    assert.equal(await N.exists('projects/index.json'), true);
+    assert.equal(await N.exists('projects/none.json'), false);
+    assert.equal(await N.exists('mizan-ci.json'), false);
+    plat = 'android';
+    assert.equal(N.privateDir(), 'DATA');
+    assert.equal(await N.exists('projects/index.json'), false, 'مجلد غائب: لا قراءة ولا خطأ');
+    assert.ok(!calls.some(c => c[0] === 'readFile'), 'لا readFile لملف غائب');
+    assert.ok(!calls.some(c => c[0] === 'readdir' && c[1] === 'DATA' && c[2] === 'projects'), 'لا يُطلب مجلد غائب');
+  } finally { delete globalThis.Capacitor; }
+  const shell = read('mobile/web/app-shell.mjs'), home = read('mobile/web/app-home.mjs');
+  assert.match(home, /N\.exists\('projects\/index\.json'\)/, 'مكتبة المشاريع تفحص الوجود قبل القراءة');
+  assert.match(shell, /const CI_FILE = 'mizan-ci\.json'/);
+  assert.match(shell, /routeLink\(/, 'ملف الفحص الآلي يمر بالقائمة البيضاء نفسها');
+  assert.match(shell, /N\.removeFile\(CI_FILE\)/, 'ملف الفحص الآلي يُحذف بعد استعماله');
 });

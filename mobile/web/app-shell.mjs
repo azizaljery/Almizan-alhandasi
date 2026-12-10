@@ -94,10 +94,22 @@ async function deepLinks() {
   if (launch?.url && !sessionStorage.getItem('mz.launch.handled')) { sessionStorage.setItem('mz.launch.handled', '1'); go(launch.url); }
 }
 
+// فحص آلي على المحاكيات فقط: سكربت الفحص يكتب mizan-ci.json في مجلد التطبيق الخاص قبل التشغيل، فيُفتح المطلوب مرة واحدة ثم يُحذف الملف.
+// لا يكتبه إلا من يصل إلى حاوية التطبيق (محاكي أو بناء تطوير)، ولا يفتح إلا صفحات القائمة البيضاء نفسها لروابط almizan://.
+const CI_FILE = 'mizan-ci.json';
+async function ciOpen() {
+  if (sessionStorage.getItem('mz.ci.checked')) return; sessionStorage.setItem('mz.ci.checked', '1');
+  if (!(await N.exists(CI_FILE))) return;
+  let want = ''; try { want = String(JSON.parse(await N.readText(CI_FILE))?.open || ''); } catch { /* ملف تالف: يُحذف فقط */ }
+  try { await N.removeFile(CI_FILE); } catch { /* حُذف */ }
+  const to = routeLink(want === 'app-selftest' ? 'almizan://selftest' : 'almizan://open/' + encodeURIComponent(want), ROOT);
+  if (to && to !== location.href) location.replace(to);
+}
+
 function ready() {
   tabbar();
   offlineBanner();
-  if (N.isNative()) { backButton(); N.setBars('LIGHT'); deepLinks(); }
+  if (N.isNative()) { backButton(); N.setBars('LIGHT'); deepLinks(); ciOpen(); }
   // شاشة الافتتاح تبقى حتى يُرسم أول إطار للصفحة الأولى
   requestAnimationFrame(() => requestAnimationFrame(() => N.hideSplash()));
   document.documentElement.dataset.mzReady = '1';

@@ -34,15 +34,26 @@ const safe = async (fn, fallback = null) => { try { return await fn(); } catch {
 // ---------------------------------------------------------------------------------------------------------- ملفات
 export const blobToBase64 = blob => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, '')); r.onerror = () => reject(r.error || new Error('تعذّر قراءة الملف')); r.readAsDataURL(blob); });
 export const cleanName = name => String(name || 'mizan-file').replace(/[\\/:*?"<>|#&'\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120) || 'mizan-file';
-/** يكتب ملفًا في مجلد التطبيق (Data للمكتبة، Cache للمشاركة، Documents لـ «الملفات» في iOS). يعيد { uri, path }. */
-export async function writeFile(path, blobOrText, directory = 'DATA') {
+/** مجلد البيانات الخاص بالتطبيق: Library في iOS (لا يظهر في تطبيق «الملفات») ومجلد ملفات التطبيق في Android. */
+export const privateDir = () => (platform() === 'ios' ? 'LIBRARY' : 'DATA');
+/** يكتب ملفًا في مجلد التطبيق (الخاص للمكتبة، Cache للمشاركة، Documents لـ «الملفات» في iOS). يعيد { uri, path }. */
+export async function writeFile(path, blobOrText, directory = privateDir()) {
   const text = typeof blobOrText === 'string';
   const res = await call('Filesystem', 'writeFile', { path, directory, recursive: true, ...(text ? { data: blobOrText, encoding: 'utf8' } : { data: await blobToBase64(blobOrText) }) });
   return { uri: res?.uri, path };
 }
-export async function readText(path, directory = 'DATA') { const r = await call('Filesystem', 'readFile', { path, directory, encoding: 'utf8' }); return r?.data ?? ''; }
-export async function listDir(path, directory = 'DATA') { const r = await safe(() => call('Filesystem', 'readdir', { path, directory }), { files: [] }); return (r?.files || []).map(f => (typeof f === 'string' ? { name: f } : f)); }
-export async function removeFile(path, directory = 'DATA') { return call('Filesystem', 'deleteFile', { path, directory }); }
+export async function readText(path, directory = privateDir()) { const r = await call('Filesystem', 'readFile', { path, directory, encoding: 'utf8' }); return r?.data ?? ''; }
+export async function listDir(path, directory = privateDir()) { const r = await safe(() => call('Filesystem', 'readdir', { path, directory }), { files: [] }); return (r?.files || []).map(f => (typeof f === 'string' ? { name: f } : f)); }
+export async function removeFile(path, directory = privateDir()) { return call('Filesystem', 'deleteFile', { path, directory }); }
+/** هل الملف موجود؟ يمشي المسار من الجذر بقوائم المجلدات، فلا يطلب ملفًا غائبًا (لا رسالة خطأ أصلية في السجل). */
+export async function exists(path, directory = privateDir()) {
+  const parts = String(path).split('/').filter(Boolean); let dir = '';
+  for (const name of parts) {
+    if (!(await listDir(dir, directory)).some(f => f.name === name)) return false;
+    dir = dir ? `${dir}/${name}` : name;
+  }
+  return parts.length > 0;
+}
 
 /**
  * يحفظ ملفًا ويفتح ورقة المشاركة (حفظ في «الملفات» أو Drive أو إرسال). في iOS تبقى نسخة في «الملفات ← على iPhone ← الميزان الهندسي».
@@ -97,4 +108,4 @@ export const prefs = {
   async set(key, value) { if (isNative()) return safe(() => call('Preferences', 'set', { key, value: String(value) })); try { localStorage.setItem('mz.pref.' + key, String(value)); } catch { /* لا تخزين */ } return null; },
 };
 
-export default { isNative, platform, call, listen, writeFile, readText, listDir, removeFile, saveAndShare, takePhoto, haptic, hideSplash, setBars, networkStatus, onNetwork, appInfo, exitApp, onBack, prefs, cleanName, blobToBase64 };
+export default { isNative, platform, call, listen, privateDir, writeFile, readText, listDir, removeFile, exists, saveAndShare, takePhoto, haptic, hideSplash, setBars, networkStatus, onNetwork, appInfo, exitApp, onBack, prefs, cleanName, blobToBase64 };

@@ -16,7 +16,7 @@ const summaryLine = s => [s?.land ? `أرض ${s.land.width} × ${s.land.length} 
 // في التطبيق: ملفات في مجلد بيانات التطبيق (projects/index.json + projects/<id>.json). في المعاينة: localStorage.
 const LIB = {
   async index() {
-    if (N.isNative()) { try { return JSON.parse(await N.readText('projects/index.json')) || []; } catch { return []; } }
+    if (N.isNative()) { try { return (await N.exists('projects/index.json')) ? JSON.parse(await N.readText('projects/index.json')) || [] : []; } catch { return []; } }
     try { return JSON.parse(localStorage.getItem('mz.lib.index') || '[]'); } catch { return []; }
   },
   async writeIndex(list) { const t = JSON.stringify(list); if (N.isNative()) await N.writeFile('projects/index.json', t); else localStorage.setItem('mz.lib.index', t); },

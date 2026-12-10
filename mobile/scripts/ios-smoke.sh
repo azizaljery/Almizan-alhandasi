@@ -1,27 +1,93 @@
 #!/usr/bin/env bash
-# فحص نسخة iOS على المحاكي: تثبيت، تشغيل مع التقاط سجل التطبيق، فتح الفحص الذاتي برابط almizan://، لقطات iPhone وiPad.
+# فحص نسخة iOS على المحاكي (iPhone ثم iPad):
+# 1) تثبيت التطبيق، ثم لكل صفحة: كتابة mizan-ci.json في مجلد التطبيق الخاص (Library) وإعادة التشغيل مع التقاط سجل التطبيق.
+#    (لا نعتمد على simctl openurl لأن iOS قد يعرض تنبيه «فتح في التطبيق؟» فيتوقف الفحص.)
+# 2) الفحص الذاتي الهندسي داخل التطبيق (MIZAN_SELFTEST في السجل) — يفشل المسار إن فشل أي فحص.
+# 3) لقطات الصفحات الرئيسية + نسخ مصغّرة في السجل (MZSHOT) لمراجعتها دون تنزيل الملفات، وأخطاء JavaScript لكل صفحة، وذاكرة العمليات.
+# 4) تجربة رابط almizan:// أثناء عمل التطبيق (معلومة فقط، لا تُفشل المسار).
 set -u
 APP_ID=sa.almizan.handasi APP=${1:?App.app} OUT=${2:-ios-report}
 mkdir -p "$OUT"
-pick() { xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0));const want=process.argv[1];const all=Object.entries(d.devices).filter(([r])=>/iOS/.test(r)).flatMap(([,l])=>l);const m=all.filter(x=>x.name.startsWith(want));console.log((m.at(-1)||{}).udid||"")' "$1"; }
-run_on() {
-  local NAME=$1 TAG=$2 UDID; UDID=$(pick "$NAME"); [ -z "$UDID" ] && { echo "لا محاكي $NAME"; return 1; }
-  xcrun simctl boot "$UDID" 2>/dev/null || true; xcrun simctl bootstatus "$UDID" -b
-  xcrun simctl install "$UDID" "$APP"
-  xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$APP_ID" > "$OUT/$TAG-console.log" 2>&1 &
-  sleep 20
-  xcrun simctl openurl "$UDID" "almizan://selftest"
-  for i in $(seq 1 100); do grep -q "MIZAN_SELFTEST" "$OUT/$TAG-console.log" && break; sleep 3; done
-  xcrun simctl io "$UDID" screenshot "$OUT/$TAG-selftest.png"
-  for p in app-home studio view3d final; do xcrun simctl openurl "$UDID" "almizan://open/$p"; sleep 14; xcrun simctl io "$UDID" screenshot "$OUT/$TAG-$p.png"; done
-  grep -m1 "MIZAN_SELFTEST" "$OUT/$TAG-console.log" | sed 's/.*MIZAN_SELFTEST //' > "$OUT/$TAG-selftest.json"
-  xcrun simctl shutdown "$UDID" || true
+
+# أحدث نظام iOS متاح، ثم أول جهاز يطابق التفضيلات بالترتيب
+pick() {
+  xcrun simctl list devices available -j | node -e '
+const d = JSON.parse(require("fs").readFileSync(0, "utf8")); const prefs = process.argv.slice(1).map(p => new RegExp(p));
+const ver = k => (k.match(/iOS-(\d+)-(\d+)/) || [0, 0, 0]).slice(1).map(Number);
+const runtimes = Object.keys(d.devices).filter(k => /iOS/.test(k)).sort((a, b) => { const [x1, y1] = ver(a), [x2, y2] = ver(b); return x2 - x1 || y2 - y1; });
+for (const p of prefs) for (const r of runtimes) { const m = d.devices[r].find(x => p.test(x.name)); if (m) { console.log(m.udid + " " + m.name + " (" + r.split(".").pop() + ")"); process.exit(0); } }' "$@"
 }
-run_on "iPhone" iphone
-run_on "iPad" ipad || true
-test -s "$OUT/iphone-selftest.json" || { echo "لم تظهر نتيجة الفحص الذاتي على iPhone"; tail -50 "$OUT/iphone-console.log"; exit 1; }
+
+shot() { # $1 udid  $2 name
+  local f="$OUT/$2.png"
+  xcrun simctl io "$1" screenshot "$f" >/dev/null 2>&1 || return 0
+  if sips -s format jpeg -s formatOptions 38 -Z 560 "$f" --out "$OUT/$2.small.jpg" >/dev/null 2>&1; then
+    base64 -i "$OUT/$2.small.jpg" | tr -d '\n' | fold -w 8000 | awk -v n="$2" '{ print "MZSHOT " n " " NR " " $0 }'
+  fi
+}
+
+launch_to() { # $1 udid  $2 tag  $3 page — يكتب ملف الفحص ثم يعيد تشغيل التطبيق مع سجله
+  local C
+  C=$(xcrun simctl get_app_container "$1" "$APP_ID" data) || { echo "لا حاوية بيانات للتطبيق"; return 1; }
+  mkdir -p "$C/Library"; printf '{"open":"%s"}' "$3" > "$C/Library/mizan-ci.json"
+  xcrun simctl terminate "$1" "$APP_ID" >/dev/null 2>&1 || true
+  sleep 1
+  xcrun simctl launch --console-pty "$1" "$APP_ID" > "$OUT/$2-$3.log" 2>&1 &
+}
+
+js_errors() { # أخطاء JavaScript وأخطاء الإضافات في سجل الصفحة
+  local n; n=$(grep -cE "\[error\]|ERROR MESSAGE" "$1" 2>/dev/null); n=${n:-0}
+  echo "   أخطاء السجل: $n"; [ "$n" -gt 0 ] && grep -E "\[error\]|ERROR MESSAGE" "$1" | head -6 | cut -c1-300 | sed 's/^/     /'
+  return 0
+}
+
+mem() { # ذاكرة عملية التطبيق وعمليات WebKit (تقريبية: قد تشمل عمليات WebKit أخرى على المحاكي)
+  ps -axo rss=,command= | grep -E "App\.app/App( |$)|com\.apple\.WebKit\.(WebContent|GPU)" | grep -v grep | awk '{ printf "   ذاكرة %6.1f MB  %s\n", $1/1024, $NF }' | head -6
+}
+
+run_on() { # $1 tag  $2.. تفضيلات اسم الجهاز
+  local TAG=$1; shift
+  local LINE UDID; LINE=$(pick "$@"); UDID=${LINE%% *}
+  [ -z "$UDID" ] && { echo "لا محاكي مناسب لـ $TAG"; return 1; }
+  echo "== $TAG: ${LINE#* }"
+  xcrun simctl boot "$UDID" 2>/dev/null || true
+  xcrun simctl bootstatus "$UDID" -b > /dev/null
+  xcrun simctl install "$UDID" "$APP" || return 1
+
+  # الفحص الذاتي
+  launch_to "$UDID" "$TAG" app-selftest || return 1
+  for i in $(seq 1 120); do grep -q "MIZAN_SELFTEST" "$OUT/$TAG-app-selftest.log" && break; sleep 3; done
+  grep -m1 "MIZAN_SELFTEST" "$OUT/$TAG-app-selftest.log" | sed 's/.*MIZAN_SELFTEST //' > "$OUT/$TAG-selftest.json"
+  echo " - الفحص الذاتي: $(head -c 400 "$OUT/$TAG-selftest.json")"
+  js_errors "$OUT/$TAG-app-selftest.log"
+  shot "$UDID" "$TAG-selftest"
+
+  # الصفحات الرئيسية
+  for p in app-home home studio view3d final request; do
+    launch_to "$UDID" "$TAG" "$p" || continue
+    sleep $([ "$p" = view3d ] && echo 24 || echo 14)
+    echo " - $p: $(grep -c 'WebView loaded' "$OUT/$TAG-$p.log") تحميل"
+    js_errors "$OUT/$TAG-$p.log"
+    [ "$p" = view3d ] && mem
+    shot "$UDID" "$TAG-$p"
+  done
+
+  # رابط almizan:// أثناء عمل التطبيق (معلومة)
+  xcrun simctl openurl "$UDID" "almizan://open/studio" >/dev/null 2>&1 &
+  sleep 10
+  if grep -qE "almizan:.{0,6}open.{0,2}studio" "$OUT/$TAG-request.log"; then echo " - رابط almizan:// وصل إلى التطبيق"; else echo " - رابط almizan:// لم يصل خلال 10 ثوانٍ (قد يكون تنبيه تأكيد النظام في المحاكي)"; fi
+  shot "$UDID" "$TAG-deeplink"
+
+  xcrun simctl terminate "$UDID" "$APP_ID" >/dev/null 2>&1 || true
+  xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
+}
+
+run_on iphone "^iPhone 17 Pro$" "^iPhone 16 Pro$" "^iPhone 17$" "^iPhone 16$" "^iPhone 1[5-9]" "^iPhone"
+run_on ipad "^iPad Pro 13" "^iPad Pro 11" "^iPad Pro" "^iPad Air" "^iPad" || echo "تعذّر فحص iPad"
+
+test -s "$OUT/iphone-selftest.json" || { echo "لم تظهر نتيجة الفحص الذاتي على iPhone"; tail -60 "$OUT/iphone-app-selftest.log"; exit 1; }
 node -e '
 const fs = require("fs"); let bad = 0;
-for (const t of ["iphone", "ipad"]) { const f = process.argv[1] + "/" + t + "-selftest.json"; if (!fs.existsSync(f) || !fs.statSync(f).size) continue;
-  const r = JSON.parse(fs.readFileSync(f, "utf8")); console.log(`${t}: selftest ${r.passed}/${r.total} in ${r.ms} ms`, JSON.stringify(r.gl || {})); if (!r.ok) { bad++; console.log("FAILED:", r.failed.join(" | ")); } }
+for (const t of ["iphone", "ipad"]) { const f = process.argv[1] + "/" + t + "-selftest.json"; if (!fs.existsSync(f) || !fs.statSync(f).size) { console.log(t + ": لا نتيجة"); continue; }
+  const r = JSON.parse(fs.readFileSync(f, "utf8")); console.log(`${t}: selftest ${r.passed}/${r.total} in ${r.ms} ms`, JSON.stringify(r.gl || {})); if (!r.ok) { bad++; console.log("FAILED:", (r.failed || []).join(" | ")); } }
 process.exit(bad ? 1 : 0);' "$OUT"
