@@ -19,7 +19,9 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith('/api/client-tools/')) return clientTools.fetch(request, env);
     if (pathname.startsWith('/api/delivery/')) return delivery.fetch(request, env);
-    if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html' || pathname === '/api/admin' || pathname.startsWith('/api/admin/')) return admin.fetch(request, env);
+    // /admin/* كله للإدارة: لا يُخدَّم منه ملف ثابت للعموم (لقطة الجودة تُقرأ عبر /api/admin/quality بجلسة المالك فقط)
+    if (pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/admin.html' || pathname === '/api/admin' || pathname.startsWith('/api/admin/')) return admin.fetch(request, env);
+    if (pathname === '/api/requests' || pathname.startsWith('/api/requests/')) return admin.requests(request, env); // طلبات المستخدمين (رقم ومفتاح)
     if (pathname === '/api/archive-consent' || pathname.startsWith('/api/archive-consent/')) return clientArchive.fetch(request, env);
     if (pathname === '/api/site/notice' && request.method === 'GET') {
       const { values } = await readSettings(env);

@@ -44,6 +44,13 @@ for (const entry of readdirSync('dist', { withFileTypes: true })) {
 let commit = 'unknown';
 try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch {}
 writeFileSync('dist/client/version.json', JSON.stringify({ commit, builtAt: new Date().toISOString() }, null, 2));
+// لقطة «التطوير والجودة» للإدارة: من ملفات المستودع فقط. /admin/* يمر بالوركر أولًا ويرجع 404 للعموم،
+// فلا تُقرأ إلا عبر /api/admin/quality بجلسة المالك.
+{
+  const { qualitySnapshot } = await import('./admin-quality.mjs');
+  mkdirSync('dist/client/admin', { recursive: true });
+  writeFileSync('dist/client/admin/quality.json', JSON.stringify(await qualitySnapshot()));
+}
 if (existsSync('dist/server')) rmSync('dist/server', { recursive: true, force: true });
 mkdirSync('dist/server', { recursive: true });
 await build({

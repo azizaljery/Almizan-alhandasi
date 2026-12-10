@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلباتك — الميزان الهندسي</title>
+<meta name="description" content="أرسل تصميمك للمراجعة الهندسية أو اطلب تصميمًا جديدًا أو تعديلًا، وتابع طلبك برقمه ومفتاحه.">
+<link rel="icon" href="./assets/mizan-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./request.css">
+</head>
+<body>
+<header class="rq-head">
+  <a class="rq-brand" href="./home.html"><img src="./assets/mizan-logo.svg" alt="" width="32" height="32"><span>الميزان الهندسي<small>نحو منزلك</small></span></a>
+  <nav aria-label="روابط"><a href="./design.html">التصميم</a><a href="./final.html">المخرجات</a></nav>
+</header>
+<main class="rq">
+  <h1>طلباتك</h1>
+  <p class="lead">أرسل تصميمك لمراجعة هندسية، أو اطلب تعديلًا أو تصميمًا جديدًا. يأخذ طلبك رقمًا ومفتاحًا خاصًا تتابعه بهما، ويراجعه مراجع من فريق الميزان.</p>
+  <p class="rq-closed" id="rqClosed" hidden></p>
+  <div class="rq-grid">
+    <section class="card" aria-labelledby="newTitle">
+      <h2 id="newTitle">طلب جديد</h2>
+      <form id="newForm" novalidate>
+        <fieldset class="kinds"><legend>نوع الطلب</legend>
+          <label><input type="radio" name="kind" value="review" checked> مراجعة تصميمي</label>
+          <label><input type="radio" name="kind" value="change"> تعديل على تصميمي</label>
+          <label><input type="radio" name="kind" value="design"> طلب تصميم جديد</label>
+        </fieldset>
+        <label class="field">عنوان الطلب<input id="rqTitle" maxlength="120" required placeholder="مثال: راجعوا توزيع المجلس والمقلط"></label>
+        <label class="field">التفاصيل<textarea id="rqMsg" rows="5" maxlength="4000" placeholder="ما الذي تريد مراجعته أو تعديله؟"></textarea></label>
+        <div class="field"><span>التصميم المرفق</span>
+          <label class="check"><input type="checkbox" id="rqUseSaved"> أرفق تصميمي المحفوظ على هذا الجهاز <em id="rqSavedInfo"></em></label>
+          <label class="file">أو ارفع ملف تصميم الميزان (.json)<input type="file" id="rqFile" accept=".json,application/json"></label>
+        </div>
+        <div class="two">
+          <label class="field">اسمك (اختياري)<input id="rqName" maxlength="80" autocomplete="name"></label>
+          <label class="field">جوال أو بريد للتواصل (اختياري)<input id="rqContact" maxlength="120" autocomplete="email" dir="ltr"></label>
+        </div>
+        <p class="note">بيانات التواصل يراها المالك فقط، ولا يراها المراجع.</p>
+        <p class="err" id="newErr" role="alert"></p>
+        <button class="btn primary" type="submit" id="newBtn">أرسل الطلب</button>
+      </form>
+      <div class="issued" id="issued" hidden>
+        <h3>استلمنا طلبك</h3>
+        <p>احفظ الرقم والمفتاح: المفتاح لا يظهر مرة أخرى ولا نستطيع استعادته.</p>
+        <dl><dt>رقم الطلب</dt><dd><code id="isNum"></code></dd><dt>المفتاح الخاص</dt><dd><code id="isKey"></code></dd></dl>
+        <button class="btn" type="button" id="isCopy">انسخ الرقم والمفتاح</button>
+        <p class="note">حفظناهما أيضًا في هذا المتصفح فقط لتسهيل المتابعة.</p>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="trackTitle">
+      <h2 id="trackTitle">متابعة طلب</h2>
+      <div id="mine"></div>
+      <form id="trackForm">
+        <label class="field">رقم الطلب<input id="trNum" dir="ltr" placeholder="R-000123" maxlength="20"></label>
+        <label class="field">المفتاح الخاص<input id="trKey" dir="ltr" maxlength="80" autocomplete="off"></label>
+        <p class="err" id="trErr" role="alert"></p>
+        <button class="btn" type="submit">اعرض الطلب</button>
+      </form>
+      <div id="trOut"></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="./request.mjs"></script>
+</body>
+</html>

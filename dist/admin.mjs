@@ -84,21 +84,28 @@ function screenSetup(reopen) {
 }
 function screenLogin() {
   const pw = h('input', { type: 'password', autocomplete: 'current-password', maxLength: 300, required: true }), err = errBox(), btn = h('button', { class: 'btn primary', type: 'submit' }, 'دخول');
+  const user = h('input', { type: 'text', autocomplete: 'username', maxLength: 40, dir: 'ltr', placeholder: 'اتركه فارغًا إن كنت المالك' });
   mount(h('div', { class: 'center' }, h('section', { class: 'panel' }, h('h1', {}, 'دخول الإدارة'),
     h('form', { on: { submit: async e => {
       e.preventDefault(); err.textContent = ''; btn.disabled = true;
-      try { const r = await api('/login', { method: 'POST', body: { password: pw.value } }); csrf = r.csrf; pw.value = ''; await boot(); }
+      try { const body = { password: pw.value }; if (user.value.trim()) body.login = user.value.trim(); const r = await api('/login', { method: 'POST', body }); csrf = r.csrf; pw.value = ''; await boot(); }
       catch (x) { err.textContent = x.message; btn.disabled = false; pw.select(); }
-    } } }, h('label', { class: 'field' }, 'كلمة السر', pw), err, btn))));
-  pw.focus();
+    } } }, h('label', { class: 'field' }, 'اسم المستخدم (للمراجع)', user), h('label', { class: 'field' }, 'كلمة السر', pw), err, btn))));
+  user.focus();
 }
 
 // ---------------------------------------------------------------- الإطار
-const SECTIONS = [['overview', 'نظرة عامة'], ['designs', 'التصاميم السابقة'], ['controls', 'مفاتيح التحكم'], ['log', 'السجل والجلسات'], ['account', 'الحساب']];
+// الأقسام بحسب الدور (الخادم هو الحكم: أي مسار خارج صلاحية الدور يرجع 403 مهما أظهرت الواجهة)
+const SECTIONS_BY_ROLE = {
+  owner: [['overview', 'نظرة عامة'], ['requests', 'الطلبات'], ['team', 'الفريق والصلاحيات'], ['quality', 'التطوير والجودة'], ['designs', 'التصاميم السابقة'], ['controls', 'مفاتيح التحكم'], ['log', 'السجل والجلسات'], ['account', 'الحساب']],
+  reviewer: [['requests', 'طلباتي للمراجعة'], ['quality', 'التطوير والجودة'], ['staffAccount', 'حسابي']],
+};
+let role = 'owner', who = { name: '', mustChange: false };
+let SECTIONS = SECTIONS_BY_ROLE.owner;
 let current = 'overview';
 function shell(content) {
   const nav = SECTIONS.map(([id, label]) => h('button', { class: 'nav', type: 'button', 'aria-current': id === current ? 'page' : false, on: { click: () => go(id) } }, label));
-  mount(h('div', { class: 'shell' }, h('nav', { class: 'side', 'aria-label': 'أقسام الإدارة' }, h('h1', {}, 'إدارة الميزان الهندسي'), ...nav, h('span', { class: 'sp' }),
+  mount(h('div', { class: 'shell' }, h('nav', { class: 'side', 'aria-label': 'أقسام الإدارة' }, h('h1', {}, 'إدارة الميزان الهندسي'), h('p', { class: 'role' }, role === 'owner' ? 'المالك' : `المراجع${who.name ? ' · ' + who.name : ''}`), ...nav, h('span', { class: 'sp' }),
     h('button', { class: 'nav', type: 'button', on: { click: async () => { try { await api('/logout', { method: 'POST' }); } catch { /* انتهت */ } csrf = ''; await boot(); } } }, 'تسجيل الخروج')), h('main', { class: 'main' }, content)));
 }
 async function go(id) {
@@ -118,6 +125,42 @@ async function viewOverview() {
     h('p', { class: 'mute' }, 'عدّاد الصور: ' + o.photo.store), h('h3', {}, 'حالة الخدمات'), h('div', { class: 'card' }, ...svc),
     h('p', {}, 'إصدار الموقع: ', h('code', {}, o.version.commit), o.version.builtAt ? ' — بُني ' + fmtDate(o.version.builtAt) : ''),
     h('p', { class: 'mute' }, 'ما لا تستطيعه الإدارة: تعديل الكود أو نشر إصدار أو تغيير الأسرار (مفاتيح API ورمز الدخول) يتم عبر wrangler وGitHub لا من هنا. «يعمل» تعني أن الخدمة مهيأة لا أن النموذج اختُبر حيًا.')];
+}
+
+// ---------------------------------------------------------------- التطوير والجودة (قراءة فقط)
+// كل رقم هنا من ملف في المستودع وقت البناء، ومعه مساره وإيداعه وتاريخه. لا تعديل ولا تشغيل ولا نشر من هذه الصفحة.
+async function viewQuality() {
+  const s = await api('/quality');
+  const head = [h('h2', {}, 'التطوير والجودة'), h('p', { class: 'mute' }, 'قراءة فقط. الأرقام من ملفات المستودع وقت بناء هذا الإصدار، ومع كل رقم مصدره. ما لا مصدر له لا يظهر.')];
+  if (!s.available) return [...head, h('p', { class: 'warn' }, s.message || 'اللقطة غير موجودة.')];
+  const src = x => h('span', { class: 'mute' }, ' — ', h('code', {}, x.path), x.commit ? ` (${x.commit}، ${fmtDate(x.committedAt)})` : '');
+  const num = v => (Number.isFinite(v) ? v.toLocaleString('en-US') : '—');
+  const b = s.build, a = s.acceptance?.last;
+  const build = h('div', { class: 'card' }, h('h3', {}, 'هذا الإصدار'),
+    h('dl', { class: 'kv' }, h('dt', {}, 'الإيداع'), h('dd', {}, h('code', {}, (b.commit || 'غير معروف').slice(0, 12))),
+      h('dt', {}, 'بُني'), h('dd', {}, fmtDate(b.builtAt)),
+      h('dt', {}, 'الاختبارات'), h('dd', {}, b.ci ? b.gate : 'بُني خارج سير النشر: نتيجة الاختبارات لهذا البناء غير متحققة من هنا.'),
+      ...(b.ci ? [h('dt', {}, 'تشغيل النشر'), h('dd', {}, h('a', { href: b.ci.run, rel: 'noopener', target: '_blank' }, 'افتح التشغيل في GitHub'))] : [])));
+  const acc = h('div', { class: 'card' }, h('h3', {}, 'آخر تشغيل كامل موثّق للاختبارات'),
+    a ? h('div', {}, h('div', { class: 'cards' },
+      ...[['اختبار', a.counts.tests], ['ناجح', a.counts.pass], ['فاشل', a.counts.fail], ['معلّق معلن (todo)', a.counts.todo]].map(([l, v]) => h('div', { class: 'card' }, h('div', { class: 'n' }, num(v)), h('div', { class: 'l' }, l)))),
+      h('p', {}, `انتهى ${fmtDate(a.finishedAt)} على الإيداع `, h('code', {}, a.sourceCommit || '—'), a.forThisBuild ? ' (هذا الإصدار نفسه).' : ' — لإيداع أقدم من هذا الإصدار، فلا يُعدّ دليلًا عليه.', src(a)),
+      h('p', { class: 'mute' }, `تشغيلات القبول الموثقة في المستودع: ${s.acceptance.runs}.`))
+      : h('p', { class: 'mute' }, 'لا يوجد تشغيل قبول موثّق في المستودع.'));
+  const w = s.score;
+  const score = h('div', { class: 'card' }, h('h3', {}, 'أوزان Mizan Score (ثابتة، لا تُعدَّل من الإدارة)'),
+    h('div', { class: 'tablewrap' }, h('table', { class: 'narrow' }, h('thead', {}, h('tr', {}, h('th', {}, 'المحور'), h('th', {}, 'الوزن'))),
+      h('tbody', {}, ...w.weights.map(x => h('tr', {}, h('td', {}, x.label), h('td', {}, String(x.weight)))), h('tr', {}, h('td', {}, h('b', {}, 'المجموع')), h('td', {}, h('b', {}, String(w.total))))))),
+    h('p', { class: 'mute' }, 'بصمة الملف: ', h('code', {}, w.fingerprint), ' من ', h('code', {}, w.source), '. أي تغيير في الأوزان يغيّر البصمة.'));
+  const ev = h('div', { class: 'card' }, h('h3', {}, 'أدلة الجودة المقيسة'),
+    ...s.evidence.map(e => h('div', { class: 'row' }, h('div', {}, h('b', {}, e.label), e.absent ? h('span', { class: 'mute' }, ' — الملف غير موجود في هذا الإصدار') : e.unreadable ? h('span', { class: 'mute' }, ' — تعذّرت قراءة الملف') : src(e),
+      e.values ? h('div', { class: 'cards' }, ...e.values.map(([l, v]) => h('div', { class: 'card' }, h('div', { class: 'n' }, num(v)), h('div', { class: 'l' }, l)))) : null))));
+  const todos = h('div', { class: 'card' }, h('h3', {}, `بنود مفتوحة معلنة في الاختبارات (${s.tests.todos.length})`),
+    s.tests.todos.length ? h('ul', {}, ...s.tests.todos.map(t => h('li', {}, t.text, src(t)))) : h('p', { class: 'mute' }, 'لا بنود معلنة.'),
+    h('p', { class: 'mute' }, `ملفات الاختبار في هذا الإصدار: ${num(s.tests.files)}.`));
+  const caps = h('div', { class: 'card' }, h('h3', {}, 'المراحل والقدرات'), s.capabilities.available ? h('p', {}, 'السجل موجود', src(s.capabilities)) : h('p', { class: 'mute' }, s.capabilities.note));
+  return [...head, h('div', { class: 'cards' }, build), acc, score, ev, todos, caps,
+    h('p', { class: 'mute' }, 'ما لا تفعله هذه الصفحة: لا تشغّل اختبارات ولا تنشر ولا تدمج ولا تغيّر أوزان الميزان ولا تتجاوز أي قيد هندسي.')];
 }
 
 // ---------------------------------------------------------------- التصاميم السابقة
@@ -252,7 +295,69 @@ async function viewAccount() {
       h('button', { class: 'btn', type: 'button', on: { click: async () => { const r = await api('/export'); saveBlob('mizan-admin-export.json', await r.blob()); } } }, 'تصدير JSON')),
     h('div', { class: 'card' }, h('h3', {}, 'تعطيل الإدارة'), disable)];
 }
-const VIEWS = { overview: viewOverview, designs: viewDesigns, controls: viewControls, log: viewLog, account: viewAccount };
+const VIEWS = { overview: viewOverview, quality: viewQuality, designs: viewDesigns, controls: viewControls, log: viewLog, account: viewAccount, requests: viewRequests, team: viewTeam, staffAccount: viewStaffAccount };
+
+// ---------------------------------------------------------------- الطلبات (المالك: كلها؛ المراجع: المسند إليه)
+const REQ_STATUS_AR = { new: 'جديد', assigned: 'أُسند إلى مراجع', in_review: 'قيد المراجعة', needs_changes: 'يحتاج تعديلًا', approved: 'اعتمده المراجع', closed: 'مغلق' };
+async function viewRequests() {
+  const data = await api('/requests'), host = h('div');
+  const team = role === 'owner' ? (await api('/team')).rows.filter(r => !r.disabled) : [];
+  const out = [h('h2', {}, role === 'owner' ? 'طلبات المستخدمين' : 'الطلبات المسندة إليك'),
+    h('p', { class: 'mute' }, role === 'owner' ? 'كل طلب برقمه ونوعه وحالته. أسنده إلى مراجع، أو غيّر حالته، أو احذفه. بيانات التواصل تظهر للمالك وحده.' : 'تراجع ما أُسند إليك فقط، وتكتب حكمك: معتمد، أو يحتاج تعديلًا مع السبب. لا ترى بيانات تواصل العملاء.')];
+  if (!data.rows.length) return [...out, h('p', { class: 'mute' }, 'لا طلبات.')];
+  const rows = data.rows.map(r => h('tr', {}, h('td', {}, h('b', {}, r.number)), h('td', {}, fmtDate(r.created_at)), h('td', {}, r.kindAr), h('td', {}, r.title), h('td', {}, h('span', { class: 'pill' }, r.statusAr)),
+    role === 'owner' ? h('td', {}, [r.contact_name, r.contact].filter(Boolean).join(' · ') || '—') : null,
+    h('td', {}, h('button', { class: 'btn', type: 'button', on: { click: () => openRequest(r.id, team) } }, 'فتح'))));
+  return [...out, h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ...['الرقم', 'التاريخ', 'النوع', 'العنوان', 'الحالة', ...(role === 'owner' ? ['التواصل'] : []), ''].map(t => h('th', {}, t)))), h('tbody', {}, ...rows))), host];
+}
+async function openRequest(id, team) {
+  const r = await api('/requests/' + id), dlg = h('dialog', { 'aria-label': r.number }), err = errBox();
+  const close = h('button', { class: 'btn', type: 'button', on: { click: () => dlg.close() } }, 'إغلاق');
+  const act = async (path, body) => { err.textContent = ''; try { await api(path, { method: 'POST', body }); dlg.close(); go('requests'); } catch (x) { err.textContent = x.message; } };
+  const plans = r.design ? (() => { try { const d = r.design; return h('div', { class: 'plans' }, ...(d.levels || []).map(l => { const im = h('img', { alt: l.name || l.id }); im.src = URL.createObjectURL(new Blob([planSheetSvg(d, { levelId: l.id })], { type: 'image/svg+xml' })); return im; })); } catch { return h('p', { class: 'mute' }, 'تعذّر رسم التصميم المرفق.'); } })() : h('p', { class: 'mute' }, 'لا تصميم مرفق.');
+  const events = h('ul', {}, ...(r.events || []).map(e => h('li', {}, `${fmtDate(e.at)} — ${e.actor}${e.visible ? '' : ' (داخلي)'}: ${e.note}`)));
+  const controls = [];
+  if (role === 'reviewer' && !['approved', 'closed'].includes(r.status)) {
+    const note = h('textarea', { rows: 3, maxLength: 2000, placeholder: 'ملاحظتك للعميل (إلزامية عند طلب التعديل)', style: 'width:100%' });
+    controls.push(h('div', { class: 'card' }, h('h3', {}, 'حكمك'), note, h('div', { class: 'toolbar' },
+      r.status !== 'in_review' ? h('button', { class: 'btn', type: 'button', on: { click: () => act(`/requests/${id}/start`, {}) } }, 'ابدأ المراجعة') : null,
+      h('button', { class: 'btn primary', type: 'button', on: { click: () => act(`/requests/${id}/verdict`, { verdict: 'approved', note: note.value }) } }, 'معتمد'),
+      h('button', { class: 'btn danger', type: 'button', on: { click: () => act(`/requests/${id}/verdict`, { verdict: 'needs_changes', note: note.value }) } }, 'يحتاج تعديلًا'))));
+  }
+  if (role === 'owner') {
+    const sel = h('select', { 'aria-label': 'المراجع' }, h('option', { value: '' }, '— بلا إسناد —'), ...team.map(t => h('option', { value: String(t.id), selected: t.id === r.assigned_to }, `${t.name} (${t.login})`)));
+    const st = h('select', { 'aria-label': 'الحالة' }, ...Object.entries(REQ_STATUS_AR).map(([k, v]) => h('option', { value: k, selected: k === r.status }, v)));
+    controls.push(h('div', { class: 'card' }, h('h3', {}, 'إدارة الطلب'), h('div', { class: 'toolbar' }, sel, h('button', { class: 'btn', type: 'button', on: { click: () => act(`/requests/${id}/assign`, { reviewer: sel.value ? Number(sel.value) : null }) } }, 'إسناد')),
+      h('div', { class: 'toolbar' }, st, h('button', { class: 'btn', type: 'button', on: { click: () => act(`/requests/${id}/status`, { status: st.value }) } }, 'تغيير الحالة'),
+        h('button', { class: 'btn danger', type: 'button', on: { click: async () => { if (!confirm(`حذف الطلب ${r.number} نهائيًا؟`)) return; await api('/requests/' + id, { method: 'DELETE' }); dlg.close(); go('requests'); } } }, 'حذف'))));
+  }
+  dlg.append(h('h2', {}, `${r.number} — ${r.title}`), h('dl', { class: 'kv' }, h('dt', {}, 'النوع'), h('dd', {}, r.kindAr), h('dt', {}, 'الحالة'), h('dd', {}, r.statusAr), ...(role === 'owner' ? [h('dt', {}, 'التواصل'), h('dd', {}, [r.contact_name, r.contact].filter(Boolean).join(' · ') || '—')] : [])),
+    h('p', {}, r.message || ''), plans, h('h3', {}, 'سجل الطلب'), events, ...controls, err, close);
+  document.body.append(dlg); dlg.addEventListener('close', () => dlg.remove()); dlg.showModal();
+}
+
+// ---------------------------------------------------------------- الفريق والصلاحيات (المالك)
+const PERM_AR = { owner: 'كل الصلاحيات: الطلبات والفريق والتصاميم ومفاتيح التحكم والسجل والحساب. لا أحد — ولا المالك — يغيّر أوزان الميزان أو القيود الهندسية أو ينشر من اللوحة.', reviewer: 'الطلبات المسندة إليه فقط: يفتحها ويبدأ المراجعة ويكتب حكمه؛ ويقرأ «التطوير والجودة». لا تواصل عملاء ولا إعدادات ولا حذف.', user: 'بلا حساب: ينشئ طلبًا (مراجعة، تصميم جديد، تعديل) ويرفع تصميمه، ويتابعه برقم الطلب ومفتاحه الخاص.' };
+async function viewTeam() {
+  const data = await api('/team'), err = errBox(), shown = h('div');
+  const name = h('input', { type: 'text', maxLength: 60, placeholder: 'اسم المراجع' }), login = h('input', { type: 'text', maxLength: 32, dir: 'ltr', placeholder: 'اسم المستخدم (لاتيني)' });
+  const add = h('form', { class: 'toolbar', on: { submit: async e => { e.preventDefault(); err.textContent = ''; try { const r = await api('/team', { method: 'POST', body: { name: name.value, login: login.value } }); shown.replaceChildren(h('p', { class: 'warn' }, `أُنشئ الحساب «${r.login}». كلمة السر المؤقتة (تظهر مرة واحدة): `, h('code', {}, r.tempPassword), ' — يلزم المراجع تغييرها عند أول دخول.')); name.value = login.value = ''; } catch (x) { err.textContent = x.message; } } } }, name, login, h('button', { class: 'btn primary', type: 'submit' }, 'إضافة مراجع'));
+  const row = r => h('tr', {}, h('td', {}, r.name), h('td', {}, h('code', {}, r.login)), h('td', {}, r.roleAr), h('td', {}, r.disabled ? 'موقوف' : r.must_change ? 'بانتظار تغيير كلمة السر' : 'نشط'), h('td', {}, String(r.open)),
+    h('td', {}, h('button', { class: 'btn', type: 'button', on: { click: async () => { const x = await api(`/team/${r.id}/reset`, { method: 'POST', body: {} }); shown.replaceChildren(h('p', { class: 'warn' }, `كلمة سر مؤقتة جديدة لـ «${r.login}»: `, h('code', {}, x.tempPassword))); } } }, 'كلمة سر مؤقتة'), ' ',
+      h('button', { class: 'btn' + (r.disabled ? '' : ' danger'), type: 'button', on: { click: async () => { await api(`/team/${r.id}/${r.disabled ? 'enable' : 'disable'}`, { method: 'POST', body: {} }); go('team'); } } }, r.disabled ? 'تفعيل' : 'إيقاف')));
+  return [h('h2', {}, 'الفريق والصلاحيات'),
+    h('div', { class: 'card' }, h('h3', {}, 'الأدوار'), h('dl', { class: 'kv' }, h('dt', {}, 'المالك'), h('dd', {}, PERM_AR.owner), h('dt', {}, 'المراجع'), h('dd', {}, PERM_AR.reviewer), h('dt', {}, 'المستخدم'), h('dd', {}, PERM_AR.user)), h('p', { class: 'mute' }, 'الخادم يتحقق من الدور في كل طلب؛ إخفاء رابط لا يُعدّ حماية.')),
+    h('div', { class: 'card' }, h('h3', {}, 'إضافة مراجع'), add, err, shown),
+    data.rows.length ? h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ...['الاسم', 'المستخدم', 'الدور', 'الحالة', 'طلبات مفتوحة', ''].map(t => h('th', {}, t)))), h('tbody', {}, ...data.rows.map(row)))) : h('p', { class: 'mute' }, 'لا مراجعين بعد.')];
+}
+
+// ---------------------------------------------------------------- حساب المراجع
+async function viewStaffAccount() {
+  const cur = h('input', { type: 'password', autocomplete: 'current-password', maxLength: 300 }), f = pwFields('st'), err = errBox(), ok = h('p', { class: 'ok', 'aria-live': 'polite' });
+  const form = h('form', { on: { submit: async e => { e.preventDefault(); err.textContent = ''; try { const r = await api('/password/change', { method: 'POST', body: { current: cur.value, password: f.pw.value, confirm: f.cf.value } }); csrf = r.csrf; ok.textContent = 'تغيّرت كلمة السر.'; cur.value = f.pw.value = f.cf.value = ''; who.mustChange = false; await boot(); } catch (x) { err.textContent = x.message; } } } },
+    h('label', { class: 'field' }, who.mustChange ? 'كلمة السر المؤقتة' : 'كلمة السر الحالية', cur), ...f.nodes, err, ok, h('button', { class: 'btn primary', type: 'submit' }, 'تغيير كلمة السر'));
+  return [h('h2', {}, 'حسابي'), who.mustChange ? h('p', { class: 'warn' }, 'غيّر كلمة السر المؤقتة قبل أي عمل؛ الخادم يرفض غير ذلك حتى تغييرها.') : null, h('div', { class: 'card' }, form)];
+}
 
 // ---------------------------------------------------------------- الإقلاع
 async function boot() {
@@ -263,6 +368,10 @@ async function boot() {
     if (s.state === 'login') return screenLogin();
     if (s.state === 'authed') {
       if (!csrf) csrf = (await api('/session')).csrf; // جلسة قائمة بعد إعادة تحميل: الرمز مشتق من الجلسة ولا يقرؤه موقع آخر
+      role = s.role === 'reviewer' ? 'reviewer' : 'owner'; who = { name: s.name || '', mustChange: !!s.mustChange };
+      SECTIONS = SECTIONS_BY_ROLE[role];
+      if (!SECTIONS.some(([id]) => id === current)) current = SECTIONS[0][0];
+      if (who.mustChange) current = 'staffAccount';
       return go(current);
     }
     mount(h('p', { class: 'boot' }, 'حالة غير معروفة.'));

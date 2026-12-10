@@ -24,6 +24,8 @@ input[type=text],input[type=password],input[type=number],input[type=search],sele
 .mute{color:var(--mute)}
 code,pre{direction:ltr;text-align:left;unicode-bidi:plaintext;background:rgba(127,127,127,.15);border-radius:6px;padding:2px 6px}
 pre{padding:10px 12px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.main code{overflow-wrap:anywhere}
+table.narrow{min-width:0}
 .meter{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
 .meter>i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s}
 .meter[data-s="2"]>i{background:var(--warn)}.meter[data-s="3"]>i,.meter[data-s="4"]>i{background:var(--good)}
@@ -58,3 +60,5 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .pill{display:inline-block;padding:0 8px;border-radius:99px;border:1px solid var(--line);font-size:.85rem}
 .pill.on{color:var(--good);border-color:var(--good)}.pill.off{color:var(--bad);border-color:var(--bad)}
 @media (max-width:760px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side h1{width:100%}.side .sp{display:none}.main{padding:16px}}
+.side .role{margin:0 8px 8px;font-size:.85rem;color:#c9b38f}
+dialog textarea{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
