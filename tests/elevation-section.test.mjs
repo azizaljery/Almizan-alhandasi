@@ -5,7 +5,7 @@ import { createDoc, applyCommand } from '../dist/draw/doc.mjs';
 import { analyzeDoc } from '../dist/draw/digest.mjs';
 import { buildingModel, facadeSides, elevationGeometry, SIDE_VECTORS } from '../dist/draw/building-model.mjs';
 import { elevationSheet, elevationSheets, elevationData, levelMarks } from '../dist/draw/elevation-sheet.mjs';
-import { sectionModel, sectionSheet, chooseCut } from '../dist/draw/section-sheet.mjs';
+import { sectionModel, sectionSheet, chooseCut, secondCut } from '../dist/draw/section-sheet.mjs';
 import { openingSchedule, scheduleTables, scheduleHtml, scheduleSheet } from '../dist/draw/schedules.mjs';
 import { siteModel, siteSheet } from '../dist/draw/site-sheet.mjs';
 import { buildDrawingSet, drawingSetFiles } from '../dist/draw/drawing-set.mjs';
@@ -169,12 +169,12 @@ test('الموقع العام: أضلاع الأرض، الشارع، الارت
   for (const n of ['one', 'two', 'court']) { const m = siteSheet(get(n)).meta; assert.equal(m.edges.length, 4); assert.equal(m.streets, 1); assert.ok(m.entries >= 1); assert.ok(m.edges.every(e => e.actual > 0)); }
 });
 
-test('مجموعة اللوحات: خمس لوحات SVG بأرقامها، والفشل في واحدة لا يُسقط الباقي', () => {
+test('مجموعة اللوحات: ست لوحات SVG بأرقامها (قطاعان)، والفشل في واحدة لا يُسقط الباقي', () => {
   const set = buildDrawingSet(get('two'), { date: '2026-11-08', fingerprint: 'fp' });
-  assert.deepEqual(set.sheets.map(s => s.no), ['A-00', 'A-E1', 'A-E2', 'A-S1', 'A-D1']);
+  assert.deepEqual(set.sheets.map(s => s.no), ['A-00', 'A-E1', 'A-E2', 'A-S1', 'A-S2', 'A-D1']); // تحديث المالك 2026-12-08: قطاعان
   assert.equal(set.errors.length, 0);
   for (const s of set.sheets) { assert.match(s.svg, /^<svg /); assert.ok(s.svg.includes('fp')); assert.ok(s.svg.includes('معتمدًا للترخيص'), 'تنويه ليس للتنفيذ: ' + s.id); }
-  const files = drawingSetFiles(set); assert.equal(files.length, 5); assert.ok(files.every(f => /^mizan-A-[0-9A-Z]+-[a-z0-9-]+\.svg$/.test(f.name)));
+  const files = drawingSetFiles(set); assert.equal(files.length, 6); assert.ok(files.every(f => /^mizan-A-[0-9A-Z]+-[a-z0-9-]+\.svg$/.test(f.name)));
   const empty = buildDrawingSet(createDoc({ title: 'فارغ' }));
   assert.ok(Array.isArray(empty.sheets));
   assert.equal(PX_PER_MM, 4);
@@ -186,4 +186,14 @@ test('لوحة الواجهتين: الأدوار المطلوبة فقط، وع
   assert.ok(r.svg.includes('direction="ltr"'), 'المناسيب ذات الإشارة بعزل اتجاه');
   const g = elevationGeometry(buildingModel(house()), facadeSides(house())[0]);
   assert.ok(g.faces.every((f, i, a) => !i || a[i - 1].depth <= f.depth), 'مرتبة من الأبعد إلى الأقرب');
+});
+
+test('القطاع الثاني ب-ب: متعامد على أ-أ، يمر بفراغ معيشة، وملاحظته لا تدّعي غياب الدرج', () => {
+  for (const n of ['one', 'two', 'court']) {
+    const doc = get(n), model = buildingModel(doc), a = chooseCut(doc, model), b = secondCut(doc, model);
+    assert.ok(b, n); assert.equal(Math.abs(a.a.x * b.a.x + a.a.y * b.a.y), 0, n + ': متعامدان');
+    const s = sectionSheet(doc, { model, cut: b, sheetNo: 'A-S2' });
+    assert.ok(s.meta.cutWalls >= 2, n + ': يقطع جدرانًا'); assert.match(s.svg, /قطاع ب-ب عبر/); assert.doesNotMatch(s.svg, /لا يوجد درج/, n);
+    assert.ok(!/NaN|undefined/.test(s.svg));
+  }
 });

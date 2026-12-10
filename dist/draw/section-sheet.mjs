@@ -55,6 +55,17 @@ export function chooseCut(doc, model) {
   return { through: 'hall', c0: p, a, spaceName: hall?.name || '', labelAr: 'قطاع أ-أ عبر ' + (hall?.name || 'المبنى') };
 }
 
+/**
+ * القطاع الثاني ب-ب (تحديث 2026-12-08: قطاعان): متعامد على الأول، عبر أكبر فراغ معيشة في الأرضي (الصالة أو المجلس)،
+ * فيُظهر عمق المبنى في الاتجاه الآخر. null إن لم يوجد فراغ يُقطع.
+ */
+export function secondCut(doc, model) {
+  const first = chooseCut(doc, model), L1 = model.levels[0];
+  const a = Math.abs(first.a.y) >= Math.abs(first.a.x) ? { x: 1, y: 0 } : { x: 0, y: 1 };
+  const sp = ['living', 'majlis', 'dining', 'entrance'].map(t => L1.spaces.filter(s => s.type === t).sort((p, q) => q.area - p.area)[0]).find(Boolean) || [...L1.spaces].sort((p, q) => q.area - p.area)[0];
+  if (!sp) return null;
+  return { through: 'hall', second: true, c0: sp.inside, a, spaceName: sp.name || '', labelAr: 'قطاع ب-ب عبر ' + (sp.name || 'المبنى') };
+}
 /** نموذج القطاع (بالمتر، u على خط القطع وz من ±0.00). */
 export function sectionModel(doc, opts = {}) {
   const model = opts.model || buildingModel(doc, opts);
@@ -240,7 +251,7 @@ export function sectionSheet(doc, opts = {}) {
       [`<rect x="0" y="0" width="${mm(7)}" height="${mm(3)}" fill="#e8edf0" stroke="#000" stroke-width="${LW.thin}"/>`, 'نافذة خلف مستوى القطع'],
       [`<path d="M${mm(3.5)} ${mm(2.6)} L${mm(1.9)} ${mm(.4)} L${mm(5.1)} ${mm(.4)} Z" fill="#000"/>`, 'منسوب بالمتر من ±0.00'],
     ],
-    notes: ['±0.00 = منسوب أرضية الدور الأرضي التشطيبية.', `سماكة البلاطات ${fmtDim(model.slab)} م والأرض الطبيعية ${fmtLevel(model.ground)} افتراضان (مطابقان للمجسم)، لا تصميم إنشائي.`, 'الأساسات والعزل وطبقات الأرضيات غير مرسومة في هذه المرحلة.', S.cut.through === 'stair' ? 'يمر القطع بقلبة الدرج الأولى موازيًا لاتجاه الصعود.' : 'لا يوجد درج؛ يمر القطع بالصالة من الأمام إلى الخلف.', ...stairNotes(doc)],
+    notes: ['±0.00 = منسوب أرضية الدور الأرضي التشطيبية.', `سماكة البلاطات ${fmtDim(model.slab)} م والأرض الطبيعية ${fmtLevel(model.ground)} افتراضان (مطابقان للمجسم)، لا تصميم إنشائي.`, 'الأساسات والعزل وطبقات الأرضيات غير مرسومة في هذه المرحلة.', S.cut.through === 'stair' ? 'يمر القطع بقلبة الدرج الأولى موازيًا لاتجاه الصعود.' : S.cut.second ? `القطاع الثاني متعامد على القطاع أ-أ ويمر بـ«${S.cut.spaceName || 'المبنى'}»؛ موضعه في المسقط المفتاحي.` : 'لا يوجد درج؛ يمر القطع بالصالة من الأمام إلى الخلف.', ...stairNotes(doc)],
   });
   out.push('</svg>');
   meta.textOverlaps = 0;
@@ -281,4 +292,4 @@ function keyPlan(c, doc, model, S, box) {
   out.push('</g>');
 }
 
-export default { chooseCut, sectionModel, sectionSheet };
+export default { chooseCut, secondCut, sectionModel, sectionSheet };
