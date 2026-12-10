@@ -243,6 +243,23 @@ $('shotHQ').addEventListener('click', async () => {
   } catch (e) { show('تعذّرت اللقطة: ' + (e?.message || e)); }
   finally { btn.disabled = false; }
 });
+// المساقط ثلاثية الأبعاد لكل دور: تُلتقط وتُحفظ مربوطة بالمخطط وتظهر في المخرجات وكتاب المشروع ولوحة العرض
+async function savePlan3dShots(onProgress) {
+  const { capturePlan3d, savePlan3d } = await import('./plan3d-shots.mjs');
+  const items = await capturePlan3d(viewer, { onProgress });
+  return { items, saved: await savePlan3d(localStorage, doc, items).catch(() => false) };
+}
+$('plan3dShots').addEventListener('click', async () => {
+  const msg = $('shotMsg'), btn = $('plan3dShots'), show = t => { msg.hidden = !t; msg.textContent = t || ''; };
+  if (!viewer?.built) return show('المجسّم غير جاهز بعد.');
+  btn.disabled = true;
+  try {
+    const { items, saved } = await savePlan3dShots((i, n, name) => show(`جارٍ التقاط ${name} (${i + 1} من ${n})…`));
+    for (const it of items) { const b = await (await fetch(it.image)).blob(); download(b, `mizan-plan3d-${it.levelId}.jpg`); }
+    show(saved ? `حُفظت ${items.length === 1 ? 'لقطة الدور' : items.length === 2 ? 'لقطتا الدورين' : `لقطات ${items.length} أدوار`} وتظهر في المخرجات وكتاب المشروع ولوحة العرض.` : 'نُزّلت اللقطات، لكن تعذّر حفظها للمخرجات (مساحة التخزين في المتصفح ممتلئة).');
+  } catch (e) { show('تعذّر التقاط المساقط ثلاثية الأبعاد: ' + (e?.message || e)); }
+  finally { btn.disabled = false; }
+});
 // صورة معمارية احترافية: اللقطة العالية من الزاوية الحالية (الواجهة الواقعية داخل إطارها، أو المجسّم في وضع «مدار») ← /api/photo.
 // الزر يبقى مخفيًا إن لم تكن الخدمة مهيأة في الخادم. الوصف المرسل معرّفات من قوائم مغلقة فقط (الطراز والذوق وعدد الأدوار وقطع الحوش).
 import('./photo-pro.mjs').then(async ({ initPhotoPro, describeForPhoto, PHOTO_PRO }) => {
@@ -298,6 +315,10 @@ async function goFinal(href = './final.html', btn = $('toFinal')) {
     const shot=await captureForOutputs({viewer,frame:fr,exterior,onTiming:t=>{(globalThis.__mizanCaptureTimings??=[]).push(t);if(globalThis.__mizanCaptureTimings.length>20)globalThis.__mizanCaptureTimings.shift();}});
     if(shot.blob)await rememberCapture(shot.blob,shot.view);
   } catch { /* اللقطة اختيارية */ }
+  try {
+    const { loadPlan3d } = await import('./plan3d-shots.mjs');
+    if (viewer?.built && !(await loadPlan3d(localStorage, doc))) await Promise.race([savePlan3dShots(), new Promise(r => setTimeout(r, 9000))]);
+  } catch { /* المساقط ثلاثية الأبعاد اختيارية */ }
   location.href = href;
 }
 $('toFinal').addEventListener('click', () => { if (!$('toFinal').disabled) goFinal(); });

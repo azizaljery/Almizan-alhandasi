@@ -17,6 +17,7 @@ import { packCardHtml, mountEngineerPack } from './pack/engineer-pack-ui.mjs';
 import { mountConsent } from './archive-consent.mjs';
 import { mountDelivery } from './delivery-ui.mjs';
 import { loadBoundSnapshot } from './bound-snapshot.mjs';
+import { loadPlan3d } from './plan3d-shots.mjs';
 import { sessionForDocument } from './project-context.mjs';
 
 const RATES_KEY = 'mizan.final.rates.v1', SNAP_KEY = 'mizan.studio.snap3d.v1', SESSION_KEY = 'mizan.design.session.v1';
@@ -27,7 +28,7 @@ const fmt = v => (v === null || v === undefined ? '—' : Number(v).toLocaleStri
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* التخزين غير متاح */ } };
 let state = { rates: {}, reservePct: '', vatPct: '' }, doc = null, dna = null, data = null, mep = null, proPhoto = null;
-let boundSnapshot = null, delivery = null;
+let boundSnapshot = null, delivery = null, plan3d = null;
 try { Object.assign(state, JSON.parse(get(RATES_KEY) || '{}')); } catch { /* ... */ }
 
 function load() {
@@ -43,6 +44,7 @@ function compute() {
   data = buildFinalData(doc, { dna, rates: state.rates, reservePct: state.reservePct, vatPct: state.vatPct, snapshot3d: snap });
   data.mep = mep; // نتيجة الأنظمة تبقى عبر إعادة الحساب (التكلفة، وكتاب المشروع)
   data.proPhoto = proPhoto;
+  data.plan3d = plan3d;
 }
 // الصورة المعمارية الاحترافية: إن وُلّدت في العرض ثلاثي الأبعاد لهذا التصميم نفسه (بصمة الهندسة) تظهر في قسم المنظور وفي كتاب المشروع، بوسمها دائمًا.
 async function attachProPhoto() {
@@ -131,6 +133,9 @@ function render() {
       + `<p class="muted">لوحات أولية للتصميم والتسعير بمناسيب افتراضية معلنة (الأرض الطبيعية −0.45، البلاطة 0.20 م)، وليست مخططات معتمدة للترخيص أو التنفيذ.</p>`));
   }
   parts.push(sec('view3d', 'العرض ثلاثي الأبعاد', d.snapshot3d ? `<div class="shot"><img alt="لقطة ثلاثية الأبعاد من المرسم" src="${esc(d.snapshot3d)}"></div><p class="muted">اللقطة من المجسم المبني من المخطط نفسه. للتجوّل والشمس والجولة افتح <a href="./studio.html">المرسم</a>.</p>${AR_LINK}` : `<p>لا توجد لقطة لهذا التصميم بعد. افتح <a href="./view3d.html">العرض ثلاثي الأبعاد</a>، ثم ارجع إلى المخرجات من أي رابط فيه، فتُحفظ لقطة المجسّم وتظهر هنا وفي كتاب المشروع.</p>${AR_LINK}`));
+  parts.push(sec('plan3d', 'المساقط ثلاثية الأبعاد', d.plan3d?.length
+    ? `<div class="plan3d-grid">${d.plan3d.map(p => `<figure class="shot"><img alt="المسقط ثلاثي الأبعاد — ${esc(p.name)}" src="${esc(p.image)}"><figcaption class="muted">${esc(p.name)} — من المجسّم المبني من المخطط نفسه، بلا سقف.</figcaption></figure>`).join('')}</div>`
+    : '<p class="muted">لم تُلتقط بعد لهذا التصميم. افتح <a href="./view3d.html">العرض ثلاثي الأبعاد</a> واضغط «مسقط ثلاثي الأبعاد لكل دور»، أو ارجع إلى المخرجات من هناك فتُلتقط تلقائيًا.</p>'));
   d.levels.forEach((l, i) => l.structure && parts.push(sec('str' + i, 'المخطط الإنشائي المبدئي — ' + l.name, `<div class="svgbox">${l.structure}</div><p class="muted">تحجيم أولي بجداول ACI 318؛ مطابقة الكود السعودي SBC 304 غير متحققة. ليس تصميمًا إنشائيًا معتمدًا ويراجعه مهندس إنشائي.</p>`)));
   // الأنظمة الهندسية ضمن التصاميم: وصف ورابط المخططات فقط؛ أرقامها في «جداول الكميات» آخر الصفحة
   parts.push(sec('mep', 'الأنظمة الهندسية: الكهرباء والتكييف والسباكة والحريق', `<p>تُبنى من التصميم المعتمد نفسه بافتراضات معلنة تعدّلها في صفحة الأنظمة: مواقع الإنارة والمقابس واللوحات والدوائر، والتكييف والتهوية، والمياه والصرف، والحريق والتيار الخفيف والطاقة الشمسية، مع تصدير SVG وDXF وجداول CSV.</p><p>كمياتها بالأرقام في <a href="#qty">جداول الكميات</a> آخر الصفحة.</p><p><a class="btn primary" href="./mep/systems.html">فتح المخططات الكهربائية والميكانيكية ←</a></p><p class="muted">تصميم أولي يحتاج مراجعة مهندس مختص، وليس مخططًا تنفيذيًا معتمدًا.</p>`));
@@ -153,7 +158,7 @@ function render() {
   delivery = mountDelivery(deliveryRoot, { doc, project: readSession()?.createdAt || 'manual-' + data.fingerprint });
   attachProPhoto();
   mountEngineerPack($('engpack'), () => ({ doc, data, session: readSession(), mep, proPhoto, deliveryReceipt: delivery?.receipt() }));
-  $('fnav').innerHTML = [['engpack', 'حزمة المهندس'], ['summary', 'الملخص'], ...(d.rooms?.length ? [['areas', 'المساحات']] : []), ['plan0', 'المخطط'], ...(d.drawings?.sheets?.length ? [['sheets', 'الواجهات والقطاع']] : []), ['view3d', 'ثلاثي الأبعاد'], ['str0', 'الإنشائي'], ['mep', 'الأنظمة'], ['why', 'الأسباب'], ['intel', 'الخصوصية والمناخ'], ['next', 'التالي'], ['qty', 'جداول الكميات']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
+  $('fnav').innerHTML = [['engpack', 'حزمة المهندس'], ['summary', 'الملخص'], ...(d.rooms?.length ? [['areas', 'المساحات']] : []), ['plan0', 'المخطط'], ...(d.drawings?.sheets?.length ? [['sheets', 'الواجهات والقطاع']] : []), ['view3d', 'ثلاثي الأبعاد'], ['plan3d', 'المساقط 3D'], ['str0', 'الإنشائي'], ['mep', 'الأنظمة'], ['why', 'الأسباب'], ['intel', 'الخصوصية والمناخ'], ['next', 'التالي'], ['qty', 'جداول الكميات']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
   renderTotals();
   $('fmain').querySelectorAll('input[data-rate]').forEach(i => i.addEventListener('input', () => { state.rates[i.dataset.rate] = i.value; update(); }));
   $('resPct').addEventListener('input', e => { state.reservePct = e.target.value; update(); });
@@ -175,19 +180,27 @@ async function init() {
   doc = load();
   if (!doc || !doc.walls.length) {
     $('fmain').innerHTML = `<div class="sec empty"><h2>لا يوجد تصميم لعرض مخرجاته</h2><p>ارسم مخططًا أو ولّده من الصفحة الرئيسية، ثم عُد إلى هنا.</p><a class="btn primary" href="./studio.html">فتح المرسم</a> <a class="btn" href="./home.html">ابدأ رحلة التصميم</a></div>`;
-    $('btnBook').disabled = $('btnPrint').disabled = true; return;
+    $('btnBook').disabled = $('btnPrint').disabled = $('btnBoard').disabled = true; return;
   }
   dna = readSession() ? loadSavedDNA(localStorage) : null;
   boundSnapshot = await loadBoundSnapshot(localStorage, doc);
+  plan3d = await loadPlan3d(localStorage, doc);
   compute(); render();
   // Preview stays available; a delivery package is issued only after an explicit
   // server-confirmed reservation for this exact, immutable page document.
   document.addEventListener('click', e => {
-    if (e.target.closest('#btnBook, #btnPrint, #epkGo, #epkDxf, #epkXlsx, #epkDone a, button[data-sheet]') && !delivery?.canExport()) {
+    if (e.target.closest('#btnBook, #btnBoard, #btnPrint, #epkGo, #epkDxf, #epkXlsx, #epkDone a, button[data-sheet]') && !delivery?.canExport()) {
       e.preventDefault(); e.stopImmediatePropagation(); delivery?.explain();
     }
   }, true);
   $('btnPrint').addEventListener('click', () => window.print());
+  // لوحة العرض A3: صفحة واحدة تُحفظ وتُطبع (PDF من نافذة الطباعة)
+  $('btnBoard').addEventListener('click', async () => {
+    compute();
+    const [{ boardHtml }, ext] = await Promise.all([import('./design-board.mjs'), import('./exterior-brief.mjs').catch(() => null)]);
+    let styleName = null; try { const e = ext?.loadExterior(localStorage); styleName = e && e.style !== 'auto' ? ext.EXTERIOR_STYLES.find(x => x.id === e.style)?.label || null : null; } catch { styleName = null; }
+    download('mizan-board-' + data.fingerprint.slice(0, 8).replace(/[^a-z0-9]/gi, '') + '.html', boardHtml(data, { plan3d, styleName, strengths: designReasons(data).strengths }), 'text/html;charset=utf-8');
+  });
   $('btnBook').addEventListener('click', async () => { compute(); data.deliveryReceipt = delivery?.receipt(); download('mizan-project-book-' + data.fingerprint.slice(0, 8).replace(/[^a-z0-9]/gi, '') + '.html', projectBookHtml(data, { css: await bookCss() }), 'text/html;charset=utf-8'); });
 }
 init().catch(e => { $('fmain').innerHTML = `<div class="sec empty"><h2>تعذّر تجهيز المخرجات</h2><p>${esc(e.message)}</p><a class="btn" href="./studio.html">العودة إلى المرسم</a></div>`; });

@@ -93,3 +93,5 @@ body.pb{max-width:1040px;margin:0 auto;padding:26px 20px 60px;background:#faf8f4
 .pb-sec-sheet{page:sheet}
 @media print{.pb-toc{border:0;background:none;break-after:page;padding:0 4mm}.pb-sec-sheet{break-before:page;padding:6mm 8mm 0;margin:0}.pb-sec-sheet h2{font-size:15px;margin:0 0 4mm;break-after:avoid}.pb-sec-sheet .pb-svg{border:0;margin:0}}
 @media (max-width:640px){.pb-toc ol{columns:1}}
+
+.plan3d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.plan3d-grid figure{margin:0}.plan3d-grid img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
