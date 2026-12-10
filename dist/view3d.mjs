@@ -260,6 +260,20 @@ $('plan3dShots').addEventListener('click', async () => {
   } catch (e) { show('تعذّر التقاط المساقط ثلاثية الأبعاد: ' + (e?.message || e)); }
   finally { btn.disabled = false; }
 });
+// لقطات الواجهات المُصيَّرة: من الواجهة الواقعية نفسها (طرازك وخاماتك) بالكاميرات الجاهزة؛ تُحفظ مربوطة بالمخطط
+$('facadeViews').addEventListener('click', async () => {
+  const msg = $('shotMsg'), btn = $('facadeViews'), show = t => { msg.hidden = !t; msg.textContent = t || ''; }, fr = $('facadeFrame');
+  if (!fr || fr.hidden) return show('اعرض «واجهة واقعية» أولًا، ثم التقط لقطات الواجهات.');
+  btn.disabled = true;
+  try {
+    const [{ captureFacadeViews, saveFacadeViews }, { toJpegDataUrl }] = await Promise.all([import('./facade-views.mjs'), import('./plan3d-shots.mjs')]);
+    const items = await captureFacadeViews(fr, { encode: toJpegDataUrl, onProgress: (i, n, name) => show(`جارٍ تصيير ${name} (${i + 1} من ${n})…`) });
+    let style = null; try { style = new URLSearchParams((fr.dataset.src || '').split('?')[1] || '').get('style'); } catch { style = null; }
+    const saved = await saveFacadeViews(localStorage, doc, items, { style }).catch(() => false);
+    show(saved ? `حُفظت ${items.length} لقطات للواجهات وتظهر في المخرجات وكتاب المشروع ولوحة العرض.` : 'تعذّر حفظ لقطات الواجهات (مساحة التخزين في المتصفح ممتلئة).');
+  } catch (e) { show('تعذّرت لقطات الواجهات: ' + (e?.message || e)); }
+  finally { btn.disabled = false; }
+});
 // صورة معمارية احترافية: اللقطة العالية من الزاوية الحالية (الواجهة الواقعية داخل إطارها، أو المجسّم في وضع «مدار») ← /api/photo.
 // الزر يبقى مخفيًا إن لم تكن الخدمة مهيأة في الخادم. الوصف المرسل معرّفات من قوائم مغلقة فقط (الطراز والذوق وعدد الأدوار وقطع الحوش).
 import('./photo-pro.mjs').then(async ({ initPhotoPro, describeForPhoto, PHOTO_PRO }) => {

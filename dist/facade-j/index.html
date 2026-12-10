@@ -231,6 +231,7 @@ async function variantMode() {
     document.body.style.overflow = 'hidden'; Object.assign(stage.style, { padding: '0', position: 'fixed', inset: '0' }); canvas.style.maxWidth = 'none';
     const { enableNavigation } = await import('./facade-realism/nav.mjs');
     nav = enableNavigation(THREE, { renderer, scene, camera, S, host: document.body, refiner, maxPixelRatio: photo ? tier.pr : 1.5, heroSign: photo?.side === 'w' ? -1 : 1 });
+    window.__facadeNav = nav; // لقطات الواجهات المُصيَّرة من الصفحة الأم (أمامية/زاوية/جانبية/خلفية) بالكاميرات الجاهزة نفسها
   }
   if (photo) {
     await new Promise(r => setTimeout(r, 0)); // يُعرض الإطار الأول قبل بناء المحيط

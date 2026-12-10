@@ -9,9 +9,11 @@ const IMG = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 export const BOARD_NOTE = 'لوحة عرض أولية من المخطط نفسه؛ ليست مخططًا معتمدًا للترخيص أو التنفيذ.';
 export const AI_PHOTO_NOTE = 'الصورة الرئيسية محسّنة بالذكاء الاصطناعي من مجسّم التصميم؛ المرجع هو المخططات.';
 
-/** الصورة الرئيسية بالأولوية: المحسّنة (بوسمها) ← لقطة المجسّم ← أول مسقط ثلاثي الأبعاد. */
-export function heroOf(data, plan3d = null) {
+/** الصورة الرئيسية بالأولوية: المحسّنة (بوسمها) ← منظور من الواجهة الواقعية (الزاوية ثم الأمامية) ← لقطة المجسّم ← أول مسقط ثلاثي الأبعاد. */
+export function heroOf(data, plan3d = null, facadeViews = null) {
   if (IMG.test(data.proPhoto?.image || '')) return { src: data.proPhoto.image, kind: 'ai', caption: AI_PHOTO_NOTE };
+  const fv = ['corner', 'front'].map(id => (facadeViews || []).find(x => x.id === id && IMG.test(x.image || ''))).find(Boolean);
+  if (fv) return { src: fv.image, kind: 'facade', caption: `${fv.name} — من الواجهة الواقعية لتصميمك (منظور للعرض لا رسم بمقياس).` };
   if (IMG.test(data.snapshot3d || '')) return { src: data.snapshot3d, kind: 'model', caption: 'لقطة من المجسّم ثلاثي الأبعاد المبني من المخطط نفسه.' };
   const p = (plan3d || []).find(x => IMG.test(x.image || ''));
   if (p) return { src: p.image, kind: 'plan3d', caption: `المسقط ثلاثي الأبعاد — ${p.name}` };
@@ -20,10 +22,10 @@ export function heroOf(data, plan3d = null) {
 
 /**
  * HTML لوحة العرض. data: من buildFinalData (title, date, fingerprint, summary, levels[{id,name,planSimple}], score, proPhoto, snapshot3d)
- * opts: { plan3d: [{levelId,name,image}], styleName: 'سلماني' | null, strengths: string[] }
+ * opts: { plan3d: [{levelId,name,image}], facadeViews: [{id,name,image}], styleName: 'سلماني' | null, strengths: string[] }
  */
-export function boardHtml(data, { plan3d = null, styleName = null, strengths = [] } = {}) {
-  const S = data.summary || {}, hero = heroOf(data, plan3d), by3d = new Map((plan3d || []).filter(x => IMG.test(x.image || '')).map(x => [x.levelId, x]));
+export function boardHtml(data, { plan3d = null, facadeViews = null, styleName = null, strengths = [] } = {}) {
+  const S = data.summary || {}, hero = heroOf(data, plan3d, facadeViews), by3d = new Map((plan3d || []).filter(x => IMG.test(x.image || '')).map(x => [x.levelId, x]));
   const facts = [
     ['الأرض', S.plot ? `${fmt(S.plot.width)} × ${fmt(S.plot.length)} م` : '—'],
     ['الأدوار', fmt(S.levels)],

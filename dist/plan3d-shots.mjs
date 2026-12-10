@@ -28,7 +28,7 @@ export async function loadPlan3d(storage, doc) {
 }
 
 /** PNG ← JPEG مصغّر (أصغر حجمًا لتخزين المتصفح). يعمل في المتصفح فقط. */
-async function toJpegDataUrl(blob, { maxSide = PLAN3D_LIMITS.maxSide, quality = PLAN3D_LIMITS.quality } = {}) {
+export async function toJpegDataUrl(blob, { maxSide = PLAN3D_LIMITS.maxSide, quality = PLAN3D_LIMITS.quality } = {}) {
   const bmp = await createImageBitmap(blob), k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   const g = c.getContext('2d'); g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();

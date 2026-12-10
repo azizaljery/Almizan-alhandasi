@@ -79,3 +79,17 @@ test('واجهة 3D وحوار شرعاء: لا تراكب ولا ألوان د�
   assert.match(r, /body\.mizan-review \.shara\{--mz-gold:#e3cf9f/, 'فقاعة جواب العميل مرئية في اللوحة الداكنة');
   assert.match(readFileSync('dist/final.mjs', 'utf8'), /box\.scrollIntoView\(/, 'سبب حجب التنزيل يظهر أمام العميل');
 });
+
+test('لقطات الواجهات المصيّرة: مربوطة بالمخطط، بترتيبها، والكاميرا تعود؛ وتتقدم في لوحة العرض بوسمها', async () => {
+  const { saveFacadeViews, loadFacadeViews, captureFacadeViews } = await import('../dist/facade-views.mjs');
+  const calls = [], frame = { contentWindow: { __facadeNav: { view: id => calls.push(id) }, __facadeHQ: async () => ({ blob: 'b' }) } };
+  const items = await captureFacadeViews(frame, { views: ['back', 'front'], settleMs: 0, encode: async () => JPG });
+  assert.deepEqual(items.map(x => x.id), ['back', 'front']); assert.deepEqual(calls, ['back', 'front', 'home'], 'تعود الكاميرا إلى موضعها');
+  await assert.rejects(captureFacadeViews({ contentWindow: {} }, {}), /الواجهة الواقعية لم تكتمل/);
+  const s = mem(); assert.equal(await saveFacadeViews(s, doc, [...items, { id: 'evil', image: JPG }], { style: 'N' }), true);
+  const got = await loadFacadeViews(s, doc); assert.deepEqual(got.items.map(x => x.id), ['front', 'back']); assert.equal(got.style, 'N');
+  const other = JSON.parse(JSON.stringify(doc)); other.walls[0].a.x += .5; assert.equal(await loadFacadeViews(s, other), null);
+  const data = buildFinalData(doc, { snapshot3d: PNG }), h = boardHtml(data, { facadeViews: got.items });
+  assert.equal(heroOf(data, null, got.items).kind, 'facade'); assert.match(h, /من الواجهة الواقعية لتصميمك \(منظور للعرض لا رسم بمقياس\)/);
+  const book = projectBookHtml({ ...data, facadeViews: got.items }); assert.match(book, /<h2>الواجهات من الواجهة الواقعية<\/h2>/);
+});
