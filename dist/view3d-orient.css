@@ -14,3 +14,6 @@ body[data-stage="view3d"] #parityStatus{font-size:12px;line-height:1.8;margin:0;
 body[data-stage="view3d"] #threePane .seg button,body[data-stage="view3d"] #threePane select{min-height:44px;white-space:normal;line-height:1.5}
 @media(max-width:860px){body[data-stage="view3d"] .v3{display:flex;flex-direction:column;padding:8px;height:auto;gap:10px}body[data-stage="view3d"] .v3 .stage{order:-1;min-height:470px;height:65dvh;max-height:780px;flex:none;border-radius:14px}body[data-stage="view3d"] .v3 aside{width:100%;box-sizing:border-box;border-radius:14px}body[data-stage="view3d"] .mbar{display:none!important}.scene-presets{bottom:14px}.scene-presets button{padding:8px 10px}.scene-toolbar{inset:10px 10px auto;flex-wrap:wrap;gap:6px}.scene-caption{width:100%;box-sizing:border-box;font-size:12px;padding:8px 12px}.scene-toolbar button{font-size:11px;min-height:40px}body[data-stage="view3d"] .walkpad{bottom:80px}.v3.tools-hidden{display:flex!important}}
 @media(prefers-reduced-motion:reduce){body[data-stage="view3d"] *{scroll-behavior:auto}}
+/* الواجهة الواقعية (إطار facade-j) ترسم أدوات كاميرتها وتلميحها أسفل المشهد: شريط المشاهد ينتقل إلى أعلى المشهد فلا يغطيها */
+.stage:has(#facadeFrame:not([hidden])) .scene-presets{bottom:auto;top:70px}
+@media(max-width:860px){.stage:has(#facadeFrame:not([hidden])) .scene-presets{top:112px}}

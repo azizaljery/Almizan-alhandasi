@@ -72,3 +72,10 @@ test('كتاب المشروع وصفحة المخرجات يعرضان المس�
   assert.match(fin, /loadPlan3d\(localStorage, doc\)/); assert.match(fin, /#btnBook, #btnBoard/, 'اللوحة تمر ببوابة التسليم كالكتاب');
   assert.match(html, /id="btnBoard"/); assert.match(v3, /savePlan3dShots/); assert.match(readFileSync('dist/view3d.html', 'utf8'), /id="plan3dShots"/);
 });
+
+test('واجهة 3D وحوار شرعاء: لا تراكب ولا ألوان داكنة على داكن (مقيس بالمتصفح 2026-12-10)', () => {
+  const v = readFileSync('dist/view3d-orient.css', 'utf8'), r = readFileSync('dist/review-theme.css', 'utf8');
+  assert.match(v, /\.stage:has\(#facadeFrame:not\(\[hidden\]\)\) \.scene-presets\{bottom:auto;top:70px\}/, 'شريط المشاهد لا يغطي أدوات كاميرا الواجهة');
+  assert.match(r, /body\.mizan-review \.shara\{--mz-gold:#e3cf9f/, 'فقاعة جواب العميل مرئية في اللوحة الداكنة');
+  assert.match(readFileSync('dist/final.mjs', 'utf8'), /box\.scrollIntoView\(/, 'سبب حجب التنزيل يظهر أمام العميل');
+});
