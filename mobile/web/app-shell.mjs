@@ -4,7 +4,7 @@
 // - التنزيلات تُحفظ وتُشارك (app-boot يلتقطها)، والطباعة تُستبدل ببديل صادق.
 // لا منطق تصميم هنا: المحركات وشرعاء وعزيز وMizan Score هي نفسها في الموقع.
 import N from './native.mjs';
-import { routeLink } from './app-links.mjs';
+import { routeLink, LINK_PAGES } from './app-links.mjs';
 
 const APP = globalThis.MIZAN_APP || {};
 globalThis.MizanNative = N; // تستعمله الصفحات المشتركة (الكاميرا لصور الموقع) إن وُجد، ولها بديل ويب
@@ -94,16 +94,50 @@ async function deepLinks() {
   if (launch?.url && !sessionStorage.getItem('mz.launch.handled')) { sessionStorage.setItem('mz.launch.handled', '1'); go(launch.url); }
 }
 
-// فحص آلي على المحاكيات فقط: سكربت الفحص يكتب mizan-ci.json في مجلد التطبيق الخاص قبل التشغيل، فيُفتح المطلوب مرة واحدة ثم يُحذف الملف.
+// فحص آلي على المحاكيات فقط: سكربت الفحص يكتب mizan-ci.json في مجلد التطبيق الخاص قبل التشغيل، ويُحذف الملف فور قراءته.
+// {"open":"<صفحة>"} يفتح صفحة واحدة. {"tour":[صفحات],"dwell":ms} يتنقّل بينها في تشغيل واحد ويكتب في السجل لكل صفحة
+// سطر MZ_TOUR بمقاسات العرض ومناطق الأمان (ليلتقط السكربت لقطة في وقتها ويكشف أي خلل في الارتفاع أو الحواف).
 // لا يكتبه إلا من يصل إلى حاوية التطبيق (محاكي أو بناء تطوير)، ولا يفتح إلا صفحات القائمة البيضاء نفسها لروابط almizan://.
-const CI_FILE = 'mizan-ci.json';
+const CI_FILE = 'mizan-ci.json', CI_TOUR = 'mz.ci.tour';
+const openPage = p => { const to = routeLink(p === 'app-selftest' ? 'almizan://selftest' : 'almizan://open/' + encodeURIComponent(p), ROOT); if (to && to !== location.href) { location.replace(to); return true; } return false; };
+function ciMetrics() {
+  const cs = getComputedStyle(document.documentElement), vv = globalThis.visualViewport;
+  const inset = k => cs.getPropertyValue('--safe-area-inset-' + k).trim() || null;
+  const bar = document.querySelector('.mz-apptabs')?.getBoundingClientRect();
+  const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+  document.body.append(probe); const ps = getComputedStyle(probe), env = [ps.paddingTop, ps.paddingRight, ps.paddingBottom, ps.paddingLeft].map(v => parseFloat(v) || 0); probe.remove();
+  return { page, iw: innerWidth, ih: innerHeight, vh: vv ? Math.round(vv.height) : null, ch: document.documentElement.clientHeight, sw: screen.width, sh: screen.height, dpr: devicePixelRatio,
+    css: [inset('top'), inset('right'), inset('bottom'), inset('left')], env, bar: bar ? [Math.round(bar.top), Math.round(bar.bottom)] : null };
+}
+function ciTourStep() {
+  let t = null; try { t = JSON.parse(sessionStorage.getItem(CI_TOUR) || 'null'); } catch { t = null; }
+  if (!t || !Array.isArray(t.pages)) return false;
+  N.listen('Keyboard', 'keyboardWillShow', e => console.log('MZ_KB ' + JSON.stringify({ page, ...e })));
+  const step = t.i;
+  console.log('MZ_TOUR ' + JSON.stringify({ step, want: t.pages[step], ...ciMetrics() }));
+  setTimeout(() => console.log('MZ_TOUR_LATE ' + JSON.stringify({ step, ...ciMetrics() })), 5000);
+  setTimeout(() => {
+    t.i += 1;
+    if (t.i >= t.pages.length) { sessionStorage.removeItem(CI_TOUR); console.log('MZ_TOUR_DONE'); return; }
+    sessionStorage.setItem(CI_TOUR, JSON.stringify(t));
+    if (!openPage(t.pages[t.i])) ciTourStep();
+  }, t.dwell);
+  return true;
+}
 async function ciOpen() {
+  if (ciTourStep()) return;
   if (sessionStorage.getItem('mz.ci.checked')) return; sessionStorage.setItem('mz.ci.checked', '1');
   if (!(await N.exists(CI_FILE))) return;
-  let want = ''; try { want = String(JSON.parse(await N.readText(CI_FILE))?.open || ''); } catch { /* ملف تالف: يُحذف فقط */ }
+  let cfg = {}; try { cfg = JSON.parse(await N.readText(CI_FILE)) || {}; } catch { /* ملف تالف: يُحذف فقط */ }
   try { await N.removeFile(CI_FILE); } catch { /* حُذف */ }
-  const to = routeLink(want === 'app-selftest' ? 'almizan://selftest' : 'almizan://open/' + encodeURIComponent(want), ROOT);
-  if (to && to !== location.href) location.replace(to);
+  if (Array.isArray(cfg.tour)) {
+    const pages = cfg.tour.map(String).filter(p => LINK_PAGES.includes(p)).slice(0, 12);
+    if (!pages.length) return;
+    sessionStorage.setItem(CI_TOUR, JSON.stringify({ pages, i: 0, dwell: Math.min(60000, Math.max(3000, Number(cfg.dwell) || 15000)) }));
+    if (!openPage(pages[0])) ciTourStep();
+    return;
+  }
+  openPage(String(cfg.open || ''));
 }
 
 function ready() {

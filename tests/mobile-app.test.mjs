@@ -86,4 +86,6 @@ test('ملفات الجهاز: المكتبة في مجلد خاص، وفحص ا
   assert.match(shell, /const CI_FILE = 'mizan-ci\.json'/);
   assert.match(shell, /routeLink\(/, 'ملف الفحص الآلي يمر بالقائمة البيضاء نفسها');
   assert.match(shell, /N\.removeFile\(CI_FILE\)/, 'ملف الفحص الآلي يُحذف بعد استعماله');
+  assert.match(shell, /cfg\.tour\.map\(String\)\.filter\(p => LINK_PAGES\.includes\(p\)\)/, 'جولة الفحص لا تفتح إلا صفحات القائمة البيضاء');
+  assert.match(shell, /console\.log\('MZ_TOUR ' \+ JSON\.stringify/, 'الجولة تكتب مقاسات العرض لكل صفحة');
 });
