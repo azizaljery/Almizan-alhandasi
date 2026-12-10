@@ -191,6 +191,8 @@ async function init() {
   document.addEventListener('click', e => {
     if (e.target.closest('#btnBook, #btnBoard, #btnPrint, #epkGo, #epkDxf, #epkXlsx, #epkDone a, button[data-sheet]') && !delivery?.canExport()) {
       e.preventDefault(); e.stopImmediatePropagation(); delivery?.explain();
+      // السبب يظهر حيث يُتخذ الإجراء: قسم حجز التسليم يُعرض أمام العميل بدل رسالة بعيدة عن الزر
+      const box = $('delivery'); if (box) { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.classList.add('flash'); setTimeout(() => box.classList.remove('flash'), 1600); }
     }
   }, true);
   $('btnPrint').addEventListener('click', () => window.print());

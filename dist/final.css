@@ -95,3 +95,4 @@ body.pb{max-width:1040px;margin:0 auto;padding:26px 20px 60px;background:#faf8f4
 @media (max-width:640px){.pb-toc ol{columns:1}}
 
 .plan3d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.plan3d-grid figure{margin:0}.plan3d-grid img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
+#delivery.flash{outline:3px solid var(--gold);outline-offset:4px;transition:outline-color .3s}
