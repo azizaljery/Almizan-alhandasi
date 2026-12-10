@@ -78,7 +78,7 @@ body{font-family:"IBM Plex Sans Arabic","Noto Naskh Arabic","Segoe UI",Tahoma,sa
 .bd-plan img,.bd-svg{width:100%;height:100%;min-height:0;object-fit:contain;display:block}.bd-plan.is3d{background:#d8cdb6}.bd-svg svg{width:100%;height:100%}
 .bd-muted{color:#7a6e60}.bd-foot{display:flex;gap:6mm;justify-content:space-between;font-size:3mm;color:#7a6e60;border-top:.3mm solid #d9cfbf;padding-top:2mm}
 @media screen{body{padding:8mm 0}.bd-page{box-shadow:0 2mm 8mm rgba(0,0,0,.12)}}
-@media screen and (max-width:900px){.bd-page{width:auto;height:auto;margin:0 4mm}.bd-body{grid-template-columns:1fr}.bd-visual{grid-template-rows:auto auto}.bd-plans{grid-template-columns:1fr}.bd-plan{height:90mm}.bd-hero{height:110mm}.bd-head{flex-wrap:wrap;gap:3mm}}
+@media screen and (max-width:900px){body{padding:3mm 0}.bd-page{width:auto;height:auto;margin:0 3mm;padding:6mm 5mm}.bd-head h1{font-size:8mm}.bd-body{grid-template-columns:1fr}.bd-visual{grid-template-rows:auto auto}.bd-plans{grid-template-columns:1fr}.bd-plan{height:90mm}.bd-hero{height:110mm}.bd-head{flex-wrap:wrap;gap:3mm}}
 @media print{html,body{background:#fff}body{padding:0}.bd-page{box-shadow:none}}`;
 
 export default { boardHtml, heroOf, BOARD_CSS, BOARD_NOTE, AI_PHOTO_NOTE };
