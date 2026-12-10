@@ -94,7 +94,7 @@ function screenLogin() {
 }
 
 // ---------------------------------------------------------------- الإطار
-const SECTIONS = [['overview', 'نظرة عامة'], ['designs', 'التصاميم السابقة'], ['controls', 'مفاتيح التحكم'], ['log', 'السجل والجلسات'], ['account', 'الحساب']];
+const SECTIONS = [['overview', 'نظرة عامة'], ['quality', 'التطوير والجودة'], ['designs', 'التصاميم السابقة'], ['controls', 'مفاتيح التحكم'], ['log', 'السجل والجلسات'], ['account', 'الحساب']];
 let current = 'overview';
 function shell(content) {
   const nav = SECTIONS.map(([id, label]) => h('button', { class: 'nav', type: 'button', 'aria-current': id === current ? 'page' : false, on: { click: () => go(id) } }, label));
@@ -118,6 +118,42 @@ async function viewOverview() {
     h('p', { class: 'mute' }, 'عدّاد الصور: ' + o.photo.store), h('h3', {}, 'حالة الخدمات'), h('div', { class: 'card' }, ...svc),
     h('p', {}, 'إصدار الموقع: ', h('code', {}, o.version.commit), o.version.builtAt ? ' — بُني ' + fmtDate(o.version.builtAt) : ''),
     h('p', { class: 'mute' }, 'ما لا تستطيعه الإدارة: تعديل الكود أو نشر إصدار أو تغيير الأسرار (مفاتيح API ورمز الدخول) يتم عبر wrangler وGitHub لا من هنا. «يعمل» تعني أن الخدمة مهيأة لا أن النموذج اختُبر حيًا.')];
+}
+
+// ---------------------------------------------------------------- التطوير والجودة (قراءة فقط)
+// كل رقم هنا من ملف في المستودع وقت البناء، ومعه مساره وإيداعه وتاريخه. لا تعديل ولا تشغيل ولا نشر من هذه الصفحة.
+async function viewQuality() {
+  const s = await api('/quality');
+  const head = [h('h2', {}, 'التطوير والجودة'), h('p', { class: 'mute' }, 'قراءة فقط. الأرقام من ملفات المستودع وقت بناء هذا الإصدار، ومع كل رقم مصدره. ما لا مصدر له لا يظهر.')];
+  if (!s.available) return [...head, h('p', { class: 'warn' }, s.message || 'اللقطة غير موجودة.')];
+  const src = x => h('span', { class: 'mute' }, ' — ', h('code', {}, x.path), x.commit ? ` (${x.commit}، ${fmtDate(x.committedAt)})` : '');
+  const num = v => (Number.isFinite(v) ? v.toLocaleString('en-US') : '—');
+  const b = s.build, a = s.acceptance?.last;
+  const build = h('div', { class: 'card' }, h('h3', {}, 'هذا الإصدار'),
+    h('dl', { class: 'kv' }, h('dt', {}, 'الإيداع'), h('dd', {}, h('code', {}, (b.commit || 'غير معروف').slice(0, 12))),
+      h('dt', {}, 'بُني'), h('dd', {}, fmtDate(b.builtAt)),
+      h('dt', {}, 'الاختبارات'), h('dd', {}, b.ci ? b.gate : 'بُني خارج سير النشر: نتيجة الاختبارات لهذا البناء غير متحققة من هنا.'),
+      ...(b.ci ? [h('dt', {}, 'تشغيل النشر'), h('dd', {}, h('a', { href: b.ci.run, rel: 'noopener', target: '_blank' }, 'افتح التشغيل في GitHub'))] : [])));
+  const acc = h('div', { class: 'card' }, h('h3', {}, 'آخر تشغيل كامل موثّق للاختبارات'),
+    a ? h('div', {}, h('div', { class: 'cards' },
+      ...[['اختبار', a.counts.tests], ['ناجح', a.counts.pass], ['فاشل', a.counts.fail], ['معلّق معلن (todo)', a.counts.todo]].map(([l, v]) => h('div', { class: 'card' }, h('div', { class: 'n' }, num(v)), h('div', { class: 'l' }, l)))),
+      h('p', {}, `انتهى ${fmtDate(a.finishedAt)} على الإيداع `, h('code', {}, a.sourceCommit || '—'), a.forThisBuild ? ' (هذا الإصدار نفسه).' : ' — لإيداع أقدم من هذا الإصدار، فلا يُعدّ دليلًا عليه.', src(a)),
+      h('p', { class: 'mute' }, `تشغيلات القبول الموثقة في المستودع: ${s.acceptance.runs}.`))
+      : h('p', { class: 'mute' }, 'لا يوجد تشغيل قبول موثّق في المستودع.'));
+  const w = s.score;
+  const score = h('div', { class: 'card' }, h('h3', {}, 'أوزان Mizan Score (ثابتة، لا تُعدَّل من الإدارة)'),
+    h('div', { class: 'tablewrap' }, h('table', { class: 'narrow' }, h('thead', {}, h('tr', {}, h('th', {}, 'المحور'), h('th', {}, 'الوزن'))),
+      h('tbody', {}, ...w.weights.map(x => h('tr', {}, h('td', {}, x.label), h('td', {}, String(x.weight)))), h('tr', {}, h('td', {}, h('b', {}, 'المجموع')), h('td', {}, h('b', {}, String(w.total))))))),
+    h('p', { class: 'mute' }, 'بصمة الملف: ', h('code', {}, w.fingerprint), ' من ', h('code', {}, w.source), '. أي تغيير في الأوزان يغيّر البصمة.'));
+  const ev = h('div', { class: 'card' }, h('h3', {}, 'أدلة الجودة المقيسة'),
+    ...s.evidence.map(e => h('div', { class: 'row' }, h('div', {}, h('b', {}, e.label), e.absent ? h('span', { class: 'mute' }, ' — الملف غير موجود في هذا الإصدار') : e.unreadable ? h('span', { class: 'mute' }, ' — تعذّرت قراءة الملف') : src(e),
+      e.values ? h('div', { class: 'cards' }, ...e.values.map(([l, v]) => h('div', { class: 'card' }, h('div', { class: 'n' }, num(v)), h('div', { class: 'l' }, l)))) : null))));
+  const todos = h('div', { class: 'card' }, h('h3', {}, `بنود مفتوحة معلنة في الاختبارات (${s.tests.todos.length})`),
+    s.tests.todos.length ? h('ul', {}, ...s.tests.todos.map(t => h('li', {}, t.text, src(t)))) : h('p', { class: 'mute' }, 'لا بنود معلنة.'),
+    h('p', { class: 'mute' }, `ملفات الاختبار في هذا الإصدار: ${num(s.tests.files)}.`));
+  const caps = h('div', { class: 'card' }, h('h3', {}, 'المراحل والقدرات'), s.capabilities.available ? h('p', {}, 'السجل موجود', src(s.capabilities)) : h('p', { class: 'mute' }, s.capabilities.note));
+  return [...head, h('div', { class: 'cards' }, build), acc, score, ev, todos, caps,
+    h('p', { class: 'mute' }, 'ما لا تفعله هذه الصفحة: لا تشغّل اختبارات ولا تنشر ولا تدمج ولا تغيّر أوزان الميزان ولا تتجاوز أي قيد هندسي.')];
 }
 
 // ---------------------------------------------------------------- التصاميم السابقة
@@ -252,7 +288,7 @@ async function viewAccount() {
       h('button', { class: 'btn', type: 'button', on: { click: async () => { const r = await api('/export'); saveBlob('mizan-admin-export.json', await r.blob()); } } }, 'تصدير JSON')),
     h('div', { class: 'card' }, h('h3', {}, 'تعطيل الإدارة'), disable)];
 }
-const VIEWS = { overview: viewOverview, designs: viewDesigns, controls: viewControls, log: viewLog, account: viewAccount };
+const VIEWS = { overview: viewOverview, quality: viewQuality, designs: viewDesigns, controls: viewControls, log: viewLog, account: viewAccount };
 
 // ---------------------------------------------------------------- الإقلاع
 async function boot() {

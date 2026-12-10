@@ -171,6 +171,12 @@ export function createAdmin({ now = Date.now } = {}) {
     const url = new URL(request.url), m = request.method;
     if (m !== 'GET') await needCsrf(request, session);
     if (sub === '/overview' && m === 'GET') return json(await overview(env, db));
+    // التطوير والجودة: قراءة فقط من لقطة البناء (scripts/admin-quality.mjs). لا كتابة ولا تعديل أوزان ولا نشر من هنا.
+    if (sub === '/quality' && m === 'GET') {
+      let snap = null;
+      try { const r = await env.ASSETS?.fetch(new Request(new URL('/admin/quality.json', 'https://assets.invalid'))); if (r?.ok) snap = await r.json(); } catch { snap = null; }
+      return json(snap?.schema === 'mizan-admin-quality/1' ? { available: true, ...snap } : { available: false, message: 'لقطة التطوير والجودة غير موجودة في هذا البناء.' });
+    }
     if (sub === '/designs' && m === 'GET') {
       const f = designFilter(url), per = clampInt(url.searchParams.get('per'), 1, ADMIN_LIMITS.perPage, 25), page = clampInt(url.searchParams.get('page'), 1, 100000, 1);
       const order = url.searchParams.get('order') === 'asc' ? 'ASC' : 'DESC';

@@ -24,6 +24,8 @@ input[type=text],input[type=password],input[type=number],input[type=search],sele
 .mute{color:var(--mute)}
 code,pre{direction:ltr;text-align:left;unicode-bidi:plaintext;background:rgba(127,127,127,.15);border-radius:6px;padding:2px 6px}
 pre{padding:10px 12px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.main code{overflow-wrap:anywhere}
+table.narrow{min-width:0}
 .meter{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
 .meter>i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s}
 .meter[data-s="2"]>i{background:var(--warn)}.meter[data-s="3"]>i,.meter[data-s="4"]>i{background:var(--good)}
