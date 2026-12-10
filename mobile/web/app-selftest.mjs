@@ -6,9 +6,9 @@ const rows = [], started = performance.now();
 const T = { land: { width: 20, length: 25, floors: 2, streets: ['s'], entries: ['s'] }, text: 'عائلة من ستة أفراد، أبغى أربع غرف نوم ومجلس رجال ومجلس نساء ومطبخ ومقلط' };
 const ctx = {};
 function show() {
-  $('stRows').innerHTML = rows.map(r => `<tr class="${r.ok ? 'ok' : 'bad'}"><td>${r.ok ? '✓' : '✗'}</td><td>${r.name}</td><td>${r.detail}</td><td dir="ltr">${r.ms} ms</td></tr>`).join('');
+  $('stRows').innerHTML = rows.map(r => `<tr class="${r.ok ? 'ok' : 'bad'}"><td>${r.ok ? '✓' : '✗'}</td><td>${r.name}</td><td>${r.detail}</td><td dir="ltr" style="white-space:nowrap">${r.ms} ms</td></tr>`).join('');
   const bad = rows.filter(r => !r.ok).length;
-  $('stSum').textContent = `${rows.length - bad} من ${rows.length} ناجحة · ${Math.round(performance.now() - started)} ms`;
+  $('stSum').textContent = `${rows.length - bad} من ${rows.length} ناجحة · ${((performance.now() - started) / 1000).toFixed(1)} ث`;
 }
 async function step(name, fn) {
   const t0 = performance.now(); let ok = false, detail = '';
