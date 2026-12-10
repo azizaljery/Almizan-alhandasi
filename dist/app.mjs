@@ -210,7 +210,7 @@ function renderRequestMatch() {
   const selectedCandidate = ranking?.ranked?.find(row => row.candidateId === state.model?.integration?.candidateId);
   if (selectedCandidate?.preferenceScore !== null && selectedCandidate?.preferenceScore !== undefined) rows.push({
     label: 'ترتيب التفضيلات المقاسة بين البدائل', state: 'estimate',
-    detail: `${fmt(selectedCandidate.preferenceScore, 0)} / ١٠٠ مقارنة نسبية على ${ranking.activePreferenceCount} محور قابل للقياس؛ ليست درجة رضا مطلقة ولا إثبات خصوصية أو مطابقة نظامية.`
+    detail: `${fmt(selectedCandidate.preferenceScore, 0)} / 100 مقارنة نسبية على ${ranking.activePreferenceCount} محور قابل للقياس؛ ليست درجة رضا مطلقة ولا إثبات خصوصية أو مطابقة نظامية.`
   });
   if (ranking?.bestPreferenceCandidateId && ranking.bestPreferenceCandidateId !== ranking.selectedCandidateId) {
     const preferred = ranking.ranked?.find(row => row.candidateId === ranking.bestPreferenceCandidateId);
@@ -295,7 +295,7 @@ function rating() {
       { name: 'فسحة الارتداد', value: Math.min(100, (Object.values(f.sb).reduce((a, b) => a + b, 0) / 4) / 3 * 100) },
     ];
     const score = Math.round(metrics.reduce((s, r) => s + r.value, 0) / metrics.length), grade = score >= 88 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 45 ? 'D' : 'F';
-    $('grade').textContent = grade; $('grade').dataset.g = grade; $('rt').textContent = `مؤشر تخطيطي ${fmt(score, 0)} / ١٠٠`;
+    $('grade').textContent = grade; $('grade').dataset.g = grade; $('rt').textContent = `مؤشر تخطيطي ${fmt(score, 0)} / 100`;
     $('ratingHelp').textContent = `سقف المساحة المتاح: ${fmt(Math.min(f.area, p.maxBuiltArea ?? Infinity))} م². المؤشر متوسط أربعة عوامل مبسطة، وليس تقييمًا للشمس أو الخصوصية أو سعر الأرض.`;
     $('bars').innerHTML = metrics.map(r => `<div class="bar"><span>${r.name}</span><div class="track"><div class="fill" style="width:${r.value}%"></div></div><b>${fmt(r.value, 0)}</b></div>`).join('');
     $('plotInsights').innerHTML = [
@@ -350,7 +350,7 @@ function renderSolarPreview() {
   if(state.siteSolar?.source==='model-survey-first-vertex'){$('solarLatitude').value='';$('solarLongitude').value='';}
   $('sunInfo').textContent=preview.status==='not-calculated'?'غير محسوب · '+preview.reason:
     `حساب شمسي هندسي تقريبي · المصدر: ${state.siteSolar.source==='explicit-user'?'إحداثيات أدخلها المستخدم':'أول نقطة من حدود مسح المخطط المرتبط'} · ${preview.provenance.latitude}، ${preview.provenance.longitude} · الوقت ${state.siteSolar.instant} · زاوية الشمال ${state.siteSolar.northAngleDeg}°. `+
-    (preview.visible?`ارتفاع الشمس ${fmt(preview.altitude)}° · ${preview.azimuth==null?'الشمس رأسية؛ السمت غير معرّف':`السمت الحقيقي ${fmt(preview.azimuth)}°`} · ظل كتلة ٣٫٢م ${fmt(preview.shadowLength)}م. قد يمتد خارج العرض.`:'الشمس تحت الأفق؛ لا ضوء أو ظل شمسي مباشر.');
+    (preview.visible?`ارتفاع الشمس ${fmt(preview.altitude)}° · ${preview.azimuth==null?'الشمس رأسية؛ السمت غير معرّف':`السمت الحقيقي ${fmt(preview.azimuth)}°`} · ظل كتلة 3.2م ${fmt(preview.shadowLength)}م. قد يمتد خارج العرض.`:'الشمس تحت الأفق؛ لا ضوء أو ظل شمسي مباشر.');
   viewport?.showSolar(preview,$('showShadow')?.checked);viewer?.setSun?.(preview);if(typeof sunDayUI!=='undefined')sunDayUI?.update(preview);
   } catch (error) { $('sunInfo').textContent=error.message;viewport?.showSolar(null,false);viewer?.setSun?.({visible:false,status:'not-calculated'}); }
 }
@@ -677,7 +677,7 @@ function renderEngineeringReview() {
     $('engineeringLimit').textContent = 'الفحص المرفق لا يستبدل المراجعة الهندسية والكود وتقرير التربة والمخططات التنفيذية.';
     return;
   }
-  $('engineeringScore').textContent = `${assessedText(current.score)} / ١٠٠ · مقارنة جزئية`;
+  $('engineeringScore').textContent = `${assessedText(current.score)} / 100 · مقارنة جزئية`;
   const labels = { privacy: 'فصل حركة الضيافة والعائلة', spaceEfficiency: 'كفاءة المساحة', functionalAdjacency: 'العلاقات الوظيفية', circulation: 'الحركة', wasteControl: 'التحكم بالهدر', daylight: 'الفراغات ذات النوافذ', ventilation: 'التهوية', solarOrientation: 'التوجيه الشمسي', acousticSeparation: 'العزل الصوتي', costEfficiency: 'الاقتصاد', constructability: 'قابلية التنفيذ', futureExpansion: 'المرونة المستقبلية' };
   $('engineeringCards').innerHTML = Object.entries(labels).map(([key, label]) => `<div class="insight"><div><span>${label}</span><b>${assessedText(current.metrics[key])}</b></div><p>${current.metrics[key] === null ? 'لا توجد بيانات كافية لهذا المحور.' : 'مؤشر مقارنة جزئي من البيانات المتاحة؛ لا يثبت الأداء التنفيذي.'}</p></div>`).join('');
   const notes = [...current.explanations, ...current.blockers.map(blocker => `عائق: ${blocker.message}`)];
@@ -706,7 +706,7 @@ function renderAlternatives() {
   const labels = new Map(order.map((row, rank) => [row.index, nameOf(row, rank)]));
   const card = (row, rank) => {
     const { model, index, q, review, evaluation } = row, selected = model === state.model, title = labels.get(index);
-    const engineering = evaluation ? `قرار الميزان ${assessedText(evaluation.score)} من ١٠٠ جزئي · ${fmt(evaluation.blockers.length, 0)} عوائق.` : '';
+    const engineering = evaluation ? `قرار الميزان ${assessedText(evaluation.score)} من 100 جزئي · ${fmt(evaluation.blockers.length, 0)} عوائق.` : '';
     return `<article role="listitem" class="alternative-card${selected ? ' selected' : ''}${rank === 0 ? ' best' : ''}"><button class="alternative-pick" data-alternative="${index}" aria-pressed="${selected}" aria-label="${selected ? 'التخطيط المعروض' : 'اعرض'} ${esc(title)}"><span class="alternative-preview">${conceptThumbnail(model)}</span><span class="alternative-copy"><strong>${esc(title)}</strong></span></button><details class="alternative-details"><summary aria-label="تفاصيل الخيار">تفاصيل</summary><div><p>الممرات ${fmt(q.circulation)} م² · غير موزّع ${fmt(q.reserve)} م² · فراغات بلا نافذة خارجية ${fmt(review.occupiedWithoutWindows, 0)}.</p><p>${esc(engineering)}</p></div></details></article>`;
   };
   $('alternativeCards').innerHTML = order.slice(0, 3).map(card).join('') + (order.length > 3
@@ -723,7 +723,7 @@ function renderAlternatives() {
         label: `الترتيب ${rank + 1} — ${labels.get(row.index)}`,
         value: `عوائق ${row.blockers}، عقوبة عرض ${fmt(row.penalty, 1)} (حمامات غير متصلة ${fmt(row.penaltyDetail.ensuitePenalty, 0)} + تناسب الغرف ${fmt(row.penaltyDetail.proportionPenalty, 1)})، قرار الميزان ${assessedText(row.score)}، ممرات ${fmt(row.q.circulation, 1)} م²`,
       })),
-      formula: 'ترتيب تصاعدي حسب: (١) عدد عوائق محرك القرار الهندسي، ثم (٢) «عقوبة العرض» = (عدد حمامات غرف النوم غير المتصلة بغرفتها × ١٠) + حدّ أعلى(٠، أسوأ نسبة طول إلى عرض لغرفة رئيسية − ١.٦)، ثم (٣) قرار الميزان تنازليًا، ثم (٤) أقل مساحة ممرات. أول بديل في هذا الترتيب هو «الأنسب لطلبك».',
+      formula: 'ترتيب تصاعدي حسب: (1) عدد عوائق محرك القرار الهندسي، ثم (2) «عقوبة العرض» = (عدد حمامات غرف النوم غير المتصلة بغرفتها × 10) + حدّ أعلى(0، أسوأ نسبة طول إلى عرض لغرفة رئيسية − 1.6)، ثم (3) قرار الميزان تنازليًا، ثم (4) أقل مساحة ممرات. أول بديل في هذا الترتيب هو «الأنسب لطلبك».',
       formulaVersion: PRESENTATION_PENALTY_VERSION,
       result: `«الأنسب لطلبك»: ${labels.get(best.index)} — عقوبة عرض ${fmt(best.penalty, 1)}، ${best.blockers} عوائق.`,
       effect: 'هذا الترتيب يحدد أي بديل يصبح المخطط الافتراضي المعروض في المسقط والعرض الثلاثي والكميات مباشرة بعد التوليد، وأي بديل يحمل تسمية «الأنسب لطلبك». كل البدائل الأخرى تبقى متاحة للاختيار اليدوي من البطاقات أعلاه.',
@@ -785,7 +785,7 @@ function renderPlanReview() {
   $('reviewLimit').textContent = review.note;
   $('reviewRelationships').innerHTML = review.relationships.map(r => `<li>${esc(r.from)} ← ${esc(r.to)}: ${fmt(r.metres)} م عبر الممرات</li>`).join('') || '<li>أضف غرفًا مترابطة لعرض المقارنة.</li>';
   const insights = designInsights(state.model);
-  $('insightScore').textContent = insights.overall === null ? 'مؤشرات جزئية' : `${fmt(insights.overall, 0)} / ١٠٠`;
+  $('insightScore').textContent = insights.overall === null ? 'مؤشرات جزئية' : `${fmt(insights.overall, 0)} / 100`;
   $('insightCards').innerHTML = insights.cards.map(card => `<div class="insight"><div><span>${esc(card.label)}</span><b>${assessedText(card.score)}</b></div><p>${esc(card.detail)}</p></div>`).join('');
   $('insightLimit').textContent = insights.note;
   renderMizanScore();
@@ -796,7 +796,7 @@ function renderMizanScore() {
   if (!output) return;
   const result = calculateMizanScore(state.model);
   if (!result) { output.innerHTML = '<p class="help">ولّد مخططًا صالحًا لعرض Mizan Score.</p>'; return; }
-  $('mizanScoreValue').textContent = `${assessedText(result.score)} / ١٠٠٠ · جزئي`;
+  $('mizanScoreValue').textContent = `${assessedText(result.score)} / 1000 · جزئي`;
   $('mizanScoreGrade').textContent = `${result.grade} · الثقة غير معايرة`;
   $('mizanScoreAxes').innerHTML = result.axes.map(axis => `<div class="insight"><div><span>${esc(axis.label)} <small>(وزن ${axis.weight})</small></span><b>${assessedText(axis.score)}</b></div><p>${esc(axis.detail)}</p></div>`).join('');
   $('mizanScoreNotes').innerHTML = `<li>نقاط القوة: ${esc(result.strengths.join('، ') || 'لا توجد نقاط مرتفعة كافية بعد.')}</li><li>نقاط التحسين: ${esc(result.improvements.join('، ') || 'لا توجد محاور منخفضة في هذا الفحص.')}</li><li>عقوبة التنبيهات: ${fmt(result.penalties, 0)} نقطة.</li>`;
@@ -810,13 +810,13 @@ function renderMizanScore() {
       inputs: result.axes.map(axis => ({ label: `${axis.label} (وزن ${axis.weight})`, value: assessedText(axis.score) })),
       formula: result.formula,
       formulaVersion: result.formulaVersion,
-      result: `${assessedText(result.score)} / ١٠٠٠`,
+      result: `${assessedText(result.score)} / 1000`,
       effect: result.effect,
       assumptions: evaluated.map(axis => axis.detail),
       missingData: missing.map(axis => `${axis.label}: ${axis.detail}`),
       limits: [
         result.note,
-        'إعادة توزيع الأوزان على المحاور المُقيَّمة فقط تعني أن مخططًا بمحاور قليلة مُقيَّمة قد تختلف درجته الكلية عن مخطط آخر بنفس الأداء الفعلي لكن بمحاور أكثر تقييمًا؛ العدد في «جزئي من ١٢» أعلاه ضروري لقراءة الدرجة بصورة صحيحة.',
+        'إعادة توزيع الأوزان على المحاور المُقيَّمة فقط تعني أن مخططًا بمحاور قليلة مُقيَّمة قد تختلف درجته الكلية عن مخطط آخر بنفس الأداء الفعلي لكن بمحاور أكثر تقييمًا؛ العدد في «جزئي من 12» أعلاه ضروري لقراءة الدرجة بصورة صحيحة.',
       ],
       testedCases: ['مُغطّى باختبارات تلقائية في tests/plan-evidence.test.mjs و tests/mizan-score.test.mjs: نموذج متصل بالكامل، ونموذج بمسارات غير مكتملة تُسقط محاور الخصوصية والحركة إلى «غير مُقيّم».'],
     });

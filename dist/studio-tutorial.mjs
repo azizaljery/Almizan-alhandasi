@@ -27,7 +27,7 @@ export function roomGuide(first, side = 1, depth = 3) {
   const L = len(first) || 1, ux = (first.b.x - first.a.x) / L, uy = (first.b.y - first.a.y) / L;
   const nx = -uy * side, ny = ux * side;
   const B = first.b, A = first.a, C = { x: B.x + nx * depth, y: B.y + ny * depth }, D = { x: A.x + nx * depth, y: A.y + ny * depth };
-  return [{ p: B, label: '١' }, { p: C, label: '٢' }, { p: D, label: '٣' }, { p: A, label: '٤ (للإغلاق)' }];
+  return [{ p: B, label: '1' }, { p: C, label: '2' }, { p: D, label: '3' }, { p: A, label: '4 (للإغلاق)' }];
 }
 
 const firstWall = doc => doc.walls[0] || null;
@@ -38,9 +38,9 @@ const roomSide = (doc, view) => { const w = firstWall(doc); if (!w) return 1; co
 export const LESSONS = [
   {
     id: 'wall', title: 'الجدار الأول', tool: 'wall', focus: ['#rail [data-tool="wall"]'],
-    say: 'انقر على النقطة ١ لتبدأ الجدار، ثم انقر على النقطة ٢ لتنتهي منه.',
+    say: 'انقر على النقطة 1 لتبدأ الجدار، ثم انقر على النقطة 2 لتنتهي منه.',
     tip: 'لمس الشاشة أو الفأرة سواء. الجدار يلتقط النقاط تلقائيًا فلا تقلق من الدقة.',
-    guide: ({ doc }) => doc.walls.length ? [] : [{ p: { x: 1, y: 1 }, label: '١' }, { p: { x: 4, y: 1 }, label: '٢' }],
+    guide: ({ doc }) => doc.walls.length ? [] : [{ p: { x: 1, y: 1 }, label: '1' }, { p: { x: 4, y: 1 }, label: '2' }],
     done: ({ s }) => s.walls >= 1,
     ok: 'ممتاز، هذا أول جدار.',
   },
@@ -55,7 +55,7 @@ export const LESSONS = [
   },
   {
     id: 'room', title: 'أغلق غرفة', tool: 'wall', focus: ['#rail [data-tool="wall"]'], clean: true,
-    say: 'أكمل الجدران بالنقر على النقاط بالترتيب ١ ثم ٢ ثم ٣ ثم ٤. عند عودتك للنقطة ٤ تُغلق الغرفة وتتلوّن.',
+    say: 'أكمل الجدران بالنقر على النقاط بالترتيب 1 ثم 2 ثم 3 ثم 4. عند عودتك للنقطة 4 تُغلق الغرفة وتتلوّن.',
     tip: 'الغرفة لا تُعدّ غرفة حتى تُغلقها الجدران من كل جهة. إن بقيت فجوة اضغط «إغلاق الفجوة» أسفل الشاشة.',
     guide: ({ doc, view }) => { const w = firstWall(doc); return w ? roomGuide(w, roomSide(doc, view), 3) : []; },
     done: ({ s }) => s.rooms >= 1,
@@ -95,9 +95,9 @@ export const LESSONS = [
   },
   {
     id: 'dimension', title: 'قِس بُعدًا', tool: 'dimension', focus: ['#rail [data-tool="dimension"]'],
-    say: 'انقر على طرفي جدار (١ ثم ٢)، ثم حرّك المؤشر لجهة وضع القياس وانقر.',
+    say: 'انقر على طرفي جدار (1 ثم 2)، ثم حرّك المؤشر لجهة وضع القياس وانقر.',
     tip: 'قياس أداة «القياس السريع» لا يُحفظ، أما «البعد» فيبقى على المخطط.',
-    guide: ({ doc }) => { const w = firstWall(doc); return w ? [{ p: w.a, label: '١' }, { p: w.b, label: '٢' }] : []; },
+    guide: ({ doc }) => { const w = firstWall(doc); return w ? [{ p: w.a, label: '1' }, { p: w.b, label: '2' }] : []; },
     done: ({ s, base }) => s.dimensions > base.dimensions,
     ok: 'البعد مسجل على المخطط.',
   },

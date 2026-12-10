@@ -110,6 +110,6 @@ export async function requestLocalBrief({ prompt, previous }) {
   if (!matches.length && rooms.length) questions.push('لم أفهم تعديلًا محددًا للغرف؛ بقي برنامجك كما هو.');
   const generic = !rooms.length ? text.match(/(\d+|[ا-ي]+)\s+غرف(?!\s*(?:نوم|طعام|خدم|اطفال))/)?.[1] : null;
   if (rooms.length > 30) throw Error('النص ينتج أكثر من 30 فراغًا؛ لم يُحذف أي طلب لإخفاء التجاوز.');
-  if (!rooms.length) questions.push(generic ? `ذكرت ${generic} غرف دون تحديد نوعها؛ كم منها غرف نوم، وهل تريد مجلسًا وصالة ومطبخًا وحمامات؟` : 'لم أستخرج غرفًا من وصفك؛ اكتب مثلًا: «٣ غرف نوم ومجلس ومطبخ وحمامين».');
+  if (!rooms.length) questions.push(generic ? `ذكرت ${generic} غرف دون تحديد نوعها؛ كم منها غرف نوم، وهل تريد مجلسًا وصالة ومطبخًا وحمامات؟` : 'لم أستخرج غرفًا من وصفك؛ اكتب مثلًا: «3 غرف نوم ومجلس ومطبخ وحمامين».');
   return { summary: 'برنامج مقترح محليًا؛ راجع المساحات والافتراضات والطلبات غير المنفذة قبل تطبيقه.', rooms: clean(rooms), assumptions: assumptions.slice(0, 12), questions: questions.slice(0, 12), unhandled: [...new Set(unhandled)].slice(0, 12) };
 }

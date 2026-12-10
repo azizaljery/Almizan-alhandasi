@@ -77,6 +77,11 @@ test('الأرقام غربية في كل ما يعرضه الموقع (قرار
     const t = readFileSync(f, 'utf8');
     for (const m of t.matchAll(/toLocale(?:String|DateString|TimeString)\(\s*['"](ar(?:-[A-Z]{2})?)['"]|Intl\.(?:NumberFormat|DateTimeFormat)\(\s*['"](ar(?:-[A-Z]{2})?)['"]/g)) bad.push(`${f}: ${m[0]}`);
     if (/replace\(\/\\d\/g,\s*\w+\s*=>\s*(?:AR_DIGITS|digits|'٠١٢٣٤٥٦٧٨٩')\[/.test(t)) bad.push(`${f}: تحويل إلى أرقام مشرقية`);
+    // أرقام مشرقية مكتوبة في نص يُعرض؛ سطور تطبيع ما يكتبه العميل (تقرأ ٠-٩ وتحوّلها) والتعليقات مستثناة
+    t.split('\n').forEach((line, i) => {
+      if (!/[٠-٩]/.test(line) || /^\s*(?:\/\/|\/?\*)/.test(line) || /\[[^\]]*٠-٩|'٠١٢٣٤٥٦٧٨٩'|"٠١٢٣٤٥٦٧٨٩"|AR_DIGITS|pattern=/.test(line)) return;
+      bad.push(`${f}:${i + 1}: ${line.trim().slice(0, 60)}`);
+    });
   }
   assert.deepEqual(bad, []);
 });

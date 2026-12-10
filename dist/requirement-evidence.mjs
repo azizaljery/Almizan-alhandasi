@@ -19,7 +19,7 @@ import {
 // only the independently-corroborated effective date is cited as the version.
 const RIYADH_MOMAH_SOURCE = Object.freeze({
   document: 'اشتراطات إنشاء المباني السكنية — قرار وزير الشؤون البلدية والقروية والإسكان (اشتراط وزاري وطني تطبّقه أمانة منطقة الرياض على تصاريح البناء في الرياض؛ لم يُعثر على كود بناء منفصل خاص بالرياض وحدها)',
-  version: 'ساري من ٨ محرم ١٤٤٦هـ الموافق ١٤ يوليو ٢٠٢٤م',
+  version: 'ساري من 8 محرم 1446هـ الموافق 14 يوليو 2024م',
 });
 const RIYADH_JURISDICTION_ID = 'riyadh-momah-1446h';
 // Fixed to the date this source was actually looked up and cross-checked, not
@@ -40,7 +40,7 @@ const RIYADH_MOMAH_VERIFIED_DATE = '2026-10-13';
 // generates.
 const WADI_HANIFAH_T41_SOURCE = Object.freeze({
   document: 'الكود العمراني لمنطقة وادي حنيفة — الدليل التطبيقي، القسم الحضري T4.1 (فلل منفصلة)، صادر عن الهيئة الملكية لمدينة الرياض (ينطبق فقط داخل ممر وادي حنيفة وروافده، لا على مدينة الرياض كاملة)',
-  version: 'الدليل التطبيقي، الإصدار ١.٠ (٢٠٢٠م)',
+  version: 'الدليل التطبيقي، الإصدار 1.0 (2020م)',
 });
 const WADI_HANIFAH_JURISDICTION_ID = 'wadi-hanifah-t4-1';
 const WADI_HANIFAH_VERIFIED_DATE = '2026-10-13';
@@ -60,8 +60,8 @@ export const WADI_SECTIONS = Object.freeze({
   unknown: { id: 'unknown', label: 'لا أعرف المقطع', name: 'المقطع غير معروف', verified: false },
 });
 export const WADI_SECTION_IDS = Object.freeze(Object.keys(WADI_SECTIONS));
-// ملاحظة ثانوية غير مستعملة كإلزام: east-consultants تذكر تغطية الفلل حتى ٢٥٠٠م² = ٦٠٪ و>٢٥٠٠ = ٤٠٪ — غير متحقق من الوثيقة الرسمية.
-export const WADI_SECONDARY_COVERAGE_NOTE = 'مصدر ثانوي (east-consultants) يذكر تغطية للفلل حتى ٢٥٠٠م² = ٦٠٪ وما فوقها ٤٠٪ — غير متحقق من الوثيقة الرسمية ولا يُستعمل كإلزام.';
+// ملاحظة ثانوية غير مستعملة كإلزام: east-consultants تذكر تغطية الفلل حتى 2500م² = 60٪ و>2500 = 40٪ — غير متحقق من الوثيقة الرسمية.
+export const WADI_SECONDARY_COVERAGE_NOTE = 'مصدر ثانوي (east-consultants) يذكر تغطية للفلل حتى 2500م² = 60٪ وما فوقها 40٪ — غير متحقق من الوثيقة الرسمية ولا يُستعمل كإلزام.';
 
 // دليل فلل برنامج التوازن العقاري — مصدر إخباري (amlak.net.sa/112603) وليس وثيقة رسمية: مستوى «ثانوي».
 export const FACADE_GUIDE_SOURCE = 'دليل منشور — ثانوي (خبر amlak.net.sa/112603 عن دليل فلل برنامج التوازن العقاري؛ ليس وثيقة رسمية، غير متحقق من نصه الأصلي)';
@@ -96,7 +96,7 @@ export function facadeGuideNotes({ model, plot: requestedPlot = null, facadeFini
   } else {
     push('materials', 'عدد مواد الواجهة الرئيسية', 'لم يُسجَّل تشطيب واجهة في هذا النموذج فلا يمكن عدّ المواد؛ الدليل المنشور يذكر ألا تزيد عن ' + fmt(FACADE_GUIDE.maxMaterials, 0) + ' (غير متحقق).');
   }
-  push('colour', 'عائلة اللون (٨٠/٢٠)', 'الدليل المنشور يذكر لونًا رئيسيًا ≥ ' + fmt(FACADE_GUIDE.mainColorPct, 0) + '٪ من مساحة الجدران وثانويًا ≤ ' + fmt(FACADE_GUIDE.secondaryColorPct, 0) + '٪ من نفس اللوحة، وتحاشي المواد العاكسة واللامعة؛ النموذج الحالي لا يقيس نسب الألوان فلا حكم هنا (غير متحقق).');
+  push('colour', 'عائلة اللون (80/20)', 'الدليل المنشور يذكر لونًا رئيسيًا ≥ ' + fmt(FACADE_GUIDE.mainColorPct, 0) + '٪ من مساحة الجدران وثانويًا ≤ ' + fmt(FACADE_GUIDE.secondaryColorPct, 0) + '٪ من نفس اللوحة، وتحاشي المواد العاكسة واللامعة؛ النموذج الحالي لا يقيس نسب الألوان فلا حكم هنا (غير متحقق).');
   return notes;
 }
 
@@ -253,21 +253,21 @@ export function evaluateRequirementEvidence({ model, program, plot: requestedPlo
   }
 
   const streetSetback = number(model.plot?.streetSetback ?? requestedPlot?.streetSetback);
-  const streetSetbackNote = 'اشتراط وزارة الشؤون البلدية والقروية والإسكان للفلل: الارتداد الأمامي عن شارع أقل من ٣٠م = خُمس عرض الشارع بحد أدنى ٣م؛ لشارع ٣٠م فأكثر = ٦م كحد أدنى. هذا المشروع لا يسجل عرض الشارع الفعلي لكل جهة، فلا يمكن التأكد آليًا من الحد الكامل المطلوب لشارعك — فقط من كونه لا يقل عن الحد الأدنى المطلق (٣م).';
+  const streetSetbackNote = 'اشتراط وزارة الشؤون البلدية والقروية والإسكان للفلل: الارتداد الأمامي عن شارع أقل من 30م = خُمس عرض الشارع بحد أدنى 3م؛ لشارع 30م فأكثر = 6م كحد أدنى. هذا المشروع لا يسجل عرض الشارع الفعلي لكل جهة، فلا يمكن التأكد آليًا من الحد الكامل المطلوب لشارعك — فقط من كونه لا يقل عن الحد الأدنى المطلق (3م).';
   // T4.1's front-setback rule is a BAND (the building line must sit within 0–2m of
   // the street boundary for at least 60% of the main facade width, not a minimum
   // distance), and this engine only stores one scalar setback value for the whole
   // facade rather than a per-segment facade breakdown. There is no honest
   // PASS/FAIL to compute from a single number against a percentage-of-facade rule,
   // so this stays UNVERIFIED for Wadi Hanifah too — but still cites the real figures.
-  const wadiHanifahStreetSetbackNote = 'اشتراط القسم الحضري T4.1 لكود وادي حنيفة (فلل منفصلة): خط البناء الأمامي يجب أن يقع ضمن نطاق ٠-٢م من حد الشارع لما لا يقل عن ٦٠٪ من عرض الواجهة الرئيسية، والباقي غير مقيّد. هذا شرط على نسبة من عرض الواجهة لا على قيمة ارتداد واحدة، والنموذج الحالي يسجل ارتدادًا واحدًا للواجهة كاملة دون تفصيل نسبي، فلا يمكن الحكم بمطابقة أو مخالفة آليًا من هذه القيمة وحدها.';
+  const wadiHanifahStreetSetbackNote = 'اشتراط القسم الحضري T4.1 لكود وادي حنيفة (فلل منفصلة): خط البناء الأمامي يجب أن يقع ضمن نطاق 0-2م من حد الشارع لما لا يقل عن 60٪ من عرض الواجهة الرئيسية، والباقي غير مقيّد. هذا شرط على نسبة من عرض الواجهة لا على قيمة ارتداد واحدة، والنموذج الحالي يسجل ارتدادًا واحدًا للواجهة كاملة دون تفصيل نسبي، فلا يمكن الحكم بمطابقة أو مخالفة آليًا من هذه القيمة وحدها.';
   if (riyadh && streetSetback !== null && streetSetback < 3) {
     rows.push(toEvidenceRow(createRegulatoryCheck({
       rule: 'ارتداد المبنى عن جهة الشارع',
       measuredLabel: 'الارتداد المستخدم في هذا المخطط',
       measuredValue: streetSetback, unit: 'م',
       status: REGULATORY_STATUS.FAIL,
-      source: { ...RIYADH_MOMAH_SOURCE, verifiedDate: RIYADH_MOMAH_VERIFIED_DATE, section: 'البند ٤-١، الفقرة (٤): الارتداد الأمامي خُمس عرض الشارع بحد أدنى ٣م' },
+      source: { ...RIYADH_MOMAH_SOURCE, verifiedDate: RIYADH_MOMAH_VERIFIED_DATE, section: 'البند 4-1، الفقرة (4): الارتداد الأمامي خُمس عرض الشارع بحد أدنى 3م' },
       verificationNote: streetSetbackNote + ' القيمة المستخدمة هنا أقل من هذا الحد الأدنى المطلق في كل الحالات.',
     }), { id: 'reg-street-setback', category: regulatoryCategory }));
   } else {
@@ -289,8 +289,8 @@ export function evaluateRequirementEvidence({ model, program, plot: requestedPlo
       measuredLabel: 'الارتداد المستخدم في هذا المخطط',
       measuredValue: neighborSetback, unit: 'م',
       status: neighborSetback >= 2 ? REGULATORY_STATUS.PASS : REGULATORY_STATUS.FAIL,
-      source: { ...WADI_HANIFAH_T41_SOURCE, verifiedDate: WADI_HANIFAH_VERIFIED_DATE, section: 'القسم الحضري T4.1، الارتداد الجانبي والخلفي للفلل المنفصلة: ٢م كحد أدنى' },
-      verificationNote: 'النموذج يسجل قيمة ارتداد واحدة للجيران دون تمييز الجانبي عن الخلفي؛ كود T4.1 يضع ٢م كحد أدنى لكليهما، فهذا الفحص صحيح لكلا الجهتين بهذه القيمة.',
+      source: { ...WADI_HANIFAH_T41_SOURCE, verifiedDate: WADI_HANIFAH_VERIFIED_DATE, section: 'القسم الحضري T4.1، الارتداد الجانبي والخلفي للفلل المنفصلة: 2م كحد أدنى' },
+      verificationNote: 'النموذج يسجل قيمة ارتداد واحدة للجيران دون تمييز الجانبي عن الخلفي؛ كود T4.1 يضع 2م كحد أدنى لكليهما، فهذا الفحص صحيح لكلا الجهتين بهذه القيمة.',
     }), { id: 'reg-neighbor-setback', category: regulatoryCategory }));
   } else if (riyadh && neighborSetback !== null) {
     rows.push(toEvidenceRow(createRegulatoryCheck({
@@ -298,7 +298,7 @@ export function evaluateRequirementEvidence({ model, program, plot: requestedPlo
       measuredLabel: 'الارتداد المستخدم في هذا المخطط',
       measuredValue: neighborSetback, unit: 'م',
       status: neighborSetback >= 1.5 ? REGULATORY_STATUS.PASS : REGULATORY_STATUS.FAIL,
-      source: { ...RIYADH_MOMAH_SOURCE, verifiedDate: RIYADH_MOMAH_VERIFIED_DATE, section: 'البند ٤-١، الفقرة (٤): الارتداد عن الجيران والممرات ١.٥م كحد أدنى' },
+      source: { ...RIYADH_MOMAH_SOURCE, verifiedDate: RIYADH_MOMAH_VERIFIED_DATE, section: 'البند 4-1، الفقرة (4): الارتداد عن الجيران والممرات 1.5م كحد أدنى' },
     }), { id: 'reg-neighbor-setback', category: regulatoryCategory }));
   } else {
     rows.push(toEvidenceRow(unverifiedCheck({
@@ -319,10 +319,10 @@ export function evaluateRequirementEvidence({ model, program, plot: requestedPlo
       measuredLabel: 'نسبة مساحة الكتلة المرسومة إلى مساحة الأرض',
       measuredValue: coverageRatio, unit: '%',
       status: coverageRatio <= 75 ? REGULATORY_STATUS.PASS : REGULATORY_STATUS.FAIL,
-      source: { ...WADI_HANIFAH_T41_SOURCE, verifiedDate: WADI_HANIFAH_VERIFIED_DATE, section: 'القسم الحضري T4.1، الفلل المنفصلة: نسبة بناء ٧٥٪ كحد أقصى (أو ٧٠٪ إن وُجد فناء/باحة مفتوحة داخل القطعة)' },
+      source: { ...WADI_HANIFAH_T41_SOURCE, verifiedDate: WADI_HANIFAH_VERIFIED_DATE, section: 'القسم الحضري T4.1، الفلل المنفصلة: نسبة بناء 75٪ كحد أقصى (أو 70٪ إن وُجد فناء/باحة مفتوحة داخل القطعة)' },
       verificationNote: (assumedCoverageCap !== null
         ? 'استخدم التوليد افتراض نسبة بناء داخلي قدره ' + fmt(assumedCoverageCap * 100, 0) + '٪ كحد تصميمي قابل للتعديل. '
-        : '') + 'الحد الأقصى هنا ٧٥٪، أو ٧٠٪ إن تضمن المخطط فناءً أو باحة مفتوحة؛ هذا النموذج لا يسجل وجود فناء كشرط منفصل في هذا الفحص، فاعتُمد الحد الأعلى (٧٥٪) فقط.',
+        : '') + 'الحد الأقصى هنا 75٪، أو 70٪ إن تضمن المخطط فناءً أو باحة مفتوحة؛ هذا النموذج لا يسجل وجود فناء كشرط منفصل في هذا الفحص، فاعتُمد الحد الأعلى (75٪) فقط.',
     }), { id: 'reg-coverage', category: regulatoryCategory }));
   } else if (riyadh && coverageRatio !== null) {
     rows.push(toEvidenceRow(createRegulatoryCheck({
@@ -330,10 +330,10 @@ export function evaluateRequirementEvidence({ model, program, plot: requestedPlo
       measuredLabel: 'نسبة مساحة الكتلة المرسومة إلى مساحة الأرض',
       measuredValue: coverageRatio, unit: '%',
       status: coverageRatio <= 75 ? REGULATORY_STATUS.PASS : REGULATORY_STATUS.FAIL,
-      source: { ...RIYADH_MOMAH_SOURCE, verifiedDate: RIYADH_MOMAH_VERIFIED_DATE, section: 'البند ٤-١، الفقرتان (١) و(٢): لا تتجاوز نسبة بناء الدور الأرضي والدور الأول ٧٥٪ من مساحة الأرض' },
+      source: { ...RIYADH_MOMAH_SOURCE, verifiedDate: RIYADH_MOMAH_VERIFIED_DATE, section: 'البند 4-1، الفقرتان (1) و(2): لا تتجاوز نسبة بناء الدور الأرضي والدور الأول 75٪ من مساحة الأرض' },
       verificationNote: (assumedCoverageCap !== null
         ? 'استخدم التوليد افتراض نسبة بناء داخلي قدره ' + fmt(assumedCoverageCap * 100, 0) + '٪ كحد تصميمي قابل للتعديل. '
-        : '') + 'هذا الفحص لدور أرضي واحد فقط، وهو كل ما يولّده هذا المحرك حاليًا؛ لا يغطي ملحق الدور العلوي (٧٠٪ من مسطح الدور الأسفل) لأنه غير مدعوم بعد.',
+        : '') + 'هذا الفحص لدور أرضي واحد فقط، وهو كل ما يولّده هذا المحرك حاليًا؛ لا يغطي ملحق الدور العلوي (70٪ من مسطح الدور الأسفل) لأنه غير مدعوم بعد.',
     }), { id: 'reg-coverage', category: regulatoryCategory }));
   } else {
     rows.push(toEvidenceRow(unverifiedCheck({
@@ -487,7 +487,7 @@ export function evaluateRequirementEvidence({ model, program, plot: requestedPlo
   const all = (...parts) => ({ test: text => parts.every(part => part.test(text)) });
   const TOPICS = {
     privacy: all(/(?:مرور|كشف|خصوص|فصل|مسار|منفصل|مستقل|مدخل)/, /(?:ضيوف|ضيافه|مجلس)/, /(?:عائل|نوم|نساء|حريم|اسره)/),
-    program: all(/(?:\d|[٠-٩]|(?:^|[^ء-ي])(?:واحد|واحده|اثنين|اثنتين|ثلاث|ثلاثه|اربع|اربعه|خمس|خمسه|سته|ست|سبع|سبعه|ثمان|ثماني|ثمانيه|تسع|تسعه|عشر|عشره|مجلسين|حمامين|غرفتين|صالتين)(?![ء-ي]))/,
+    program: all(/(?:\d|[0-9]|(?:^|[^ء-ي])(?:واحد|واحده|اثنين|اثنتين|ثلاث|ثلاثه|اربع|اربعه|خمس|خمسه|سته|ست|سبع|سبعه|ثمان|ثماني|ثمانيه|تسع|تسعه|عشر|عشره|مجلسين|حمامين|غرفتين|صالتين)(?![ء-ي]))/,
       /(?:غرف|مجلس|حمام|صاله|مطبخ|مياه)/),
     acoustics: /صدي|صدى|عزل صوتي|acoustic/,
     westSun: /شمس.{0,15}(?:غرب|عصر)|غرب.{0,15}شمس|شمس العصر/,
@@ -645,7 +645,7 @@ export function evaluateRequirementEvidence({ model, program, plot: requestedPlo
     tierRules: TIER_RULES,
     note: 'مصفوفة أدلة من النموذج الهندسي نفسه، لا اعتماد إنشائي أو نظامي. القياس لا يعني استيفاء رغبة غير محددة بعتبة. ' +
       'كل شرط من شروطك مصنّف بقاعدة معلنة إلى إلزامي أو تفضيل مهم أو خيار شكلي، وحالته مستوفى أو غير مستوفى أو غير قابل للإثبات.' +
-      (droppedClauses ? ' عُرضت أول ١٢ عبارة من وصفك، ولم تُعرض ' + fmt(droppedClauses, 0) + ' عبارات إضافية.' : ''),
+      (droppedClauses ? ' عُرضت أول 12 عبارة من وصفك، ولم تُعرض ' + fmt(droppedClauses, 0) + ' عبارات إضافية.' : ''),
   };
 }
 
