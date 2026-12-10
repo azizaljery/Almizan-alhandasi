@@ -6,6 +6,7 @@ export const SETTING_DEFS = Object.freeze({
   shara_ai_enabled: { type: 'bool', def: '1', label: 'شرعاء الذكية (Claude)' },
   shara_daily_cap: { type: 'int', min: 0, max: 2000, def: '', label: 'سقف أسئلة شرعاء اليومي' },
   archive_intake_closed: { type: 'bool', def: '0', label: 'إغلاق استقبال الأرشيف' },
+  requests_intake_closed: { type: 'bool', def: '0', label: 'إغلاق استقبال طلبات المستخدمين' },
   photo_daily_cap: { type: 'int', min: 0, max: 500, def: '', label: 'سقف الصور اليومي' },
   maintenance_message: { type: 'text', max: 200, def: '', label: 'رسالة الصيانة' },
 });

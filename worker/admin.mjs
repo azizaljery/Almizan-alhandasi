@@ -6,6 +6,7 @@ import { readSettings, invalidateSettings, normalizeSetting, SETTING_DEFS, effec
 import { dailyCap } from './photo.mjs';
 import { activeProviders } from './geo-providers.mjs';
 import { designNumber } from './client-archive.mjs';
+import { createRoles } from './roles.mjs';
 
 export const COOKIE = '__Host-mz_admin';
 export const ADMIN_LIMITS = Object.freeze({ clientFails: 5, windowMs: 15 * 60_000, globalFreeFails: 20, globalMaxLockMs: 15 * 60_000, perPage: 100, bulkMax: 20, deleteMax: 200 });
@@ -119,7 +120,9 @@ export function createAdmin({ now = Date.now } = {}) {
   async function login(request, env, db, auth) {
     sameOrigin(request);
     if (request.headers.get('x-admin-request') !== '1') throw fail('csrf', MSG.csrf, 403);
-    const body = await readBody(request), lock = await lockState(db, request);
+    const body = await readBody(request);
+    if (typeof body.login === 'string' && body.login.trim()) return roles.staffLogin(request, db, body); // دخول مراجع باسم مستخدم
+    const lock = await lockState(db, request);
     if (lock.wait > 0) throw fail('locked', MSG.locked, 429, { retryAfter: Math.ceil(lock.wait / 1000) });
     const pw = typeof body.password === 'string' ? body.password.slice(0, 300) : '';
     const ok = pw && auth.row?.hash ? await verifyPassword(pw, auth.row) : (await burnTime(pw), false);
@@ -172,11 +175,8 @@ export function createAdmin({ now = Date.now } = {}) {
     if (m !== 'GET') await needCsrf(request, session);
     if (sub === '/overview' && m === 'GET') return json(await overview(env, db));
     // التطوير والجودة: قراءة فقط من لقطة البناء (scripts/admin-quality.mjs). لا كتابة ولا تعديل أوزان ولا نشر من هنا.
-    if (sub === '/quality' && m === 'GET') {
-      let snap = null;
-      try { const r = await env.ASSETS?.fetch(new Request(new URL('/admin/quality.json', 'https://assets.invalid'))); if (r?.ok) snap = await r.json(); } catch { snap = null; }
-      return json(snap?.schema === 'mizan-admin-quality/1' ? { available: true, ...snap } : { available: false, message: 'لقطة التطوير والجودة غير موجودة في هذا البناء.' });
-    }
+    if (sub === '/quality' && m === 'GET') return qualityResponse(env);
+    { const rr = await roles.ownerApi(request, env, db, sub); if (rr) return rr; } // الفريق والطلبات: للمالك كاملة
     if (sub === '/designs' && m === 'GET') {
       const f = designFilter(url), per = clampInt(url.searchParams.get('per'), 1, ADMIN_LIMITS.perPage, 25), page = clampInt(url.searchParams.get('page'), 1, 100000, 1);
       const order = url.searchParams.get('order') === 'asc' ? 'ASC' : 'DESC';
@@ -285,6 +285,13 @@ export function createAdmin({ now = Date.now } = {}) {
     throw fail('not_found', 'مسار غير معروف.', 404);
   }
 
+  async function qualityResponse(env) {
+    let snap = null;
+    try { const r = await env.ASSETS?.fetch(new Request(new URL('/admin/quality.json', 'https://assets.invalid'))); if (r?.ok) snap = await r.json(); } catch { snap = null; }
+    return json(snap?.schema === 'mizan-admin-quality/1' ? { available: true, ...snap } : { available: false, message: 'لقطة التطوير والجودة غير موجودة في هذا البناء.' });
+  }
+  const roles = createRoles({ now, iso, json, fail, readBody, sameOrigin, audit, cookieOf, csrfOf, lock: { lockState, recordFail, recordOk } });
+
   async function api(request, env, sub) {
     const db = env?.DB;
     if (!db?.prepare) return json({ state: 'no_db', error: 'no_db', message: MSG.noDb }, sub === '/state' ? 200 : 503);
@@ -301,7 +308,8 @@ export function createAdmin({ now = Date.now } = {}) {
       if (sub === '/setup') { sameOrigin(request); throw fail('setup_closed', 'تمّ إنشاء كلمة السر سابقًا.', 409); }
       if (sub === '/login' && request.method === 'POST') return await login(request, env, db, auth);
       const session = await sessionOf(db, request, auth.row);
-      if (sub === '/state' && request.method === 'GET') return json({ state: session ? 'authed' : 'login' });
+      if (!session) { const staff = await roles.staffSessionOf(db, request); if (staff) return await roles.staffApi(request, env, db, staff, sub, () => qualityResponse(env)); }
+      if (sub === '/state' && request.method === 'GET') return json(session ? { state: 'authed', role: 'owner', roleAr: 'المالك' } : { state: 'login' });
       if (!session) return json({ error: 'unauthorized', message: MSG.unauth }, 401);
       if (sub === '/session' && request.method === 'GET') return json({ ok: true, expiresAt: session.expires_at, csrf: await csrfOf(cookieOf(request, COOKIE)) });
       return await protectedApi(request, env, db, auth, session, sub);
@@ -323,6 +331,8 @@ export function createAdmin({ now = Date.now } = {}) {
       if (path === '/api/admin' || path.startsWith('/api/admin/')) return api(request, env, path.slice('/api/admin'.length) || '/state');
       return new Response('Not found', { status: 404 });
     },
+    /** واجهة المستخدم العامة للطلبات: /api/requests* (بلا حساب؛ رقم ومفتاح). */
+    requests: (request, env = {}) => roles.publicApi(request, env),
   };
 }
 export default createAdmin();
