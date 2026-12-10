@@ -24,6 +24,9 @@ errors() { # $1 name — أخطاء وحدة التحكم منذ آخر مسح �
 
 echo "== $(adb shell getprop ro.product.model | tr -d '\r') — Android $(adb shell getprop ro.build.version.release | tr -d '\r') — WebView $(adb shell dumpsys package com.google.android.webview | grep -m1 versionName | tr -d ' \r')"
 adb install -r "$APK" || exit 1
+# محاكي CI بلا معالج رسوميات: نافذة «Pixel Launcher isn't responding» لتطبيق الواجهة الرئيسية في الخلفية تغطي اللقطات (ليست من تطبيقنا)
+adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1 || true
+adb shell settings put secure anr_show_background 0 > /dev/null 2>&1 || true
 
 # 1) الفحص الذاتي
 adb logcat -c
