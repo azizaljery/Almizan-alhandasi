@@ -281,12 +281,15 @@ Promise.all([import('./photo-pro.mjs'), import('./interior/staging.mjs'), import
     describe: ({ lighting, room, extra }) => describeForInterior({ room, style: styleNow(), lighting, counts: extra?.counts, pieces: extra?.pieces }),
   });
 }).catch(() => { /* الميزة اختيارية */ });
-$('toFinal').addEventListener('click', async () => {
-  // يُعلَم العميل فورًا (اللقطة تأخذ وقتًا على الأجهزة البطيئة) ويُمنع الضغط المكرر
-  const btn = $('toFinal'), label = btn.textContent; if (btn.disabled) return;
-  btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'جارٍ تجهيز المخرجات…';
+// الانتقال إلى المخرجات من أي طريق في هذه الصفحة (الزر، أو الشريط الجانبي، أو شريط الخطوات) يحفظ لقطة المجسّم أولًا،
+// فلا يصل العميل إلى قسم «العرض ثلاثي الأبعاد» فارغًا لأنه اختار رابطًا آخر.
+let leaving = false;
+async function goFinal(href = './final.html', btn = $('toFinal')) {
+  if (leaving) return; leaving = true;
+  const label = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'جارٍ تجهيز المخرجات…'; }
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-  addEventListener('pageshow', e => { if (e.persisted) { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = label; } }, { once: true });
+  addEventListener('pageshow', e => { if (e.persisted) { leaving = false; if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = label; } } }, { once: true });
   // لقطة المجسّم لصفحة المخرجات وكتاب المشروع
   try {
     localStorage.removeItem(SNAP_KEY);
@@ -295,7 +298,14 @@ $('toFinal').addEventListener('click', async () => {
     const shot=await captureForOutputs({viewer,frame:fr,exterior,onTiming:t=>{(globalThis.__mizanCaptureTimings??=[]).push(t);if(globalThis.__mizanCaptureTimings.length>20)globalThis.__mizanCaptureTimings.shift();}});
     if(shot.blob)await rememberCapture(shot.blob,shot.view);
   } catch { /* اللقطة اختيارية */ }
-  location.href = './final.html';
+  location.href = href;
+}
+$('toFinal').addEventListener('click', () => { if (!$('toFinal').disabled) goFinal(); });
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href]'); if (!a || a.id === 'toFinal' || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+  let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { return; }
+  if (u.origin !== location.origin || !/\/final(\.html)?$/.test(u.pathname)) return;
+  e.preventDefault(); goFinal(u.pathname.replace(/^.*\//, './') + u.search + u.hash, null);
 });
 init();
 

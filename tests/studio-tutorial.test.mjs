@@ -80,23 +80,23 @@ test('الدرس يعمل بنقرات حقيقية على الحاسوب وال
       await pg.click('#studioProjectMenu summary'); await pg.click('#btnLearn');
       await pg.click('.tut-btn.primary'); await pg.waitForTimeout(700);
       for (const p of await dots()) await tap(p.x, p.y); await pg.waitForTimeout(1500);
-      assert.match(await step(), /٢ من ١١/, `${W}: بعد الجدار الأول`);
+      assert.match(await step(), /2 من 11/, `${W}: بعد الجدار الأول`);
       const d2 = await dots(); await tap(d2[0].x, d2[0].y); if (touch) { await pg.click('#studioPanelToggle'); await pg.waitForTimeout(500); }
       const len = await pg.$('#tab-props input[type=number]'); await len.fill('3.5'); await len.press('Enter'); await pg.waitForTimeout(1500);
-      assert.match(await step(), /٣ من ١١/, `${W}: بعد الطول`);
+      assert.match(await step(), /3 من 11/, `${W}: بعد الطول`);
       for (const p of await dots()) await tap(p.x, p.y); await pg.waitForTimeout(1500);
-      assert.match(await step(), /٤ من ١١/, `${W}: بعد إغلاق الغرفة`);
+      assert.match(await step(), /4 من 11/, `${W}: بعد إغلاق الغرفة`);
       const mid = async () => (await dots())[0];
-      let d = await mid(); await pg.mouse.move(d.x - 20, d.y); await tap(d.x, d.y); await pg.waitForTimeout(1300); assert.match(await step(), /٥ من ١١/, `${W}: باب`);
-      d = await mid(); await pg.mouse.move(d.x, d.y); await tap(d.x, d.y); await pg.waitForTimeout(1300); assert.match(await step(), /٦ من ١١/, `${W}: نافذة`);
+      let d = await mid(); await pg.mouse.move(d.x - 20, d.y); await tap(d.x, d.y); await pg.waitForTimeout(1300); assert.match(await step(), /5 من 11/, `${W}: باب`);
+      d = await mid(); await pg.mouse.move(d.x, d.y); await tap(d.x, d.y); await pg.waitForTimeout(1300); assert.match(await step(), /6 من 11/, `${W}: نافذة`);
       d = await mid(); await tap(d.x, d.y); await pg.waitForTimeout(500); await pg.keyboard.press('Enter'); await pg.waitForTimeout(1500);
-      assert.match(await step(), /٧ من ١١/, `${W}: تسمية الغرفة`);
-      d = await mid(); await tap(d.x, d.y); await pg.waitForTimeout(1300); assert.match(await step(), /٨ من ١١/, `${W}: أثاث`);
-      const [a, b] = await dots(); await tap(a.x, a.y); await tap(b.x, b.y); await tap(b.x, b.y + 40); await pg.waitForTimeout(1300); assert.match(await step(), /٩ من ١١/, `${W}: بعد`);
+      assert.match(await step(), /7 من 11/, `${W}: تسمية الغرفة`);
+      d = await mid(); await tap(d.x, d.y); await pg.waitForTimeout(1300); assert.match(await step(), /8 من 11/, `${W}: أثاث`);
+      const [a, b] = await dots(); await tap(a.x, a.y); await tap(b.x, b.y); await tap(b.x, b.y + 40); await pg.waitForTimeout(1300); assert.match(await step(), /9 من 11/, `${W}: بعد`);
       // A mobile viewport maps 40 px to over one metre, which collides with
       // the bed in this lesson. Use a smaller valid movement on that viewport.
-      d = await mid(); await pg.mouse.move(d.x, d.y); await pg.mouse.down(); await pg.mouse.move(d.x, d.y + (touch ? 16 : 40), { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(1300); assert.match(await step(), /١٠ من ١١/, `${W}: تحريك`);
-      await pg.click('#undo'); await pg.waitForTimeout(1300); assert.match(await step(), /١١ من ١١/, `${W}: تراجع`);
+      d = await mid(); await pg.mouse.move(d.x, d.y); await pg.mouse.down(); await pg.mouse.move(d.x, d.y + (touch ? 16 : 40), { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(1300); assert.match(await step(), /10 من 11/, `${W}: تحريك`);
+      await pg.click('#undo'); await pg.waitForTimeout(1300); assert.match(await step(), /11 من 11/, `${W}: تراجع`);
       await pg.click('.studio-view [data-view="3d"]'); await pg.waitForTimeout(2000);
       assert.match(await pg.$eval('.tut-card', n => n.textContent), /أتممت الدرس/, `${W}: ختام`);
       assert.equal(await pg.evaluate(() => localStorage.getItem('mizan.studio.doc.v1')), before, `${W}: المشروع المحفوظ لم يتغير أثناء التمرين`);

@@ -7,7 +7,7 @@ async function verify() {
     const r = await deliveryFetch('/api/delivery/verify?id=' + encodeURIComponent(id) + '&hash=' + encodeURIComponent(hash), { cache: 'no-store' }, { timeout: 15000 });
     if (!r.ok) throw Error('السجل غير متاح الآن.'); const data = await r.json();
     verified = data.valid === true;
-    state.textContent = verified ? 'إيصال صحيح — حُجزت هذه البصمة بتاريخ ' + new Date(data.deliveredAt).toLocaleString('ar-SA') + '. رقم الإيصال: ' + id : 'لم يثبت إيصال مطابق بهذه البيانات. راجع رقم الإيصال وبصمة الملف.';
+    state.textContent = verified ? 'إيصال صحيح — حُجزت هذه البصمة بتاريخ ' + new Date(data.deliveredAt).toLocaleString('ar-SA-u-nu-latn') + '. رقم الإيصال: ' + id : 'لم يثبت إيصال مطابق بهذه البيانات. راجع رقم الإيصال وبصمة الملف.';
   } catch { state.textContent = 'تعذر الوصول إلى سجل التسليم؛ لم يتأكد الإيصال. أعد المحاولة لاحقًا.'; }
 }
 document.getElementById('receiptFile').addEventListener('change', async e => {

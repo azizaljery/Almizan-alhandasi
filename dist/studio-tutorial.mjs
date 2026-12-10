@@ -150,7 +150,7 @@ export function lessonDone(i, ctx) { return !!LESSONS[i]?.done(ctx); }
 export const FIRST_SEEN_KEY = 'mizan.studio.tutorial.v1';
 
 // ------------------------------------------------------------------------------------------------ DOM controller
-const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const ar = n => String(n); // الأرقام غربية في الموقع كله (قرار المالك 2026-12-08)
 
 export function mountTutorial({ editor, $, store, createDoc, serialize, parseDoc, loadDoc, getView, setView, toast, closePanel }) {
   const touchLayout = matchMedia('(max-width:860px)');

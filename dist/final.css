@@ -84,3 +84,12 @@ body.pb{max-width:1040px;margin:0 auto;padding:26px 20px 60px;background:#faf8f4
 @media(max-width:640px){.epk{padding:16px 14px 14px}.epk h2{font-size:24px}.epk-act{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.epk-bar i{transition:none}}
 @media print{.epk{display:none}}
+/* كتاب المشروع: المحتويات، وقسم اللوحة كله على صفحة A3 أفقية واحدة (العنوان مع لوحته) */
+.pb-toc{background:#fffdf8;border:1px solid #dfd0b8;border-radius:14px;padding:18px 20px;margin:0 0 18px}
+.pb-toc h2{margin:0 0 10px;font-size:20px;color:#6f4520}
+.pb-toc ol{margin:0;padding-inline-start:22px;columns:2;column-gap:28px;font-variant-numeric:tabular-nums}
+.pb-toc li{margin:0 0 6px;break-inside:avoid}.pb-toc a{color:inherit;text-decoration:none;border-bottom:1px dotted #b8893f}
+.pb-toc-tag{font-size:11.5px;color:#8a6a3f;border:1px solid #dfd0b8;border-radius:4px;padding:0 5px}
+.pb-sec-sheet{page:sheet}
+@media print{.pb-toc{border:0;background:none;break-after:page;padding:0 4mm}.pb-sec-sheet{break-before:page;padding:6mm 8mm 0;margin:0}.pb-sec-sheet h2{font-size:15px;margin:0 0 4mm;break-after:avoid}.pb-sec-sheet .pb-svg{border:0;margin:0}}
+@media (max-width:640px){.pb-toc ol{columns:1}}

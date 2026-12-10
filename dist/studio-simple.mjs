@@ -12,7 +12,7 @@ const create = (tag, className, text) => {
   return node;
 };
 const trim = value => String(value ?? '').trim();
-const fmt = n => Number(n).toLocaleString('ar-SA', { maximumFractionDigits: 1 });
+const fmt = n => Number(n).toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 1 });
 
 export function proposalInputsMatch(brief, plot, expected) {
   if (!expected || trim(brief) !== expected.brief) return false;

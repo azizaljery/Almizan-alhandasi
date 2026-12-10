@@ -3,7 +3,28 @@
 // أمانة النسبة: ما صدر عن عزيز نفسه (evaluateHardConstraints لكل دور) يُنسب إليه وحده؛ المقاسات والعدد والطلب يفحصها مدقق الميزان (reviewDesign)،
 // وعدد المرشحين وأسباب رفضهم يصدر عن مولّد الميزان. إن تعذّر عزيز يظهر «عزيز: غير متاح» دون ادعاء أي شيء.
 import { fitStatement, programNeed, SHRINK_MIN } from './fit-ladder.mjs';
-import { docRooms, ROOM_OF } from './rules.mjs';
+import { docRooms, ROOM_OF, verifyRequest } from './rules.mjs';
+
+/** العدد مع المعدود بقواعد العربية: 1 واحد، 2 مثنى، 3–10 جمع، 11 فما فوق مفرد منصوب. */
+export function countAr(n, [one, two, few, many]) {
+  if (n === 1) return one; if (n === 2) return two;
+  return `${n} ${n >= 3 && n <= 10 ? few : many}`;
+}
+const NOTE = ['ملاحظة واحدة', 'ملاحظتان', 'ملاحظات', 'ملاحظة'], ITEM = ['بندًا واحدًا', 'بندين', 'بنود', 'بندًا'], REQ = ['طلب واحد', 'طلبان', 'طلبات', 'طلبًا'];
+
+/**
+ * سطر الحكم للعميل. «يحقق كل ما طلبت» لا تُقال إلا بثلاثة شروط مقيسة: لا تقليص في الأعداد والمقاسات،
+ * ولا بند «غير منفذ» في «هل نُفّذ طلبك؟»، ولا ملاحظة مراجعة مفتوحة (والمراجعة نفسها مكتملة). غير ذلك يُقال كما هو.
+ */
+export function verdictLine({ changed = 0, unmet = [], warnN = 0, mandatoryN = 0, reviewed = false }) {
+  const names = unmet.slice(0, 2).map(t => '«' + short(t) + '»').join(' و'), more = unmet.length > 2 ? '…' : '';
+  const notes = warnN + mandatoryN ? ` وفي المراجعة ${countAr(warnN + mandatoryN, NOTE)} تحتاج نظرك.` : '';
+  if (changed) return `صمّمت لك أفضل ما يلائم طلبك على أرضك، وقلّصت ${countAr(changed, ITEM)} مما طلبت، والتفصيل في الجدول.` + (unmet.length ? ` ولم يتحقق بعد ${countAr(unmet.length, REQ)}: ${names}${more}.` : '') + notes;
+  if (unmet.length) return `الأعداد والمقاسات كما طلبت، لكن لم يتحقق بعد ${countAr(unmet.length, REQ)} من طلباتك: ${names}${more}، والتفصيل في «هل نُفّذ طلبك؟».` + notes;
+  if (!reviewed) return 'الأعداد والمقاسات وطلباتك المقيسة متحققة، والمراجعة لم تكتمل بعد؛ لا حكم نهائي قبلها.';
+  if (warnN + mandatoryN) return `الأعداد والمقاسات وطلباتك المقيسة متحققة، وفي المراجعة ${countAr(warnN + mandatoryN, NOTE)} تحتاج نظرك قبل الاعتماد.`;
+  return 'التصميم يحقق كل ما طلبت، ولا ملاحظة مفتوحة في المراجعة.';
+}
 
 export const AZIZ_PANEL_VERSION = 'aziz-panel/1';
 export const PANEL_TITLE = 'قرار المراجعة — محرك عزيز';
@@ -107,8 +128,9 @@ export function azizPanelModel(session, doc, { report = null, currentPv = null }
   const cand = candidatesBlock(d.search || null, fit);
   const routeAr = ROUTE[stamp?.route] || null;
   const warnN = report ? (report.findings || []).filter(x => x.state === 'violated' && x.severity !== 'mandatory').length : 0;
-  const headline0 = changed.length ? `صمّمت لك أفضل ما يلائم طلبك على أرضك، وقلّصت ${changed.length} ${changed.length === 1 ? 'بندًا' : 'بنود'} مما طلبت، والتفصيل في الجدول.` : 'التصميم يحقق كل ما طلبت من أعداد ومقاسات، ولم أقلّص شيئًا.';
-  const headline = headline0 + (warnN ? ` وفي المراجعة ${warnN} ${warnN === 1 ? 'ملاحظة' : 'ملاحظات'} تصميمية تستحق نظرك.` : '');
+  const mandatoryN = report ? (report.findings || []).filter(x => x.state === 'violated' && x.severity === 'mandatory').length : 0;
+  let unmet = []; try { unmet = verifyRequest(doc, req, { entry: land?.entries?.[0] || 's' }).filter(x => !x.ok).map(x => x.text); } catch { unmet = []; }
+  const headline = verdictLine({ changed: changed.length, unmet, warnN, mandatoryN, reviewed: !!report });
   return { version: AZIZ_PANEL_VERSION, title: PANEL_TITLE, planVersion: stamp?.planVersion || null, currentPv, stale, route: stamp?.route || null, routeAr,
     staleNote: stale ? `تغيّر المخطط بعد قرار المراجعة${routeAr ? ' (' + routeAr + ')' : ''}؛ قسم المرشحين أدناه عن النسخة السابقة، أما الجدول فمقيس من المخطط الحالي.` : null,
     sources: [{ id: 'aziz', ...aziz }, { id: 'checker', ...checker }, { id: 'generator', line: cand.available ? `مولّد الميزان: جرّب ${cand.built} توزيعًا لهذا الطلب.` : 'مولّد الميزان: عدد التوزيعات التي جرّبها غير متاح لهذا المحرك.', status: cand.available ? 'ran' : 'na' }],

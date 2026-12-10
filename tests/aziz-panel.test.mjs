@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { buildBrief } from '../dist/shara/brief-engine.mjs';
 import { designWithApproval } from './helpers/approved-design.mjs'; // الطلب الذي لا يتسع: تصميم مقترح معزول ثم اعتماد العميل (845abfb9)
 import { createSession, currentDoc, SESSION_KEY } from '../dist/design-session.mjs';
-import { azizPanelModel, WHO_AZIZ, PANEL_DISCLAIMER, PANEL_TITLE } from '../dist/aziz-panel.mjs';
+import { azizPanelModel, WHO_AZIZ, PANEL_DISCLAIMER, PANEL_TITLE, verdictLine, countAr } from '../dist/aziz-panel.mjs';
 import { ladderSteps } from '../dist/fit-ladder.mjs';
 import { reviewDesign } from '../dist/design-review.mjs';
 
@@ -66,7 +66,8 @@ test('نسبة المصدر: وصف عزيز بسطرين، المرفوضات �
 test('بلا عدد مرشحين من المحرك: «غير متاح» لا رقم مخترع؛ والارتباط بنسخة المخطط', { timeout: 120000 }, async () => {
   const { session, doc } = await build(C('r15x25-f1-b3')); session.designs[session.current].search = null;
   const m = azizPanelModel(session, doc, {}); assert.equal(m.candidates.available, false); assert.equal(m.candidates.built, null); assert.match(m.sources.find(s => s.id === 'generator').line, /غير متاح/);
-  assert.match(m.headline, /يحقق كل ما طلبت/); assert.equal(m.stale, false);
+  // بلا تقرير مراجعة لا يُقال «يحقق كل ما طلبت» (تحديث 2026-12-08 §2.6): إما بنود غير منفذة بأسمائها، أو «المراجعة لم تكتمل»
+  assert.doesNotMatch(m.headline, /يحقق كل ما طلبت/); assert.match(m.headline, /لم يتحقق بعد|لم تكتمل/); assert.equal(m.stale, false);
   const pv = session.designs[session.current].review?.planVersion; assert.ok(pv, 'نسخة المخطط مختومة عند التوليد');
   assert.equal(azizPanelModel(session, doc, { currentPv: pv }).stale, false);
   const moved = azizPanelModel(session, doc, { currentPv: 'pv:other' }); assert.equal(moved.stale, true); assert.match(moved.staleNote, /تغيّر المخطط/);
@@ -113,4 +114,16 @@ test('المتصفح: اللوحة يسار المخطط عند 1280 وفوقه 
       await page.context().close();
     }
   } finally { await browser.close(); server.close(); }
+});
+
+test('سطر الحكم: «يحقق كل ما طلبت» فقط بلا تقليص ولا بند غير منفذ ولا ملاحظة، وبعد اكتمال المراجعة؛ والعدد بقواعد العربية', () => {
+  assert.equal(verdictLine({ reviewed: true }), 'التصميم يحقق كل ما طلبت، ولا ملاحظة مفتوحة في المراجعة.');
+  const withUnmet = verdictLine({ unmet: ['«الطعام» بجوار «المجلس»'], warnN: 11, reviewed: true });
+  assert.doesNotMatch(withUnmet, /يحقق كل ما طلبت/); assert.match(withUnmet, /لم يتحقق بعد طلب واحد/); assert.match(withUnmet, /الطعام/); assert.match(withUnmet, /11 ملاحظة /);
+  assert.doesNotMatch(verdictLine({ warnN: 3, reviewed: true }), /يحقق كل ما طلبت/);
+  assert.match(verdictLine({ warnN: 3, reviewed: true }), /3 ملاحظات/);
+  assert.doesNotMatch(verdictLine({ reviewed: false }), /يحقق كل ما طلبت/);
+  assert.doesNotMatch(verdictLine({ mandatoryN: 1, reviewed: true }), /يحقق كل ما طلبت/);
+  assert.match(verdictLine({ changed: 2, unmet: ['أ', 'ب', 'ج'] }), /قلّصت بندين.*لم يتحقق بعد 3 طلبات.*…/);
+  assert.deepEqual([1, 2, 5, 11, 25].map(n => countAr(n, ['ملاحظة واحدة', 'ملاحظتان', 'ملاحظات', 'ملاحظة'])), ['ملاحظة واحدة', 'ملاحظتان', '5 ملاحظات', '11 ملاحظة', '25 ملاحظة']);
 });

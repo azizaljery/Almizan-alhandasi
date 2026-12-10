@@ -60,7 +60,7 @@ export function structureSheetSvg(doc, structure, opts = {}) {
   out.push(logo(W - 78, 26, 50));
   out.push(txt(W - 90, 52, 'المخطط الإنشائي المبدئي', { size: 26, weight: 700, fill: C.ivory }));
   out.push(txt(W - 90, 72, `${doc.title || 'مشروع بلا اسم'} · ${lvlDoc?.name || ''}`, { size: 14, fill: C.gold }));
-  out.push(txt(40, 52, 'AL MIZAN · STRUCTURAL PRE-SIZING', { size: 13, weight: 700, fill: C.gold, anchor: 'start' }));
+  out.push(txt(40, 52, 'الميزان الهندسي · تحجيم إنشائي مبدئي', { size: 13, weight: 700, fill: C.gold, anchor: 'start' }));
   out.push(txt(40, 72, 'تحجيم أولي لا يغني عن التصميم الإنشائي المعتمد', { size: 12, fill: C.ivory, anchor: 'start' }));
 
   if (!level?.columns) {
@@ -164,7 +164,7 @@ export function structureSheetSvg(doc, structure, opts = {}) {
   out.push(`<rect x="36" y="${TY}" width="${W - 72}" height="${TH}" fill="#fff" stroke="${C.green}" stroke-width="1.6"/>`);
   const col = [{ x: W - 36, w: 430 }, { x: W - 466, w: 560 }, { x: W - 1026, w: 438 }]; // يمين → يسار
   out.push(`<line x1="${W - 466}" y1="${TY}" x2="${W - 466}" y2="${TY + TH}" stroke="${C.wallLine}"/><line x1="${W - 1026}" y1="${TY}" x2="${W - 1026}" y2="${TY + TH}" stroke="${C.wallLine}"/>`);
-  out.push(logo(W - 100, TY + 18, 64), txt(W - 114, TY + 44, 'الميزان الهندسي', { size: 22, weight: 700, fill: C.green }), txt(W - 114, TY + 66, 'نحو منزلك', { size: 13, fill: C.brass }), txt(W - 52, TY + 110, 'AL MIZAN / ARCHITECTURE', { size: 11, weight: 700, fill: C.green2 }), txt(W - 52, TY + 130, 'SAUDI ARCHITECTURAL INTELLIGENCE', { size: 10, fill: C.brass }));
+  out.push(logo(W - 100, TY + 18, 64), txt(W - 114, TY + 44, 'الميزان الهندسي', { size: 22, weight: 700, fill: C.green }), txt(W - 114, TY + 66, 'نحو منزلك', { size: 13, fill: C.brass }));
   void col;
   const rows = [['المشروع', doc.title || 'مشروع بلا اسم'], ['الدور', lvlDoc?.name || ''], ['اللوحة', `${opts.sheetNo || 'S-01'} — مخطط إنشائي مبدئي`], ['التاريخ', opts.date || ''], ['المقياس', 'غير مطبوع — الأبعاد بالمتر']];
   rows.forEach(([k, v], i) => { out.push(txt(W - 486, TY + 34 + i * 30, k, { size: 12, fill: C.brass }), txt(W - 560, TY + 34 + i * 30, v, { size: 14, weight: 600 })); });

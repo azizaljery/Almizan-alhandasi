@@ -168,7 +168,7 @@ test('regulatory checks (jurisdiction, setbacks, coverage) are always disclosed 
   const coverage = find(result, 'reg-coverage');
   assert.equal(coverage.status, REQUIREMENT_STATUS.UNVERIFIED);
   assert.match(coverage.evidence, /نسبة مساحة الكتلة المرسومة إلى مساحة الأرض/);
-  assert.match(coverage.evidence, /افتراض نسبة بناء داخلي قدره ٧٥٪/);
+  assert.match(coverage.evidence, /افتراض نسبة بناء داخلي قدره 75\s?[٪%]/); // الأرقام غربية (قرار المالك 2026-12-08)
 
   // No regulatory row ever reports ENFORCED/NOT_MET: this module has no real source to verify against.
   for (const row of [jurisdiction, street, neighbor, coverage]) {

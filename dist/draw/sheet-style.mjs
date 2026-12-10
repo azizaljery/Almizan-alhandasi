@@ -84,7 +84,7 @@ export function brandStrip(c, { doc, heading, rows = [], legend = [], notes = []
   out.push(`<rect x="${n1(sx0)}" y="${n1(F.y0)}" width="${n1(sx1 - sx0)}" height="${n1(hh)}" fill="${INK}"/>`, `<rect x="${n1(sx0)}" y="${n1(F.y0 + hh)}" width="${n1(sx1 - sx0)}" height="${n1(mm(.7))}" fill="${BRONZE}"/>`,
     logoMark(sx1 - pad - mm(11), F.y0 + mm(4), mm(11)),
     txt(sx1 - pad - mm(14), F.y0 + mm(9.2), 'الميزان الهندسي', { size: mm(4.6), weight: 700, anchor: 'start', fill: PAPER }),
-    txt(sx1 - pad - mm(14), F.y0 + mm(14), 'AL MIZAN AL HANDASI · نحو منزلك', { size: mm(1.9), anchor: 'start', fill: BRONZE_L }));
+    txt(sx1 - pad - mm(14), F.y0 + mm(14), 'نحو منزلك', { size: mm(1.9), anchor: 'start', fill: BRONZE_L }));
   let y = F.y0 + hh + mm(3.5);
   const hr = (col = HAIR) => out.push(`<line x1="${n1(sx0 + pad)}" y1="${n1(y)}" x2="${n1(sx1 - pad)}" y2="${n1(y)}" stroke="${col}" stroke-width="${LW.thin}"/>`);
   // ---- عنوان اللوحة

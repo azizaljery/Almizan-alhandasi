@@ -109,7 +109,7 @@ export const REQUIREMENT_STATUS = Object.freeze({
   UNSUPPORTED: 'UNSUPPORTED',
 });
 const number = value => value === null || value === undefined || value === '' ? null : (Number.isFinite(Number(value)) ? Number(value) : null);
-const fmt = (value, decimals = 1) => Number(value).toLocaleString('ar-SA', { maximumFractionDigits: decimals });
+const fmt = (value, decimals = 1) => Number(value).toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: decimals });
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));

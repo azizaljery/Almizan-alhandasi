@@ -39,7 +39,7 @@ import { downloadManifest } from './export-manifest.mjs';
 
 const $ = id => document.getElementById(id), all = selector => [...document.querySelectorAll(selector)];
 const number = id => $(id).valueAsNumber;
-const fmt = (v, digits = 1) => v.toLocaleString('ar-SA', { maximumFractionDigits: digits });
+const fmt = (v, digits = 1) => v.toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: digits });
 const publicRooms = rooms => rooms.map(({ name, type, area, position, side, dimensions }) => ({ name, type, area, position, side, ...(dimensions ? { dimensions: { ...dimensions } } : {}) }));
 const assessedText = (value, digits = 0) => value === null || value === undefined ? 'غير مُقيّم' : fmt(value, digits);
 const state = { studioSession: createStudioSession(), streets: { n: false, s: true, e: false, w: false }, program: defaultRooms(), model: null, alternatives: [], failures: [], palette: 'resort', selectedShape: null, history: [], landSurvey: null, modelLandSurvey: null, modelSurveyAssociated: false, siteSolar: null, signature: '', engineeringSignature: '', engineering: null, gemini: null, multiEngine: null, selected: null, traceContext: null, manualEdits: false, dirty: false, tab: 'brief', studioMode: 'cad', rates: {}, proposal: null, proposalFingerprint: null, requestProposal: null, requestAppliedPrompt: '', clientDesires: [], briefContext: null, aiDesign: null, tour: [], tourIndex: -1, editor: { open: false, tool: 'select' }, discovery: { likes: [], rejects: [], avoids: [], life: {} }, archive: { storageReady: false, authenticated: false, designs: [], selectedDesignId: '', designId: '', currentVersion: null, loadedVersion: null, receiptId: '', savedSignature: '', loading: false, pendingKey: '', pendingSignature: '', notice: '', nextCursor: null, hasMore: false } };
@@ -1114,7 +1114,7 @@ async function refreshArchiveVersions(id, { keepNotice = true } = {}) {
   const result = await archiveApi(`/api/archive/designs/${encodeURIComponent(id)}/versions`);
   const rows = Array.isArray(result.versions) ? result.versions : [];
   $('archiveVersions').replaceChildren(...(rows.length ? rows.map(item => {
-    const option = document.createElement('option'); option.value = String(item.version_number); option.textContent = `النسخة ${item.version_number} · ${new Date(item.created_at).toLocaleDateString('ar-SA')}`; return option;
+    const option = document.createElement('option'); option.value = String(item.version_number); option.textContent = `النسخة ${item.version_number} · ${new Date(item.created_at).toLocaleDateString('ar-SA-u-nu-latn')}`; return option;
   }) : [new Option('لا توجد نسخ', '')]));
   const design = state.archive.designs.find(item => item.id === id);
   $('archiveVersions').value = rows.some(item => item.version_number === design?.current_version) ? String(design.current_version) : String(rows[0]?.version_number || '');

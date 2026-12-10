@@ -54,10 +54,10 @@ function updateEcon() {
   if ($('tab-qty')?.classList.contains('on')) scheduleQty();
 }
 // ترميز الفراغات: الفراغ الضيق الذي لا تتسع تسميته بلا تراكب يظهر برقم في المسقط، وتُسرد الأرقام وأسماؤها تحت التصميم
-const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+// أرقام مفتاح الغرف غربية (قرار المالك 2026-12-08).
 editor.opts.onRoomKey = key => {
   const box = $('roomKeyBox'), list = $('roomKey'); if (!box || !list) return;
-  list.replaceChildren(...key.map(k => { const li = document.createElement('li'); li.dataset.room = k.id; li.textContent = `${String(k.n).replace(/\d/g, d => AR_DIGITS[d])}- ${k.name} · ${(Math.round(k.area * 10) / 10).toLocaleString('ar-SA')} م²`; return li; }));
+  list.replaceChildren(...key.map(k => { const li = document.createElement('li'); li.dataset.room = k.id; li.textContent = `${String(k.n)}- ${k.name} · ${(Math.round(k.area * 10) / 10).toLocaleString('ar-SA-u-nu-latn')} م²`; return li; }));
   box.hidden = !key.length;
 };
 editor.opts.onRoomKey(editor.roomKey || []);
@@ -644,7 +644,7 @@ function renderQty() {
     box.append(el('div', { class: 'sec' }, el('h4', {}, 'أثر تعديلاتك منذ فتح المرسم'), et, el('p', { class: 'muted' }, econLast.note)));
   }
   const t = el('table', { class: 'dna-table' }, el('tr', {}, ...['البند', 'القيمة', 'الدرجة'].map(x => el('th', {}, x))));
-  for (const r of res.rows) t.append(el('tr', {}, el('td', {}, r.label, el('small', { class: 'tag' }, r.basis)), el('td', {}, r.value === null ? '—' : r.value.toLocaleString('ar-SA') + ' ' + r.unit), el('td', {}, el('span', { class: 'grade ' + r.grade }, GRADES[r.grade]))));
+  for (const r of res.rows) t.append(el('tr', {}, el('td', {}, r.label, el('small', { class: 'tag' }, r.basis)), el('td', {}, r.value === null ? '—' : r.value.toLocaleString('ar-SA-u-nu-latn') + ' ' + r.unit), el('td', {}, el('span', { class: 'grade ' + r.grade }, GRADES[r.grade]))));
   box.append(el('div', { class: 'sec' }, el('h4', {}, 'الكميات من الرسم الحالي'), t, el('p', { class: 'muted' }, 'تُحسب من الجدران والفتحات المرسومة الآن، وتتحدث مع كل تعديل. لا يُذكر رقم بلا مصدر: ما لا يقيسه الرسم يُكتب «غير قابل للحساب».')));
   const rt = el('table', { class: 'dna-table' }, el('tr', {}, ...['الدور', 'الغرفة', 'الأبعاد', 'المساحة'].map(x => el('th', {}, x))));
   for (const r of res.perRoom) rt.append(el('tr', {}, el('td', {}, r.level), el('td', {}, r.name), el('td', {}, r.w + '×' + r.h), el('td', {}, r.area + ' م²')));

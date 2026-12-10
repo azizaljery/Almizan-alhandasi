@@ -150,9 +150,9 @@ export function initLandSurveyEditor({ root = document, getSurvey, onApply }) {
     const summary = $(root, 'surveyMeasurementSummary');
     if (!vertices.length) summary.textContent = 'لا توجد زوايا محفوظة. أضف زوايا بالخريطة أو أدخل الإحداثيات يدويًا.';
     else if (!report) summary.textContent = `${vertices.length} زاوية — يحتاج المضلع إلى ثلاث زوايا صالحة على الأقل.`;
-    else summary.textContent = `${vertices.length} أضلاع · مساحة تقديرية ${report.areaM2.toLocaleString('ar-SA', { maximumFractionDigits: 2 })} م² · محيط مقدّر ${report.perimeterM.toLocaleString('ar-SA', { maximumFractionDigits: 2 })} م. الإحداثيات المرسومة تقديرية.`;
+    else summary.textContent = `${vertices.length} أضلاع · مساحة تقديرية ${report.areaM2.toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 2 })} م² · محيط مقدّر ${report.perimeterM.toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 2 })} م. الإحداثيات المرسومة تقديرية.`;
     $(root, 'surveyApply').disabled = vertices.length > 0 && !report;
-    $(root, 'surveyAreaBadge').textContent = report ? `${report.areaM2.toLocaleString('ar-SA', { maximumFractionDigits: 2 })} م²` : '—';
+    $(root, 'surveyAreaBadge').textContent = report ? `${report.areaM2.toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 2 })} م²` : '—';
     renderOverlay();
   };
   const renderCorners = () => {

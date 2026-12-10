@@ -5,13 +5,57 @@ import { buildingModel, SIDE_VECTORS } from './building-model.mjs';
 import { sheetCanvas, titleStrip, fitScale, fmtLevel, mm, n1, LW, inkify } from './sheet-frame.mjs';
 import { fmtDim, fixtureSymbol } from './plan-annot.mjs';
 import { FIXTURES, fixtureName } from './catalog.mjs';
-import { add, sub, mul, dot, norm, area, ccw, insetPolygon, dist } from './geom.mjs';
+import { add, sub, mul, dot, norm, area, ccw, insetPolygon, dist, pointInPolygon } from './geom.mjs';
 import { compassOf } from './digest.mjs';
 
 const GARDEN_FILL = { pool: '#cfe3ea', waterfall: '#cfe3ea', fountain: '#cfe3ea', lawn: '#dfe8cf', planter: '#d3e0c0' };
 const iso = v => '\u2066' + v + '\u2069'; // عزل اتجاه الأرقام ذات الإشارة داخل النص العربي
 const sideOfNormal = n => Object.entries(SIDE_VECTORS).sort((a, b) => dot(b[1], n) - dot(a[1], n))[0][0];
 const DOC_SIDE_AR = { n: 'الشمالية', s: 'الجنوبية', e: 'الشرقية', w: 'الغربية' };
+
+// اشتراطات إنشاء المباني السكنية (وزارة البلديات، 2024): موقف داخل الملكية لفيلا على أرض 400 م² فأقل، وموقفان فيما زاد.
+export const PARKING_RULE = Object.freeze({ smallPlot: 400, small: 1, large: 2, bayW: 2.5, bayD: 5.5, parW: 2.5, parL: 6, fence: .2, gateW: 1.2, carGateMin: 3.5 });
+export const parkingRequired = plotArea => (plotArea === null || plotArea === undefined ? null : plotArea <= PARKING_RULE.smallPlot ? PARKING_RULE.small : PARKING_RULE.large);
+// اسم المدخل من الفراغ الذي يفتح عليه الباب (لا «مدخل» مجرد): الرجال، العائلة، الخدمة…
+const ENTRY_NAME = { majlis: 'مدخل الرجال', majlis_women: 'مدخل النساء', 'women-majlis': 'مدخل النساء', entrance: 'مدخل العائلة', lobby: 'مدخل العائلة', hall: 'مدخل العائلة', living: 'مدخل العائلة', kitchen: 'مدخل الخدمة', service: 'مدخل الخدمة', laundry: 'مدخل الخدمة', maid: 'مدخل الخدمة', driver: 'مدخل السائق', office: 'مدخل المكتب' };
+export function entryName(space) {
+  if (!space) return 'مدخل';
+  const t = String(space.type || ''), n = String(space.name || '');
+  if (/نساء/.test(n)) return 'مدخل النساء';
+  if (/سائق/.test(n) || t === 'driver') return 'مدخل السائق';
+  if (/خادم|عامل|غسيل|مطبخ/.test(n)) return 'مدخل الخدمة';
+  if (/مجلس|ضيوف|رجال/.test(n) && !/نساء/.test(n)) return 'مدخل الرجال';
+  return ENTRY_NAME[t] || (/مدخل/.test(n) ? n : 'مدخل العائلة');
+}
+/**
+ * المواقف داخل الملكية: بحث هندسي في الارتداد الأمامي (عمودي 2.5×5.5 م) ثم الجانبي (موازٍ 2.5×6 م)، بعيدًا عن المبنى
+ * وعناصر الحديقة وممرات المداخل. لا يُدّعى موقف لا يتسع: الناقص يُعلن في اللوحة.
+ */
+export function placeParking(S, required, obstacles, keepClear) {
+  const R = PARKING_RULE, out = [];
+  if (!S.plot || !required) return { required, placed: out };
+  const inPlot = p => pointInPolygon(p, S.plot, 1e-7);
+  // ممر المدخل لا يمر عبر موقف: نقاط الممر (كل 0.25 م) خارج الموقف بعد توسيعه بهامش عرض الممر
+  const grow = (q, m) => { const c = mul(add(q[0], q[2]), .5); return q.map(p => { const v = sub(p, c), l = Math.hypot(v.x, v.y) || 1; return add(p, mul(v, m / l)); }); };
+  const free = q => q.every(inPlot) && !obstacles.some(ob => q.some(p => pointInPolygon(p, ob, 1e-7)) || ob.some(p => pointInPolygon(p, q, 1e-7))) && !keepClear.some(c => pointInPolygon(c.p, grow(q, c.r), 1e-7));
+  // من الشارع فقط: الموقف يُدخَل إليه من الشارع مباشرة (عموديًا خلف بوابة، أو موازيًا في الارتداد بفتح السور أمامه كما تسمح الاشتراطات)
+  const order = S.edges.filter(e => e.street);
+  for (const e of order) {
+    if (out.length >= required) break;
+    const u = norm(sub(e.b, e.a)), inn = mul(e.out, -1), L = e.length;
+    const modes = [[R.bayW, R.bayD], [R.parL, R.parW]];
+    for (const [w, d] of modes) {
+      if (out.length >= required || (e.actual ?? 0) < d + R.fence) continue;
+      for (let t = .6; t + w <= L - .6 && out.length < required; t += .25) {
+        const p0 = add(add(e.a, mul(u, t)), mul(inn, R.fence)), q = [p0, add(p0, mul(u, w)), add(add(p0, mul(u, w)), mul(inn, d)), add(p0, mul(inn, d))];
+        if (!free(q) || out.some(o => o.poly.some(p => pointInPolygon(p, q, 1e-7)) || q.some(p => pointInPolygon(p, o.poly, 1e-7)))) continue;
+        out.push({ poly: q, edge: e.side, street: e.street, mode: w === R.bayW ? 'عمودي' : 'موازٍ', t, w });
+        t += w - .25;
+      }
+    }
+  }
+  return { required, placed: out };
+}
 
 /** نموذج الموقع: الأضلاع وجهاتها، الارتدادات الفعلية والمُدخلة، المداخل، والمساحات. */
 export function siteModel(doc, opts = {}) {
@@ -34,7 +78,11 @@ export function siteModel(doc, opts = {}) {
   const outline = L1.analysis.outlines.reduce((s, o) => s + o.area, 0), openArea = L1.spaces.filter(s => s.open).reduce((s, sp) => s + sp.area, 0);
   const footprint = Math.max(0, outline - openArea);
   const plotArea = plot ? area(plot) : null;
-  const entries = doc.openings.filter(o => o.entry).map(o => { const w = doc.walls.find(x => x.id === o.wall); if (!w) return null; const u = norm(sub(w.b, w.a)); return { id: o.id, level: o.level, p: add(w.a, mul(u, o.at)) }; }).filter(Boolean);
+  const entries = doc.openings.filter(o => o.entry).map(o => {
+    const w = doc.walls.find(x => x.id === o.wall); if (!w) return null; const u = norm(sub(w.b, w.a)), p = add(w.a, mul(u, o.at)), n = { x: -u.y, y: u.x };
+    const Lv = model.levels.find(L => L.id === o.level), sp = Lv ? (Lv.locate(add(p, mul(n, .45))) || Lv.locate(add(p, mul(n, -.45)))) : null;
+    return { id: o.id, level: o.level, p, name: entryName(sp && !sp.open ? sp : null) };
+  }).filter(Boolean);
   return { model, plot, edges, walls, fences, entries, areas: { plot: plotArea, footprint, roofedL1: roofedArea, coverage: plotArea ? footprint / plotArea : null }, streetWidth: doc.plot?.streetWidth ?? doc.streetWidth ?? null };
 }
 
@@ -96,6 +144,25 @@ export function siteSheet(doc, opts = {}) {
     if (f.kind !== 'planter') g.push(txt(X(f.x), Y(f.y), `${fixtureName(f.kind)} ${fmtDim(Math.min(f.w, f.d))}×${fmtDim(Math.max(f.w, f.d))}`, { size: mm(2.2), halo: true }));
   }
   for (const f of S.fences) g.push(poly(f.poly, `fill="#fff" stroke="#000" stroke-width="${LW.medium}" class="fence"`));
+  // السور على حدود الأرض (إن لم يُرسم في المستند) وبواباته، والمواقف داخل الملكية
+  const R = PARKING_RULE, obstacles = [...model.levels[0].analysis.outlines.map(o => o.polygon), ...garden.map(f => fixtureSymbol(f).outline).filter(Boolean)];
+  const groundEntries = S.entries.filter(x => x.level === L1.id).map(en => ({ ...en, edge: S.edges.filter(e => e.street || e.entry).sort((p, q) => Math.abs(dot(sub(en.p, p.a), p.out)) - Math.abs(dot(sub(en.p, q.a), q.out)))[0] || null }));
+  const keepClear = groundEntries.filter(x => x.edge).flatMap(en => { const foot = sub(en.p, mul(en.edge.out, dot(sub(en.p, en.edge.a), en.edge.out))), n = Math.max(1, Math.ceil(dist(en.p, foot) / .25)); return Array.from({ length: n + 1 }, (_, i) => ({ p: add(en.p, mul(sub(foot, en.p), i / n)), r: .9 })); });
+  const parking = placeParking(S, parkingRequired(S.areas.plot), obstacles, keepClear);
+  const fenceDerived = !S.fences.length && S.plot;
+  if (fenceDerived) { const inner = insetPolygon(S.plot, S.edges.map(() => R.fence)); if (inner) g.push(`<path d="M${S.plot.map(pt).join(' L')} Z M${inner.map(pt).join(' L')} Z" fill="#d9cbb3" fill-rule="evenodd" stroke="#000" stroke-width="${LW.thin}" class="fence fence-derived"/>`); }
+  const gates = [];
+  for (const en of groundEntries.filter(x => x.edge)) { const e = en.edge, u = norm(sub(e.b, e.a)), t = dot(sub(en.p, e.a), u); gates.push({ e, t0: t - R.gateW / 2, t1: t + R.gateW / 2, kind: 'person', name: en.name }); }
+  for (const side of [...new Set(parking.placed.map(b => b.edge))]) { const bays = parking.placed.filter(b => b.edge === side), e = S.edges.find(x => x.side === side), t0 = Math.min(...bays.map(b => b.t)), t1 = Math.max(...bays.map(b => b.t + b.w)); gates.push({ e, t0, t1: Math.max(t1, t0 + R.carGateMin), kind: 'car', name: 'بوابة السيارات' }); }
+  if (fenceDerived) for (const gt of gates) {
+    const u = norm(sub(gt.e.b, gt.e.a)), inn = mul(gt.e.out, -1), a0 = add(gt.e.a, mul(u, gt.t0)), a1 = add(gt.e.a, mul(u, gt.t1));
+    g.push(poly([add(a0, mul(gt.e.out, .02)), add(a1, mul(gt.e.out, .02)), add(a1, mul(inn, R.fence + .02)), add(a0, mul(inn, R.fence + .02))], `fill="#fff" stroke="none" class="gate" data-kind="${gt.kind}"`),
+      `<line x1="${n1(X(a0.x))}" y1="${n1(Y(a0.y))}" x2="${n1(X(a1.x))}" y2="${n1(Y(a1.y))}" stroke="#000" stroke-width="${LW.medium}" stroke-dasharray="${n1(mm(.8))} ${n1(mm(.6))}"/>`);
+  }
+  for (const b of parking.placed) {
+    const c0 = add(b.poly[0], mul(sub(b.poly[2], b.poly[0]), .5));
+    g.push(poly(b.poly, `fill="#ece6da" stroke="#000" stroke-width="${LW.medium}" class="parking" data-mode="${b.mode}"`), txt(X(c0.x), Y(c0.y) + mm(1), 'P', { size: mm(4), weight: 700 }), txt(X(c0.x), Y(c0.y) + mm(4.2), b.mode === 'عمودي' ? '2.5×5.5' : '2.5×6', { size: mm(1.8) }));
+  }
   for (const sp of L1.spaces.filter(s => s.open && s.area > 6)) g.push(txt(X(sp.inside.x), Y(sp.inside.y), sp.name, { size: mm(2.4), halo: true }));
   g.push('</g>');
   out.push(...g);
@@ -138,12 +205,17 @@ export function siteSheet(doc, opts = {}) {
     const onEdge = sub(en.p, mul(e.out, dot(sub(en.p, e.a), e.out))), from = add(onEdge, mul(e.out, Math.min(sw * .8, 3.5))), to = add(en.p, mul(e.out, .6));
     const fx = X(from.x), fy = Y(from.y), tx = X(to.x), ty = Y(to.y), ang = Math.atan2(ty - fy, tx - fx);
     out.push(`<g class="entry-arrow"><line x1="${n1(fx)}" y1="${n1(fy)}" x2="${n1(tx)}" y2="${n1(ty)}" stroke="#000" stroke-width="${LW.thick}"/><path d="M${n1(tx)} ${n1(ty)} L${n1(tx - mm(2.4) * Math.cos(ang - .4))} ${n1(ty - mm(2.4) * Math.sin(ang - .4))} L${n1(tx - mm(2.4) * Math.cos(ang + .4))} ${n1(ty - mm(2.4) * Math.sin(ang + .4))} Z" fill="#000"/></g>`,
-      txt(fx, fy + (e.out.y < 0 ? mm(3.5) : -mm(1.5)), 'مدخل', { size: mm(2.4), weight: 700, halo: true }));
+      txt(fx, fy + (e.out.y < 0 ? mm(3.5) : -mm(1.5)), en.name || 'مدخل', { size: mm(2.4), weight: 700, halo: true }));
   }
   const pct = v => (v === null ? '—' : (v * 100).toFixed(1) + '%');
+  meta.parking = { required: parking.required, placed: parking.placed.length, bays: parking.placed.map(b => ({ side: b.edge, mode: b.mode })) };
+  meta.fence = S.fences.length ? 'doc' : fenceDerived ? 'boundary' : null; meta.gates = gates.map(x => ({ kind: x.kind, side: x.e.side, name: x.name }));
+  meta.entryNames = S.entries.filter(x => x.level === L1.id).map(x => x.name);
+  const parkRow = parking.required === null ? null : ['المواقف داخل الملكية', `${parking.placed.length} من ${parking.required} مطلوبة`];
+  const parkNote = parking.required !== null && parking.placed.length < parking.required ? [`تعذّر وضع ${parking.required - parking.placed.length} من المواقف المطلوبة داخل الملكية في هذا التصميم؛ يلزم تعديل التوزيع أو موضع المبنى قبل الاعتماد.`] : [];
   titleStrip(c, {
     doc, heading: 'مخطط الموقع العام', scaleText: `1:${scale}`, scaleK: k, north: true, sheetNo: opts.sheetNo || 'A-00', date: opts.date, fingerprint: opts.fingerprint, owner: opts.owner, office: opts.office,
-    rows: [['مساحة الأرض · أثر المبنى', `${S.areas.plot === null ? '—' : fmtDim(S.areas.plot)} م² · ${fmtDim(S.areas.footprint)} م²`], ['نسبة التغطية (معلومة)', pct(S.areas.coverage)], ['الشوارع · المداخل', `${S.edges.filter(e => e.street).map(e => e.sideAr).join('، ') || 'غير محددة'} · ${S.edges.filter(e => e.entry).map(e => e.sideAr).join('، ') || '—'}`]],
+    rows: [['مساحة الأرض · أثر المبنى', `${S.areas.plot === null ? '—' : fmtDim(S.areas.plot)} م² · ${fmtDim(S.areas.footprint)} م²`], ['نسبة التغطية (معلومة)', pct(S.areas.coverage)], ['الشوارع · المداخل', `${S.edges.filter(e => e.street).map(e => e.sideAr).join('، ') || 'غير محددة'} · ${S.edges.filter(e => e.entry).map(e => e.sideAr).join('، ') || '—'}`], ...(parkRow ? [parkRow] : [])],
     legend: [
       [`<rect x="0" y="0" width="${mm(7)}" height="${mm(3)}" fill="none" stroke="#000" stroke-width="${LW.heavy}" stroke-dasharray="${n1(mm(3))} ${n1(mm(.8))}"/>`, 'حد الأرض'],
       [`<rect x="0" y="0" width="${mm(7)}" height="${mm(3)}" fill="#e6d8c2" stroke="#000" stroke-width="${LW.thick}"/>`, 'أثر الدور الأرضي (مسقوف)'],
@@ -152,8 +224,10 @@ export function siteSheet(doc, opts = {}) {
       [`<rect x="0" y="0" width="${mm(7)}" height="${mm(3)}" fill="#e9e3d8"/>`, 'شارع'],
       ...(garden.length ? [[`<rect x="0" y="0" width="${mm(7)}" height="${mm(3)}" fill="#cfe3ea" stroke="#000" stroke-width="${LW.medium}"/>`, 'مسبح / شلال / عشب / أحواض زراعة']] : []),
       [`<line x1="0" y1="${mm(1.5)}" x2="${mm(5)}" y2="${mm(1.5)}" stroke="#000" stroke-width="${LW.thick}"/><path d="M${mm(7)} ${mm(1.5)} L${mm(5)} ${mm(.5)} L${mm(5)} ${mm(2.5)} Z" fill="#000"/>`, 'مدخل'],
+      ...(parking.placed.length ? [[`<rect x="0" y="0" width="${mm(7)}" height="${mm(3)}" fill="#ece6da" stroke="#000" stroke-width="${LW.medium}"/>`, 'موقف سيارة']] : []),
+      ...(fenceDerived ? [[`<rect x="0" y="${mm(1)}" width="${mm(7)}" height="${mm(1)}" fill="#d9cbb3" stroke="#000" stroke-width="${LW.thin}"/>`, 'سور الحدود'], [`<line x1="0" y1="${mm(1.5)}" x2="${mm(7)}" y2="${mm(1.5)}" stroke="#000" stroke-width="${LW.medium}" stroke-dasharray="${n1(mm(.8))} ${n1(mm(.6))}"/>`, 'بوابة']] : []),
     ],
-    notes: ['الارتداد الفعلي مقيس من أقرب جدار في أي دور إلى حد الأرض.', 'الارتداد «المُدخل» هو ما أُدخل في المشروع، لا تحقق نظامي؛ اشتراطات البلدية تُراجع من مصدرها.', S.streetWidth ? 'عرض الشارع من المستند.' : 'عرض الشارع غير مُدخل؛ رسمه تخطيطي بلا بُعد.'],
+    notes: ['الارتداد الفعلي مقيس من أقرب جدار في أي دور إلى حد الأرض.', 'الارتداد «المُدخل» هو ما أُدخل في المشروع، لا تحقق نظامي؛ اشتراطات البلدية تُراجع من مصدرها.', S.streetWidth ? 'عرض الشارع من المستند.' : 'عرض الشارع غير مُدخل؛ رسمه تخطيطي بلا بُعد.', ...parkNote, 'المواقف حسب اشتراطات المباني السكنية: موقف لأرض 400 م² فأقل وموقفان فيما زاد.', ...(fenceDerived ? ['السور مرسوم على حدود الأرض مقترحًا، وبواباته عند المداخل والمواقف؛ ارتفاعه حسب اشتراطات البلدية.'] : []), 'لا توضع وحدات التكييف على الواجهات المطلة على الشوارع.'],
   });
   out.push('</svg>');
   return { svg: inkify(out.join('\n')), meta };

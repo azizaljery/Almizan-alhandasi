@@ -253,10 +253,10 @@ export function renderPlan(ctx, st) {
     for (const p of lay.placed) {
       const it = lay.items.get(p.id), r = roomById.get(p.id); if (!it || !r) continue;
       if (keyed.has(p.id)) {
-        const c = S({ x: p.x, y: p.y }), rad = Math.max(9, Math.min(12, k * .26)), digits = '٠١٢٣٤٥٦٧٨٩';
+        const c = S({ x: p.x, y: p.y }), rad = Math.max(9, Math.min(12, k * .26));
         ctx.fillStyle = T.accent; ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, 7); ctx.fill(); ctx.strokeStyle = T.paper; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(rad * 1.15)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(keyed.get(p.id)).replace(/\d/g, d => digits[d]), c.x, c.y + 1);
+        ctx.fillText(String(keyed.get(p.id)), c.x, c.y + 1);
         if (r.label && sel.has(r.label.id)) { ctx.strokeStyle = T.select; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(c.x, c.y, rad + 3, 0, 7); ctx.stroke(); }
         continue;
       }

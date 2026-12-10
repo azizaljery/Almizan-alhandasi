@@ -7,7 +7,7 @@ import { archiveCurrent, clearProject, touchVisit } from '../project-lifecycle.m
 const $ = id => document.getElementById(id), panel = $('tool-panel');
 const labels = ['لوحة الذوق', 'التشطيبات والمشتريات', 'استيراد مخطط', 'الترميم', 'عروض المقاولين', 'متابعة التنفيذ'];
 const today = () => new Date().toISOString().slice(0, 10);
-const fmt = v => Number(v).toLocaleString('ar-SA', { maximumFractionDigits: 2 });
+const fmt = v => Number(v).toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 2 });
 const safeGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 let state, currentDoc, active = TOOL_IDS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'mood', viewer = null, available = false, passcode = safeGet('mizan.access') || safeGet('mizan.ai.code') || '', objectUrls = [], rendering = 0, lastSavedRaw = safeGet(TOOLS_KEY), lastDocRaw = safeGet('mizan.studio.doc.v1'), fatal = false;
 function h(tag, attrs = {}, ...children) {
