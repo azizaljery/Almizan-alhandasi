@@ -8,3 +8,8 @@ dist/.openai/
 node_modules/
 dist/vendor/pdfjs/
 photo-live-out/
+dist/app/
+mobile/node_modules/
+mobile/android/
+mobile/ios/
+mobile/resources/generated/

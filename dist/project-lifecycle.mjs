@@ -37,7 +37,8 @@ export function hasProject(local) {
   try { const t = JSON.parse(get(local, 'mizan.client.tools.v1') || 'null'); if (t && (t.mood?.items?.length || t.mood?.summary || t.products?.length || t.offers?.length || t.tasks?.length || t.imported || t.renovation)) return true; } catch { /* لا يوجد ملف أدوات قابل للقراءة */ }
   try { const h = JSON.parse(get(local, 'mizan.home.state.v1') || 'null'); return !!(h && (h.confirmedLand || h.shara)); } catch { return false; }
 }
-function summarize(snapshot, now) {
+/** ملخص مشروع من لقطته (الأرض وعدد التصاميم والاعتماد): لـ«مشاريعي السابقة» ومكتبة التطبيق. */
+export function summarize(snapshot, now) {
   let land = null, designs = 0, approved = false;
   try { const s = JSON.parse(snapshot['mizan.design.session.v1'] || 'null'); if (s?.input?.land) land = { width: s.input.land.width, length: s.input.land.length }; designs = s?.designs?.length || 0; approved = s?.approved !== null && s?.approved !== undefined; } catch { /* بلا ملخص */ }
   if (!land) { try { const h = JSON.parse(snapshot['mizan.home.state.v1'] || 'null'); const l = h?.confirmedLand; if (l) land = { width: l.width, length: l.length }; } catch { /* بلا ملخص */ } }

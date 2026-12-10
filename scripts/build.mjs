@@ -37,7 +37,7 @@ assert.ok(!assistant.includes('OPENAI_API_KEY') && !assistant.includes('ANTHROPI
 if (existsSync('dist/client')) rmSync('dist/client', { recursive: true, force: true });
 mkdirSync('dist/client', { recursive: true });
 for (const entry of readdirSync('dist', { withFileTypes: true })) {
-  if (['client', 'server', '.openai'].includes(entry.name) || entry.name.startsWith('.')) continue;
+  if (['client', 'server', '.openai', 'app'].includes(entry.name) || entry.name.startsWith('.')) continue; // dist/app: نسخة التطبيق تُبنى من client (scripts/build-app.mjs)، لا تُنشر على الموقع
   cpSync(`dist/${entry.name}`, `dist/client/${entry.name}`, { recursive: true });
 }
 // رقم الإصدار المنشور: يسمح بالتحقق من أن ما يعمل على الموقع هو نفس هذا الالتزام فعلًا.

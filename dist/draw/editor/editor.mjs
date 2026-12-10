@@ -9,6 +9,10 @@ import { snapPoint, nearestWall, gridStep } from './snap.mjs';
 import { hitItem, hitNode, itemsInBox, stairBox } from './hit.mjs';
 import { renderPlan, makeView, toScreen, toWorld, fitView, docBounds } from './render2d.mjs';
 import { computeStructure } from '../structure.mjs';
+/** مسافة الالتقاط بالبكسل لكل نوع إدخال: الإصبع أعرض من رأس القلم والفأرة. */
+export const SNAP_PX = Object.freeze({ mouse: 12, pen: 10, touch: 22 });
+/** بعد آخر حركة للقلم: الإصبع وحده يحرّك اللوحة ولا يرسم (كما في تطبيقات الرسم بالقلم). */
+export const PEN_GRACE_MS = 1500;
 
 export const TOOLS = ['select', 'pan', 'wall', 'rect', 'opening', 'room', 'fixture', 'stair', 'column', 'dimension', 'text', 'erase', 'measure'];
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -26,6 +30,8 @@ export class Editor {
     this.drag = null;      // pointer drag in progress
     this.typed = '';       // typed length while drawing a wall
     this.pointers = new Map(); this.pinch = null; this.space = false;
+    // القلم (Apple Pencil وأقلام Samsung): يرسم، والإصبع أثناءه يُحرّك اللوحة فقط، وراحة اليد على الشاشة تُتجاهل
+    this.penAt = -Infinity; this.penDown = null; this.penSeen = false; this.palms = new Set(); this.inputKind = 'mouse';
     this.flags = {}; this.dirty = true; this.raf = 0;
     this.model = null; this.refreshModel();
     this.bind(); this.resize(); this.fit();
@@ -144,12 +150,33 @@ export class Editor {
     const raw = this.world(e);
     const free = e.altKey; // Alt = no snapping
     if (!this.opts.snap || free) return { raw, snap: { p: { x: r3(raw.x), y: r3(raw.y) }, kind: 'free', guides: [] } };
-    const snap = snapPoint(this.doc, this.levelId, raw, { scale: this.view.scale, from, ortho: !!(e.shiftKey || this.opts.ortho && from && false), angleStep: e.shiftKey ? 45 : 45, grid: undefined, ignore: this.draft?.ignore });
+    const snap = snapPoint(this.doc, this.levelId, raw, { scale: this.view.scale, from, tolPx: SNAP_PX[e.pointerType] ?? SNAP_PX.mouse, ortho: !!(e.shiftKey || this.opts.ortho && from && false), angleStep: e.shiftKey ? 45 : 45, grid: undefined, ignore: this.draft?.ignore });
     return { raw, snap };
   }
+  /**
+   * لمس أثناء القلم أو بعده: أثناء ضغط القلم راحة يد تُتجاهل كليًا ('palm')؛ ومتى استُعمل القلم في الجلسة صار الإصبع للتحريك
+   * والتكبير فقط ('pan')، فلا تضع راحةُ اليد نقطة جدار أو عمودًا قبل نزول القلم. opts.fingerDraws = true يعيد الرسم بالإصبع.
+   */
+  penContext(e) {
+    if (e.pointerType !== 'touch') return null;
+    if (this.penDown !== null) return 'palm';
+    if (this.opts.fingerDraws === true) return null;
+    return this.penSeen || e.timeStamp - this.penAt < PEN_GRACE_MS ? 'pan' : null;
+  }
   onDown(e) {
+    this.inputKind = e.pointerType || 'mouse';
+    if (e.pointerType === 'pen') {
+      this.penAt = e.timeStamp; this.penDown = e.pointerId;
+      if (!this.penSeen) { this.penSeen = true; this.emit({ type: 'input', kind: 'pen' }); }
+      // لمسة سبقت القلم (راحة اليد قبل نزول الرأس) لا تبقى نقطة رسم أو تكبير
+      for (const [id] of [...this.pointers]) if (id !== e.pointerId) { this.pointers.delete(id); this.palms.add(id); }
+      this.pinch = null; if (this.drag?.type === 'pan') this.drag = null;
+    }
+    const ctx = this.penContext(e);
+    if (ctx === 'palm') { this.palms.add(e.pointerId); return; }
     this.canvas.focus({ preventScroll: true });
     this.canvas.setPointerCapture?.(e.pointerId);
+    if (ctx === 'pan' && this.pointers.size === 0) { this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.drag = { type: 'pan', lx: e.clientX, ly: e.clientY }; this.canvas.style.cursor = 'grabbing'; return; }
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.pointers.size === 2) { // two fingers: pinch / pan, cancel whatever was started
       this.lastTap=null; this.down=null; this.drag = null; this.selBox = null; const [a, b] = [...this.pointers.values()];
@@ -164,6 +191,8 @@ export class Editor {
     this.toolDown(e);
   }
   onMove(e) {
+    if (this.palms.has(e.pointerId)) return;
+    if (e.pointerType === 'pen') this.penAt = e.timeStamp; // مرور القلم فوق الشاشة (Apple Pencil) يُبقي وضع القلم ويُظهر موضع الرسم
     if(this.down && e.pointerType==='touch' && Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y)>=8)this.down.moved=true;
     const rec = this.pointers.get(e.pointerId);
     if (rec) { const dx = e.clientX - rec.x, dy = e.clientY - rec.y; rec.x = e.clientX; rec.y = e.clientY;
@@ -176,6 +205,8 @@ export class Editor {
     this.toolMove(e);
   }
   onUp(e, cancelled = false) {
+    if (this.palms.delete(e.pointerId)) return;
+    if (e.pointerType === 'pen' && this.penDown === e.pointerId) { this.penDown = null; this.penAt = e.timeStamp; }
     const had = this.pointers.delete(e.pointerId);
     this.canvas.releasePointerCapture?.(e.pointerId);
     if (this.pointers.size < 2) this.pinch = null;

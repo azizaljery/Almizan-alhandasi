@@ -107,6 +107,7 @@ function onEditorEvent(ev) {
     case 'ask-text': ask('نص على المخطط', [{ key: 'text', label: 'النص', value: '' }]).then(r => { if (r?.text?.trim()) editor.exec({ type: 'add-text', level: editor.levelId, at: ev.at, text: r.text.trim() }, 'نص'); }); break;
     case 'draft': if (editor.tool === 'wall') renderOptbar(); break;
     case 'view': break;
+    case 'input': if (ev.kind === 'pen') toast('وضع القلم: ارسم بالقلم، وحرّك اللوحة بإصبع وكبّرها بإصبعين؛ راحة اليد لا ترسم.'); break;
   }
   tutorial?.check();
 }

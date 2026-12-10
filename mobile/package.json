@@ -1,0 +1,39 @@
+{
+  "name": "almizan-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "تطبيق الميزان الهندسي لـ iOS وAndroid: غلاف Capacitor أصلي حول المصدر نفسه (dist/) دون نسخة ثانية من المحركات.",
+  "scripts": {
+    "build:web": "cd .. && node scripts/build.mjs && node scripts/build-app.mjs",
+    "add:android": "cap add android",
+    "add:ios": "cap add ios",
+    "configure": "node scripts/configure-native.mjs",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#2b211b' --iconBackgroundColorDark '#2b211b' --splashBackgroundColor '#f6f2ea' --splashBackgroundColorDark '#2b211b'",
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/camera": "^8.0.0",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/ios": "^8.6.0",
+    "@capacitor/keyboard": "^8.0.0",
+    "@capacitor/network": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.6.0",
+    "@fontsource/amiri": "^5.0.0",
+    "@fontsource/aref-ruqaa": "^5.0.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

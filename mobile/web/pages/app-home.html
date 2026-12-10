@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>مشاريعي — الميزان الهندسي</title>
+<link rel="stylesheet" href="./brand.css">
+<link rel="stylesheet" href="./app/app-home.css">
+</head>
+<body class="mz-home-app">
+<header class="ah-head">
+  <img src="./assets/mizan-logo.svg" alt="" width="44" height="44">
+  <div><h1>مشاريعي</h1><p id="ahSub">الميزان الهندسي — تصميم منزلك على جهازك</p></div>
+</header>
+<main class="ah-main">
+  <section class="ah-card ah-current" id="ahCurrent" aria-labelledby="ahCurT">
+    <h2 id="ahCurT">المشروع الحالي</h2>
+    <div id="ahCurBody"><p class="ah-muted">جارٍ القراءة…</p></div>
+  </section>
+  <section class="ah-actions" aria-label="إجراءات">
+    <button class="mz-btn acc" type="button" id="ahNew">مشروع جديد</button>
+    <button class="mz-btn ghost" type="button" id="ahOpenFile">فتح ملف مشروع</button>
+    <input type="file" id="ahFile" accept=".json,.mizan,application/json" hidden>
+  </section>
+  <section class="ah-card" aria-labelledby="ahLibT">
+    <h2 id="ahLibT">المحفوظة على هذا الجهاز</h2>
+    <ul class="ah-list" id="ahList"></ul>
+  </section>
+  <section class="ah-card" aria-labelledby="ahSyncT">
+    <h2 id="ahSyncT">المزامنة بين أجهزتك</h2>
+    <div id="ahSync"><p class="ah-muted">جارٍ التحقق…</p></div>
+  </section>
+  <section class="ah-card ah-more" aria-labelledby="ahMoreT">
+    <h2 id="ahMoreT">المزيد</h2>
+    <nav class="ah-links">
+      <a href="./request.html">طلباتك (مراجعة أو تصميم أو تعديل)</a>
+      <a href="./tools.html">أدوات المشروع (العطاءات والتنفيذ)</a>
+      <a href="./studio.html">المرسم</a>
+      <a href="./app-selftest.html">فحص التطبيق الذاتي</a>
+    </nav>
+    <p class="ah-muted" id="ahAbout"></p>
+  </section>
+</main>
+<script type="module" src="./app/app-home.mjs"></script>
+</body>
+</html>

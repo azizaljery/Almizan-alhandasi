@@ -1,0 +1,27 @@
+/* «مشاريعي» — شاشة البداية في التطبيق */
+body.mz-home-app{ margin: 0; background: #f6f2ea; color: #2b211b; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; line-height: 1.6; }
+.ah-head{ display: flex; gap: 12px; align-items: center; padding: 18px 18px 6px; }
+.ah-head img{ border-radius: 12px; }
+.ah-head h1{ margin: 0; font-size: 24px; letter-spacing: 0; }
+.ah-head p{ margin: 0; color: #6d6155; font-size: 13px; }
+.ah-main{ display: grid; gap: 14px; padding: 12px 16px 24px; max-width: 980px; margin: 0 auto; }
+.mz-tablet .ah-main{ grid-template-columns: 1fr 1fr; align-items: start; }
+.mz-tablet .ah-current, .mz-tablet .ah-actions{ grid-column: 1 / -1; }
+.ah-card{ background: #fffdf8; border: 1px solid #e3d9ca; border-radius: 18px; padding: 16px; }
+.ah-card h2{ margin: 0 0 10px; font-size: 17px; }
+.ah-current{ background: linear-gradient(160deg, #fffdf8, #f3eadc); }
+.ah-title{ margin: 0; font-size: 19px; font-weight: 700; }
+.ah-muted{ color: #6d6155; font-size: 14px; margin: 4px 0; }
+.ah-row{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ah-row .mz-btn{ flex: 1 1 auto; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.ah-actions{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ah-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ah-list li{ border-top: 1px solid #eee5d7; padding-top: 10px; }
+.ah-list li:first-child{ border-top: 0; padding-top: 0; }
+.ah-list small{ display: block; color: #6d6155; }
+.ah-key{ font: 600 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f3eadc; border-radius: 10px; padding: 8px 10px; word-break: break-all; text-align: left; }
+.ah-field{ display: grid; gap: 6px; margin-top: 12px; font-size: 14px; }
+.ah-field input{ min-height: 46px; border: 1px solid #d8ccb9; border-radius: 12px; padding: 8px 12px; background: #fff; font-size: 16px; }
+.ah-links{ display: grid; gap: 4px; }
+.ah-links a{ color: #2b211b; text-decoration: none; padding: 12px 4px; border-bottom: 1px solid #eee5d7; font-weight: 600; }
+.ah-links a::after{ content: " ←"; color: #a97142; }

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>فحص التطبيق — الميزان الهندسي</title>
+<link rel="stylesheet" href="./brand.css">
+<link rel="stylesheet" href="./app/app-home.css">
+<style>
+  .st-table{ width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .st-table td{ padding: 8px 6px; border-top: 1px solid #eee5d7; vertical-align: top; }
+  .st-table tr.ok td:first-child{ color: #2f7a4b; font-weight: 700; } .st-table tr.bad td:first-child{ color: #a2311f; font-weight: 700; }
+  .st-table tr.bad td{ background: #fbefec; }
+  #stGl{ width: 100%; height: 220px; border-radius: 14px; overflow: hidden; background: #e9e1d4; }
+</style>
+</head>
+<body class="mz-home-app">
+<header class="ah-head"><img src="./assets/mizan-logo.svg" alt="" width="44" height="44"><div><h1>فحص التطبيق</h1><p id="stSum">جارٍ الفحص…</p></div></header>
+<main class="ah-main">
+  <section class="ah-card"><h2>المحركات الهندسية على هذا الجهاز</h2>
+    <p class="ah-muted">المحركات نفسها التي يستعملها الموقع، تعمل هنا محليًا: شرعاء والمولّد وسجل الطلب وMizan Score والمراجعة والكميات والإنشائي واللوحات وCAD والمخرجات والأنظمة و3D.</p>
+    <table class="st-table"><tbody id="stRows"></tbody></table>
+    <div class="ah-row"><button class="mz-btn" type="button" id="stRun">أعد الفحص</button></div>
+  </section>
+  <section class="ah-card"><h2>معاينة ثلاثي الأبعاد</h2><div id="stGl"></div></section>
+</main>
+<script type="module" src="./app/app-selftest.mjs"></script>
+</body>
+</html>

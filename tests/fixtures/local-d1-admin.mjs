@@ -11,7 +11,7 @@ class Prepared {
 export class LocalD1 {
   constructor({ withTables = true } = {}) {
     this.sqlite = new DatabaseSync(':memory:');
-    if (withTables) for (const f of ['db/admin.sql', 'db/photo-usage.sql', 'db/roles.sql']) this.sqlite.exec(readFileSync(f, 'utf8'));
+    if (withTables) for (const f of ['db/admin.sql', 'db/photo-usage.sql', 'db/roles.sql', 'db/sync.sql']) this.sqlite.exec(readFileSync(f, 'utf8'));
   }
   prepare(sql) { return new Prepared(this, sql); }
   async batch(st) { const out = []; for (const s of st) out.push(await s.run()); return out; }

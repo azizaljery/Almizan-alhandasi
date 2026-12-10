@@ -1,0 +1,60 @@
+/* غلاف تطبيق الميزان الهندسي (iOS وAndroid): مناطق الأمان، شريط التبويب للجوال، الشريط الجانبي للتابلت، ولمس أوضح.
+   يُحمَّل في نسخة التطبيق فقط بعد أنماط الصفحة. الهوية نفسها: العاجي والبني الداكن والبرونزي. */
+:root.mz-app{
+  --mz-safe-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --mz-safe-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --mz-safe-l: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --mz-safe-r: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --mz-tabs-h: 62px; --mz-rail-w: 92px;
+  --mz-app-ink: #2b211b; --mz-app-acc: #a97142; --mz-app-ivory: #f6f2ea; --mz-app-line: #e3d9ca;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.mz-app body{ overscroll-behavior-y: none; padding-top: var(--mz-safe-t); padding-left: var(--mz-safe-l); padding-right: var(--mz-safe-r); }
+.mz-app button, .mz-app a, .mz-app [role=button]{ touch-action: manipulation; }
+/* تنقل الموقع (الشريط الجانبي/السفلي) يحل محله شريط التطبيق */
+.mz-app .mz-review-sidebar, .mz-app .ambient-motion{ display: none !important; }
+.mz-app body.mizan-review{ padding-inline-start: 0 !important; }
+
+/* ---- الجوال: شريط تبويب سفلي */
+.mz-apptabs{ position: fixed; z-index: 60; inset: auto 0 0 0; height: calc(var(--mz-tabs-h) + var(--mz-safe-b)); padding: 0 calc(6px + var(--mz-safe-r)) var(--mz-safe-b) calc(6px + var(--mz-safe-l));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; background: color-mix(in srgb, #fffdf8 92%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-top: 1px solid var(--mz-app-line); direction: rtl; user-select: none; -webkit-user-select: none; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
+.mz-apptabs a{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6d6155; text-decoration: none; font-size: 11px; font-weight: 600; min-height: 48px; border-radius: 12px; margin: 5px 2px; }
+.mz-apptabs a svg{ width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mz-apptabs a[aria-current=page]{ color: var(--mz-app-ink); background: #efe5d6; }
+.mz-apptabs a[aria-current=page] svg{ stroke: var(--mz-app-acc); }
+.mz-apptabs a:active{ transform: scale(.96); }
+.mz-has-tabs body{ padding-bottom: calc(var(--mz-tabs-h) + var(--mz-safe-b) + 8px) !important; }
+
+/* ---- التابلت: شريط جانبي (من جهة البداية في العربية = اليمين) */
+.mz-tablet .mz-apptabs{ inset: 0 0 0 auto; width: calc(var(--mz-rail-w) + var(--mz-safe-r)); height: auto; padding: calc(16px + var(--mz-safe-t)) var(--mz-safe-r) calc(16px + var(--mz-safe-b)) 0;
+  grid-template-columns: 1fr; grid-auto-rows: 76px; align-content: start; gap: 6px; border-top: 0; border-inline-end: 0; border-left: 1px solid var(--mz-app-line); }
+.mz-tablet .mz-apptabs a{ margin: 0 10px; font-size: 12px; }
+.mz-tablet.mz-has-tabs body{ padding-bottom: var(--mz-safe-b) !important; padding-right: calc(var(--mz-rail-w) + var(--mz-safe-r)) !important; }
+
+/* العناصر العائمة في الصفحات (زر شرعاء، شريط المراجعة) فوق شريط التبويب */
+.mz-phone.mz-has-tabs .shp-fab{ inset-block-end: calc(var(--mz-tabs-h) + var(--mz-safe-b) + 14px) !important; }
+.mz-phone.mz-has-tabs .mz-app-toast{ bottom: calc(var(--mz-tabs-h) + var(--mz-safe-b) + 14px); }
+
+/* ---- بلا اتصال، ورسائل، وورقة الخيارات */
+.mz-offline{ position: fixed; z-index: 70; inset: var(--mz-safe-t) 0 auto 0; padding: 8px 14px; background: #3f2a1d; color: #f6f2ea; font: 600 12.5px/1.6 "IBM Plex Sans Arabic", system-ui, sans-serif; text-align: center; direction: rtl; }
+.mz-offline[hidden]{ display: none; }
+.mz-app-toast{ position: fixed; z-index: 80; inset-inline: 16px; bottom: calc(20px + var(--mz-safe-b)); margin: auto; max-width: 560px; padding: 12px 16px; border-radius: 14px; background: #2b211b; color: #fff; font: 500 14px/1.6 "IBM Plex Sans Arabic", system-ui, sans-serif; direction: rtl; box-shadow: 0 10px 30px #0004; }
+.mz-app-toast.err{ background: #8a2d1f; }
+.mz-app-toast[hidden]{ display: none; }
+.mz-sheet{ position: fixed; z-index: 90; inset: 0; background: #0006; display: grid; align-items: end; direction: rtl; }
+.mz-sheet[hidden]{ display: none; }
+.mz-sheet-box{ background: #fffdf8; border-radius: 20px 20px 0 0; padding: 20px 18px calc(18px + var(--mz-safe-b)); display: grid; gap: 10px; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; color: var(--mz-app-ink); }
+.mz-tablet .mz-sheet{ align-items: center; justify-items: center; }
+.mz-tablet .mz-sheet-box{ border-radius: 20px; width: min(520px, 92vw); }
+.mz-sheet-box h2{ margin: 0; font-size: 18px; }
+.mz-sheet-box p{ margin: 0 0 6px; color: #5d5246; line-height: 1.7; }
+.mz-btn{ min-height: 48px; border-radius: 12px; border: 1px solid var(--mz-app-ink); background: var(--mz-app-ink); color: #fff; font: 600 15px "IBM Plex Sans Arabic", system-ui, sans-serif; padding: 10px 16px; cursor: pointer; }
+.mz-btn.ghost{ background: transparent; color: var(--mz-app-ink); border-color: var(--mz-app-line); }
+.mz-btn.acc{ background: var(--mz-app-acc); border-color: var(--mz-app-acc); }
+.mz-btn:disabled{ opacity: .5; }
+
+/* ---- لمس أوضح في التطبيق: أهداف لا تقل عن 44 نقطة في أدوات المرسم وأزرار الصفحات */
+.mz-app .btn, .mz-app .chip, .mz-app .seg button, .mz-app #rail button{ min-height: 44px; }
+.mz-app input, .mz-app select, .mz-app textarea{ font-size: max(16px, 1em); } /* iOS لا يكبّر الصفحة عند الكتابة */

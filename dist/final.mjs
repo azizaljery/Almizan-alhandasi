@@ -19,6 +19,8 @@ import { mountDelivery } from './delivery-ui.mjs';
 import { loadBoundSnapshot } from './bound-snapshot.mjs';
 import { loadPlan3d } from './plan3d-shots.mjs';
 import { loadFacadeViews } from './facade-views.mjs';
+import { listPhotos, addPhoto, removePhoto, pickPhoto, PHOTO_LIMITS } from './site-photos.mjs';
+import { projectId } from './project-library.mjs';
 import { sessionForDocument } from './project-context.mjs';
 
 const RATES_KEY = 'mizan.final.rates.v1', SNAP_KEY = 'mizan.studio.snap3d.v1', SESSION_KEY = 'mizan.design.session.v1';
@@ -29,7 +31,7 @@ const fmt = v => (v === null || v === undefined ? '—' : Number(v).toLocaleStri
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* التخزين غير متاح */ } };
 let state = { rates: {}, reservePct: '', vatPct: '' }, doc = null, dna = null, data = null, mep = null, proPhoto = null;
-let boundSnapshot = null, delivery = null, plan3d = null, facadeViews = null;
+let boundSnapshot = null, delivery = null, plan3d = null, facadeViews = null, sitePhotos = [];
 try { Object.assign(state, JSON.parse(get(RATES_KEY) || '{}')); } catch { /* ... */ }
 
 function load() {
@@ -47,6 +49,7 @@ function compute() {
   data.proPhoto = proPhoto;
   data.plan3d = plan3d;
   data.facadeViews = facadeViews?.items || null;
+  data.sitePhotos = sitePhotos.slice(0, PHOTO_LIMITS.bookMax).map(p => ({ image: p.image, at: p.at, note: p.note }));
 }
 // الصورة المعمارية الاحترافية: إن وُلّدت في العرض ثلاثي الأبعاد لهذا التصميم نفسه (بصمة الهندسة) تظهر في قسم المنظور وفي كتاب المشروع، بوسمها دائمًا.
 async function attachProPhoto() {
@@ -117,12 +120,28 @@ function renderVariants() {
     + `<p class="muted">${esc(R.note)} لا يُرسم مسقط لكل بديل هنا لأن رسمه يعيد بناء المخطط والمجسم؛ نزّل الملف وافتحه في المرسم (زر «فتح») لتراه مرسومًا.</p>`;
   box.querySelectorAll('button[data-variant]').forEach(b => b.addEventListener('click', () => { const v = R.variants[Number(b.dataset.variant) - 1]; download(`mizan-variant-${v.rank}-${data.fingerprint.slice(0, 8).replace(/[^a-z0-9]/gi, '')}.mizan.json`, serialize({ ...v.doc, title: `${doc.title || 'مشروع'} — البديل ${v.rank}` }), 'application/json'); }));
 }
+// صور الأرض: إضافة من الكاميرا أو ملف، وحذف؛ تُحدَّث بيانات الكتاب مباشرة
+function renderPhotos() {
+  const box = $('sitePhotos'); if (!box) return;
+  const pid = projectId(localStorage);
+  box.innerHTML = sitePhotos.map(p => `<figure class="photo"><img alt="صورة من الموقع" src="${esc(p.image)}"><button class="btn small" type="button" data-photo-del="${esc(p.id)}" aria-label="حذف الصورة">حذف</button></figure>`).join('')
+    + (sitePhotos.length < PHOTO_LIMITS.perProject ? `<button class="btn photo-add" type="button" id="photoAdd"${pid ? '' : ' disabled title="ابدأ مشروعًا أولًا"'}>＋ صورة من الكاميرا أو ملف</button>` : '');
+  $('photoAdd')?.addEventListener('click', async () => {
+    try { const blob = await pickPhoto(); if (!blob) return; await addPhoto(pid, blob); sitePhotos = await listPhotos(pid); compute(); renderPhotos(); }
+    catch (e) { alert(e.message || 'تعذّرت إضافة الصورة.'); }
+  });
+  box.querySelectorAll('[data-photo-del]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('حذف هذه الصورة من المشروع؟')) return;
+    await removePhoto(b.dataset.photoDel); sitePhotos = await listPhotos(pid); compute(); renderPhotos();
+  }));
+}
 function render() {
   const R = designReasons(data), S = data.summary, d = data;
   const parts = [packCardHtml()]; // «حزمة المهندس» أعلى الصفحة
   parts.push(sec('summary', 'ملخص التصميم', `<p class="lead">${esc(d.title)}</p><div class="stats"><div class="stat"><b>${S.levels}</b>أدوار</div><div class="stat"><b>${S.rooms}</b>فراغات</div><div class="stat"><b>${fmt(S.builtArea)} م²</b>مساحة المسقط</div><div class="stat"><b>${fmt(S.roomsArea)} م²</b>مساحة الغرف</div><div class="stat"><b>${fmt(S.doors)}</b>أبواب</div><div class="stat"><b>${fmt(S.windows)}</b>نوافذ</div></div>`
     + (S.byType.length ? table(['الفراغ', 'العدد'], S.byType.map(t => `<tr><td>${esc(t.name)}</td><td class="num">${t.count}</td></tr>`)) : '')
     + `<p class="muted">${S.plot ? `الأرض ${S.plot.width} × ${S.plot.length} م · ` : ''}بصمة الهندسة <code>${esc(d.fingerprint)}</code> · ${esc(d.date)}</p>`));
+  parts.push(sec('photos', 'صور الأرض والموقع', '<div id="sitePhotos" class="photo-grid"></div><p class="muted">من كاميرا جوالك أو من ملف؛ تبقى على جهازك وتظهر في كتاب المشروع. حتى ' + PHOTO_LIMITS.perProject + ' صورة.</p>'));
   { const a = areaSchedule(d, { cls: 'area-table' }); if (a) parts.push(sec('areas', 'جدول المساحات', a)); }
   d.levels.forEach((l, i) => parts.push(sec('plan' + i, 'المخطط — ' + l.name, `<div class="svgbox sheet">${l.plan}</div>` + sheetNote(l))));
   // اللوحات المعمارية: الموقع العام والواجهات والقطاع وجدول الفتحات — من المخطط نفسه
@@ -156,12 +175,13 @@ function render() {
   parts.push(sec('qty', 'جداول الكميات', quantityTables(d, { costHtml: renderCost(), mepId: 'mepQty' })));
   $('fmain').innerHTML = parts.join('');
   mountConsent($('archiveConsent'));
+  renderPhotos();
   let deliveryRoot = $('delivery');
   if (!deliveryRoot) { deliveryRoot = document.createElement('section'); deliveryRoot.id = 'delivery'; deliveryRoot.className = 'sec'; $('fmain').prepend(deliveryRoot); }
   delivery = mountDelivery(deliveryRoot, { doc, project: readSession()?.createdAt || 'manual-' + data.fingerprint });
   attachProPhoto();
   mountEngineerPack($('engpack'), () => ({ doc, data, session: readSession(), mep, proPhoto, deliveryReceipt: delivery?.receipt() }));
-  $('fnav').innerHTML = [['engpack', 'حزمة المهندس'], ['summary', 'الملخص'], ...(d.rooms?.length ? [['areas', 'المساحات']] : []), ['plan0', 'المخطط'], ...(d.drawings?.sheets?.length ? [['sheets', 'الواجهات والقطاع']] : []), ['view3d', 'ثلاثي الأبعاد'], ...(d.facadeViews?.length ? [['facades', 'الواجهات المصيّرة']] : []), ['plan3d', 'المساقط 3D'], ['str0', 'الإنشائي'], ['mep', 'الأنظمة'], ['why', 'الأسباب'], ['intel', 'الخصوصية والمناخ'], ['next', 'التالي'], ['qty', 'جداول الكميات']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
+  $('fnav').innerHTML = [['engpack', 'حزمة المهندس'], ['summary', 'الملخص'], ['photos', 'الصور'], ...(d.rooms?.length ? [['areas', 'المساحات']] : []), ['plan0', 'المخطط'], ...(d.drawings?.sheets?.length ? [['sheets', 'الواجهات والقطاع']] : []), ['view3d', 'ثلاثي الأبعاد'], ...(d.facadeViews?.length ? [['facades', 'الواجهات المصيّرة']] : []), ['plan3d', 'المساقط 3D'], ['str0', 'الإنشائي'], ['mep', 'الأنظمة'], ['why', 'الأسباب'], ['intel', 'الخصوصية والمناخ'], ['next', 'التالي'], ['qty', 'جداول الكميات']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
   renderTotals();
   $('fmain').querySelectorAll('input[data-rate]').forEach(i => i.addEventListener('input', () => { state.rates[i.dataset.rate] = i.value; update(); }));
   $('resPct').addEventListener('input', e => { state.reservePct = e.target.value; update(); });
@@ -189,6 +209,7 @@ async function init() {
   boundSnapshot = await loadBoundSnapshot(localStorage, doc);
   plan3d = await loadPlan3d(localStorage, doc);
   facadeViews = await loadFacadeViews(localStorage, doc);
+  sitePhotos = await listPhotos(projectId(localStorage));
   compute(); render();
   // Preview stays available; a delivery package is issued only after an explicit
   // server-confirmed reservation for this exact, immutable page document.

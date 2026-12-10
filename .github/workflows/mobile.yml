@@ -1,0 +1,210 @@
+name: Mobile Apps (iOS & Android)
+
+# تطبيقا الميزان الهندسي من المصدر نفسه (dist/). يبني ويختبر فقط؛ لا نشر في المتاجر.
+# - web:      اختبارات التطبيق + نسخة الويب للتطبيق (dist/app) بخطوط محلية.
+# - android:  APK تجريبي (موقّع بمفتاح التصحيح) + AAB موقّع إن وُجدت أسرار المخزن، ثم فحص على محاكي Android.
+# - ios:      بناء للمحاكي وفحص على iPhone وiPad.
+# - testflight: يدوي فقط (workflow_dispatch + testflight=true) وبأسرار التوقيع؛ يرفع إلى App Store Connect للاختبار لا للنشر.
+on:
+  push:
+    branches: [orient/mobile-platform]
+    paths: ['mobile/**', 'dist/**', 'scripts/build-app.mjs', 'scripts/build.mjs', 'worker/**', 'tests/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: 'ارفع نسخة iOS إلى TestFlight (يتطلب أسرار التوقيع)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MIZAN_APP_BUILD: ${{ github.run_number }}
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build site (unchanged production build)
+        run: node scripts/build.mjs
+      - name: Mobile platform tests
+        run: node --test tests/mobile-sync.test.mjs tests/editor-pen.test.mjs tests/mobile-app.test.mjs
+      - name: Install Capacitor and local fonts
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+      - name: Build app web bundle (dist/app)
+        run: node scripts/build-app.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: app-web, path: dist/app, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: mobile-lockfile, path: mobile/package-lock.json, retention-days: 30 }
+
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: android-actions/setup-android@v3
+      - uses: actions/download-artifact@v4
+        with: { name: app-web, path: dist/app }
+      - name: Generate Android project
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#2b211b' --iconBackgroundColorDark '#2b211b' --splashBackgroundColor '#f6f2ea' --splashBackgroundColorDark '#2b211b'
+          node scripts/configure-native.mjs android
+          npx cap sync android
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Build signed release AAB (only with keystore secrets)
+        if: ${{ env.HAS_KEYSTORE == 'true' }}
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: mobile/android
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" ./gradlew --no-daemon bundleRelease
+          rm -f "$RUNNER_TEMP/release.keystore"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-beta
+          path: |
+            mobile/android/app/build/outputs/apk/debug/*.apk
+            mobile/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 14
+
+  android-device-test:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: android-beta, path: beta }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on Android emulator (API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash mobile/scripts/android-smoke.sh "$(ls beta/apk/debug/*.apk 2>/dev/null || ls beta/*.apk beta/**/*.apk | head -1)" android-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-device-report, path: android-report, retention-days: 14 }
+
+  ios:
+    needs: web
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Select Xcode 26 (Capacitor 8 and App Store Connect require it)
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] || { echo "Xcode 26 غير موجود على هذا المشغّل"; ls /Applications | grep -i xcode; exit 1; }
+          sudo xcode-select -s "$XC/Contents/Developer"; xcodebuild -version
+      - uses: actions/download-artifact@v4
+        with: { name: app-web, path: dist/app }
+      - name: Generate iOS project
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add ios
+          npx capacitor-assets generate --ios --iconBackgroundColor '#2b211b' --iconBackgroundColorDark '#2b211b' --splashBackgroundColor '#f6f2ea' --splashBackgroundColorDark '#2b211b'
+          node scripts/configure-native.mjs ios
+          gem install xcodeproj --user-install --no-document
+          ruby scripts/ios-add-resource.rb ios/App/App.xcodeproj App/PrivacyInfo.xcprivacy
+          npx cap sync ios
+      - name: Build for iOS Simulator
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            MARKETING_VERSION="$(node -p "require('../../package.json').version")" CURRENT_PROJECT_VERSION="$MIZAN_APP_BUILD" \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Run on iPhone and iPad simulators
+        run: bash mobile/scripts/ios-smoke.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" ios-report
+      - name: Package simulator build
+        if: always()
+        run: cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" && zip -qry "$GITHUB_WORKSPACE/ios-report/AlMizan-simulator.app.zip" App.app || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-simulator-report, path: ios-report, retention-days: 14 }
+
+  testflight:
+    needs: ios
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.testflight }}
+    runs-on: macos-15
+    timeout-minutes: 75
+    environment: testflight
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+    steps:
+      - name: Require signing secrets
+        run: |
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64; do [ -n "${!v}" ] || { echo "السر $v غير مضبوط؛ لا رفع إلى TestFlight"; exit 1; }; done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Select Xcode 26
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+      - uses: actions/download-artifact@v4
+        with: { name: app-web, path: dist/app }
+      - name: Generate and configure iOS project
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add ios
+          npx capacitor-assets generate --ios --iconBackgroundColor '#2b211b' --iconBackgroundColorDark '#2b211b' --splashBackgroundColor '#f6f2ea' --splashBackgroundColorDark '#2b211b'
+          node scripts/configure-native.mjs ios
+          gem install xcodeproj --user-install --no-document
+          ruby scripts/ios-add-resource.rb ios/App/App.xcodeproj App/PrivacyInfo.xcprivacy
+          npx cap sync ios
+      - name: Archive and upload to TestFlight (App Store Connect API key, automatic signing)
+        working-directory: mobile/ios/App
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"; echo "$ASC_KEY_P8_BASE64" | base64 -d > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic MARKETING_VERSION="$(node -p "require('../../package.json').version")" CURRENT_PROJECT_VERSION="$MIZAN_APP_BUILD" "${AUTH[@]}" archive
+          sed "s/TEAM_ID/$APPLE_TEAM_ID/" ../../native/ios/ExportOptions-TestFlight.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
+          rm -f "$KEY"
