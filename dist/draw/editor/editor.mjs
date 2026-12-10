@@ -13,6 +13,13 @@ import { computeStructure } from '../structure.mjs';
 export const SNAP_PX = Object.freeze({ mouse: 12, pen: 10, touch: 22 });
 /** بعد آخر حركة للقلم: الإصبع وحده يحرّك اللوحة ولا يرسم (كما في تطبيقات الرسم بالقلم). */
 export const PEN_GRACE_MS = 1500;
+// دالة مستقلة لا تفترض حالة القلم في الكائن: معالجات المؤشر تُستدعى أحيانًا على كائن جزئي (اختبارات اللمس) قبل أي قلم.
+function penContext(ed, e) {
+  if (e.pointerType !== 'touch') return null;
+  if (ed.penDown != null) return 'palm';
+  if (ed.opts?.fingerDraws === true) return null;
+  return ed.penSeen || e.timeStamp - ed.penAt < PEN_GRACE_MS ? 'pan' : null;
+}
 
 export const TOOLS = ['select', 'pan', 'wall', 'rect', 'opening', 'room', 'fixture', 'stair', 'column', 'dimension', 'text', 'erase', 'measure'];
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -157,23 +164,18 @@ export class Editor {
    * لمس أثناء القلم أو بعده: أثناء ضغط القلم راحة يد تُتجاهل كليًا ('palm')؛ ومتى استُعمل القلم في الجلسة صار الإصبع للتحريك
    * والتكبير فقط ('pan')، فلا تضع راحةُ اليد نقطة جدار أو عمودًا قبل نزول القلم. opts.fingerDraws = true يعيد الرسم بالإصبع.
    */
-  penContext(e) {
-    if (e.pointerType !== 'touch') return null;
-    if (this.penDown !== null) return 'palm';
-    if (this.opts.fingerDraws === true) return null;
-    return this.penSeen || e.timeStamp - this.penAt < PEN_GRACE_MS ? 'pan' : null;
-  }
+  penContext(e) { return penContext(this, e); }
   onDown(e) {
     this.inputKind = e.pointerType || 'mouse';
     if (e.pointerType === 'pen') {
       this.penAt = e.timeStamp; this.penDown = e.pointerId;
       if (!this.penSeen) { this.penSeen = true; this.emit({ type: 'input', kind: 'pen' }); }
       // لمسة سبقت القلم (راحة اليد قبل نزول الرأس) لا تبقى نقطة رسم أو تكبير
-      for (const [id] of [...this.pointers]) if (id !== e.pointerId) { this.pointers.delete(id); this.palms.add(id); }
+      for (const [id] of [...this.pointers]) if (id !== e.pointerId) { this.pointers.delete(id); (this.palms ||= new Set()).add(id); }
       this.pinch = null; if (this.drag?.type === 'pan') this.drag = null;
     }
-    const ctx = this.penContext(e);
-    if (ctx === 'palm') { this.palms.add(e.pointerId); return; }
+    const ctx = penContext(this, e);
+    if (ctx === 'palm') { (this.palms ||= new Set()).add(e.pointerId); return; }
     this.canvas.focus({ preventScroll: true });
     this.canvas.setPointerCapture?.(e.pointerId);
     if (ctx === 'pan' && this.pointers.size === 0) { this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.drag = { type: 'pan', lx: e.clientX, ly: e.clientY }; this.canvas.style.cursor = 'grabbing'; return; }
@@ -191,7 +193,7 @@ export class Editor {
     this.toolDown(e);
   }
   onMove(e) {
-    if (this.palms.has(e.pointerId)) return;
+    if (this.palms?.has(e.pointerId)) return;
     if (e.pointerType === 'pen') this.penAt = e.timeStamp; // مرور القلم فوق الشاشة (Apple Pencil) يُبقي وضع القلم ويُظهر موضع الرسم
     if(this.down && e.pointerType==='touch' && Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y)>=8)this.down.moved=true;
     const rec = this.pointers.get(e.pointerId);
@@ -205,7 +207,7 @@ export class Editor {
     this.toolMove(e);
   }
   onUp(e, cancelled = false) {
-    if (this.palms.delete(e.pointerId)) return;
+    if (this.palms?.delete(e.pointerId)) return;
     if (e.pointerType === 'pen' && this.penDown === e.pointerId) { this.penDown = null; this.penAt = e.timeStamp; }
     const had = this.pointers.delete(e.pointerId);
     this.canvas.releasePointerCapture?.(e.pointerId);
