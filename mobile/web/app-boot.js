@@ -70,4 +70,14 @@
 
   // ---- 4) الطباعة داخل التطبيق
   if (native) window.print = function () { if (typeof window.__mizanPrint === 'function') window.__mizanPrint(); else (window.__mizanPendingPrint = true); };
+
+  // ---- 5) أخطاء مقروءة في سجل الجهاز: جسر Capacitor يحوّل كائن Error إلى {} فيضيع سببه.
+  if (native) {
+    try {
+      var err = console.error.bind(console);
+      var show = function (x) { return x instanceof Error ? x.name + ': ' + x.message + (x.stack ? ' | ' + String(x.stack).split('\n').slice(0, 3).join(' | ') : '') : x; };
+      console.error = function () { return err.apply(null, Array.prototype.map.call(arguments, show)); };
+      window.addEventListener('unhandledrejection', function (e) { err('MZ_REJECT', show(e.reason)); });
+    } catch (e) { /* السجل الأصلي يبقى كما هو */ }
+  }
 })();

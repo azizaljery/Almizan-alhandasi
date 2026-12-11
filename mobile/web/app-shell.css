@@ -12,6 +12,8 @@
 }
 .mz-app body{ overscroll-behavior-y: none; padding-top: var(--mz-safe-t); padding-left: var(--mz-safe-l); padding-right: var(--mz-safe-r); }
 .mz-app button, .mz-app a, .mz-app [role=button]{ touch-action: manipulation; }
+/* عناصر الغلاف لا تعتمد على box-sizing الصفحة: بدونه يزيد ارتفاع شريط التبويب بمقدار منطقة الأمان السفلية في الصفحات التي لا تضبطه */
+.mz-apptabs, .mz-apptabs *, .mz-offline, .mz-app-toast, .mz-sheet, .mz-sheet *{ box-sizing: border-box; }
 /* تنقل الموقع (الشريط الجانبي/السفلي) يحل محله شريط التطبيق */
 .mz-app .mz-review-sidebar, .mz-app .ambient-motion{ display: none !important; }
 .mz-app body.mizan-review{ padding-inline-start: 0 !important; }
